@@ -32,7 +32,7 @@ export function chase(k) {
         moves = false;
       for (const [a, b] of runs) {
         const d = max(a + 30 * e, min(b - 90 * e, last - 74 * e));
-        if (last < a + 40 * e || last > b + 1500 * e) continue;
+        if (last < a + 40 * e || last > b + 420 * e) continue;
         const speed = dt ? (d - was) / dt : 0;
         was = d;
         pace += (clip(abs(speed) / 160) - pace) * min(1, dt * 9);

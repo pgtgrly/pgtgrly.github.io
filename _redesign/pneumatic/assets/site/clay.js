@@ -56,7 +56,9 @@ export function clay() {
   let m = same,
     colour = [255, 255, 255, 0],
     stuff = [150, 0, 0, 0],
-    bone = 0;
+    bone = 0,
+    turned = null,
+    ways;
   function dot(p, q, uv = none, air = 1) {
     if ((n + 1) * STRIDE > bytes.byteLength) {
       const more = new ArrayBuffer(bytes.byteLength * 2);
@@ -71,11 +73,20 @@ export function clay() {
       b = n * STRIDE;
     for (let r = 0; r < 3; r++)
       floats[f + r] = m[r * 4] * p[0] + m[r * 4 + 1] * p[1] + m[r * 4 + 2] * p[2] + m[r * 4 + 3];
-    // for a lump that is squeezed the normal has to be turned the other way: through the cross products of the columns
-    const [a, e, i] = [0, 1, 2].map((k) => [m[k], m[4 + k], m[8 + k]]);
-    const [A, E, I] = [cross(e, i), cross(i, a), cross(a, e)];
-    const w = unit([0, 1, 2].map((k) => A[k] * q[0] + E[k] * q[1] + I[k] * q[2]));
-    w.forEach((v, k) => (ints[b + 12 + k] = Math.round(v * 127)));
+    if (turned !== m) {
+      // for a lump that is squeezed the normal has to be turned the other way: through the cross products of the columns
+      const [a, e, i] = [0, 1, 2].map((k) => [m[k], m[4 + k], m[8 + k]]);
+      ways = [cross(e, i), cross(i, a), cross(a, e)];
+      turned = m;
+    }
+    const [A, E, I] = ways,
+      x = A[0] * q[0] + E[0] * q[1] + I[0] * q[2],
+      y = A[1] * q[0] + E[1] * q[1] + I[1] * q[2],
+      z = A[2] * q[0] + E[2] * q[1] + I[2] * q[2],
+      long = 127 / (Math.sqrt(x * x + y * y + z * z) || 1);
+    ints[b + 12] = Math.round(x * long);
+    ints[b + 13] = Math.round(y * long);
+    ints[b + 14] = Math.round(z * long);
     ints[b + 15] = Math.round(max(0, min(1, air)) * 127);
     whole.set(colour, b + 16);
     whole.set(stuff, b + 20);

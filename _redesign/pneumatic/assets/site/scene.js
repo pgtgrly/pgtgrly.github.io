@@ -8,7 +8,7 @@ import { engine } from './engine.js';
 import { around } from './around.js';
 import { blinds, prints } from './prints.js';
 import { ROOMS, SUN } from './rooms.js';
-import { layout } from './layout.js';
+import { CELLAR, layout } from './layout.js';
 import { clay } from './clay.js';
 import { walls } from './walls.js';
 import { front } from './front.js';
@@ -32,10 +32,12 @@ import { ease, max, min, mix } from './paintbox.js';
 const canvas = document.querySelector('.world');
 const HOW = {
   full: { sides: 44, shade: [1024, 1024], step: 1, slice: 6.5 },
-  light: { sides: 26, shade: [512, 768], step: 2, slice: 10 },
+  light: { sides: 26, shade: [512, 768], step: 2, slice: 10, quick: true },
 };
 const OPENING = 1.95; // seconds until the last letter is out
 const NAME = [...document.querySelector('h1').textContent.replace(/\s/g, '').toUpperCase()];
+// the last letter of the first word
+const SPLIT = document.querySelector('h1').textContent.trim().split(/\s+/)[0].length - 1;
 const FACE = "'Josefin Sans'";
 
 // where each letter of the heading is on the page
@@ -108,7 +110,8 @@ async function start() {
       [x, h] = [k.eyeAtEnd.x * end, k.eyeAtEnd.y * end];
     return lens({ at: [W / 2 + x, h - y - H / 2, k.far], far: k.far, shift: [x, h] }, W, H);
   }
-  function build(s) {
+  // in small steps: a weak phone can do something else in between
+  function* build(s) {
     const { W, H, frames } = s;
     const marks = written(document.querySelector('h1')).map((m, i) => {
       const l = list[order[i]];
@@ -117,7 +120,7 @@ async function start() {
     k = layout({ W, H, frames, name: marks });
     k.eyeAtEnd = { x: 0, y: H * 0.1 };
     pipe = way(k.corners, how.slice * k.e);
-    post = mail(pipe, { looks: order });
+    post = mail(pipe, { looks: order, split: SPLIT });
     g.state = g.lay(pipe);
     // where one can look in: on the way, and down the page
     k.drop.d = [k.drop.from, k.drop.to].map(pipe.of);
@@ -136,18 +139,16 @@ async function start() {
     });
     let bones = 1;
     for (let i = 1; i < g.BONES; i++) g.set(i, null);
-    const c = clay();
+    yield;
     Object.assign(k, {
-      c,
       pipe,
       post,
       apps,
       tiles,
       word: name,
+      split: SPLIT,
       // where the lamps are on each letter of the sign in the end
       lamps: order.map((i) => list[i].lamps),
-      // the last letter of the first word
-      split: document.querySelector('h1').textContent.trim().split(/\s+/)[0].length - 1,
       awake: 6,
       time: 0,
       intro: k?.intro ?? OPENING,
@@ -158,26 +159,32 @@ async function start() {
       tell: (what, power = 1, more) =>
         document.dispatchEvent(new CustomEvent('noise', { detail: { what, power, ...more } })),
     });
-    k.crew = {
-      botch: botch({ ...k, size: 1.12 * k.e }),
-      fetch: fetch({ ...k, size: 1.15 * k.e }),
+    const more = [];
+    const born = (f, size) => {
+      const c = clay(),
+        pose = f({ ...k, c, size: size * k.e });
+      more.push({ c, from: -Infinity, to: Infinity, bone: pose.bone });
+      return pose;
     };
-    k.runner = fetch({ ...k, size: 1.15 * k.e });
+    k.crew = { botch: born(botch, 1.12), fetch: born(fetch, 1.15) };
+    k.runner = born(fetch, 1.15);
     for (const b of lumps) b.drop();
-    const make = {
-      walls,
-      front,
-      horns,
-      shaft,
-      office: apps.length ? office : null,
-      desk,
-      cellar,
-      city,
-      chase,
-    };
+    // one floor each, so that only what is in the window has to be drawn. The walls come last: most of them is covered
+    const make = [[shaft, k.drop.hall], [front, 0], [horns, 1], [office, 2], [desk, 3], [cellar, CELLAR], [chase, 0], [walls], [city, k.last]]; // prettier-ignore
     rooms = [];
-    for (const [what, f] of Object.entries(make)) if (f) rooms.push((k[what] = f(k)));
-    lumps = [g.lumps(c.done())];
+    for (const [f, room] of make) {
+      if (f === office && !apps.length) continue;
+      k.c = clay();
+      rooms.push((k[f.name] = f(k)));
+      const { top, low } = k.floors.find((q) => q.room === room) ?? { top: -Infinity, low: Infinity },
+        [from, to] = Array.isArray(room) ? room : [top, low];
+      for (const q of rooms.at(-1).parts ?? [{ c: k.c, from, to }])
+        if (q.c.count) more.push({ c: q.c, from: q.from - H * 0.12, to: q.to + H * 0.12 });
+      yield;
+    }
+    lumps = [];
+    for (const { c, ...q } of more) lumps.push({ ...g.lumps(c.done()), ...q });
+    yield;
     plot(s);
   }
   // the letters go where the reader is
@@ -194,7 +201,7 @@ async function start() {
       const [a, b] = drop.d,
         [sky, ground] = drop.hall,
         slot = post.gap((a + b) / 2),
-        middle = NAME.length - 1.5 - k.split;
+        middle = NAME.length - 1.1 - SPLIT;
       line.push(
         [sky - H * 0.6, a - slot],
         [(sky + ground - H) / 2, (a + b) / 2 + slot * middle],
@@ -202,7 +209,10 @@ async function start() {
       );
     }
     const end = frames[last].top;
-    line.push([end - H * 0.62, pipe.of(k.plug) + 400 * e], [end - H * 0.3, pipe.long + post.gap(pipe.long) * 12]);
+    line.push(
+      [end - H * 0.62, pipe.of(k.plug) + 400 * e],
+      [end - H * 0.3, pipe.long + post.gap(pipe.long) * 12],
+    );
     leads = line.filter((q, i) => !i || (q[0] > line[i - 1][0] && q[1] > line[i - 1][1]));
     k.opens = end - H * 0.3;
   }
@@ -226,7 +236,7 @@ async function start() {
     }
     for (const q of post.told) k.tell(q.what, 1, { letter: q.letter });
   }
-  window.debug = { get all() { return { k, open: () => plan.opening(), pipe, post, name, leads, g, rooms }; } }; // prettier-ignore
+  window.debug = { get all() { return { k, open: () => plan.opening(), pipe, post, name, leads, g, rooms, lumps }; } }; // prettier-ignore
 
   const plan = {
     level() {},
@@ -277,7 +287,7 @@ async function start() {
     draw(s) {
       const eye = (view = look(s)),
         { W, H, y } = s;
-      const letters = name.write(g.knots, eye, k.time);
+      const letters = name.write(g.knots, eye, k.time, H);
       let [from, to] = [Infinity, -1];
       pipe.slices.forEach((q, i) => {
         const [a, b, big] = eye.seen(...q.p),
@@ -288,16 +298,17 @@ async function start() {
       from = max(0, from - 1);
       to = min(pipe.slices.length - 1, to + 1);
       post.write(g.state, from, to);
-      const batches = [...lumps];
+      const batches = lumps.filter((q) => y < q.to && y + H > q.from && !(q.bone && g.away(q.bone)));
       if (k.office && y > k.frames[1].end && y < k.frames[2].end + H) {
         const { extra } = k.office;
-        batches.push((extra.drawn ??= g.lumps(extra.done())));
+        batches.unshift((extra.drawn ??= g.lumps(extra.done())));
       }
       g.draw(eye, {
         batches,
         from,
         to,
         letters,
+        glass: y + H > k.drop.hall[0] - 40 * k.e && y < k.drop.hall[1] + 40 * k.e,
         // only the city is so far away
         haze: [0.86, 0.36, 0.3, -500 * k.e],
         back: [0.78, 0.95, 0.93],

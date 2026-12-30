@@ -82,7 +82,7 @@ export function horns(k) {
         moves = true;
         const go = ease(t * 0.5 + 0.5) * 2 - 1,
           r = q.h.r * (0.5 + 0.5 * go);
-        set(q.b, times(q.h.base, stand([0, q.h.r + go * 62 * e, 0], { big: [r, r * (1 - t) ** 1.5, r] })));
+        set(q.b, times(q.h.base, stand([0, q.h.r + go * 44 * e, 0], { big: [r, r * (1 - t) ** 1.5, r] })));
       }
       howls = max(0, howls - dt * 0.9);
       if (s.y > k.frames[0].end + H * 0.95 && s.y < k.floors[1].low) {

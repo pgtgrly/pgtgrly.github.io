@@ -1,16 +1,19 @@
 // Walls, floors, and the pipe's own fittings. The house is cut open, as a doll's house is.
 import { ROOMS } from './rooms.js';
-import { BRASS, bell, clip, collar, on } from './fittings.js';
+import { bell, clip, collar, on } from './fittings.js';
 import { stand, times } from './clay.js';
 import { hypot } from './paintbox.js';
 
 export const DEEP = 250; // how far the floors come out, for a phone
 
 export function walls(k) {
-  const { c, W, e, floors, R, pipe, bone, set, post } = k,
+  const { W, e, floors, R, pipe, bone, set, post } = k,
     full = W * 2.4,
     out = DEEP * e;
-  for (const { room, top, low } of floors) {
+  // a lump for each floor
+  const parts = floors.map(({ top, low }) => ({ c: k.lump(), from: top, to: low }));
+  for (const [i, { room, top, low }] of floors.entries()) {
+    const { c } = parts[i];
     // the last one is out of doors
     if (room === k.last) break;
     c.in(room).paint(ROOMS[room].wall, { rough: 0.72, gloss: 0.2 });
@@ -28,13 +31,15 @@ export function walls(k) {
   /* ---- on the pipe ---- */
   const moving = [];
   const fit = (d, work, more = {}) => {
-    const b = bone();
+    const b = bone(),
+      page = -pipe.at(d).p[1],
+      { c } = parts.find((q) => q.to > page) ?? parts.at(-1);
     c.in(Math.round(pipe.at(d).room)).on(b);
-    work(pipe.at(d));
+    work(c);
     c.on(0);
     moving.push({ b, d, m: on(pipe.at(d)), ...more });
   };
-  fit(R * 0.4, () => bell(c, R, k.bell.r, k.bell.r * 1.25), { flip: true });
+  fit(R * 0.4, (c) => bell(c, R, k.bell.r, k.bell.r * 1.25), { flip: true });
   // a ring where a straight piece begins or ends
   let was = 0;
   pipe.slices.forEach((s, i) => {
@@ -45,7 +50,7 @@ export function walls(k) {
       straight !== was &&
       (i - (moving.at(-1).i ?? 0)) * pipe.step > 60 * e
     )
-      fit(i * pipe.step, () => collar(c, s.wide), { i });
+      fit(i * pipe.step, (c) => collar(c, s.wide), { i });
     was = straight;
   });
   const n = moving.length;
@@ -54,10 +59,10 @@ export function walls(k) {
       mid = (a.d + b.d) / 2,
       here = pipe.at(mid);
     if (b.d - a.d > 190 * e && here.p[2] < 60 * e && hypot(here.t[0], here.t[2]) < 0.1)
-      fit(mid, () => clip(c, here.wide, here.p[2]));
+      fit(mid, (c) => clip(c, here.wide, here.p[2]));
   }
-  c.paint(...BRASS);
   return {
+    parts,
     step() {
       for (const q of moving) {
         const w = post.width(q.d);

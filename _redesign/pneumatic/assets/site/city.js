@@ -47,96 +47,12 @@ export function city(k) {
     some = random(31);
   c.in(4).on(0);
 
-  /* ---- the sky, and the city under it ---- */
+  const DARK = ['#2a1a4a', { rough: 0.45, gloss: 0.6 }],
+    PALE = ['#e8dcf0', { rough: 0.55, gloss: 0.5 }];
+  // what is near is made first and so is drawn first: what it covers costs nothing
   const [sl, sr] = [-W * 5, W * 6],
     z = -3400 * e,
     horizon = sill + H * 0.12;
-  const bands = [[H * 6, '#0d0b2c'], [H * 2.1, '#1c164c'], [H * 1.45, '#3b2065'], [H * 0.95, '#7c2f72'], [H * 0.55, '#cf4f62'], [H * 0.25, '#f98a4c'], [0, '#ffc06a'], [-H * 3, '#f0a070']]; // prettier-ignore
-  const faces = [];
-  const first = c.count;
-  for (const [y, colour] of bands) {
-    c.paint(colour, { rough: 1, glow: 0.62 });
-    for (const x of [sl, sr]) c.dot([x, horizon + y, z], [0, 0, -1]);
-  }
-  for (let i = 0; i < bands.length - 1; i++) faces.push(first + i * 2, first + i * 2 + 1, first + i * 2 + 2, first + i * 2 + 2, first + i * 2 + 1, first + i * 2 + 3); // prettier-ignore
-  c.corners.push(...faces);
-  c.paint('#fff0b0', { rough: 1, glow: 0.98 }).at([W * 0.3, horizon + H * 0.24, z + 30], () =>
-    c.ball(H * 0.2, H * 0.2, 4, 40),
-  );
-
-  const front = (x, y, z, w, h, colour, lit) => {
-    c.paint(colour, { rough: 0.9 }).at([x, y - h / 2, z], () => c.box(w, h, w * 0.8, 0));
-    if (!lit) return;
-    // its windows, storey by storey
-    c.paint('#ffffff', { rough: 0.9, glow: 0.3 });
-    const side = w * 0.86;
-    for (let q = 0; q < min(5, h / side); q++)
-      c.at([x, y - side * (q + 0.56), z + w * 0.4 + 1], () => c.sheet(side, side, cut('windows')));
-  };
-  // three rows of houses, each more in the haze
-  for (const [z, y, spread, n, colours, lit] of [
-    [-2500 * e, horizon + H * 0.2, 5.2, 34, ['#a8466c', '#9a3f68'], false],
-    [-1700 * e, horizon + H * 0.06, 4.2, 30, ['#6b2f68', '#602a64'], true],
-    [-1050 * e, horizon - H * 0.09, 3.2, 24, ['#40235a', '#381f54'], true],
-  ])
-    for (let i = 0; i < n; i++) {
-      const w = ((spread * W) / n) * (0.7 + some() * 0.7) * max(1, 0.55 * (1000 / W)),
-        x = W / 2 + ((i + 0.5) / n - 0.5) * spread * max(W, 700) + (some() - 0.5) * w * 0.4,
-        top = y + some() * H * 0.16;
-      const colour = colours[i % 2];
-      front(x, top, z, w, H * 2.4, colour, lit);
-      const kind = some();
-      c.paint(colour, { rough: 0.9 });
-      if (kind < 0.3) c.at([x, top, z], () => c.ball(w * 0.42, w * 0.46, w * 0.4, 14));
-      else if (kind < 0.55) c.at([x, top + w * 0.28, z], () => c.rod(w * 0.5, w * 0.6, 4, 0));
-      else if (kind < 0.8) c.at([x + w * 0.2, top + w * 0.2, z], () => c.box(w * 0.14, w * 0.5, w * 0.14));
-    }
-  const back = -660 * e, // behind the ten houses
-    deep = (k.far - back) / k.far,
-    middle = [W / 2 + k.eyeAtEnd.x, -(f.top + H / 2) + k.eyeAtEnd.y];
-  const perch = [middle[0] + ((k.wide ? W * 0.9 : 62 * e) - middle[0]) * deep, middle[1] + (-(f.top + 118 * e) - middle[1]) * deep, back]; // prettier-ignore
-  const DARK = ['#2a1a4a', { rough: 0.45, gloss: 0.6 }],
-    PALE = ['#e8dcf0', { rough: 0.55, gloss: 0.5 }];
-  c.on(0)
-    .paint(...DARK)
-    .at([perch[0], perch[1] - 130 * e, perch[2]], () => c.rod(2.6 * e, 260 * e, 8));
-  // the ten houses that wait for a letter
-  const houses = places.map((r, i) => {
-    const b = bone(),
-      halo = bone(),
-      // the roofs are uneven, the letters are not
-      stilt = [9, 17, 6, 22, 12, 19, 7, 15, 10, 20][i % 10] * e,
-      foot = r.at[1] - r.h / 2 - stilt,
-      w = r.w + 13 * e * r.k,
-      colour = ['#2a1a4c', '#33205a', '#241646'][i % 3];
-    c.on(0).paint(colour, { rough: 0.8, gloss: 0.2 });
-    c.at([r.at[0], foot - H, r.at[2] - 26 * e], () => c.box(w, H * 2, 44 * e, 0));
-    c.paint('#5d3677', { rough: 0.7 }).at([r.at[0], foot - 3 * e, r.at[2] - 22 * e], () =>
-      c.box(w + 7 * e, 7 * e, 56 * e, 1 * e),
-    );
-    c.paint('#1c1238', { rough: 0.6 });
-    for (const s of [-1, 1])
-      c.at([r.at[0] + s * r.w * 0.28, foot + stilt / 2, r.at[2]], () =>
-        c.box(2.5 * e, stilt + 6 * e, 2.5 * e),
-      );
-    c.on(b).paint('#ffffff', { rough: 0.9, glow: 0.25 });
-    for (let q = 0; q < 4; q++)
-      c.at([r.at[0], foot - w * 0.88 * (q + 0.55), r.at[2] - 3.4 * e], () =>
-        c.sheet(w * 0.88, w * 0.88, cut('windows')),
-      );
-    c.on(halo).paint('#ffffff', { rough: 1, glow: 0.5 });
-    c.sheet(1, 1, cut('halo'));
-    // its lamps: the first of them have the brightest paint, and so they come on first
-    const lamps = bone();
-    c.on(lamps);
-    k.lamps[i].forEach(([x, y], j, all) => {
-      c.paint('#ffe9b4', { rough: 0.35, gloss: 1, glow: 0.45 * (1 - j / all.length) });
-      c.at([x * r.w, y * r.h, 0], () => c.ball(r.h * 0.05, r.h * 0.05, r.h * 0.045, 8));
-    });
-    return { b, halo, lamps, r, t: 0, lit: 0, want: 0 };
-  });
-  c.on(0);
-
   /* ---- the parapet, and the horn that comes up behind it ---- */
   const low = f.end + H + 900;
   c.paint('#3b2a68', { rough: 0.75, gloss: 0.15 }).at([W / 2, (sill - low) / 2, -12 * e], () =>
@@ -186,6 +102,94 @@ export function city(k) {
       c.ball(12 * e, 3 * e, 2.4 * e, 10),
     );
   }
+  c.on(0);
+
+  /* ---- the city ---- */
+  const back = -660 * e, // behind the ten houses
+    deep = (k.far - back) / k.far,
+    middle = [W / 2 + k.eyeAtEnd.x, -(f.top + H / 2) + k.eyeAtEnd.y];
+  const perch = [middle[0] + ((k.wide ? W * 0.9 : 62 * e) - middle[0]) * deep, middle[1] + (-(f.top + 118 * e) - middle[1]) * deep, back]; // prettier-ignore
+  c.on(0)
+    .paint(...DARK)
+    .at([perch[0], perch[1] - 130 * e, perch[2]], () => c.rod(2.6 * e, 260 * e, 8));
+  // the ten houses that wait for a letter
+  const houses = places.map((r, i) => {
+    const b = bone(),
+      halo = bone(),
+      // the roofs are uneven, the letters are not
+      stilt = [9, 17, 6, 22, 12, 19, 7, 15, 10, 20][i % 10] * e,
+      foot = r.at[1] - r.h / 2 - stilt,
+      w = r.w + 13 * e * r.k,
+      colour = ['#2a1a4c', '#33205a', '#241646'][i % 3];
+    c.on(0).paint(colour, { rough: 0.8, gloss: 0.2 });
+    c.at([r.at[0], foot - H, r.at[2] - 26 * e], () => c.box(w, H * 2, 44 * e, 0));
+    c.paint('#5d3677', { rough: 0.7 }).at([r.at[0], foot - 3 * e, r.at[2] - 22 * e], () =>
+      c.box(w + 7 * e, 7 * e, 56 * e, 1 * e),
+    );
+    c.paint('#1c1238', { rough: 0.6 });
+    for (const s of [-1, 1])
+      c.at([r.at[0] + s * r.w * 0.28, foot + stilt / 2, r.at[2]], () =>
+        c.box(2.5 * e, stilt + 6 * e, 2.5 * e),
+      );
+    c.on(b).paint('#ffffff', { rough: 0.9, glow: 0.25 });
+    for (let q = 0; q < 4; q++)
+      c.at([r.at[0], foot - w * 0.88 * (q + 0.55), r.at[2] - 3.4 * e], () =>
+        c.sheet(w * 0.88, w * 0.88, cut('windows')),
+      );
+    // its lamps: the first of them have the brightest paint, and so they come on first
+    const lamps = bone();
+    c.on(lamps);
+    k.lamps[i].forEach(([x, y], j, all) => {
+      c.paint('#ffe9b4', { rough: 0.35, gloss: 1, glow: 0.45 * (1 - j / all.length) });
+      c.at([x * r.w, y * r.h, 0], () => c.ball(r.h * 0.05, r.h * 0.05, r.h * 0.045, 8));
+    });
+    return { b, halo, lamps, r, t: 0, lit: 0, want: 0 };
+  });
+  c.on(0);
+
+  const front = (x, y, z, w, h, colour, lit) => {
+    c.paint(colour, { rough: 0.9 }).at([x, y - h / 2, z], () => c.box(w, h, w * 0.8, 0));
+    if (!lit) return;
+    // its windows, storey by storey
+    c.paint('#ffffff', { rough: 0.9, glow: 0.3 });
+    const side = w * 0.86;
+    for (let q = 0; q < min(5, h / side); q++)
+      c.at([x, y - side * (q + 0.56), z + w * 0.4 + 1], () => c.sheet(side, side, cut('windows')));
+  };
+  // three rows of houses, each more in the haze
+  for (const [z, y, spread, n, colours, lit] of [
+    [-1050 * e, horizon - H * 0.09, 3.2, 24, ['#40235a', '#381f54'], true],
+    [-1700 * e, horizon + H * 0.06, 4.2, 30, ['#6b2f68', '#602a64'], true],
+    [-2500 * e, horizon + H * 0.2, 5.2, 34, ['#a8466c', '#9a3f68'], false],
+  ])
+    for (let i = 0; i < n; i++) {
+      const w = ((spread * W) / n) * (0.7 + some() * 0.7) * max(1, 0.55 * (1000 / W)),
+        x = W / 2 + ((i + 0.5) / n - 0.5) * spread * max(W, 700) + (some() - 0.5) * w * 0.4,
+        top = y + some() * H * 0.16;
+      const colour = colours[i % 2];
+      front(x, top, z, w, H * 2.4, colour, lit);
+      const kind = some();
+      c.paint(colour, { rough: 0.9 });
+      if (kind < 0.3) c.at([x, top, z], () => c.ball(w * 0.42, w * 0.46, w * 0.4, 14));
+      else if (kind < 0.55) c.at([x, top + w * 0.28, z], () => c.rod(w * 0.5, w * 0.6, 4, 0));
+      else if (kind < 0.8) c.at([x + w * 0.2, top + w * 0.2, z], () => c.box(w * 0.14, w * 0.5, w * 0.14));
+    }
+  /* ---- the sky, and the light around the letters ---- */
+  const bands = [[H * 6, '#0d0b2c'], [H * 2.1, '#1c164c'], [H * 1.45, '#3b2065'], [H * 0.95, '#7c2f72'], [H * 0.55, '#cf4f62'], [H * 0.25, '#f98a4c'], [0, '#ffc06a'], [-H * 3, '#f0a070']]; // prettier-ignore
+  const faces = [];
+  const first = c.count;
+  for (const [y, colour] of bands) {
+    c.paint(colour, { rough: 1, glow: 0.62 });
+    for (const x of [sl, sr]) c.dot([x, horizon + y, z], [0, 0, -1]);
+  }
+  for (let i = 0; i < bands.length - 1; i++) faces.push(first + i * 2, first + i * 2 + 1, first + i * 2 + 2, first + i * 2 + 2, first + i * 2 + 1, first + i * 2 + 3); // prettier-ignore
+  c.corners.push(...faces);
+  c.paint('#fff0b0', { rough: 1, glow: 0.98 }).at([W * 0.3, horizon + H * 0.24, z + 30], () =>
+    c.ball(H * 0.2, H * 0.2, 4, 40),
+  );
+
+  for (const { halo } of houses)
+    c.on(halo).paint('#ffffff', { rough: 1, glow: 0.5 }).sheet(1, 1, cut('halo'));
   c.on(0);
 
   let blast = 0,

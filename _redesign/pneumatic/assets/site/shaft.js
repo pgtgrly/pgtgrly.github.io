@@ -154,7 +154,7 @@ export function shaft(k) {
     c.paint(colour, { rough: 0.55, gloss: 0.4, glow: 0.1 }).at([x, y, z], () => c.box(w, h, d, bevel));
   };
   const ball = (x, y, z, a, b, d, colour, glow = 0.1) =>
-    c.paint(colour, { rough: 0.4, gloss: 0.8, glow }).at([x, y, z], () => c.ball(a, b, d, 10));
+    c.paint(colour, { rough: 0.4, gloss: 0.8, glow }).at([x, y, z], () => c.ball(a, b, d, 8));
   const across = Math.ceil((W * 1.34) / (WIDE * e) / 2),
     storeys = Array.from({ length: STOREYS }, (_, i) => {
       const b = bone();

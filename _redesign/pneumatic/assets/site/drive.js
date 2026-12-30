@@ -9,7 +9,7 @@ import { sceneRatio } from './surface.js';
 import { clip } from './paintbox.js';
 
 const DT = 1 / 30,
-  DOTS = { full: 2600000, light: 500000, still: 500000 },
+  DOTS = { full: 2600000, light: 440000, still: 500000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000, // ms: a card that says nothing for so long is asked again
   REST = 1.2; // seconds without a change, after which a light picture stands still
@@ -139,8 +139,10 @@ export async function drive(gl, canvas, plan) {
     }
     size();
     position();
-    plan.size(s);
-    if (!first) paint();
+    const steps = plan.size(s);
+    if (first) return steps;
+    for (const _ of steps);
+    paint();
   }
   function paint() {
     if (!lost) plan.draw(s);
@@ -211,13 +213,19 @@ export async function drive(gl, canvas, plan) {
   // What the page can only show with a scene is laid out before it is measured
   root.classList.add('developing');
   await breath();
-  measure(true);
-  await breath();
+  for (const _ of measure(true) ?? []) await breath();
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else {
     plan.begin(s);
     paint();
+    // the card needs a while for its first picture. The page can be read and scrolled in the meantime
+    const first = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
+      from = performance.now();
+    gl.flush();
+    while (performance.now() - from < 2500 && gl.clientWaitSync(first, 0, 0) === gl.TIMEOUT_EXPIRED)
+      await new Promise((go) => setTimeout(go, 16));
+    gl.deleteSync(first);
   }
   root.classList.add('lit');
   root.classList.remove('developing');

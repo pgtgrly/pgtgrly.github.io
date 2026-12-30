@@ -176,9 +176,9 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
       told.push({ what: 'poke', i: l.i });
       return true;
     },
-    // for the graphics card: twelve places for each, and how it looks. Says whether there is anything to see
-    write(knots, eye, time) {
-      let any = false;
+    // for the graphics card: twelve places for each, and how it looks. Gives the ones that are in the window
+    write(knots, eye, time, high) {
+      const some = [];
       for (const l of letters) {
         const at = l.i * 13 * 4,
           { piece } = l;
@@ -243,10 +243,11 @@ export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
             }
           l.room = 0;
         }
-        any ||= seen > 0;
+        const y = eye.seen(...knots.subarray(at + 16, at + 19))[1];
+        if (seen > 0 && y > -160 * e && y < high + 160 * e) some.push(l.i);
         knots.set([seen, l.glow, l.red, l.room], at + 48);
       }
-      return any;
+      return some;
     },
     // all of them back into the pipe, waiting at a place
     again(d) {

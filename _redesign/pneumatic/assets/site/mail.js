@@ -1,7 +1,8 @@
 // The post: ten letters on their way through the pipe. How far they are is the page's business. That they are soft, that
 // they get kicked along by the pump, that they queue where somebody holds the pipe shut, happens here. Numbers only.
 //
-//   const m = mail(way, { slot, looks });    looks: which picture each of them has on the sheet with the reliefs
+//   const m = mail(way, { slot, looks, split });    looks: which picture each of them has on the sheet with the reliefs. split:
+//                                                   the last letter of the first word
 //   m.lead = 900;            how far the first of them should be: the last letter of the name, for it is swallowed first
 //   m.step(dt);
 //   m.d[i], m.v[i]           where letter i is, and how fast
@@ -16,7 +17,7 @@ const FULL = 0.9, // how much wider the pipe gets around a letter
   REACH = 1.78, // half the sheet of a letter's relief, in halves of the pipe
   WAVE = 950; // px a second that a puff of air runs
 
-export function mail(way, { slot = 3.05, count = MANY, looks } = {}) {
+export function mail(way, { slot = 3.05, count = MANY, looks, split = -9 } = {}) {
   const d = new Float32Array(count).fill(-1),
     v = new Float32Array(count),
     // how much there is of it in the pipe: it squeezes in and out
@@ -49,6 +50,8 @@ export function mail(way, { slot = 3.05, count = MANY, looks } = {}) {
       for (let i = count - 1; i >= 0; i--) {
         out[i] = at;
         at -= at > 0 ? gap(at) : gap(0);
+        // somebody travels between the two words where one can see him
+        if (i === split + 1 && at > 0 && way.at(at).glass) at -= gap(at) * 0.75;
       }
       return out;
     },

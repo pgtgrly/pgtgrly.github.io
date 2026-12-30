@@ -46,6 +46,9 @@ float lit(vec3 p, float slope) {
   s = s * 0.5 + 0.5;
   s.z -= 0.0012 + 0.003 * slope;
   float e = BLUR;
+#ifdef QUICK
+  return 0.5 * (texture(shade, s + vec3(e * 0.7, e * 0.5, 0.0)) + texture(shade, s - vec3(e * 0.7, e * 0.5, 0.0)));
+#endif
   return 0.25 * (texture(shade, s + vec3(e, e * 0.4, 0.0)) + texture(shade, s + vec3(-e * 0.4, e, 0.0)) +
     texture(shade, s + vec3(-e, -e * 0.4, 0.0)) + texture(shade, s + vec3(e * 0.4, -e, 0.0)));
 }
@@ -83,8 +86,9 @@ void main() {
     rough = mix(rough, mix(0.3, 0.42, face), clamp(h.a * 2.0, 0.0, 1.0));
   }
   bool facingFront = dot(normalize(Nn), V) > 0.0;
-  if (glass > 0.5) there = 1.0;
-  else there = clamp(dot(normalize(Nn), V) / max(fwidth(dot(normalize(Nn), V)), 0.02) + 0.5, 0.0, 1.0);
+#ifdef FINE
+  if (glass < 0.5) there = clamp(dot(normalize(Nn), V) / max(fwidth(dot(normalize(Nn), V)), 0.02) + 0.5, 0.0, 1.0);
+#endif
 #endif
 #ifndef PIPE
   // a glow of one stands for the small sheet that changes while it is looked at
@@ -113,7 +117,8 @@ void main() {
   float thin = pow(1.0 - facing, 5.0);
   vec3 f = mix(vec3(0.04 * gloss), c.rgb, metal);
   f += (1.0 - f) * thin * mix(0.55 * gloss, 0.8, metal);
-  vec3 shine = mirror(R, rough) * (0.42 + 0.58 * open) * (0.62 + 0.38 * s);
+  // a plain wall seen from the front mirrors nothing to speak of, and most of the picture is that
+  vec3 shine = max(f.r, max(f.g, f.b)) < 0.012 ? vec3(0.0) : mirror(R, rough) * (0.42 + 0.58 * open) * (0.62 + 0.38 * s);
   vec3 H = normalize(V + sun);
   float a = max(rough * rough, 0.012), nh = max(dot(N, H), 0.0), d = nh * nh * (a * a - 1.0) + 1.0;
   float spark = min(a * a / (PI * d * d) * 0.25, 9.0) * max(sunny, 0.0) * s;
@@ -219,6 +224,10 @@ void main() {
   glass = mix(t0.w, t1.w, at.y);
   next = clamp(mix(n0.w, n1.w, at.y) - float(room), 0.0, 1.0);
   gl_Position = seen(P);
+#ifdef DARKEN
+  // the sun goes through glass
+  if (glass > 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+#endif
 }`;
 // the ten soft letters: each is bent by a net of three by four places
 export const GOLD = `#version 300 es

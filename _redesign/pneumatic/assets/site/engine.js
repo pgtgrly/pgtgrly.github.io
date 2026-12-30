@@ -14,7 +14,7 @@ const squared = (list) => list.map((v) => (v / 255) ** 2);
 const mixed = (hex, k = 1) =>
   squared([1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))).map((v) => v * k);
 
-export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
+export function engine(kit, { sides, shade: [SW, SH], sharp = 1, quick }) {
   const { gl } = kit;
   const define = (text, ...names) =>
     text
@@ -23,7 +23,8 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
         'precision highp float;\n' + names.map((n) => `#define ${n}\n`).join(''),
       )
       .replace(/ROOMS/g, ROOMS);
-  const look = (...names) => define(LOOK, `BLUR ${(1.7 / SW).toFixed(5)}`, ...names);
+  const look = (...names) =>
+    define(LOOK, `BLUR ${(1.7 / SW).toFixed(5)}`, quick ? 'QUICK' : 'FINE', ...names);
   const text = (t) => t.replace('ROOMS', ROOMS);
   const slice = ['at', 'p0', 'n0', 't0', 'a0', 'b0', 'p1', 'n1', 't1', 'a1', 'b1'],
     lump = ['at', 'face', 'colour', 'kind', 'cut', 'bone'];
@@ -31,7 +32,7 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
     pipe = kit.program(look('PIPE'), text(PIPE), slice),
     gold = kit.program(look('GOLD'), text(GOLD), ['at', 'face']),
     solidDark = kit.program(DARK, text(SOLID), lump),
-    pipeDark = kit.program(DARK, text(PIPE), slice),
+    pipeDark = kit.program(DARK, define(PIPE, 'DARKEN'), slice),
     goldDark = kit.program(DARK, text(GOLD), ['at', 'face']);
 
   // without smooth edges of its own the card gets some help
@@ -67,6 +68,7 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
     bone.set(m, i * 16);
     bone.set(more ?? [0, 0, 0, 0], i * 16 + 12);
   }
+  const away = (i) => bone[i * 16] === 0 && bone[i * 16 + 5] === 0 && bone[i * 16 + 3] === 0;
   function lumps({ vertices, corners }) {
     const box = gl.createVertexArray(),
       [a, b] = [gl.createBuffer(), gl.createBuffer()];
@@ -158,13 +160,15 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     const places = [],
-      faces = [];
+      faces = [],
+      ends = [];
     order.forEach((k, i) => {
       const { places: p, faces: f } = list[k].skin,
         first = places.length / 7;
       for (let j = 0; j < p.length; j += 7)
         places.push(p[j], p[j + 1], p[j + 2], i, p[j + 4], p[j + 5], p[j + 6]);
       for (const q of f) faces.push(q + first);
+      ends.push(faces.length);
     });
     const box = gl.createVertexArray();
     gl.bindVertexArray(box);
@@ -177,7 +181,7 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 16);
     gl.bindVertexArray(null);
-    word = { box, count: faces.length };
+    word = { box, ends };
   }
 
   // a small sheet for what changes: sand, and the numbers on the gates
@@ -230,25 +234,34 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
     const shadeRows = sunny(view.area);
     rings(from);
     const all = (programs, values) => {
+      const tubes = () => {
+        kit.use(programs[1], values);
+        bind(programs[1]);
+        gl.bindVertexArray(tube);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, sides * 2 + 2, some);
+      };
+      // glass comes last, and so do soft edges. Otherwise the pipe is first, since it covers so much
+      const early = some && quick && !view.glass;
+      if (early) tubes();
+      if (view.letters.length) {
+        kit.use(programs[2], values);
+        bind(programs[2]);
+        gl.bindVertexArray(word.box);
+        for (const i of view.letters)
+          gl.drawElements(
+            gl.TRIANGLES,
+            word.ends[i] - (word.ends[i - 1] ?? 0),
+            gl.UNSIGNED_SHORT,
+            (word.ends[i - 1] ?? 0) * 2,
+          );
+      }
       kit.use(programs[0], values);
       bind(programs[0]);
       for (const b of batches) {
         gl.bindVertexArray(b.box);
         gl.drawElements(gl.TRIANGLES, b.count, gl.UNSIGNED_INT, 0);
       }
-      if (view.letters) {
-        kit.use(programs[2], values);
-        bind(programs[2]);
-        gl.bindVertexArray(word.box);
-        gl.drawElements(gl.TRIANGLES, word.count, gl.UNSIGNED_SHORT, 0);
-      }
-      // the pipe last: some of it is glass
-      if (some) {
-        kit.use(programs[1], values);
-        bind(programs[1]);
-        gl.bindVertexArray(tube);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, sides * 2 + 2, some);
-      }
+      if (some && !early) tubes();
     };
     const bind = (p) => {
       if (!p.where.shade) return;
@@ -291,5 +304,5 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
     });
     rub?.end();
   }
-  return { lumps, lay, letters, rooms, draw, set, lively, knots, sharp, BONES };
+  return { lumps, away, lay, letters, rooms, draw, set, lively, knots, sharp, BONES };
 }

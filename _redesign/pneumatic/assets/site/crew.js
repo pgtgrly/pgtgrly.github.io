@@ -48,7 +48,9 @@ export function botch({ c, bone, set, size }) {
   c.on(0);
 
   // `at`: feet. crouch 0 to 1, lean and turn in radians, arms: how far each is lifted, look: [across, up]
-  return function pose({
+  pose.bone = b.body;
+  return pose;
+  function pose({
     at,
     turn = 0,
     crouch = 0,
@@ -97,7 +99,7 @@ export function botch({ c, bone, set, size }) {
       // prettier-ignore
       set(b[leg], times(root, stand([s * 8, 12 - crouch * 3 + feet[i], 0], { big: [1, 1 - crouch * 0.35, 1] })));
     });
-  };
+  }
 }
 
 // His dog, 60 long and 50 high, looking to the right
@@ -133,7 +135,9 @@ export function fetch({ c, bone, set, size }) {
   c.on(0);
 
   // `at`: under his belly. run: how far he has come in his stride, 0 to 1 for a whole one. matrix: where he stands, if not `at`
-  return function pose({
+  pose.bone = b.body;
+  return pose;
+  function pose({
     at,
     on,
     turn = 0,
@@ -174,6 +178,6 @@ export function fetch({ c, bone, set, size }) {
       const back = x < 0 ? sit : 0;
       set(b[leg], times(root, stand([x + back * 5, 20 - back * 13 + lift + hop * 0.5, z], { turn: [0, 0, swing + back * 1.35] }))); // prettier-ignore
     });
-  };
+  }
 }
 const PI2 = Math.PI / 2;
