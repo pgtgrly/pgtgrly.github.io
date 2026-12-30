@@ -402,6 +402,8 @@ async function go(canvas) {
       await pause();
       if (signal.aborted) return;
     }
+    // The programs depend on the light from all round. Without it they would all be linked a second time, on the way down
+    if (!w.pinned) g.year.step(0);
     await w.look.warm(w.scene, g.view.cam);
     if (signal.aborted) return;
     g.fit();
