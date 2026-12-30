@@ -164,6 +164,9 @@ export function film(kit, r, wide) {
       gl.viewport(0, 0, wide, high);
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      // look.js leaves both the other way round, and then the back of the moon hangs in front of it
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
       if (scene) scene(window_(eye, [-r.a, r.low, r.a, r.top]));
       gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);

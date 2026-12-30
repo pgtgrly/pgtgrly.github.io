@@ -53,7 +53,8 @@ export function camera({ at, to, f, W, H, roll = 0, lift = 0, aside = 0, near = 
 }
 // Through a window in the wall z = 0, from [x0, y0] to [x1, y1]: what somebody at `at` sees behind it
 export function window_(at, [x0, y0, x1, y1], far = 70) {
-  const near = at[2] * 0.995,
+  // it sees a little in front of the window as well: there the engine bulges the cloth, before it comes out of it
+  const near = at[2] - 1.4,
     n = at[2],
     a = (2 * n) / (x1 - x0),
     b = (2 * n) / (y1 - y0),
