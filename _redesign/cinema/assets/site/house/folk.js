@@ -34,12 +34,13 @@ const smoothLine = (t) => {
     return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
   });
 };
-// `much`: 2 for whoever sits near, 1 further away, 0 for the many
+// `much`: 2 for whoever sits near, 1 further away, 0 for the many, and -1 for those at the far end of the house
 export function body(b, much) {
   const fine = much > 1,
     low = much < 1,
-    seg = fine ? 16 : low ? 7 : 9,
-    up = fine ? 14 : low ? 5 : 7;
+    tiny = much < 0,
+    seg = fine ? 16 : tiny ? 5 : low ? 7 : 9,
+    up = fine ? 14 : tiny ? 4 : low ? 5 : 7;
   const at = (s, t) => {
     const [y, w, d] = smoothLine(t),
       a = s * TAU,
@@ -70,7 +71,7 @@ export function body(b, much) {
     const sleeve = { ...COAT, part },
       fore = { ...COAT, part: part + 1 },
       hand = { ...SKIN, part: part + 1 },
-      n = fine ? 8 : low ? 4 : 5;
+      n = fine ? 8 : tiny ? 3 : low ? 4 : 5;
     if (!low) b.ball(0, -0.01, 0, 0.074, sleeve, { seg: n, rows: 4 });
     b.rod([0, 0, 0], [0, -0.27, 0], 0.066, sleeve, { r2: 0.052, seg: n, caps: false });
     b.rod([0, -0.25, 0], [0, -0.49, 0], 0.054, fore, { r2: 0.042, seg: n, caps: false });
@@ -90,19 +91,20 @@ export function body(b, much) {
   b.ball(0, HEAD.y, 0, HEAD.x, own, {
     ry: HEAD.h,
     rz: HEAD.z,
-    seg: fine ? 16 : low ? 7 : 9,
-    rows: fine ? 12 : low ? 5 : 7,
+    seg: fine ? 16 : tiny ? 6 : low ? 7 : 9,
+    rows: fine ? 12 : tiny ? 4 : low ? 5 : 7,
   });
-  b.ball(0, HEAD.y - 0.075, -0.045, 0.098, own, {
-    ry: 0.1,
-    rz: 0.108,
-    seg: fine ? 12 : low ? 5 : 7,
-    rows: fine ? 8 : low ? 4 : 5,
-  }); // the jaw
+  if (!tiny)
+    b.ball(0, HEAD.y - 0.075, -0.045, 0.098, own, {
+      ry: 0.1,
+      rz: 0.108,
+      seg: fine ? 12 : low ? 5 : 7,
+      rows: fine ? 8 : low ? 4 : 5,
+    }); // the jaw
   const face = { ...SKIN, part: 1, tile: FACES, cut: 0.5 };
   b.skin(
-    fine ? 10 : low ? 4 : 5,
-    fine ? 10 : low ? 4 : 5,
+    fine ? 10 : tiny ? 3 : low ? 4 : 5,
+    fine ? 10 : tiny ? 3 : low ? 4 : 5,
     (s, t) => {
       const a = (s - 0.5) * 2.1,
         e = (t - 0.52) * 1.9,
@@ -161,7 +163,8 @@ export const HAIRS = {
   bob: (b, n) => cap(b, n, 0.17, 1.17),
   bun(b, n) {
     cap(b, n, 0.32, 1.08);
-    b.ball(0, HEAD.y + 0.03, HEAD.z * 1.28, 0.072, HAIR, { seg: n, rows: 7 });
+    b.ball(0, HEAD.y + 0.03, HEAD.z * 1.28, 0.072, HAIR, { seg: n, rows: n < 6 ? 3 : 7 });
+    if (n < 6) return;
     b.ball(
       0.05,
       HEAD.y + 0.09,
@@ -173,7 +176,7 @@ export const HAIRS = {
   },
   braid(b, n) {
     cap(b, n, 0.3, 1.09);
-    for (let i = 0; i < 6; i++)
+    for (let i = 0; i < 6; i += n < 6 ? 2 : 1)
       b.ball(
         (i % 2 ? 1 : -1) * 0.012,
         HEAD.y - 0.06 - i * 0.052,
@@ -181,15 +184,15 @@ export const HAIRS = {
         0.042 - i * 0.003,
         HAIR,
         {
-          ry: 0.036,
-          seg: 7,
-          rows: 5,
+          ry: n < 6 ? 0.06 : 0.036,
+          seg: n < 6 ? 4 : n < 9 ? 5 : 7,
+          rows: n < 6 ? 3 : n < 9 ? 4 : 5,
         },
       );
   },
   curls(b, n) {
     cap(b, n, 0.28, 1.1);
-    const many = n > 9 ? 26 : 15;
+    const many = n > 9 ? 26 : n < 6 ? 9 : 15;
     for (let i = 0; i < many; i++) {
       const a = i * 2.4,
         e = 0.12 + (i / many) * 1.25,
@@ -199,9 +202,9 @@ export const HAIRS = {
         Math.cos(a) * Math.sin(e) * HEAD.x * 1.12,
         HEAD.y + Math.cos(e) * HEAD.h * 1.13,
         back * HEAD.z * 1.14,
-        n > 9 ? 0.05 : 0.064,
+        n > 9 ? 0.05 : n < 6 ? 0.085 : 0.064,
         HAIR,
-        { seg: n > 9 ? 6 : 5, rows: n > 9 ? 4 : 3 },
+        { seg: n > 9 ? 6 : n < 6 ? 4 : 5, rows: n > 9 ? 4 : 3 },
       );
     }
   },
@@ -252,11 +255,12 @@ export const HATS = {
   cloche(b, n) {
     b.lathe([[0.2, TOP - 0.23], [0.182, TOP - 0.16], [0.176, TOP - 0.08], [0.165, TOP], [0.12, TOP + 0.055], [0.0, TOP + 0.075]], n, FELT, { squash: 1.06 }); // prettier-ignore
     b.lathe([[0.187, TOP - 0.15], [0.182, TOP - 0.1]], n, { c: [1, 0.86, 0.6], gloss: 0.6, soft: 0.3 }, { squash: 1.06 }); // prettier-ignore
-    for (let i = 0; i < 6; i++) b.ball(0.18 + 0.02 * Math.cos(i), TOP - 0.125 + 0.032 * Math.sin((i * TAU) / 6), 0.05 + 0.032 * Math.cos((i * TAU) / 6), 0.022, { c: [1, 0.72, 0.66], gloss: 0.3, soft: 0.5 }, { seg: 6, rows: 4 }); // prettier-ignore
+    for (let i = 0; i < (n < 6 ? 0 : 6); i++) b.ball(0.18 + 0.02 * Math.cos(i), TOP - 0.125 + 0.032 * Math.sin((i * TAU) / 6), 0.05 + 0.032 * Math.cos((i * TAU) / 6), 0.022, { c: [1, 0.72, 0.66], gloss: 0.3, soft: 0.5 }, { seg: 6, rows: 4 }); // prettier-ignore
   },
   turban(b, n) {
     // one long cloth, wound round and round, each time a little higher and across the last one
-    for (let k = 0; k < 6; k++) {
+    const few = n < 6;
+    for (let k = 0; k < 6; k += few ? 2 : 1) {
       const y = TOP - 0.135 + k * 0.036,
         r = 0.178 + 0.03 * Math.sin((k + 0.6) * 0.62) - k * 0.006,
         tilt = (k % 2 ? 1 : -1) * 0.045,
@@ -268,9 +272,10 @@ export const HATS = {
             Math.sin(a) * r * 1.06,
           ];
         });
-      b.tube(pts, 0.037, SILK, { seg: n > 9 ? 6 : 4 });
+      b.tube(pts, few ? 0.055 : 0.037, SILK, { seg: n > 9 ? 6 : n < 9 ? 3 : 4 });
     }
-    b.ball(0, TOP + 0.03, 0, 0.13, SILK, { ry: 0.075, seg: n, rows: 6 });
+    b.ball(0, TOP + 0.03, 0, 0.13, SILK, { ry: 0.075, seg: n, rows: few ? 3 : 6 });
+    if (few) return;
     b.skin(8, 3, (s, t) => { const a = (s - 0.5) * 1.5; return [Math.sin(a) * (0.03 + 0.15 * t), TOP + 0.05 + Math.cos(a) * (0.03 + 0.15 * t), -0.12 + 0.012 * Math.cos(s * 24)]; }, SILK); // prettier-ignore
     b.ball(0, TOP + 0.02, -0.2, 0.024, GOLD, { seg: 6, rows: 5 });
   },
@@ -305,10 +310,15 @@ export const HATS = {
     };
     b.skin(n, 8, at, (s) => (s < 0.05 || s > 0.95 ? GOLD : SILK));
   },
-  bow(b) {
+  bow(b, n) {
     for (const s of [-1, 1])
-      b.ball(s * 0.07, TOP - 0.01, 0.06, 0.066, SILK, { ry: 0.045, rz: 0.022, seg: 8, rows: 6 });
-    b.ball(0, TOP - 0.01, 0.055, 0.026, SILK, { seg: 6, rows: 5 });
+      b.ball(s * 0.07, TOP - 0.01, 0.06, 0.066, SILK, {
+        ry: 0.045,
+        rz: 0.022,
+        seg: n < 9 ? 5 : 8,
+        rows: n < 9 ? 3 : 6,
+      });
+    b.ball(0, TOP - 0.01, 0.055, 0.026, SILK, { seg: n < 9 ? 4 : 6, rows: n < 9 ? 3 : 5 });
   },
 };
 // what goes with what, and who throws what he wears

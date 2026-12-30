@@ -77,6 +77,8 @@ layout: null
     <h2>Find me</h2>
     <ul class="ways">
       {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+    </ul>
+    <ul class="ways">
       <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li>
     </ul>
     <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top">Run it again</a></p>

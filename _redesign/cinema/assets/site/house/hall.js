@@ -220,7 +220,7 @@ export function curtain(b, r, fine, side, shut, sway = 0, time = 0) {
     return [
       side * (A + 0.05 - x + sway * hem * 0.5 * Math.sin(time * 2.1 + s * 2)),
       r.stage + 0.04 + t * high,
-      0.36 +
+      0.46 +
         Math.sin(a + 0.5 * Math.sin(t * 3 + s * 9)) * deep * loose +
         sway * hem * (1.1 + 0.5 * Math.sin(time * 5 + s * 5)),
     ];
@@ -236,6 +236,10 @@ export function curtain(b, r, fine, side, shut, sway = 0, time = 0) {
 function swags(b, r, fine) {
   const N = 5,
     A = r.a + 0.62;
+  // the rod that the curtain runs on
+  const rod = r.top + 1.24;
+  b.tube([[-r.a - 0.95, rod, 0.46], [0, rod, 0.46], [r.a + 0.95, rod, 0.46]], 0.075, GOLD, { seg: 8 }); // prettier-ignore
+  for (const s of [-1, 1]) b.ball(s * (r.a + 1.02), rod, 0.46, 0.16, GOLD, { seg: 10, rows: 8 });
   for (let i = 0; i < N; i++) {
     const x0 = -A + (i / N) * A * 2,
       w = (A * 2) / N;
@@ -441,19 +445,21 @@ export function hall(b, r, fine) {
 export const rear = back;
 
 // one seat, for somebody who looks to -z. Its origin is the middle of the seat
-export function seat(b, fine) {
+// `few`: for the many in the middle, whom nobody comes near to
+export function seat(b, fine, few) {
   const back = (s, t) => {
     const w = 0.33,
       x = (s - 0.5) * 2 * w,
       round = 1 - Math.abs(s - 0.5) ** 3.2 * 2.6;
     return [x, -0.4 + t * (0.4 + 0.52 * round), 0.27 + 0.07 * t - 0.05 * Math.cos((s - 0.5) * 2.6)];
   };
-  const n = fine ? 10 : 6;
-  b.skin(n, 5, back, SEAT, { flip: true, open: (_, t) => 0.3 + 0.7 * t });
-  b.skin(n, 5, (s, t) => { const p = back(s, t); return [p[0], p[1], p[2] - 0.09]; }, SEAT, { open: (_, t) => 0.4 + 0.6 * t }); // prettier-ignore
+  const n = fine ? 10 : few ? 4 : 6,
+    m = few ? 2 : 5;
+  b.skin(n, m, back, SEAT, { flip: true, open: (_, t) => 0.3 + 0.7 * t });
+  b.skin(n, m, (s, t) => { const p = back(s, t); return [p[0], p[1], p[2] - 0.09]; }, SEAT, { open: (_, t) => 0.4 + 0.6 * t }); // prettier-ignore
   const rim = Array.from({ length: n + 1 }, (_, i) => { const p = back(i / n, 1); return [p[0], p[1] + 0.012, p[2] - 0.045]; }); // prettier-ignore
-  b.tube([[-0.33, -0.3, 0.27], ...rim, [0.33, -0.3, 0.27]], 0.034, { ...DARKWOOD, tile: 0, c: [0.62, 0.32, 0.14], gloss: 0.8 }, { seg: 6 }); // prettier-ignore
-  b.box(0, -0.06, 0.0, 0.62, 0.13, 0.5, SEAT, 0.05);
+  b.tube([[-0.33, -0.3, 0.27], ...rim, [0.33, -0.3, 0.27]], 0.034, { ...DARKWOOD, tile: 0, c: [0.62, 0.32, 0.14], gloss: 0.8 }, { seg: few ? 3 : 6 }); // prettier-ignore
+  b.box(0, -0.06, 0.0, 0.62, 0.13, 0.5, SEAT, few ? 0 : 0.05);
   for (const s of [-1, 1])
-    b.box(s * 0.36, 0.08, 0.02, 0.055, 0.5, 0.46, { ...DARKWOOD, c: [0.5, 0.25, 0.12] }, 0.02);
+    b.box(s * 0.36, 0.08, 0.02, 0.055, 0.5, 0.46, { ...DARKWOOD, c: [0.5, 0.25, 0.12] }, few ? 0 : 0.02);
 }

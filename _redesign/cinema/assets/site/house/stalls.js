@@ -55,7 +55,12 @@ export function stalls(w) {
     parts.hang = [0, 1, 2, 3].map((i) => make((b) => hanging(b, i), 3));
     yield;
     parts.seat = make((b) => seat(b, fine), r.list.length);
-    for (const q of r.list) parts.seat.add(chain(move(q.x, q.y - 0.02, q.z), turn('y', q.turn || 0)));
+    parts.seats = make((b) => seat(b, false, true), r.list.length);
+    const front = Math.min(...r.list.map((q) => q.z));
+    for (const q of r.list)
+      (fine || q.z < front + 3.2 || q.z > r.eye - 5 ? parts.seat : parts.seats).add(
+        chain(move(q.x, q.y - 0.02, q.z), turn('y', q.turn || 0)),
+      );
     folk = own.folk = crowd(S, r.list, { fine, most: r.list.length });
     yield;
     rag = own.rag = cloth(S, r);
@@ -402,7 +407,7 @@ export function stalls(w) {
       at_ = [to[0] * k, mix(from[1], to[1], k ** 0.8) - 1.2 * Math.sin(k * Math.PI), mix(from[2], to[2], k)];
     const down = 0.42 * (1 - k) * smooth(v * 5);
     // the lens stays at this height of the window, with the name above it
-    const star = H * (upright ? 0.285 : 0.385),
+    const star = H * (upright ? 0.285 : H < 480 ? 0.5 : 0.385),
       rises = (f * (r.lens[1] - to[1])) / (r.lens[2] - to[2]);
     return {
       at: at_,
@@ -423,6 +428,7 @@ export function stalls(w) {
       if (end || inside) S.draw(parts.rear);
       for (const it of drapes) S.draw(it);
       S.draw(parts.seat);
+      S.draw(parts.seats);
       folk.put(cam, { fineTo: fine ? 9 : 4.6, wide: (0.5 * s.W) / cam.f });
       folk.draw();
     }

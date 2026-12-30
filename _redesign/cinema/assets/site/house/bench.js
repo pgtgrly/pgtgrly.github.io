@@ -49,16 +49,7 @@ export function bench(w) {
           b.box(x, y - 0.87, -7.55, w1, 0.12, 0.14, DARKWOOD, 0.02);
           b.box(x - w1 / 2, y, -7.55, 0.12, 1.75, 0.14, DARKWOOD, 0.02);
         }
-      b.box(
-        0,
-        -1.2,
-        -4,
-        A * 2 + 6,
-        0.1,
-        9,
-        { ...DARKWOOD, c: [0.34, 0.13, 0.1], gloss: 0.03, us: 3, vs: 3 },
-        0,
-      );
+      b.box(0, -1.2, -4, A * 2 + 6, 0.1, 9, { ...DARKWOOD, c: [0.5, 0.2, 0.12], gloss: 0.02, bump: 0 }, 0);
       // baskets on wheels, with film falling over the edge
       for (let i = 0; i < (upright ? 3 : 7); i++) {
         const x = (i - (upright ? 1 : 3)) * 1.9 + 0.3,
@@ -93,7 +84,17 @@ export function bench(w) {
           b.box(x, y + 0.13, 0.965, 0.24, 0.09, 0.02, { c: [0.96, 0.86, 0.66], gloss: 0.3 }, 0.005);
         }
       // the table: lit from below, with cans and reels on it
-      b.box(0, LOW - 0.1, 0.1, A * 2 + 1.4, 0.14, 1.5, { ...DARKWOOD, c: [0.5, 0.26, 0.14] }, 0.03);
+      b.box(
+        0,
+        LOW - 0.1,
+        0.1,
+        A * 2 + 1.4,
+        0.14,
+        1.5,
+        { ...DARKWOOD, c: [0.56, 0.26, 0.13], gloss: 0.12, bump: 0.02 },
+        0.03,
+      );
+      b.box(0, LOW - 0.02, 0.8, A * 2 + 1.4, 0.05, 0.05, BRASS, 0.012);
       b.box(0, LOW - 0.02, 0.1, A * 1.2, 0.03, 0.9, { c: [1, 0.86, 0.64], glow: 0.13, gloss: 0.9 }, 0.0);
       // what is being cut: pieces laid out on the light, and a reel
       for (let i = 0; i < 5; i++) b.at(chain(move((i - 2) * A * 0.24, LOW + 0.012, 0.12 + 0.24 * (luck(i + 4) - 0.5)), turn('y', 1.57 + 0.5 * (luck(i) - 0.5)), turn('x', -Math.PI / 2)), () => b.card([[-0.15, -0.5, 0], [0.15, -0.5, 0], [0.15, 0.5, 0], [-0.15, 0.5, 0]], { c: COLOURS[i], tile: FRAMES, cut: 1, glow: 0.16, gloss: 0.8 }, [0, 0, 1, 1.6])); // prettier-ignore

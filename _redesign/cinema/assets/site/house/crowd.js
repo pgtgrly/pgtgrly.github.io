@@ -37,14 +37,26 @@ export function crowd(S, places, { fine, most }) {
       make((b) => body(b, fine ? 1 : 0)),
       most,
     ),
+    far2 = fine
+      ? null
+      : S.people(
+          make((b) => body(b, -1)),
+          most,
+        ), // at the other end of the house, on weak phones
     n = fine ? 14 : 7;
   const on = {},
-    close = {};
+    close = {},
+    small = {};
   for (const [name, draw] of Object.entries({ ...HAIRS, ...HATS })) {
     on[name] = S.many(
       make((b) => draw(b, n)),
       most,
     );
+    if (!fine)
+      small[name] = S.many(
+        make((b) => draw(b, 5)),
+        most,
+      );
     close[name] = S.many(
       make((b) => draw(b, fine ? 30 : 22)),
       40,
@@ -212,7 +224,11 @@ export function crowd(S, places, { fine, most }) {
     // everybody who can be seen. `cam` says from where
     put(cam, { fineTo = 7, wide = 1 } = {}) {
       near.n = far.n = 0;
-      for (const k in on) on[k].n = close[k].n = 0;
+      if (far2) far2.n = 0;
+      for (const k in on) {
+        on[k].n = close[k].n = 0;
+        if (far2) small[k].n = 0;
+      }
       for (const q of folk) {
         const dx = q.H[3] - cam.eye[0],
           dy = q.H[7] - cam.eye[1],
@@ -222,8 +238,9 @@ export function crowd(S, places, { fine, most }) {
           deep > -0.4 &&
           Math.abs(dx * cam.x[0] + dy * cam.x[1] + dz * cam.x[2]) < Math.max(0.3, deep) * wide + 0.8
         ) {
-          const by = deep < fineTo ? close : on,
-            it = deep < fineTo ? near : far,
+          const least = far2 && deep > 9,
+            by = deep < fineTo ? close : least ? small : on,
+            it = deep < fineTo ? near : least ? far2 : far,
             a = it.n++ * 32;
           it.data.set(q.T, a);
           it.data.set(q.H, a + 12);
@@ -248,10 +265,11 @@ export function crowd(S, places, { fine, most }) {
       }
     },
     draw(how) {
-      for (const it of [near, far]) S.draw(it, how);
+      for (const it of [near, far, far2]) if (it) S.draw(it, how);
       for (const k in on) {
         S.draw(on[k]);
         S.draw(close[k]);
+        if (far2) S.draw(small[k]);
       }
     },
     settle() {

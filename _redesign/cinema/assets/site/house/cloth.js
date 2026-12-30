@@ -134,6 +134,7 @@ export function cloth(S, r) {
     }
   const L = R / LONG;
   let torn = 0,
+    loose = 0, // how much of it still hangs open
     swell = 0,
     quiet = 0;
   const own = {
@@ -141,7 +142,7 @@ export function cloth(S, r) {
     mid,
     R,
     get torn() {
-      return torn;
+      return Math.max(torn, loose);
     },
     // `push`: how far the engine's nose is out of the wall, from below 0. `thick`: how wide it is there
     tick(dt, push, thick, wind) {
@@ -152,10 +153,12 @@ export function cloth(S, r) {
       const inside = push > 0 && thick > 0;
       let much = 0;
       const steps = Math.max(1, Math.round(dt / 0.0166));
+      loose = 0;
       for (let n = 0; n < steps; n++)
         for (const s of strings) {
           s.free =
-            torn > 0 ? Math.min(1, s.free + 0.016 * (torn > s.late ? 9 : 0)) : Math.max(0, s.free - 0.05);
+            torn > 0 ? Math.min(1, s.free + 0.016 * (torn > s.late ? 9 : 0)) : Math.max(0, s.free - 0.022);
+          loose = Math.max(loose, s.free);
           if (s.free === 0) {
             for (const q of s.p) {
               const [x, y] = place(s, q),
@@ -189,6 +192,14 @@ export function cloth(S, r) {
                 q.y += (s.dir[1] * (thick - d) + 0) * 0.35;
                 q.z += 0.03;
               }
+            }
+            // the film runs backwards: the cloth is drawn together again
+            if (torn === 0) {
+              const [x, y] = place(s, q),
+                k = 0.07 + 0.3 * (1 - s.free) ** 2;
+              q.x += (x - q.x) * k;
+              q.y += (y - q.y) * k;
+              q.z += (0.03 - q.z) * k;
             }
             if (q.z < 0.03) q.z = 0.03 + (q.z - 0.03) * 0.3;
             much += Math.abs(vx) + Math.abs(vy) + Math.abs(vz);
@@ -281,10 +292,10 @@ export function cloth(S, r) {
   }
   // whole again
   own.heal = () => {
-    torn = swell = quiet = 0;
+    torn = loose = swell = quiet = 0;
     for (const s of strings) s.free = 0;
   };
   own.write = write;
-  own.hole = () => [mid[0], mid[1], Math.max(0.01, R * 0.94 * smooth(torn)), torn > 0 ? 1 : 0];
+  own.hole = () => [mid[0], mid[1], Math.max(0.01, R * 0.94 * smooth(own.torn)), own.torn > 0 ? 1 : 0];
   return own;
 }

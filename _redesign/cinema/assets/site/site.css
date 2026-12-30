@@ -198,8 +198,22 @@ html:not(.lit) .live {
   line-height: 1;
   text-transform: uppercase;
 }
+/* the letters are on the cloth. The words of the page lie exactly there, for whoever looks for them or has them read out */
+.lit .premiere {
+  --m: min(11.07vw, 5.37svh);
+  justify-content: flex-end;
+}
 .lit .premiere h1 {
   color: transparent;
+  position: absolute;
+  margin: 0;
+  top: calc(60svh - 6.75 * var(--m));
+  left: calc(50% - 4.2 * var(--m));
+  width: calc(8.4 * var(--m));
+  font-size: calc(1.95 * var(--m));
+  line-height: 1;
+  text-align: center;
+  letter-spacing: 0;
 }
 .lit .premiere .words {
   color: var(--text);
@@ -274,14 +288,38 @@ html:not(.lit) .live {
   margin: 0;
   padding: 0;
 }
+@media (max-width: 29.99rem) {
+  p.ways {
+    display: grid;
+    grid-template-columns: max-content max-content;
+  }
+}
 @media (min-width: 38rem) {
   .front {
     --exits-top: 1.1rem;
   }
 }
 @media (min-aspect-ratio: 5/6) {
+  .lit .premiere {
+    --m: min(4.08vw, 6.4svh);
+  }
+  .lit .premiere h1 {
+    top: calc(69svh - 7.2 * var(--m));
+    left: calc(50% - 7.3 * var(--m));
+    width: calc(14.6 * var(--m));
+    font-size: calc(3.5 * var(--m));
+  }
   .premiere .words {
     max-width: 31rem;
+  }
+}
+/* a phone on its side: the programme leaves the name alone */
+@media (max-height: 480px) {
+  .lit .premiere .words {
+    padding: 0.8rem 1.2rem;
+  }
+  .lit .premiere .bio {
+    font-size: 1.1rem;
   }
 }
 /* room enough: the words on the left, and the picture beside them */

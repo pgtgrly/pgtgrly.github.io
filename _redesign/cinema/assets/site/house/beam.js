@@ -47,14 +47,19 @@ void main() {
   // a pattern of the screen instead of chance: it does not show as grain
   float jump = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
   vec3 c = vec3(0);
+  ${fine ? '' : 'vec3 m = eye + d * (t0 + l * 0.6);\n  float smoke = mist(m.xy * 0.5 + vec2(how.y * 0.11, m.z * 0.16 - how.y * 0.07)) * 0.75 + mist(m.xy * 1.4 + vec2(how.y * 0.13, m.z * 0.1)) * 0.42;\n  smoke = smoke * smoke * 1.8 + 0.12;'}
   for (int i = 0; i < STEPS; i++) {
     float t = t0 + l * (float(i) + jump) / float(STEPS);
     vec3 p = eye + d * t;
     float k = (lens.z - p.z) / lens.z;
     vec2 q = ((p.xy - lens.xy) / k + lens.xy - cloth.xy) / cloth.zw;
     vec2 e = 1.0 - smoothstep(0.93, 1.0, abs(q));
-    float smoke = mist(p.xy * 0.5 + vec2(how.y * 0.11, p.z * 0.16 - how.y * 0.07)) * 0.75 + mist(q * 5.0 + vec2(how.y * 0.13, p.z * 0.1)) * 0.42;
-    smoke = smoke * smoke * 1.8 + 0.12;
+    ${
+      fine
+        ? `float smoke = mist(p.xy * 0.5 + vec2(how.y * 0.11, p.z * 0.16 - how.y * 0.07)) * 0.75 + mist(q * 5.0 + vec2(how.y * 0.13, p.z * 0.1)) * 0.42;
+    smoke = smoke * smoke * 1.8 + 0.12;`
+        : ''
+    }
     vec3 f = textureLod(film, q * 0.5 + 0.5, how.z).rgb;
     c += f * f * (smoke * e.x * e.y / (0.25 + k * k));
   }

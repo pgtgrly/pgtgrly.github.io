@@ -38,6 +38,18 @@ A lavish theatre poster: red velvet, a gold frame with the name, a brass project
 - **What makes it move:** The duck is a wave, everybody a little late in their own way. The torn cloth hangs and swings.
 - **The end:** The people we saw only from behind stand up, lit by the name, and throw their hats. Fetch has taped the tear across it.
 
+## Three ideas before it was built
+
+They have nothing in common but the word cinema, so that the first one had to win against something.
+
+1. **The last row.** You are one of two hundred people in a picture palace. The train on the cloth drives out of it, everybody ducks, you go through the hole and see how it is all done, and at the end you are the one who is looked at.
+2. **You are one frame of the film.** The page is a strip that is pulled through a machine: into the bath, over the drying drum, under the scissors, through the gate, and for a sixteenth of a second you are light on a wall.
+3. **A drive-in in the rain.** You look through a windscreen. The picture is far away, the drops break it into a thousand small ones, and each wipe of the wiper brings the next scene.
+
+The first one. It is a sentence that somebody says to a friend, "a train drives out of the screen and all the people duck", it has a before and an after, and it turns round at the end. The second is a machine without anybody in it, and it lives on in the cutting room and in the projector. The third has the best light, but nothing happens in it.
+
+What was added to the plan while it was built: what is played is a real place. The town behind the cloth is made of plywood, the camera of the lens sees it, dyes it in one colour as the silent films were, and throws it on the cloth. Where the cloth is torn the same town stands there in its own colours. And everything is lit by what is played: the picture on the cloth is the lamp for the hats, the velvet and the gold.
+
 ## The apps
 
 - **fall** (Word Game Pop): Letters drop into the film gate. REEL is one flash; wait for REELING and the reel bursts over the crowd.
