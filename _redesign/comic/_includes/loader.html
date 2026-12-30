@@ -3,6 +3,7 @@
 <style>
 #first-view { background: #ebe2cc; color: #241a14; --words: 58svh; }
 .back { background: #ebe2cc; }
+@media (max-width: 600px) { #first-view:has(.art) .name-first strong { font-size: min(10.6vw, 16svh); } }
 .art { overflow: hidden; }
 svg { position: absolute; left: 50%; top: 0; width: 1svh; height: 1svh; overflow: visible; }
 .frame { position: absolute; left: 50%; top: 5svh; width: min(calc(100vw - 14px), 150svh); height: 47svh; translate: -50%; overflow: hidden; background: #f3e4c0; border: 0.450svh solid #241a14; box-shadow: 0.7svh 0.8svh 0 #c9bd9f; }
