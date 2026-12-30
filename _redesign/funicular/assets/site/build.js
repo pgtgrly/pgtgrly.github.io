@@ -154,6 +154,20 @@ export class Build {
     for (let i = 0; i <= n / 2; i++) line.push([sin((i / (n / 2)) * PI) * r, -cos((i / (n / 2)) * PI) * r]);
     this.lathe([x, y, z], [0, 1, 0], line, n);
   }
+  // an egg: like a ball, but as wide, high and deep as `rx`, `ry` and `rz` say
+  egg(x, y, z, rx, ry, rz, n = 10) {
+    const was = this.corner;
+    this.corner = (p, m, u, v) =>
+      was.call(
+        this,
+        [x + p[0] * rx, y + p[1] * ry, z + p[2] * rz],
+        unit([m[0] / rx, m[1] / ry, m[2] / rz]),
+        u,
+        v,
+      );
+    this.ball(0, 0, 0, 1, n);
+    this.corner = was;
+  }
   // a plate cut along outlines (lists of [x, y], solid to their left), from z0 to z1, with a cut edge
   cut(loops, x, y, z0, z1, k = 1, edge = 0.05) {
     const inside = loops.map((loop) => {

@@ -5,7 +5,7 @@
 import { BACK, GORGE, lineX } from './rail.js';
 import { MAP } from './land.js';
 import { AIR, LIT } from './light.js';
-import { min, max, abs, random, ease, clip } from './paintbox.js';
+import { abs, random, ease, clip } from './paintbox.js';
 
 const MANY = { full: 5200, light: 1500, still: 1500 };
 const KINDS = 4,

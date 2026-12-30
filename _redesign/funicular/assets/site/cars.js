@@ -21,6 +21,8 @@ export const FLOOR = 2.25, // the balcony, in metres over the rail
 const APART = 3.5, // from one cabin to the other, along the rope
   LETTER = 2.12,
   GAP = 0.12;
+export const FUNNEL = 0.95, // metres from the side of a car
+  SPOUT = 6.1;
 
 const arch = (w, h, n = 10) => {
   const top = [];
@@ -195,6 +197,23 @@ export function* build(gl, words, now) {
       10,
     );
     front.rod([gx, 1.1, 1.24], [gx - out * 0.7, 1.1, 0.6], 0.08, 6);
+    front.ink(0x16323d, { gloss: 1 }).rod([gx, 1.1, 1.18], [gx, 4.74, 1.18], 0.13, 8);
+    // and a funnel beside it, for the water
+    const fx = out * (W / 2 + FUNNEL);
+    front.lathe(
+      [fx, 1.9, 0.6],
+      [0, 1, 0],
+      [
+        [0.12, -0.7],
+        [0.12, 0],
+        [0.62, 0.66],
+        [0.68, 0.7],
+        [0.6, 0.7],
+        [0.1, 0.06],
+      ],
+      14,
+    );
+    front.rod([fx, 1.22, 0.6], [fx - out * 1.2, 1.22, 0.5], 0.12, 7);
     yield;
 
     const back = new Build();
@@ -248,28 +267,98 @@ export function* build(gl, words, now) {
     cars.push({ side, W, size, parts: [front.done(gl), back.done(gl), frame.done(gl)], load: [], glass: gx });
     yield;
   }
-  return cars;
+  // the crane that fills a tank at the top. It stands at the outer side of a car, and water comes out at SPOUT
+  const c = new Build(),
+    m = 1.75;
+  c.ink(TEAL, { gloss: 0.7 }).lathe(
+    [-m, -3.4, -0.4],
+    [0, 1, 0],
+    [
+      [0.62, 0],
+      [0.62, 0.5],
+      [0.34, 0.8],
+      [0.3, 11],
+      [0.44, 11.1],
+      [0.44, 11.5],
+      [0, 11.9],
+    ],
+    14,
+  );
+  c.ink(BRASS, { gloss: 1 });
+  c.lathe(
+    [-m, 2.4, -0.4],
+    [0, 1, 0],
+    [
+      [0.3, 0],
+      [0.42, 0.05],
+      [0.42, 0.3],
+      [0.3, 0.35],
+    ],
+    14,
+  );
+  c.ball(-m, 8.7, -0.4, 0.3, 10);
+  c.ink(TEAL, { gloss: 0.7 });
+  c.rod([-m, 7.5, -0.4], [-0.2, 7.9, 0.45], 0.24, 10, 0.22);
+  c.rod([-0.2, 7.9, 0.45], [0, 7.6, 0.6], 0.22, 10, 0.22);
+  c.rod([0, 7.6, 0.6], [0, SPOUT + 0.1, 0.6], 0.22, 10, 0.24);
+  c.ink(BRASS, { gloss: 1 }).lathe(
+    [0, SPOUT, 0.6],
+    [0, 1, 0],
+    [
+      [0.2, 0],
+      [0.34, 0],
+      [0.34, 0.24],
+      [0.22, 0.3],
+    ],
+    12,
+  );
+  c.lathe(
+    [-0.9, 8.1, 0.1],
+    [0.4, 0, 1],
+    [
+      [0.28, 0],
+      [0.34, 0.06],
+      [0.28, 0.12],
+      [0.28, 0],
+    ],
+    14,
+  );
+  // and one of each size of water: a cylinder 1 high, to be stretched
+  const water = new Build();
+  water.ink(0x8fe3f2, { gloss: 1, glow: 0.35 }).lathe(
+    [0, 0, 0],
+    [0, 1, 0],
+    [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ],
+    12,
+  );
+  return { cars, crane: c.done(gl), water: water.done(gl) };
 }
 
 // where the parts of a car stand when its middle is `d` metres up the line and it is drawn `k` times as large as it is
-export function stand(car, d, k, dip = 0) {
+export function stand(car, d, k, { y: dip = 0, tilt = 0 } = {}) {
   const out = [],
     here = along(d),
-    s = beside(d, car.side);
+    s = beside(d, car.side, k);
   const o = [here.x + here.r[0] * s, here.y, here.z + here.r[2] * s];
   const flat = hypot(here.f[0], here.f[2]),
-    z = [-here.f[0] / flat, 0, -here.f[2] / flat];
+    z = [-here.f[0] / flat, 0, -here.f[2] / flat],
+    c = cos(tilt),
+    n = sin(tilt),
+    x = [here.r[0] * c, -n, here.r[2] * c],
+    y = [here.r[0] * n, c, here.r[2] * n];
   for (const q of [-1, 1]) {
-    // the second cabin is taken from the slope right here, and not from the way itself, or a large car would come apart
-    const step = ((q * APART) / 2) * k ** 0.62;
+    // a car that is drawn large keeps its cabins closer together, or it would tower into the sky
+    const step = ((q * APART) / 2) * k ** 0.62,
+      low = dip * k * (q < 0 ? 1 : 0.6);
     out.push({
-      o: [
-        o[0] + here.f[0] * step,
-        o[1] + here.f[1] * step - dip * k * (q < 0 ? 1 : 0.55),
-        o[2] + here.f[2] * step,
-      ],
-      x: here.r,
-      y: [0, 1, 0],
+      o: [o[0] + here.f[0] * step, o[1] + here.f[1] * step - low, o[2] + here.f[2] * step],
+      x,
+      y,
       z,
       k,
     });

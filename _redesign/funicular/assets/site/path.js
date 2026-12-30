@@ -17,10 +17,11 @@ const share = (t) => {
   return a;
 };
 // how far GARG has come at a place of the page, in metres from its lowest place
+export const START = 8; // so far the cars have gone when the first picture comes to rest
 const STOPS = [
-  [0, 3],
-  [0.12, 3.6],
-  [0.5, share(0.115) - END],
+  [0, START],
+  [0.12, START + 0.8],
+  [0.5, share(0.13) - END],
   [1, share(0.285) - END],
   [1.5, share(0.4) - END],
   [1.86, MIDDLE - END - 5],

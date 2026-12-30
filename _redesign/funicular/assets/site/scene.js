@@ -1,30 +1,40 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Two cars on one rope: PRANAV at the top, GARG at the foot. One climbs only because the other falls. The page rides up
-// with GARG, meets PRANAV half way, comes out of the shadow of the mountain, and ends at the top, at night.
+// with GARG, meets PRANAV half way, comes out of the shadow of the valley, and ends at the top, at night.
 import { card } from './stage/card.js';
 import { ahead } from './stage/ahead.js';
 import { level } from './stage/levels.js';
 import { seenFrom } from './stage/flight.js';
+import { sheets } from './stage/sheets.js';
 import { surface } from './surface.js';
 import { drive } from './drive.js';
 import { land } from './land.js';
 import { light, WAYS } from './light.js';
 import { sky } from './sky.js';
 import { trees } from './trees.js';
-import { run, time, way } from './path.js';
+import { time, way } from './path.js';
 import { solids, rows } from './solid.js';
 import { skins } from './skins.js';
 import { build, stand } from './cars.js';
-import { level as level_, spots, works } from './works.js';
+import { level as place, spots, works } from './works.js';
 import { rope } from './rope.js';
-import { END, LONG, onTrack } from './rail.js';
-import { clip, ease, mix } from './paintbox.js';
+import { loose } from './loose.js';
+import { folk } from './folk.js';
+import { aboard } from './aboard.js';
+import { ride } from './ride.js';
+import { weather } from './weather.js';
+import { mail } from './mail.js';
+import { mist } from './mist.js';
+import { along, LONG, onTrack } from './rail.js';
+import { clip, ease, max, min, mix, sin } from './paintbox.js';
 
 const canvas = document.querySelector('canvas.world');
 const words = [...document.querySelectorAll('.valley h1 span')]
   .map((e) => e.textContent.trim().toUpperCase())
   .slice(0, 2);
 const held = new URLSearchParams(location.search).has('u');
+const say = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what }));
+
 if (
   await surface(canvas, {
     depth: true,
@@ -46,73 +56,143 @@ async function start() {
     heaven = sky(kit),
     wood = trees(kit, level.now, ground),
     solid = solids(kit),
-    cord = rope(gl);
-  let skin, cars, built;
+    sheet = sheets(kit, { side: 1024, pages: 1, most: 120 }),
+    cord = rope(gl),
+    air = loose(gl, 700),
+    sky1 = weather(level.now),
+    post = mail(gl, sheet),
+    bank = mist(sheet);
+  let skin, cars, parts, built, people;
   await Promise.all([kit.ready(), document.fonts.load('880 40px "Big Shoulders"', words.join(''))]);
   const next = ahead();
-  next.add(ground.build, { at: 0 });
-  next.add(wood.print, { at: 0 });
-  next.add(wood.plant, { at: 0 });
-  next.add(
+  for (const work of [
+    ground.build,
+    wood.print,
+    wood.plant,
     function* () {
       skin = yield* skins(kit, level.now === 'full' ? 256 : 128);
     },
-    { at: 0 },
-  );
-  next.add(
     function* () {
-      cars = yield* build(gl, words, level.now);
+      ({ cars, ...parts } = yield* build(gl, words, level.now));
     },
-    { at: 0 },
-  );
-  next.add(
     function* () {
       built = yield* works(gl, ground, level.now);
     },
-    { at: 0 },
-  );
+    function* () {
+      people = yield* folk(gl);
+    },
+    post.build,
+    bank.build,
+  ])
+    next.add(work, { at: 0 });
   await next.hurry();
 
-  let path, eye;
+  const crew = aboard(cars, people),
+    line = ride(cars, crew);
+  let path,
+    eye,
+    now = 0, // where on the way we are
+    big = [1, 1],
+    stands = [],
+    slots = [],
+    home = [0, 0, 0],
+    tall = 1;
+
+  function look(s, dt) {
+    const f = s.frames[2];
+    now = time(s.u, clip(s.inside / max(1, f.end - f.top)));
+    eye = seenFrom(path.at(now, s.calm ? 0 : dt), s.W, s.H);
+  }
+  // from far away the cars are as large in the picture as they are close by
+  function measure(s) {
+    const want = [mix(0.36, 0.57, tall) * s.W, mix(0.33, 0.56, tall) * s.W];
+    const far = now < 2 ? 1 - ease(clip(now / 0.5)) : ease(clip((now - 3.5) / 0.5));
+    big = cars.map((car, i) => {
+      const deep = eye.dot(onTrack(line.own.places[i], i))[2],
+        dots = s.W / 2 / eye.across / deep, // px for a metre there
+        k = max(1, (want[i] * (now > 2 ? 0.8 : 1)) / cars[0].W / dots);
+      return k ** far;
+    });
+    stands = cars.map((car, i) =>
+      stand(car, line.own.places[i], big[i], {
+        y: crew.cabin[i].y + line.heavy[i],
+        tilt: crew.cabin[i].tilt,
+      }),
+    );
+    const flock = clip((now - 0.3) / 0.4);
+    const a = stands[1][1],
+      far1 = along(min(LONG - 8, line.own.places[1] + 42));
+    home = [0, 1, 2].map((k) => mix(a.o[k] + a.y[k] * 9 * a.k, [far1.x - 12, far1.y + 9, far1.z][k], flock));
+  }
   const plan = {
     size(s) {
-      path = way(s.W, s.H, {
-        last: { foot: [mix(0.3, 0.33, 1), 0.52], head: [0.66, 0.27], from: [26, 62, 205] },
+      tall = clip((s.H / s.W - 0.7) / 0.9);
+      path = way(s.W, s.H, { last: { foot: [0.33, 0.52], head: [0.66, 0.27], from: [26, 62, 205] } });
+      slots = [...document.querySelectorAll('.snow .entries li')].map((e) => {
+        const r = e.getBoundingClientRect();
+        return [r.right - 24, r.top + scrollY + r.height / 2];
       });
-      look(s, 0);
+      this.jump(s);
     },
     level() {},
     jump(s) {
       look(s, 0);
+      line.jump(now);
+      post.jump(s.i === 3);
+      if (s.calm || held) crew.hang(now > 1.9 && now < 2.06 ? 0.5 : 1);
+      measure(s);
     },
     step(s, dt) {
       look(s, dt);
+      if (now > 1.985 && !line.own.back) crew.over(1) && say('jump');
+      if (now < 1.9) crew.over(0);
+      line.step(now, dt);
+      for (const r of crew.step(dt)) {
+        line.load(r.side, r.weight);
+        say('land');
+      }
+      post.step(dt, now > 2.86 && now < 3.2, slots.length);
+      measure(s);
     },
     draw,
-    tap() {},
-    press() {},
+    tap(s, x, y, at) {
+      if (at === 4) return line.again();
+      if (at === 3) return post.again();
+      const near = stands.map(([a], i) => {
+        const p = eye.dot([0, 1, 2].map((k) => a.o[k] + a.y[k] * 4 * a.k));
+        const dots = (s.W / 2 / eye.across / p[2]) * a.k;
+        return {
+          side: i,
+          x: (x - p[0]) / dots,
+          y: (p[1] - y) / dots + 4,
+          d: p[2] < 1 ? 1e9 : Math.hypot(p[0] - x, p[1] - y),
+        };
+      });
+      const c = near[near[0].d < near[1].d ? 0 : 1];
+      const on = Math.abs(c.x) < cars[c.side].W / 2 && c.y > 0 && c.y < 8;
+      const r = crew.call(c.side, [
+        clip((c.x + 11) / 22) * 22 - 11 + (on ? (c.x < 0 ? -5 : 5) : 0),
+        max(-3, min(8, on ? 0 : c.y)),
+        2.5,
+      ]);
+      if (r) say('hop');
+      else {
+        crew.hurrah(c.side);
+        say('hurrah');
+      }
+    },
+    press(s, at) {
+      if (at === 4) return line.again();
+      if (at === 3) return post.again();
+      this.tap(s, s.W * 0.1, s.H * 0.6, at);
+    },
     change() {},
   };
-  let places, big, now;
-  function look(s, dt) {
-    const f = s.frames[2],
-      v = (now = time(s.u, clip(s.inside / Math.max(1, f.end - f.top))));
-    eye = seenFrom(path.at(v, s.calm ? 0 : dt), s.W, s.H);
-    const r = run(v);
-    places = [LONG - END - r, END + r];
-    // from far away the cars are as large on the picture as they are close by
-    const tall = clip((s.H / s.W - 0.7) / 0.9),
-      want = [mix(0.36, 0.57, tall) * s.W, mix(0.33, 0.56, tall) * s.W];
-    big = cars.map((car, i) => {
-      const p = eye.dot(onTrack(places[i], i));
-      const dots = s.W / 2 / eye.across / p[2]; // px for a metre there
-      const k = Math.max(1, want[i] / (cars[0].W * (i ? 1 : 1)) / dots);
-      const far = v < 2 ? 1 - ease(clip(v / 0.5)) : ease(clip((v - 3.5) / 0.5));
-      return Math.exp(Math.log(k) * far);
-    });
-  }
+
   function draw(s) {
-    const day = light(now);
+    const { own } = line,
+      day = light(now, own.wake),
+      t = s.t;
     const all = {
       ...day,
       rows: eye.rows.flat(),
@@ -120,7 +200,7 @@ async function start() {
       front: eye.front,
       right: eye.right.map((v) => v * eye.across),
       up: eye.up.map((v) => v * eye.high),
-      heaven: [day.stars, day.glow, s.t, 0],
+      heaven: [day.stars, day.glow, t, 0],
       moon: [-0.5, 0.66, 0.035, day.stars],
       grain: ground.pictures.grain,
       seen: ground.pictures.seen,
@@ -130,28 +210,91 @@ async function start() {
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    const line = 1 + 1.25 * (Math.sqrt(big[0]) - 1);
     solid.begin({ ...all, skin });
-    cars.forEach((car, i) => {
-      const k = big[i],
-        near = k > 1 ? Math.min(16 * k, 0.55 * eye.dot(onTrack(places[i], i))[2]) : 0;
-      stand(car, places[i], k).forEach((p, j) =>
-        solid.draw(car.parts[j], p.rows, { near, shade: 1 / k, big: k }),
+    const how = big.map((k, i) => ({
+      near: k > 1 ? min(16 * k, 0.55 * eye.dot(onTrack(own.places[i], i))[2]) : 0,
+      shade: 1 / k,
+      big: k,
+    }));
+    cars.forEach((car, i) => stands[i].forEach((p, j) => solid.draw(car.parts[j], p.rows, how[i])));
+    crew.draw(
+      solid,
+      stands.map((q) => q[0]),
+      { ...how[0], t, calm: s.calm, busy: own.flow },
+    );
+    let wet = null;
+    if (now < 0.8 || now > 3.2)
+      wet = line.draw(
+        solid,
+        parts,
+        stands.map((q) => q[0]),
+        big,
+        how,
+        t,
       );
-    });
-    cord.write(places, eye.at, { big: line });
-    solid.draw(cord.piece, undefined, {
-      near: line > 1 ? Math.min(14 * line, 60) : 0,
-      shade: 0,
-      big: big[0],
-    });
+    const wide = 1 + 1.25 * (Math.sqrt(big[0]) - 1);
+    cord.write(own.places, eye.at, { big: wide, pull: own.pull, wave: own.wave, far: big[0] });
+    solid.draw(cord.piece, undefined, { near: wide > 1 ? min(14 * wide, 60) : 0, shade: 0, big: big[0] });
     solid.draw(built.ground);
-    const top = level_(LONG + 1);
+    const top = place(LONG + 1);
     solid.draw(built.head, rows(top.o, top.x, top.y, top.z, 1));
+    if (now > 2.8 && now < 3.45) post.draw(solid, eye, s.W, s.H, t, tall);
+
+    air.start();
+    if (!s.calm || held) {
+      if (now < 2.6) sky1.birds(air, eye, home, now < 0.4 ? own.bang : 30 + t, t, max(1, big[1] * 0.8));
+      const thick =
+        clip((now - 0.35) / 0.3) * (1 - 0.6 * clip((now - 2.3) / 0.4)) * (1 - clip((now - 3.7) / 0.2));
+      sky1.snow(air, eye, t, thick, 0.3);
+      if (wet) sky1.splash(air, eye, wet.at, t, wet.big);
+    }
+    flag(top, t, s.calm);
+    air.send();
+    solid.draw(air.piece, undefined, { ...how[1], near: how[1].near * 1.1, shade: 0 });
+
     ground.draw(all);
     heaven.draw(all);
-    wood.draw({ ...all, right: eye.right, sway: [s.t, s.calm ? 0 : 1, 0, 0] });
+    wood.draw({ ...all, right: eye.right, sway: [t, s.calm ? 0 : 1, 0, 0] });
+
+    // the words' own weather
+    gl.disable(gl.DEPTH_TEST);
+    const colours = [
+      [0.045, 0.15, 0.22],
+      [0.04, 0.14, 0.21],
+      [0.05, 0.17, 0.25],
+      [1, 0.955, 0.86],
+      [0.035, 0.065, 0.17],
+    ];
+    s.frames.forEach((f, i) =>
+      f.words.forEach((r) => {
+        const y = r.y - scrollY;
+        if (y > s.H + 60 || y + r.h < -60) return;
+        bank.put({ x: r.x, y, w: r.w, h: r.h }, colours[i], s.calm ? 0 : t, 1, s.W);
+      }),
+    );
+    if (now > 2.8 && now < 3.6) post.letters(slots.map(([x, y]) => [x, y - scrollY]));
+    sheet.draw(s.W, s.H);
   }
-  if (held) window.peek = () => ({ eye, now, places, big, at: ground.at });
+  function flag(top, t, calm) {
+    if (now < 2.6 && now > 0.6) return;
+    const o = [5.6, 15.2, -2],
+      p = (x, y, z) =>
+        [0, 1, 2].map(
+          (k) => top.o[k] + top.x[k] * (o[0] + x) + top.y[k] * (o[1] + y) + top.z[k] * (o[2] + z),
+        );
+    let a = [p(0, 0, 0), p(0, -1.7, 0)];
+    for (let i = 1; i <= 6; i++) {
+      const w = calm ? i * 0.9 : t * 6 - i * 0.9,
+        b = [
+          p(i * 0.48, 0.16 * sin(w) * (i / 6), 0.3 * sin(w)),
+          p(i * 0.48, -1.7 + 0.16 * sin(w) * (i / 6), 0.3 * sin(w)),
+        ];
+      air.ink(i % 2 ? 0xe2432b : 0xfff0c9, { glow: 0.2 });
+      air.quad(a[1], b[1], b[0], a[0], [0.3 * sin(w), 0.2, 0.9]);
+      a = b;
+    }
+  }
+  if (held) window.peek = () => ({ eye, now, places: line.own.places, big, at: ground.at, line, crew });
   await drive(gl, canvas, plan);
+  if (!held && !(scrollY > innerHeight * 0.3)) line.begin();
 }

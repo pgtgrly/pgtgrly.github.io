@@ -57,8 +57,9 @@ export const MIDDLE = LONG / 2;
 // how far the two tracks are apart there: PRANAV's is on the left, GARG's on the right
 const WIDE = [-3.95, 2.85],
   SPLIT = [9, 20]; // metres from the middle: still all the way apart, and one track again
-export const beside = (d, side) =>
-  WIDE[side] * (1 - ease((Math.abs(d - MIDDLE) - SPLIT[0]) / (SPLIT[1] - SPLIT[0])));
+// `k` is how much larger than life the cars are drawn: then they need a wider place to pass
+export const beside = (d, side, k = 1) =>
+  WIDE[side] * k * (1 - ease((Math.abs(d - MIDDLE) / k ** 0.6 - SPLIT[0]) / (SPLIT[1] - SPLIT[0])));
 export const SPLITS = [MIDDLE - SPLIT[1], MIDDLE + SPLIT[1]];
 
 // the gorge under the viaduct
