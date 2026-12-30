@@ -326,6 +326,15 @@
   color: var(--soft);
 }
 
+/* ---- over a post ---- */
+.inlet {
+  display: block;
+  width: 100%;
+  height: clamp(8.4rem, 15.1vw, 19rem);
+  object-fit: cover;
+  background: #0a1734;
+}
+
 @media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
   :is(.lit, .developing) .front :is(.deep, .ice, .den) {
     grid-template: 43svh auto / minmax(0, 1fr);

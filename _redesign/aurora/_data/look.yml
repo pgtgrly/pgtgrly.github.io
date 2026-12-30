@@ -1,11 +1,11 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Aurora"
-says: "A night on the fjord beneath the northern lights. Call a whale, chart the stars and turn the lighthouse beam."
-theme_color: "#07132d"
-first_ink: "#edfcff"
+says: "A white fox runs along a snowy ridge, and his tail strikes the northern lights out of the snow. A robot dog with a tail of wire wants to do that too."
+theme_color: "#060a1c"
+first_ink: "#eef6ff"
 name_first: true
 pair: 114
 type: [tenor-sans-400.woff2, manrope.woff2]
 apps: melt
 music: alone
-og_alt: "The name Pranav Garg in ice above a moonlit fjord. The northern lights shine over a village and ripple in the water."
+og_alt: "The name Pranav Garg written by the folds of the northern lights. On the ridge below stands the white fox who pulled them up."
