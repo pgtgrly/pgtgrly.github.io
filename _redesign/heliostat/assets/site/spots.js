@@ -162,9 +162,9 @@ export function spots(level) {
         0,
       );
       const g = max(7.5 * dot, min(size * 2.25, 13 * dot)),
-        rows = max(1, min(4, Math.round((n * g) / total)));
+        rows = max(1, min(3, Math.round((n * g) / total)));
       const places = lines(strokes, max(g, (total * rows) / n), rows);
-      plan.frame = { places: exactly(places, n, s.random), size: g * 0.42 };
+      plan.frame = { places: exactly(places, n, s.random), size: g * 0.4 };
       if (now === 'frame') now = '';
     },
     // loosely over the rock, for a camera that comes close to them
@@ -222,18 +222,15 @@ export function spots(level) {
       s.y[first] = from.y + from.h * 0.08;
       return [s.x[first], s.y[first]];
     },
-    // seconds since the start. Gives back how much of the name stands
+    // seconds since the start
     open(t) {
-      let there = 0;
       for (let i = 0; i < n; i++) {
         const k = clip((t - delay[i]) * (i === first ? 9 : 5));
         lit[i] = k;
         const go = i === first ? t > ALL + 0.1 : k > 0;
         s.motor[i] = go ? 1 : 0;
         if (!go) s.vx[i] = s.vy[i] = 0;
-        there += clip(1.4 - hypot(s.gx[i] - s.x[i], s.gy[i] - s.y[i]) / (size * 6)) * k;
       }
-      return there / n;
     },
     opened() {
       s.motor.fill(1);

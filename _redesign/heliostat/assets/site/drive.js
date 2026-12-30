@@ -12,11 +12,15 @@ const DT = 1 / 30,
   EDGE = 0.05, // of a way: the camera starts a little after the words and is there a little before them
   DOTS = { full: 2600000, light: 450000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
-  LATE = 1000; // ms: a card that says nothing for so long is asked again
+  LATE = 1000, // ms: a card that says nothing for so long is asked again
+  HELD = [0, 0.5, 1, 1.5, 2, 2.56, 3, 3.56, 4]; // without movement the camera stands at these, and between two it is dark
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
 
-export function drive(gl, canvas, plan) {
+// lets the page answer before the next piece of work
+const breath = () => new Promise((go) => setTimeout(go));
+
+export async function drive(gl, canvas, plan) {
   const root = document.documentElement,
     stops = [...document.querySelectorAll('[data-stop]')],
     held = query.has('u'),
@@ -100,6 +104,13 @@ export function drive(gl, canvas, plan) {
     reading = scrollY;
     s.u = u;
     s.i = Math.round(u);
+    let light = 1;
+    if (s.calm) {
+      s.u = HELD.reduce((a, b) => (Math.abs(b - u) < Math.abs(a - u) ? b : a));
+      for (let k = 1; k < HELD.length; k++)
+        light = Math.min(light, Math.abs(u - (HELD[k - 1] + HELD[k]) / 2) / 0.09);
+    }
+    canvas.style.opacity = light < 1 ? ease(light).toFixed(3) : '';
     const f = s.frames[Math.floor(u)];
     s.inside = Math.min(f.end - f.top, Math.max(0, scrollY - f.top));
   }
@@ -220,7 +231,9 @@ export function drive(gl, canvas, plan) {
 
   // What the page can only show with a scene is laid out before it is measured
   root.classList.add('developing');
+  await breath();
   measure(true);
+  await breath();
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else paint();

@@ -10,7 +10,7 @@ import { stay } from './rig.js';
 import { sin, cos, PI, clip, ease, mix, min, max, hypot, random } from './paintbox.js';
 import { drive } from './drive.js';
 import { way, FIELD, TOWER, GIANT, DUSTY, SUNDIAL } from './path.js';
-import { STAGE, quarry } from './rock.js';
+import { STAGE, quarry, crest } from './rock.js';
 import { wall, WINDOW } from './wall.js';
 import { field } from './field.js';
 import { weather, left } from './weather.js';
@@ -66,7 +66,6 @@ async function start() {
   let dawn = 0, // seconds since the start
     phase = -1, // where the moon stands: -1 beside the sun, 0 over it, 1 beside it again
     end = 0, // seconds at the last stop
-    shown = 0, // of the name
     bank = 9,
     side = 1,
     wiped = 0,
@@ -126,7 +125,7 @@ async function start() {
     half = sun.size;
     // the apps: a room on the rock with the cradle at its foot
     const f = stops[2],
-      foot = f.h * (wide ? 0.31 : 0.37),
+      foot = f.h * (!wide ? 0.37 : f.h < 480 ? 0.43 : 0.31),
       brow = wide ? 52 : 40; // the small menu is up there
     const r = onRock(2, { x: f.x + pad, y: f.y + brow, w: f.w - 2 * pad, h: f.h - foot - brow });
     const w = min(r.w, r.h * 1.25);
@@ -156,7 +155,7 @@ async function start() {
       p2 = corner(3, g.x + g.w / 2 + min(g.w * 0.92, g.h * 1.35) * 0.5, g.y + g.h * 0.52, away);
     stops[3].glider = { x: p[0], y: p[1], z: away, k: (p2[0] - p[0]) / 600 };
     const v = stops[4],
-      q = v.eye.ray(v.x + v.w / 2, v.y + v.h * 0.5),
+      q = v.eye.ray(v.x + v.w / 2, v.y + v.h * (wide ? 0.43 : 0.5)),
       q2 = v.eye.ray(v.x + v.w / 2 + min(v.w * 0.105, v.h * 0.155), v.y + v.h * 0.5);
     stops[4].sun = [q[0] / -q[2], q[1] / -q[2], q2[0] / -q2[2] - q[0] / -q[2]];
     stops[4].name = close;
@@ -264,9 +263,8 @@ async function start() {
         dawn = max(dawn, OPENING + 1);
         sun.opened();
         mirrors.stand.forEach((m, i) => (m.spot ??= i % sun.n));
-        shown = 1;
       }
-      path.at(s.u);
+      look(s, 0);
       if (!stay) end = 0;
       wiped = ease((s.u - 1.36) / 0.24);
       phase = moonAt(s.u);
@@ -280,7 +278,6 @@ async function start() {
         apps.change(s.app);
         apps.settle();
       }
-      if (still && s.i === 2) apps.settle();
     },
     step(s, dt) {
       canvasCalm = s.calm;
@@ -298,8 +295,8 @@ async function start() {
       if (wiped < 0.96 && wipe >= 0.96 && !s.calm) noise('shutter');
       wiped = wipe;
       if (dawn < OPENING + 0.6) {
-        shown = sun.open(dawn);
-        if (dawn >= OPENING + 0.5) (sun.opened(), (shown = 1));
+        sun.open(dawn);
+        if (dawn >= OPENING + 0.5) sun.opened();
       }
       steer(s, dt);
       const goal = sun.goalSize;
@@ -339,7 +336,7 @@ async function start() {
         side = -side;
         noise('motor');
       }
-      if (!p) return;
+      if (!p || p[1] > crest(p[0], stops[4].lower) + 2) return; // that is the sky
       noise('glass');
       const near = sun.call(p[0], p[1], x / s.W, y / s.H);
       const from = [...mirrors.stand]
@@ -442,17 +439,18 @@ async function start() {
     /* light on the rock */
     rock.clear();
     const blink = near1(1, 0.3) ? morse(message) : null;
-    const tremble = s.calm ? 0 : 0.035;
+    const tremble = s.calm ? 0 : 0.035,
+      rects = shades(s);
     if (sun.now !== 'low' && !(sun.now === 'point' && u > 2.72)) {
       const seen = sun.now === 'point' ? 1 - ease((u - 2.62) / 0.12) : 1;
-      const dim = sun.now === 'frame' ? 0.8 : 1,
+      const dim = sun.now === 'frame' ? 0.66 : 1,
         hub = sun.hub;
       sun.draw(
         rock,
         half * (dawn < 1.2 ? 1 + 0.5 * (1 - ease((dawn - 0.6) / 0.6)) : 1),
         (i, mine) => {
-          if (mine) return u > 2.5 && u < 3.2 ? 0 : quiet(s, i);
-          let a = seen * dim * (1 + tremble * sin(t * 5 + i * 2.1)) * quiet(s, i);
+          if (mine) return clip((crest(sun.s.x[i], stops[4].lower) + 1 - sun.s.y[i]) * 2) * quiet(rects, i);
+          let a = seen * dim * (1 + tremble * sin(t * 5 + i * 2.1)) * quiet(rects, i);
           if (i === hub) a *= ease((wiped - 0.86) / 0.12) * 1.3;
           // a thin sun is dim. An eye that has got used to the dark sees it all the same
           if (sun.now === 'last') a *= 1.45 + 0.9 * clip((0.3 - part) / 0.25) + 1.1 * burst;
@@ -525,7 +523,7 @@ async function start() {
       ],
       moon: [d * 0.86, d * 0.5, MOON, ease((0.05 - Math.abs(phase)) / 0.03)],
       hour: [day.sunlit * (0.25 + 0.75 * part), mix(60, day.shade, rise), day.stars, day.edge],
-      deep: [level.now === 'full' ? 1 : 0, fade(s), (2 * eye.high) / (s.H * s.sharp), s.calm ? 0 : t],
+      deep: [level.now === 'full' ? 1 : 0, (2 * eye.high) / (s.H * s.sharp), s.calm ? 0 : t, stops[4].lower],
     });
     kit.fill();
     const rows = eye.rows.flat();
@@ -679,24 +677,26 @@ async function start() {
         );
     }
     // the name of ink gives way to the one of light
-    const ink = u < 0.6 ? Math.round((1 - ease(shown * 1.25 - 0.2)) * 20) / 20 : 0;
+    const ink = u < 0.6 && dawn < OPENING ? Math.round((1 - ease((dawn - 1.25) / 0.8)) * 20) / 20 : 0;
     if (h1 && h1.dataset.ink !== String(ink)) {
       h1.dataset.ink = ink;
       h1.style.setProperty('--ink-left', ink);
     }
   }
-  // Between two stops a picture without movement goes through the dark
-  const fade = (s) => (s.calm ? ease(Math.abs((((s.u % 1) + 1) % 1) - 0.5) * 5) : 1);
-  // A spot that lies on the words of the page burns lower, so that they can still be read
-  function quiet(s, i) {
+  // A spot that lies on the words of the page burns lower, so that they can still be read. The shade behind the words is
+  // larger than they are
+  const SHADE = 46;
+  function shades(s) {
+    return [Math.floor(s.u), Math.ceil(s.u)]
+      .map((k) => s.frames[k].words)
+      .map((w) => [w.x - SHADE, w.x + w.w + SHADE, w.y - scrollY - SHADE, w.y - scrollY + w.h + SHADE])
+      .filter((r) => r[2] < s.H && r[3] > 0);
+  }
+  function quiet(rects, i) {
+    if (!rects.length) return 1;
     const [x, y] = eye.dot([sun.s.x[i], sun.s.y[i], 0]);
     let most = 0;
-    for (const k of [Math.floor(s.u), Math.ceil(s.u)]) {
-      const w = s.frames[k].words,
-        top = w.y - scrollY;
-      const inside = min(x - w.x, w.x + w.w - x, y - top, top + w.h - y);
-      most = max(most, clip((inside + 46) / 58)); // the shade behind the words is larger than they are
-    }
+    for (const [a, b, c, d] of rects) most = max(most, clip(min(x - a, b - x, y - c, d - y) / 58));
     return 1 - 0.74 * most;
   }
   function ropes(s, at) {
@@ -732,5 +732,5 @@ async function start() {
       if (g > 0.2) flare(parts, null, x, y, z, 0.16 + 0.3 * c, 0xffe0a4, g * 0.7 * day.sunlit * part, 0);
     }
   }
-  drive(gl, canvas, plan);
+  await drive(gl, canvas, plan);
 }

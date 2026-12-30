@@ -156,7 +156,8 @@ export function studio(wall, { level, said }) {
       toy?.fit([box.w, box.h]);
     },
     settle() {
-      toy?.settle();
+      // a crowd of ninety sets out in smaller groups, and tells its story a little later
+      toy?.settle(toy.name === 'crowd' && level !== 'full' ? 306 : undefined);
     },
     // where the magnet pulls, or null
     get pull() {
@@ -183,8 +184,7 @@ export function studio(wall, { level, said }) {
       const { x, y, w, h } = box;
       const name = toy.name;
       if (name === 'fall') wall.put(x, y, w / 2, h / 2, 0, BOARD, 0, [0.62, 0.38, 0.15], seen);
-      if (name === 'crowd')
-        wall.put(x, y - h * 0.05, w / 2, h * 0.47, 0, BOARD, 0.3, [0.2, 0.12, 0.06], seen);
+      if (name === 'crowd') wall.put(x, y - h * 0.05, w / 2, h * 0.47, 0, BOARD, 0, [0.16, 0.09, 0.05], seen);
       if (name === 'grains') {
         wall.put(x, y, w / 2, h / 2, 0, BOARD, 0.5, [0.16, 0.09, 0.05], seen);
         wall.pour(toy.field, toy.cols, toy.rows);

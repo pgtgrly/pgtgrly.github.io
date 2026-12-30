@@ -99,6 +99,12 @@
   text-wrap: balance;
   color: #e9c98f;
 }
+@media (min-aspect-ratio: 105/100) {
+  .dawn h1 {
+    font-size: min(12vw, 30svh);
+    white-space: nowrap;
+  }
+}
 /* the name is scratched into the rock until the light has found it */
 .lit .dawn h1 {
   color: rgb(214 190 160 / calc(var(--ink-left, 1) * 0.62));
@@ -174,12 +180,19 @@ p.aside:has(button[data-tap]) {
   padding: 2rem clamp(1.6rem, 4vw, 5rem) 2rem 0.6rem;
 }
 :is(.lit, .developing) .station .caption::before {
-  inset: -4rem 0 -4rem -5rem;
+  inset: -4rem 0 -4rem -3rem;
   background: rgb(var(--shade) / 0.54);
   mask-image:
     linear-gradient(transparent, #000 4rem calc(100% - 4rem), transparent),
-    linear-gradient(90deg, transparent, #000 5rem);
+    linear-gradient(90deg, transparent, #000 3.4rem);
   mask-composite: intersect;
+}
+/* the picture is one window high, also beside a long list */
+.picture {
+  height: 100svh;
+}
+.eclipse .picture {
+  height: auto;
 }
 :is(.lit, .developing) .workshop {
   grid-template-columns: clamp(24rem, 40vw, 44rem) minmax(0, 1fr);
@@ -192,10 +205,10 @@ p.aside:has(button[data-tap]) {
   padding: 2rem 0.6rem 2rem clamp(1.6rem, 4vw, 5rem);
 }
 :is(.lit, .developing) .workshop .caption::before {
-  inset: -4rem -5rem -4rem 0;
+  inset: -4rem -3rem -4rem 0;
   mask-image:
     linear-gradient(transparent, #000 4rem calc(100% - 4rem), transparent),
-    linear-gradient(-90deg, transparent, #000 5rem);
+    linear-gradient(-90deg, transparent, #000 3.4rem);
 }
 .caption h2 {
   font: 400 clamp(2rem, 3.4vw, 3.6rem)/1.12 var(--head);
