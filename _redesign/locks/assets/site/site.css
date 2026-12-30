@@ -52,7 +52,7 @@ html:has(> .front) {
   font-weight: 600;
 }
 .inner .nav .me {
-  font: 400 1.32rem/1.33 var(--head);
+  font: 850 1.24rem/1.33 var(--head);
 }
 .inner :is(.nav a, .posts li a, .foot a) {
   min-width: 44px;
@@ -74,14 +74,15 @@ html:has(> .front) {
 }
 .inner :is(.year, h2, h3) {
   color: var(--wine);
-  font: 400 1.9rem/1.23 var(--head);
+  font: 820 1.62rem/1.23 var(--head);
 }
 .inner h1 {
-  font: 400 clamp(1.93rem, 4.63vw, 3.59rem)/1.19 var(--head);
+  font: 850 clamp(1.9rem, 4.2vw, 3.3rem)/1.13 var(--head);
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 .inner .prose > p:first-of-type::first-letter {
-  font: 400 1.88em/0.78 var(--head);
+  font: 850 1.88em/0.78 var(--head);
   color: var(--wine);
 }
 .inner .prose blockquote {
@@ -211,11 +212,17 @@ html:not(.lit, .developing) .front :is(.live, .view, .edge) {
   position: fixed;
   left: 50%;
   top: calc(var(--win) / 2);
-  width: min(76vw, 46rem);
-  text-align: center;
-  text-wrap: balance;
-  font: 800 clamp(1.15rem, 2.2vw, 2rem)/1.2 var(--head);
+  margin: 0;
+  width: max-content;
+  max-width: min(80vw, 46rem);
+  font: 800 clamp(1.12rem, 2.2vw, 2rem)/1.2 var(--head);
   color: #2a0f16;
+  --aside-mark: #2a0f16;
+  pointer-events: none;
+}
+
+/* turned away: nothing on it takes a finger. The keyboard still finds it, and brings it round */
+:is(.lit, .developing) .front .face.away :is(a, button, label) {
   pointer-events: none;
 }
 

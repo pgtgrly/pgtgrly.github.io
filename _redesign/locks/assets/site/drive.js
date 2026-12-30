@@ -150,7 +150,10 @@ export async function drive(gl, canvas, plan) {
       if (!e) return;
       const on = seen ? '' : 'none',
         there = !seen ? '0' : faint === undefined || faint > 0.995 ? '' : faint.toFixed(2);
-      if (e.style.pointerEvents !== on) e.style.pointerEvents = on;
+      if (e.style.pointerEvents !== on) {
+        e.style.pointerEvents = on;
+        e.classList.toggle('away', !seen);
+      }
       if (e.style.opacity !== there) e.style.opacity = there;
       if (e.dataset.turn === transform) return;
       e.dataset.turn = transform;
@@ -337,7 +340,10 @@ export async function drive(gl, canvas, plan) {
     stop?.();
     look.disconnect();
     root.classList.remove('lit');
-    for (const e of [...faces, ...edges]) e?.removeAttribute('style');
+    for (const e of [...faces, ...edges]) {
+      e?.removeAttribute('style');
+      e?.classList.remove('away');
+    }
   });
 
   const act = (how) => {

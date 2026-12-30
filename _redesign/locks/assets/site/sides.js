@@ -74,7 +74,7 @@ export function sides(b, fire, next, count, gl) {
         a = one(i),
         z = one(min(3, i + 1));
       // half way it lies on the edge that comes to the front
-      const mid = [0, 0, min(s.W, s.H * 1.2) * 0.86],
+      const mid = [0, 0, min(s.W * 1.45, s.H * 1.2)],
         half = k < 0.5 ? ease(k * 2) : ease(2 - k * 2);
       return (k < 0.5 ? a : z).map((v, j) => v + (mid[j] - v) * half);
     },
