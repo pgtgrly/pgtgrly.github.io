@@ -1,86 +1,307 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Four views through the field glass after a wide view of the plain.
-// A small screen carries each picture above its own block of type.
-import { journey } from './journey.js';
-import { loaded } from './faces.js';
-import { painted } from './surface.js';
-import { place, min, ease, TAU } from './paintbox.js';
-import { dark } from './reserve.js';
-import { migration } from './sun.js';
-import { plates } from './disk.js';
-import { water } from './water.js';
-import { rover } from './rover.js';
-import { lion } from './lion.js';
-import { stars } from './stars.js';
+// A drive into the night. An elephant walks past your face, and behind him the sun goes down with the name in front of it.
+// When it is as dark as it gets, the lamps of the jeep go on, and everybody who was there by day looks back.
+import { surface } from './surface.js';
+import { level } from './stage/levels.js';
+import { ahead } from './stage/ahead.js';
+import { seenFrom } from './stage/flight.js';
+import { drive } from './drive.js';
+import { stage as stageOn } from './stage.js';
+import { terrain, WATER } from './land.js';
+import { letters, mound } from './mounds.js';
+import { meadow } from './meadow.js';
+import { yard as yardOn } from './yard.js';
+import { air as airOn } from './air.js';
+import { herd as herdOn } from './herd.js';
+import { river as riverOn } from './river.js';
+import { night as nightOn } from './night.js';
+import { hour } from './hours.js';
+import { way, BACK } from './way.js';
+import { FIELD, FLIES } from './cards.js';
+import * as elephant from './wild/elephant.js';
+import * as giraffe from './wild/giraffe.js';
+import * as zebra from './wild/zebra.js';
+import * as gnu from './wild/gnu.js';
+import * as impala from './wild/impala.js';
+import * as lion from './wild/lion.js';
+import * as croc from './wild/croc.js';
+import * as jeep from './wild/jeep.js';
+import * as tree from './wild/tree.js';
+import { botch, fetch } from './wild/crew.js';
+import { sin, ease, max, min, random, PI, hypot } from './paintbox.js';
 
-const narrow = matchMedia('(max-width:47.5rem), (max-aspect-ratio:82/100)');
-const cue = ['herd', 'sip', 'splash', 'roar', 'wish'];
-const views = [null, water, rover, lion, stars];
-const moments = cue.map(() => ({ time: -12, turn: 0 }));
-const peak = [1.1, 1.71, 0.92, 1.05, 0.87];
-function mark(s, i) {
-  moments[i].time = s.t;
-  moments[i].turn++;
-}
-function age(s, i) {
-  const e = moments[i];
-  if (s.held || s.calm) return e.turn % 2 ? peak[i] : 12;
-  return s.t - e.time;
-}
-function draw(s) {
-  const { c, t, W, H } = s;
-  const y = s.frame(0).top - s.scroll;
-  c.fillStyle = dark;
-  c.fillRect(0, 0, W, H);
-  c.lineJoin = c.lineCap = 'round';
-  if (y > -H && y < H) {
-    place(c, 0, y, 0, 1, () => {
-      c.globalAlpha = 1 - ease(s.u);
-      s.title(c, t, age(s, 0), moments[0].turn);
+const canvas = document.querySelector('canvas.world');
+const query = new URLSearchParams(location.search),
+  held = query.has('u');
+const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
+const RISE = 2.2; // seconds until he has gone by
+
+if (
+  await surface(canvas, {
+    depth: true,
+    stencil: true,
+    colour: false,
+    antialias: level.now === 'full',
+    preserveDrawingBuffer: held,
+  })
+)
+  start().catch((error) => {
+    document.documentElement.classList.remove('lit', 'developing');
+    console.error(error);
+  });
+
+async function start() {
+  const gl = canvas.getContext('webgl2'),
+    full = level.now === 'full',
+    st = await stageOn(gl, level.now),
+    next = ahead(),
+    dice = random(1912),
+    turns = new Float32Array(48),
+    air = airOn(full ? 260 : 110);
+  next.add(() => st.glass.grit(), { at: 0 });
+  next.add(() => st.cards.paint(), { at: 0 });
+
+  // what is needed first is made first: the letters, the elephant, and whoever stands in the grass
+  const fine = full ? 0.72 : 1;
+  const KINDS = [
+    ['elephant', { ...elephant, head: 2.6, long: 5.8 }, () => elephant.model(0.125 * fine), 0],
+    ['tree', tree, () => tree.model(0.27 * fine), 0],
+    ['zebra', zebra, () => zebra.model(0.068 * fine), 0],
+    ['impala', impala, () => impala.model(0.05 * fine), 0],
+    ['giraffe', giraffe, () => giraffe.model(0.105 * fine), 0.7],
+    ['gnu', gnu, () => gnu.model(0.07 * fine), 0.8],
+    ['croc', croc, () => croc.model(0.08 * fine), 1.4],
+    ['jeep', jeep, () => jeep.model(), 1.3],
+    ['botch', botch, () => botch.model(), 1.35],
+    ['fetch', fetch, () => fetch.model(), 1.35],
+    ['lioness', lion, () => lion.lioness(0.062 * fine), 1.9],
+    ['lion', lion, () => lion.model(0.055 * fine), 2.6],
+  ];
+  const meshes = {},
+    made = {};
+  let land, name, grass, yard, path, eye, pose, herd, river, night, wood, first, stand;
+  for (const [kind, , make, at] of KINDS)
+    next.add(make, { at }).then((mesh) => {
+      meshes[kind] = st.solids.model(mesh);
+      if (yard) yard.kinds[kind].mesh = meshes[kind];
     });
-  }
-  const small = narrow.matches;
-  for (let i = 1; i < views.length; i++) {
-    const f = s.frame(i);
-    const opacity = small ? 1 : s.at(i);
-    if (opacity <= 0.001) continue;
-    const k = min(f.w / 644, f.h / 642);
-    const middle = f.y + (small ? f.top - s.scroll : (i - s.u) * H * 0.17);
-    if (middle - 320 * k > H || middle + 320 * k < 0) continue;
-    place(c, f.x, middle, 0, k, () => {
-      c.globalAlpha = opacity;
-      c.drawImage(s.eye(i), -325, -325, 650, 650);
-      c.beginPath();
-      c.arc(0, 0, 299, 0, TAU);
-      c.clip();
-      views[i](c, t, age(s, i), s);
+
+  /* ---- rings on the water ---- */
+  const rings = {
+    list: [],
+    each: min(6, max(1, document.querySelectorAll('.water .catalogue li').length)),
+    add(x, z, power) {
+      rings.list.push({ x, z, power, t: 0 });
+      if (rings.list.length > 6) rings.list.shift();
+    },
+  };
+
+  function build(s) {
+    const tall = s.W < s.H * 1.05;
+    land = terrain(tall);
+    name = letters(land);
+    grass = meadow(land, name);
+    yard = yardOn(st, land, 0);
+    for (const [kind, is] of KINDS) yard.kind(kind, is, meshes[kind] ?? null);
+    next.add(() => st.ground.make(land), { at: 0 });
+    next.add(() => grass.grow(), { at: 0 });
+    for (const l of name) {
+      l.bone = yard.row();
+      if (!made[l.c]) {
+        made[l.c] = {};
+        next
+          .add(() => mound(l.c, full ? 0.13 : 0.19), { at: 0 })
+          .then((m) => (made[l.c].mesh = st.solids.model(m)));
+      }
+    }
+    path = way(land, name, s.W, s.H);
+    herd = herdOn({ yard, land, air, tall, dice, noise, full });
+    river = riverOn({ yard, land, air, tall, noise, rings });
+    night = nightOn({ yard, land, name, tall, full, noise, path, river });
+    // the one who goes by at the very start
+    first = yard.add('elephant', {
+      x: 0.6,
+      z: 28.2,
+      yaw: -PI / 2,
+      want: 1,
+      go: 1,
+      speed: 0.95,
+      shades: false,
     });
+    wood = (
+      tall
+        ? [[-11.5, -3.5, 1.1, 0], [13, -9, 1.2, 2], [-7.4, -26, 0.8, 1], [15, -30.5, 0.9, 4], [31, -29.6, 0.9, 1], [50, -70, 1.1, 0.4], [40, -72, 0.9, 3], [70, -90, 1.2, 2], [51, -47, 1, 1]]
+        : [[-25, 3, 1.25, 0], [27, -4, 1.3, 2], [-10, -25.6, 0.9, 1], [17, -29, 1, 4], [33, -28.6, 0.9, 1], [50, -72, 1.1, 0.4], [40, -74, 0.9, 3], [72, -92, 1.2, 2], [53, -46, 1, 1], [-37, 12, 1.1, 5], [40, 6, 1, 3]]
+    ).map(([x, z, size, yaw]) => yard.add('tree', { x, z, size, yaw, mirror: z < -24 && z > -50 })); // prettier-ignore
+    stand = { W: s.W, H: s.H, tall };
+  }
+
+  /* ---- the finger ---- */
+  // where a ray from the window meets the ground, or a place far along it
+  function touch(s, x, y) {
+    const r = eye.ray(x, y),
+      n = hypot(...r),
+      d = r.map((v) => v / n);
+    let far = 0.5;
+    for (let i = 0; i < 90; i++) {
+      const p = eye.at.map((v, k) => v + d[k] * far);
+      if (p[1] < max(WATER, land.height(p[0], p[2]))) return { p, d, far, ground: true };
+      far *= 1.07;
+      if (far > 60) break;
+    }
+    const k = s.u > 2.6 && s.u < BACK ? 6 : 24;
+    return { p: eye.at.map((v, i) => v + d[i] * k), d, far: k, ground: false };
+  }
+
+  let shown = 0; // seconds since the first picture
+  const none = new Float32Array(3),
+    still = [[-1, 0, 0, 0]];
+
+  const plan = {
+    size(s) {
+      if (!stand || stand.tall !== s.W < s.H * 1.05) build(s);
+      path = way(land, name, s.W, s.H);
+      if (s.held || s.calm) next.now();
+    },
+    step(s, dt) {
+      const { u } = s;
+      shown += dt;
+      pose = path.at(u, s.calm ? 0 : dt);
+      herd.step(dt, u, pose.at);
+      river.step(dt, u, s.t);
+      if (u > 2.9) night.gather(herd.called);
+      night.step(dt, u, s.t);
+      first.on = shown < 7 && u < 0.6;
+      if (first.on && shown > 0.9 && shown < 4 && Math.random() < dt * 9)
+        air.puff(first.x + 1.6, land.height(first.x, first.z), first.z + 0.4, {
+          n: 2,
+          wide: 0.6,
+          size: 0.5,
+          alpha: 0.3,
+        });
+      if (first.on && shown > RISE - 0.4 && !first.sent) {
+        first.sent = true;
+        const l = name[Math.floor(name.length / 3)];
+        air.flock(l.x, l.y + 5.4, l.z, {
+          n: full ? 26 : 16,
+          far: stand.tall ? 6 : 13,
+          size: 0.95,
+          to: [0.5, 0.75, 0.1],
+          late: 1.2,
+        });
+      }
+      yard.step(dt);
+      air.step(dt);
+      for (const r of rings.list) r.t += dt;
+      rings.list = rings.list.filter((r) => r.t < 7);
+      if (!s.held) next.go(u);
+    },
+    jump(s) {
+      pose = path.at(s.u);
+      if (!query.has('begin')) {
+        shown = 9;
+        if (s.u > 3.9) night.rest();
+      }
+    },
+    draw(s) {
+      const { u, t } = s;
+      pose ??= path.at(u);
+      eye = seenFrom(pose, s.W, s.H);
+      const now = hour(u),
+        tall = stand.tall,
+        lamp = night.lamp.power > 0.001 && u >= BACK ? night.lamp : null;
+      st.solids.begin();
+      st.cards.begin();
+      const [r0, , , r3] = eye.rows;
+      const sees = (x, y, z, r) => {
+        const d = r3[0] * x + r3[1] * y + r3[2] * z + r3[3],
+          side = Math.abs(r0[0] * x + r0[1] * y + r0[2] * z + r0[3]);
+        const seen = d > -r * 0.6 && side < max(d, 0) + (r * 1.05) / eye.across + r;
+        return seen ? 3 : hypot(x - eye.at[0], z - eye.at[2]) < 26 ? 2 : 0;
+      };
+      if (u < 0.95 || u >= BACK)
+        for (const l of name) {
+          st.bones.set(l.bone, still, none, { x: l.x, y: l.y, z: l.z, size: l.size });
+          st.solids.put(made[l.c].mesh, l.bone, { seen: sees(l.x, l.y + 2, l.z, 3) & 1 });
+        }
+      yard.show(sees);
+      river.show(st, yard.kinds, turns, t);
+      const many = (full ? 1.5 : 0.62) * (u > 3.05 && u < BACK ? 0.4 : 1);
+      grass.draw(st.cards, eye, many);
+      for (const w of wood) {
+        if (!(w.seen & 1) || !w.kind.mesh) continue;
+        const c = Math.cos(w.yaw) * w.size,
+          q = sin(w.yaw) * w.size;
+        for (const [x, y, z, big, turn] of tree.sprays)
+          st.cards.put(FIELD.spray, FLIES, w.x + x * c + z * q, w.y + y * w.size, w.z - x * q + z * c, big * w.size * 1.15, big * 0.55 * w.size, [0.2, 0.23, 0.07, 1], { turn, seed: turn }); // prettier-ignore
+      }
+      // the branch over your head
+      if (u < 0.35 && tall)
+        for (let i = 0; i < 13; i++)
+          st.cards.put(FIELD.spray, FLIES, -3.1 + (i % 7) * 0.62, 5.55 + 0.42 * sin(i * 2.4) + 0.3 * Math.floor(i / 7), 23.5 + (i % 3) * 0.5, 1.5, 0.75, [0.05, 0.04, 0.02, 0.98], { turn: 0.25 * sin(i * 1.7) + 0.02 * sin(t * 0.8 + i), blur: 1, seed: i % 2 ? 1 : -1 }); // prettier-ignore
+      air.draw(st.cards);
+      night.draw(st, u, t, eye);
+      if (lamp) air.moths(st.cards, lamp, full ? 26 : 12, t);
+
+      const n = st.scene;
+      for (let i = 0; i < 6; i++) {
+        const r = rings.list[i];
+        n['ring' + i] = r ? [r.x, r.z, r.t, r.power * (1 - r.t / 7)] : [0, 0, 0, 0];
+      }
+      const d = u < BACK ? 13 : 20;
+      const ahead2 =
+        u < 0.35
+          ? [0, 3, tall ? -2 : 0]
+          : [eye.at[0] + eye.front[0] * d, eye.at[1] + 1, eye.at[2] + eye.front[2] * d];
+      st.light(now, eye, {
+        t,
+        radius: tall ? 0.262 : 0.2,
+        reach: { at: ahead2, wide: u < 0.35 ? (tall ? 25 : 66) : tall ? 22 : 34, high: 15 },
+        W: canvas.width,
+        H: canvas.height,
+        moon: [0.62, 0.27, -0.74],
+        lamp,
+        torch: u > 2.5 && u < BACK ? night.torch(eye.at) : null,
+      });
+      st.draw(eye, {
+        wet: u > 0.6 && u < 2.36,
+        flash: ease((u - 2.4) / 0.02) * (1 - ease((u - 2.455) / 0.03)),
+      });
+    },
+    level() {},
+    // a finger on the picture
+    tap(s, x, y) {
+      const { p, d, far, ground } = touch(s, x, y);
+      if (s.u < 0.8) {
+        herd.look(p);
+        herd.call(ground ? p : [eye.at[0] + d[0] * 14, 0, eye.at[2] + d[2] * 14], eye.at);
+      } else if (s.u < 1.75) {
+        herd.look(p);
+        if (ground && p[1] <= WATER + 0.02) {
+          rings.add(p[0], p[2], 1.2);
+          air.splash(p[0], WATER, p[2], { n: 8, power: 0.8 });
+          noise('splash');
+        } else herd.call(p, eye.at);
+        if (s.u < 1.4) river.drink();
+      } else if (s.u < 2.5) herd.call(p, eye.at);
+      else night.point(p, s.u);
+      void far;
+    },
+    // the line of words that is a button does the same somewhere in the middle
+    press(s) {
+      const f = s.frames[s.i];
+      plan.tap(s, f.x + f.w * (0.3 + 0.4 * dice()), max(80, min(s.H * 0.5, f.y + f.h * 0.62)));
+    },
+    change() {},
+  };
+  const size = { W: canvas.clientWidth, H: canvas.clientHeight };
+  build(size);
+  if (!held) await next.hurry((j) => j.at === 0);
+  shown = 0;
+  const s = await drive(gl, canvas, plan);
+  if (!held && !s.calm) {
+    s.t = 0;
+    shown = 0;
+    Object.assign(first, { x: 0.6, t: 0.2 });
   }
 }
-await Promise.all([painted(), loaded]);
-journey({
-  topInset: 56,
-  draw,
-  size(s) {
-    s.title?.release();
-    s.eye?.release();
-    s.title = migration(s);
-    s.eye = plates(s);
-  },
-  prepare(s, i) {
-    s.eye(i);
-  },
-  settle: 0,
-  density: 1.88,
-  pixels: 1920000,
-  still(s) {
-    s.t = 2.37;
-  },
-  tap(s, x, y, i) {
-    mark(s, i);
-    document.dispatchEvent(new CustomEvent('noise', { detail: cue[i] }));
-  },
-  change(s) {
-    mark(s, 2);
-  },
-});
