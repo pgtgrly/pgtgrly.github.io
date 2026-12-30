@@ -172,7 +172,8 @@ export async function drive(gl, canvas, plan) {
           : now.top + clip(part) * (now.end - now.top);
       scrollTo({ top: afterTurn(top, stops[s.i], now), behavior: 'instant' });
     }
-    size();
+    // the first pictures are only for the card, on a canvas of a few dots (tryAll)
+    if (!first || held || s.calm) size();
     if (!held) position(where());
     plan.size(s);
     if (!first) paint();
@@ -200,10 +201,13 @@ export async function drive(gl, canvas, plan) {
   async function tryAll() {
     const at = s.u;
     canvas.width = canvas.height = 24;
+    plan.first(s);
     for (const u of plan.tries) {
+      await breath();
       s.u = u;
       plan.jump(s);
       plan.step(s, DT);
+      await breath();
       paint();
       const over = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
         from = performance.now();

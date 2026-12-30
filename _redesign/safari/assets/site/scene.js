@@ -66,11 +66,14 @@ const several = (make) =>
     }
   };
 // the page can answer before the next piece of work
-const breath = () => new Promise((go) => setTimeout(go));
+function breath() {
+  return new Promise((go) => setTimeout(go));
+}
 
 async function start() {
-  const gl = canvas.getContext('webgl2'),
-    full = level.now === 'full',
+  const gl = canvas.getContext('webgl2');
+  await breath();
+  const full = level.now === 'full',
     st = await stageOn(gl, level.now),
     queue = ahead(),
     next = { ...queue, add: (make, how) => queue.add(several(make), how) },
@@ -200,6 +203,10 @@ async function start() {
 
   const plan = {
     tries: [0.8, 2.6, 0],
+    // the places in the first letters, before anything is drawn with them
+    first(s) {
+      if (stand.fit !== 'day') gather(s, 'day');
+    },
     size(s) {
       if (!stand || stand.tall !== s.W < s.H * 1.05) build(s);
       path = way(land, s.W, s.H);
@@ -223,8 +230,8 @@ async function start() {
     step(s, dt) {
       const { u } = s;
       pose = path.at(u, s.calm ? 0 : dt);
-      // while nobody sees it, it stands in the grass before the sun. Then it goes up
-      since = window.loading?.on || (held && query.has('begin')) ? 0 : since + dt;
+      // while nobody sees it, it stands in the grass before the sun. Then it goes up. Where nothing moves, it is up there already
+      since = s.calm ? 9 : window.loading?.on || (held && query.has('begin')) ? 0 : since + dt;
       const level = 1 - ease((since - 0.1) / 1.4);
       down = s.calm || u >= LAND ? 1 : 1 - level * (1 - ease(u / 0.12));
       if (down < 1) pose = path.from(pose, down);

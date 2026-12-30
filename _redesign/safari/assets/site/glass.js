@@ -146,7 +146,7 @@ export function glass(gl) {
           data[k + 2] = b * 255;
           data[k + 3] = 255 * wave(fine, 128, 128, u * 128, v * 128);
         }
-        if (y % 32 === 31) yield;
+        if (y % 8 === 7) yield;
       }
       const t = kit.texture();
       me.grain = t;

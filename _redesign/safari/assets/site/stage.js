@@ -32,6 +32,7 @@ export async function stage(gl, level) {
     water = waterOn(glass),
     cards = cardsOn(glass, full ? 3200 : 1500);
   const dark = full ? glass.depths(2048, 768) : glass.depths(768, 384);
+  await new Promise((go) => setTimeout(go));
   await glass.ready();
   gl.enable(gl.CULL_FACE);
   gl.depthFunc(gl.LEQUAL);
