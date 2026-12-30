@@ -1,9 +1,19 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What the visitor has built.
 import { rng } from '../kit/shape.js';
-import { Island, heightAt, groundAt, stamp, lamp, measured, touched } from './engine.js';
-import { V, C } from './colours.js';
+import { Island, heightAt, groundAt, stamp, lamp, touched } from './engine.js';
 import { house, tower, tree } from './bricks.js';
+import { marks } from './letters.js';
+
+const TALL = [0, 3, 4.5, 7.5, 10.5]; // a house, a bigger one, a tower, a castle
+// whether something this tall at (x, z) would stand in front of a word made of buildings
+function hides(x, y, z, tall) {
+  const s = (x - z) * 0.7071,
+    v = y * 0.866 - (x + z) * 0.3536;
+  return marks.some(
+    ([left, right, low, high]) => s > left - 1.5 && s < right + 1.5 && v + tall * 0.866 > low && v < high,
+  );
+}
 
 export function rebuild(life) {
   if (life.made) {
@@ -72,63 +82,36 @@ export function rebuild(life) {
   if (life.w.save) life.w.save(life.mine.map((b) => [b.x, b.z, b.n, b.land ? 1 : 0, b.y]));
 }
 
-export function build(life, p, quiet) {
+// a house on open ground, or one storey more on one that stands there. null where nothing can be built
+export function build(life, p) {
   const near = life.mine.filter((b) => Math.hypot(b.x - p.x, b.z - p.z) < 1.9)[0],
-    t = life.t;
-  if (near) {
-    near.n = near.n >= 4 ? 1 : near.n + 1;
-    near.t = t;
-    life.say('build', near.x, near.z, { i: near.n });
-    life.dust(near.x, near.y + 0.4, near.z, 10);
-    life.cheer(near.x, near.z, 9);
+    still = life.crest.still,
+    t = life.t - (still ? 20 : 0); // without motion it has been there a while
+  const done = (b, y) => {
+    life.say('build', b.x, b.z, { i: b.n });
+    if (!still) {
+      life.dust(b.x, y, b.z, 10);
+      life.cheer(b.x, b.z, 9);
+    }
     rebuild(life);
-    return near;
+    return b;
+  };
+  if (near) {
+    const more = near.n < 4 && !hides(near.x, near.y, near.z, TALL[near.n + 1]);
+    if (!more && near.n === 1) return null;
+    near.n = more ? near.n + 1 : 1;
+    near.t = t;
+    return done(near, near.y + 0.4);
   }
   const x = Math.round(p.x) + 0.5,
     z = Math.round(p.z) + 0.5,
     g = groundAt(x, z);
+  if (g < 0.1 || heightAt(x, z) > g + 0.6 || hides(x, g, z, TALL[1])) return null;
   if (life.mine.length > 70) life.mine.shift();
-  if (g < 0.1) {
-    const b = { x: Math.round(p.x), z: Math.round(p.z), y: 1, n: 0, land: true, t };
-    for (let i = -2; i <= 2; i++)
-      for (let j = -2; j <= 2; j++)
-        if (Math.abs(i) + Math.abs(j) < 4)
-          stamp(
-            b.x + i - 0.5,
-            b.z + j - 0.5,
-            b.x + i + 0.5,
-            b.z + j + 0.5,
-            Math.abs(i) + Math.abs(j) > 2 ? 0.5 : 1,
-            true,
-          );
-    life.mine.push(b);
-    life.say('build', x, z, { i: 0 });
-    measured();
-    for (let i = 0; i < 16; i++)
-      life.puff(x, 0.3, z, {
-        v: V((life.r() - 0.5) * 5, 3 + life.r() * 3, (life.r() - 0.5) * 5),
-        s: 0.45,
-        c: C.white,
-        life: 0.9,
-        g: -9,
-        kind: 21,
-      });
-    rebuild(life);
-    return b;
-  }
-  if (heightAt(x, z) > g + 0.6) {
-    life.cheer(x, z, 12);
-    life.dust(p.x, p.y, p.z, 5, C.pink);
-    return null;
-  }
   const b = { x, z, y: g, n: 1, t };
   life.mine.push(b);
-  life.say('build', x, z, { i: 1 });
   stamp(x - 1, z - 1, x + 1, z + 1, g + 1.2);
   lamp(x + 1.6, z + 1.6, 4, 0.8);
   touched();
-  life.dust(x, g + 0.3, z, 9);
-  life.cheer(x, z, 8);
-  rebuild(life);
-  return b;
+  return done(b, g + 0.3);
 }

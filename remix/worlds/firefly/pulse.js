@@ -17,6 +17,8 @@ brush,
 wash,
 bloom,
 ease,
+dry,
+proof,
 }from'/remix/parts/paintbox.js';
 import{shell,lamp}from'./terraces.js';
 import{font}from'/remix/parts/faces.js';
@@ -82,7 +84,7 @@ const lines=portrait&&text.length>1?[text[0],text.slice(1).join(' ')]:[words.nam
 const fontSize=min(224,h*(lines.length>1?0.347:0.61),w*0.285);
 const scale=min(1.8,s.sharp,Math.sqrt((s.low?300000:840000)/(w*h)));
 const r=random(8130),
-tile=paper(
+lettered=proof(
 w,
 h,
 (c)=>{
@@ -121,7 +123,8 @@ c.fillText(lines[j],w/2,base);
 },
 scale,
 );
-const col=tile.getContext('2d').getImageData(0,0,tile.width,tile.height).data;
+const col=lettered.getContext('2d').getImageData(0,0,lettered.width,lettered.height).data;
+const tile=dry(lettered);
 const points=[],
 rw=tile.width;
 const full=s.low?105:275;

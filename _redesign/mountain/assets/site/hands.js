@@ -134,12 +134,12 @@ export function hands({
     { signal },
   );
 
-  // The ordinary link returns to the start. Reopen the morning light only on that tap.
+  // The end is the thread of light it all begins with. Going round again goes on from there.
   for (const a of list('.last a[href="#top"]'))
     a.addEventListener(
       'click',
       () => {
-        if (!still) now.opened = 4.1;
+        if (!still) now.opened = 1.4;
         figures.stop = -1;
       },
       { signal },

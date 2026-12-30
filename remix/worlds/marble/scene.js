@@ -10,6 +10,7 @@ import{Sound}from'/remix/parts/sound/sound.js';
 import{loaded}from'/remix/parts/faces.js';
 import{plan as sounds}from'./tune.js';
 import{S}from'./shared.js';
+import{clamp,mix}from'/remix/parts/kit/shape.js';
 import{GAP,STEP}from'./run/track.js';
 import{plan as lay}from'./run/lay.js';
 import{mini}from'./run/mini.js';
@@ -106,7 +107,7 @@ if(!w.gone[k]&&w.lag[k]<0.05)h.f(k);
 };
 }
 
-import{dwell}from'/remix/parts/dwell.js';
+const STAY=0.28;
 
 const plan={
 seed:4,
@@ -161,15 +162,23 @@ if(Math.round(u)!==mood)sound.mood((mood=Math.round(u)));
 const later=stations(w,k);
 later.next();
 
-plan.at=(u,raw)=>{
+const way=(u,raw)=>{
 
 
 if(raw!==u)return u+(w.over?.[u]?Math.min(PAGE,Math.max(0,raw-u)):0);
-const i=Math.floor(u),
-f=u-i;
-if(w.over?.[i]&&f<0.5)
-return i+(f<=0.28?Math.min(PAGE,f):PAGE+(0.5-PAGE)*((f-0.28)/0.22)**2);
-return dwell(Math.min(u,5),0.255);
+const i=Math.floor(Math.min(u,5)),
+f=u-i,
+long=w.over?.[i]?PAGE:0,
+off=long?0.28:i?STAY:0.1;
+if(i===5||f<=off)return i+Math.min(long,f);
+return i+mix(long,1,clamp((f-off)/(1-STAY-off)));
+};
+let was;
+plan.at=(u,raw)=>{
+
+w.leap=Math.abs(raw-(was??raw))>0.4;
+was=raw;
+return(w.aim=way(u,raw));
 };
 w.acts.push(passing(w));
 yield 1;

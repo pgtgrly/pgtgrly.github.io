@@ -56,9 +56,10 @@ export function crumbs(p, on, spread, seed) {
 }
 
 export class Blast {
-  constructor(p, w, bomb, z, words) {
+  constructor(p, w, bomb, z, words, low) {
     // words: from here to the front there is something to read, and nothing stays lying on it
-    Object.assign(this, { p, w, bomb, z, words });
+    // low: how far the mark is under the page, 0 to 1, while another app has the spread
+    Object.assign(this, { p, w, bomb, z, words, low });
     this.edge = (w.PH / 2 - p.Z0) / p.S;
     const N = w.phone ? 1500 : 3000,
       r = (this.r = rng(5)),
@@ -148,7 +149,11 @@ export class Blast {
       s = gone ? smooth(0, 0.07, p.when) * (1 - smooth(0.22, 0.5, p.when)) : 0,
       mid = bomb.DISC * bomb.K,
       Y = V();
-    for (const m of bomb.all) m.visible = !gone && p.home();
+    const low = Math.max(0, this.low());
+    for (const m of bomb.all) {
+      m.visible = !gone && low < 0.99;
+      m.matrix.elements[13] -= low * 12 * bomb.K;
+    }
     bits.mesh.visible = gone;
     for (const m of bomb.flash) {
       m.visible = s > 0.01;

@@ -226,8 +226,12 @@ export function print(i, left, right) {
 // The studio's spread is printed anew for another app. Tell this first, while the old print is still there
 export const reprint = () => {
   if (!still && state.pin == null && state.open === 1 && Math.abs(state.pos - state.current) < 0.01) {
-    for (let i = 0; i < 2; i++) pool[i].keep();
-    wipe.value = 0;
+    // Another choice before the first is through: early on it takes over the
+    // slats that have changed, and later what is there by now gives way to it.
+    if (wipe.value > 0.5) {
+      for (let i = 0; i < 2; i++) pool[i].keep();
+      wipe.value = 0;
+    }
   }
   state.version++;
 };

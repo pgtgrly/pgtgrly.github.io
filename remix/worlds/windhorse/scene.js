@@ -157,6 +157,7 @@ measureCloth();
 steed=new Steed(world,say);
 steed.it.piece.done=1;
 const now=seen();
+const[first,last]=[scrollY/unit,(scrollY+innerHeight)/unit+2];
 
 const queue=stops.map((_,i)=>i).sort((a,b)=>Math.abs(a-now)-Math.abs(b-now));
 const all=[];
@@ -166,8 +167,10 @@ const nearest=seen();
 queue.sort((a,b)=>Math.abs(a-nearest)-Math.abs(b-nearest));
 const i=queue.shift();
 all[i]=make(i);
-if(i===now||i===nearest||done.get(i)>0.5)
-for(const v of world.pieces)if(v.place===all[i])v.done=1;
+
+const whole=i===now||done.get(i)>0.5;
+for(const v of world.pieces)
+if(v.place===all[i]&&(whole||(v.y>first&&v.y<last)))v.done=1;
 if(calm)all[i].still?.();
 invalidate();
 };

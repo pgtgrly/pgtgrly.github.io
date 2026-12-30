@@ -54,8 +54,11 @@ return g;
 }
 
 
+
+
 export function disc(c,x,y,r,colour){
 if(r<=0)return;
+if(c.stamp)return c.stamp.disc(x,y,r,colour);
 c.fillStyle=colour;
 c.beginPath();
 c.arc(x,y,r,0,TAU);
@@ -63,6 +66,7 @@ c.fill();
 }
 export function oval(c,x,y,a,b,colour,turn=0){
 if(a<=0||b<=0)return;
+if(c.stamp)return c.stamp.oval(x,y,a,b,colour,turn);
 c.fillStyle=colour;
 c.beginPath();
 c.ellipse(x,y,a,b,turn,0,TAU);
@@ -70,6 +74,7 @@ c.fill();
 }
 export function slab(c,x,y,w,h,r,colour){
 if(w<=0||h<=0)return;
+if(c.stamp)return c.stamp.slab(x,y,w,h,r,colour);
 c.fillStyle=colour;
 c.beginPath();
 c.roundRect(x,y,w,h,Math.min(r,w/2,h/2));
@@ -77,6 +82,7 @@ c.fill();
 }
 export function ring(c,x,y,r,width,colour){
 if(r<=0)return;
+if(c.stamp)return c.stamp.ring(x,y,r,width,colour);
 c.strokeStyle=colour;
 c.lineWidth=width;
 c.beginPath();
@@ -85,6 +91,7 @@ c.stroke();
 }
 
 export function line(c,points,width,colour){
+if(c.stamp)return c.stamp.line(points,width,colour);
 c.strokeStyle=colour;
 c.lineWidth=width;
 c.lineCap=c.lineJoin='round';
@@ -94,6 +101,13 @@ c.stroke();
 }
 
 export function bend(c,[ax,ay],[mx,my],[bx,by],width,colour){
+if(c.stamp){
+const at=(k)=>[
+(1-k)**2*ax+2*k*(1-k)*mx+k*k*bx,
+(1-k)**2*ay+2*k*(1-k)*my+k*k*by,
+];
+return c.stamp.line([0,0.25,0.5,0.75,1].map(at),width,colour);
+}
 c.strokeStyle=colour;
 c.lineWidth=width;
 c.lineCap='round';
@@ -125,6 +139,11 @@ return[x+Math.cos(a)*k,y+Math.sin(a)*k*flat];
 
 
 export function shaded(c,x,y,r,base,dark,bright,{from=-0.75,lit=1}={}){
+if(c.stamp){
+disc(c,x,y,r,dark);
+disc(c,x-r*0.1,y-r*0.12,r*0.86,base);
+return;
+}
 disc(c,x,y,r,base);
 c.save();
 c.beginPath();
@@ -150,14 +169,26 @@ c.restore();
 
 
 export function glow(c,x,y,r,colour,{steps=4,strength=0.16,far=3.2}={}){
-c.fillStyle=thin(colour,strength);
-for(let i=steps;i>0;i--){
+if(r<=0||strength<=0)return;
+const most=1-(1-strength)**steps;
+if(c.stamp)return c.stamp.glow(x,y,r*far,colour,most);
+const g=c.createRadialGradient(x,y,0,x,y,r*far),
+edge=1/far;
+g.addColorStop(0,thin(colour,most));
+for(const[k,much]of[
+[0,1],
+[0.3,0.5],
+[0.6,0.17],
+[1,0],
+])
+g.addColorStop(mix(edge,1,k),thin(colour,most*much));
+c.fillStyle=g;
 c.beginPath();
-c.arc(x,y,r*mix(1,far,i/steps),0,TAU);
+c.arc(x,y,r*far,0,TAU);
 c.fill();
 }
-}
 export function twinkle(c,x,y,r,colour){
+if(c.stamp)return c.stamp.twinkle(x,y,r,colour);
 c.fillStyle=colour;
 c.beginPath();
 for(let i=0;i<4;i++){
@@ -176,6 +207,38 @@ ey=y+look[1]*r*0.6;
 if(blink)slab(c,ex-r,ey-r*0.2,r*2,r*0.45,r,colour);
 else oval(c,ex,ey,r*0.82,r,colour);
 }
+}
+
+
+
+
+
+export function figure(
+c,
+key,
+box,
+paint,
+x,
+y,
+size,
+{turn=0,flip=false,wide=1,tall=1,keep=0,pose=0,poses=1,like=''}={},
+){
+if(c.stamp)
+return c.stamp.figure(key,box,paint,x,y,size,{turn,flip,wide,tall,keep,pose,poses,like});
+c.save();
+c.translate(x,y);
+if(turn)c.rotate(turn);
+c.scale(flip?-size*wide:size*wide,size*tall);
+if(keep){
+const[w,h,bx=0,by=0]=box,
+side=Math.max(w,h);
+const sheet=stamp(`${key} ${pose}`,side,keep/side,(q)=>{
+q.translate(-bx,-by);
+paint(q,pose);
+});
+c.drawImage(sheet,bx-side/2,by-side/2,side,side);
+}else paint(c,pose);
+c.restore();
 }
 
 

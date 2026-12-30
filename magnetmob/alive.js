@@ -618,7 +618,8 @@ if (failed.filter(Boolean).length < 3) return;
 failed = [];
 lighter(power.level === 'full' ? 'light' : 'still');
 }
-function clock(step, target = null) {
+const strip = document.querySelector('.slice');
+function clock(step, target = null, hush = null) {
 let frame = 0;
 let last = 0;
 let seen = !target;
@@ -654,6 +655,20 @@ seen = entry.isIntersecting;
 if (seen) ask();
 else rest();
 }).observe(target);
+else if (strip) {
+const look = () => {
+const r = strip.getBoundingClientRect();
+if (seen === (r.top > 0 || r.bottom < innerHeight)) return;
+seen = !seen;
+if (seen) ask();
+else {
+rest();
+hush?.();
+}
+};
+addEventListener('scroll', look, { passive: true });
+addEventListener('resize', look);
+}
 on((now) => (now === 'still' ? rest() : ask()));
 ask();
 return {
@@ -679,7 +694,7 @@ function taps(tell, target = document) {
 let down = null;
 let last = -1e4;
 const told = (e) => {
-if (e.target.closest?.('a, button, summary, input, label, [role="button"]')) return;
+if (e.target.closest?.('a, button, summary, input, label, [role="button"], .slice')) return;
 if (String(getSelection() ?? '')) return;
 last = performance.now();
 tell(e.clientX, e.clientY, e);
@@ -787,7 +802,7 @@ plain.textContent = says;
 el.append(plain, inner);
 return out;
 }
-return { power, on, clock, scroll, scrolled, taps, surface, over, layer, box, shaped, letters };
+return { power, on, strip, clock, scroll, scrolled, taps, surface, over, layer, box, shaped, letters };
 })();
 const m4 = (() => {
 const INK = '#070d24';
@@ -1161,7 +1176,6 @@ const f = box($('.finish'));
 zone(f.y + 6, f.bottom, wide);
 ends = f.bottom - 16;
 road.sort((p, q) => p.y - q.y);
-draw();
 }
 function edges(y) {
 let i = 1;
@@ -1170,7 +1184,11 @@ const [p, q] = [road[i - 1], road[i]];
 const t = smooth((y - p.y) / (q.y - p.y || 1));
 return [mix(p.a, q.a, t), mix(p.b, q.b, t)];
 }
-function draw() {
+let drawn = '';
+function draw(wide, high) {
+const way = JSON.stringify([wide, high, ends, badge?.y, road]);
+if (way === drawn) return;
+drawn = way;
 let svg = $('.road');
 if (!svg) {
 svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1178,7 +1196,6 @@ svg.setAttribute('class', 'road');
 svg.setAttribute('aria-hidden', 'true');
 document.body.prepend(svg);
 }
-const high = Math.ceil(box($('main')).bottom);
 const from = road[0].y;
 const [l, r] = [[], []];
 for (let y = from; y <= ends + 40; y += 14) {
@@ -1195,10 +1212,10 @@ const [a, b] = edges(y);
 for (let x = a + 14 + lay() * 30; x < b - 16; x += 40 + lay() * 90)
 stones.push(`M${x.toFixed(0)} ${(y + lay() * 18).toFixed(0)}h${(6 + lay() * 13).toFixed(0)}`);
 }
-svg.setAttribute('width', document.documentElement.clientWidth);
+svg.setAttribute('width', wide);
 svg.setAttribute('height', high);
 svg.innerHTML =
-`<path d="${path}" fill="none" stroke="#3a51a6" stroke-width="10" stroke-linejoin="round"/><path d="${path}" fill="#1b2b66"/>` +
+`<path d="${path}" fill="#1b2b66" stroke="#3a51a6" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/>` +
 `<path d="${stones.join('')}" fill="none" stroke="#27408f" stroke-width="7" stroke-linecap="round"/>`;
 }
 function line(n, lead) {
@@ -1643,9 +1660,21 @@ c.textAlign = 'center';
 c.textBaseline = 'middle';
 c.fillText(String(n), at, y + high * 0.04);
 }
+let since = 0;
+let even = 0;
+function greet(dt) {
+since += dt;
+even = dt < (power.level === 'light' ? 0.045 : 0.024) ? even + 1 : 0;
+if (since < 1.1 || (since < 4 && (document.readyState !== 'complete' || even < 12))) return;
+used = true;
+if (scroll.y > innerHeight * 0.3) return;
+const b = box($('#hero-title'));
+attract(Math.min(b.x + b.w * 0.5, innerWidth * 0.62), b.y + b.h * 0.62);
+}
 function step(dt, now) {
 time = now;
 scrolled(dt);
+if (!used) greet(dt);
 for (const g of gates) g.lit = Math.max(0, g.lit - dt * 2.4);
 if (pull) hold(dt);
 if (!pull) run(dt);
@@ -1659,14 +1688,22 @@ for (const l of titles) {
 const b = box(l.el);
 Object.assign(l, { x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, h: b.h });
 }
+const page = [document.documentElement.clientWidth, Math.ceil(box($('main')).bottom)];
+const screen = over(canvas);
 coins = [];
 reds = [];
 pull = null;
-paint();
+draw(...page);
+paint(screen);
 }
-function paint() {
-({ c, ratio } = surface(canvas, ...over(canvas)));
+let made = '';
+function paint(screen = over(canvas)) {
+const now = [screen, size, power.level, devicePixelRatio].join();
+if (now !== made) {
+made = now;
+({ c, ratio } = surface(canvas, ...screen));
 cast = troop(size, ratio);
+}
 stand();
 }
 function stand() {
@@ -1679,7 +1716,7 @@ people.forEach((p) => (p.pace = 0));
 picture();
 }
 shaped(measure);
-on(paint);
+on(() => paint());
 addEventListener('scroll', stand, { passive: true });
 document.fonts?.load?.('40px "Alfa Slab One"').then(stand);
 lead = where();
@@ -1690,11 +1727,6 @@ used = true;
 if (power.level !== 'still') attract(x, y + scrollY);
 go.wake();
 });
-setTimeout(() => {
-if (used || scroll.y > innerHeight * 0.3 || power.level === 'still') return;
-const b = box($('#hero-title'));
-attract(Math.min(b.x + b.w * 0.5, innerWidth * 0.62), b.y + b.h * 0.62);
-}, 1100);
 return {  };
 })();
 } catch (wrong) {

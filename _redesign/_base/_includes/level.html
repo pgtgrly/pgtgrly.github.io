@@ -2,16 +2,20 @@
 <script>
 /* How much this device can draw, decided before any scene or its modules start: full, light or still.
    First what the address asks for (?quality=low, full or still), then a wish for less movement, then what this browser found out
-   in the last month, then a guess. Chrome says how much memory there is. An iPhone says nothing, so it counts as strong until its
-   own frames say otherwise: stage/levels.js looks at them. The level stays in this browser. Nothing about the device is sent. */
-(function (n, root) {
+   in the last month, then a guess. Chrome says how much memory there is: 2 stands for a phone with 3 GB or less, but 4 also for a
+   good one with 6, so 4 starts full. An iPhone says nothing and starts full as well. stage/levels.js looks at the frames and steps
+   down. A world that was made for the light level (light: true in look.yml) takes it at the first sign. In the others it is a much
+   poorer picture, so they take it only on a device that was really slow several times. The level stays in this browser.
+   Nothing about the device is sent. */
+(function (n, root, made) {
   var q = (/[?&]quality=(low|full|still)(?:&|$)/.exec(location.search) || [])[1], kept, level;
   try { kept = JSON.parse(localStorage.getItem('level')) || {}; } catch (e) { kept = {}; }
+  if (kept.v !== 2 || Date.now() - kept.at > 2592e6) kept = {}; // a note without a 2 is from a stricter rule
   if (q) level = q === 'low' ? 'light' : q;
   else if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) level = 'still';
-  else if ((kept.is === 'light' || kept.is === 'still') && Date.now() - kept.at < 2592e6) level = kept.is;
-  else level = (n.connection && n.connection.saveData) || n.deviceMemory <= 4 ? 'light' : 'full';
+  else if (made && (kept.is === 'light' || kept.is === 'still')) level = kept.is;
+  else level = kept.poor || (n.connection && n.connection.saveData) || n.deviceMemory <= 2 ? 'light' : 'full';
   root.setAttribute('data-level', level);
   if (level !== 'full') root.setAttribute('data-low-power', ''); // for the worlds that know only two levels
-})(navigator, document.documentElement);
+})(navigator, document.documentElement, {{ site.data.look.light | default: false }});
 </script>

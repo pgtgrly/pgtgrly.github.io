@@ -14,7 +14,9 @@ HAPPY=2.2,
 BLINK=3.7,
 SHUT=0.16;
 const AWAY=1.15,
-SNAP=0.06;
+SNAP=0.06,
+IN_STEP=0.12,
+FASTEST=3.2;
 
 const mod=(a,n)=>((a%n)+n)%n;
 const inverse=(m,k)=>{
@@ -34,6 +36,7 @@ this.thrown=this.hop=-1;
 this.glad=0;
 this.lids=BLINK;
 this.hold=null;
+this.adrift=false;
 this.wearing=null;
 this.haste=null;
 this.back=inverse(def.m,def.k);
@@ -164,6 +167,20 @@ this.look(this.raised?'happy':'open');
 for(const slot of this.slots)if(slot)this.#place(slot,0);
 return true;
 }
+
+push(by,haste){
+this.v=clamp(this.v+by,-FASTEST,FASTEST);
+this.haste=haste;
+this.#loosen();
+}
+
+release(haste=null){
+this.haste=haste;
+this.#loosen();
+}
+#loosen(){
+this.adrift||=this.ready&&Math.abs(this.v-1)>IN_STEP*2;
+}
 throwOff(){
 if(this.thrown>=0||!this.ready)return false;
 this.thrown=0;
@@ -222,6 +239,7 @@ this.ang+=off*(1-Math.exp(-dt*5));
 }else{
 const slowing=Math.abs(this.v)>Math.abs(want)+0.2;
 this.v+=(want-this.v)*(1-Math.exp(-dt*(this.haste??(slowing?9:8))));
+if(Math.abs(this.v-want)<IN_STEP)this.adrift=false;
 if(Math.abs(this.v-want)<0.012){
 this.v=want;
 this.haste=null;

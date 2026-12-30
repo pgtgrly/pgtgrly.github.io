@@ -19,6 +19,8 @@ Ten beeswax letters burn on a dark table and really melt as you scroll. You fall
 
 **What was lost since 26 December, and what to give back:** Casting an app takes 0.74 seconds instead of 2.55, so you never see the wax go in. Tables are 0.8 screens apart instead of 1.8, and the way home is short. Give back the mould (0c1b145d, taper/assets/site/places/apps.js, SHUT, POUR, SET, OPEN) and about 1.3 screens (timeline.js, GO and HOME).
 
+**Given back on 30 December, on the branch `claude/give-back`:** The mould has its time again, 2.4 seconds (`places/apps.js`): the lid hides the old candle, wax runs in, the lid opens and the new candle lights. The words change at once. Another choice on the way takes over from wherever the lid is, and wax that is still running goes into the new picture. Tables are 1.3 screens apart, and the way home is 2, past all the tables (`timeline.js`). Whoever stops on a way is carried on to the next table more slowly, so there are always words to read (`scene.js`). **Left out:** the view leaning with the pointer. **Tested on 30 December:** the full check in a browser without a graphics card; every place looked at upright, on its side and on a wide window; in Chrome on an M2 Mac as smooth as the version before. **Not tested:** a real phone, Safari, Firefox, sound.
+
 ## The idea
 
 **One breath puts out every letter at once. For a second there is only moonlight and ten ribbons of smoke. Then a flame drops down the first ribbon onto its wick, leaps to the next, and the name lights itself again.**

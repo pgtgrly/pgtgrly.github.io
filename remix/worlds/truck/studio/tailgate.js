@@ -13,7 +13,7 @@ import{plane}from'../trucks/shapes.js';
 const LINKS=15;
 const OUT=0.04;
 const BEHIND=0.026;
-const TIME=0.48;
+export const TIME=1.5;
 
 const COATS=[
 ['#eaf8ff',A.COB,'#bfe2f5'],

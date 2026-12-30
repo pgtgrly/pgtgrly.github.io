@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import words from'/remix/parts/words.js';
-import{paper,sin,min,max,place,line,ease,wash}from'/remix/parts/paintbox.js';
+import{dry,proof,sin,min,max,place,line,ease,wash}from'/remix/parts/paintbox.js';
 import{bolt,pen,navy,gold,ivory,black}from'./press.js';
 const FACE='900 196px "Big Shoulders"';
 const HEIGHT=187,
@@ -13,7 +13,7 @@ const advance=m.width;
 if(glyph===' ')return{advance:max(61,advance)};
 const width=Math.ceil(advance)+36;
 let grip=advance/2;
-const image=paper(width,HEIGHT+52,(d)=>{
+const image=proof(width,HEIGHT+52,(d)=>{
 d.font=FACE;
 d.fillStyle=ivory;
 d.textBaseline='alphabetic';
@@ -48,7 +48,7 @@ d.lineWidth=1.6;
 d.strokeStyle=ivory;
 d.strokeText(glyph,0,0);
 });
-return{advance,grip,image,width};
+return{advance,grip,image:dry(image),width};
 }
 export function letters(){
 const glyphs=new Map();

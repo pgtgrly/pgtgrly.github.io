@@ -6,6 +6,10 @@ import { V } from '../kit/geo.js';
 const O = {},
   X = V();
 export const PAGE = 0.14; // the part of a stop spent on scrolling past long plates
+const NEAR = 0.08, // so close to a stop, in stops, the view stands at its plate. Everywhere else it is with the marble
+  SWOOP = 0.75, // seconds from the one to the other
+  AHEAD = 1.5, // seconds. When the page stands still on the way, the view rolls on with the marble by so much at most
+  LEASH = [1.1, 0.55]; // how far the marble can get away from the view, on a wide window and on a phone
 
 const tallFov = (f, u) =>
   Math.min(
@@ -15,13 +19,22 @@ const tallFov = (f, u) =>
   );
 export const legs = (M) => {
   const m = M.track.marks;
-  return [m.named - 6, m.post, m.studio, m.job, m.writing, m.end];
+  return [m.named - 1.5, m.post, m.studio, m.job, m.writing, m.end];
 };
 const tauOf = (w, u) => {
   const L = (w.legs ||= legs(w.M)),
     i = clamp(Math.floor(u), 0, 4);
   return mix(L[i], L[i + 1], clamp(u - i));
 };
+// The place on the track, a little ahead of the scroll: between two flicks of a finger the view keeps rolling with the marble,
+// slower and slower, and the next flick takes that back.
+function coast(w, goal, ride, dt) {
+  const turned = Math.abs(goal - (w.goal ?? goal)),
+    lead = w.lead ?? 0;
+  w.goal = goal;
+  w.lead = w.still ? 0 : clamp(lead + dt * (1 - lead / AHEAD) - turned * 0.35, 0, AHEAD * ride);
+  return goal + w.lead;
+}
 // where the camera stands at each stop, and how many pixels one unit of the wall is
 export function frameOf(w, k) {
   const M = w.M,
@@ -69,13 +82,10 @@ export function shoot(w, P, A, u, dt) {
     f = clamp(u - i),
     a = frameOf(w, i),
     b = frameOf(w, i + 1),
-    tall = a.tall,
-    tau = tauOf(w, u),
-    far = Math.min(f, 1 - f);
+    tall = a.tall;
   // where the plates go on below the window, they are scrolled past first, and the ride starts after that
   const more = w.over?.[i] ?? 0,
-    hold = more ? 0.1 + PAGE : tall && i === 2 ? 0.23 : 0.1;
-  const arrive = tall && i === 1 ? 0.2 : 0.1;
+    hold = more ? NEAR + PAGE : NEAR;
   // The two studio signs ride a chain beside the loop on a wide wall.
   // Lift the chain to read the lower one without losing the cast.
   const lift = i === 2 && !tall;
@@ -83,19 +93,30 @@ export function shoot(w, P, A, u, dt) {
   a.y -= (w.lower?.[i] ?? 0) + (lift ? 0 : more * clamp(f / PAGE));
   b.y -= w.lower?.[i + 1] ?? 0;
   b.y -= u > 5 ? (w.over?.[5] ?? 0) * clamp((u - 5) / PAGE) : 0;
-  const ride =
-    u >= 5 ? 0 : smooth(f < 0.5 ? hold : arrive, f < 0.5 ? Math.max(0.36, hold + 0.18) : 0.36, far);
+  // It goes over by the clock, not by the scroll: whoever stops half way never stands in front of a plate that is cut off.
+  const aim = w.aim ?? u, // where the page is by now. The view is always a little behind it
+    part = aim - Math.floor(aim),
+    away = aim < 5 && part > (w.over?.[Math.floor(aim)] ? NEAR + PAGE : NEAR) && part < 1 - NEAR ? 1 : 0;
+  w.aim = undefined;
+  w.parted = w.still || w.leap ? away : clamp((w.parted ?? away) + (away ? dt : -dt) / SWOOP);
+  const ride = smooth(0, 1, w.parted),
+    tau = coast(w, tauOf(w, u), ride, dt);
   M.track.at(tau, O);
   const lag = (w.eye ||= V(O.x, O.y, O.z));
   X.set(O.x, O.y, O.z);
   if (w.still || lag.distanceTo(X) > 30) lag.copy(X);
-  else lag.lerp(X, 1 - Math.exp(-dt * 9));
-  const g = smooth(hold, 1 - arrive, f),
+  else {
+    lag.lerp(X, 1 - Math.exp(-dt * 12));
+    const d = lag.distanceTo(X),
+      leash = LEASH[+tall] * (1 + clamp(((w.rate ?? 1) - 4) / 4, 0, 4)); // longer in a fast scroll, or the view would whirl round the post
+    if (d > leash) lag.lerp(X, 1 - leash / d);
+  }
+  const g = smooth(hold, 1 - NEAR, f),
     sx = mix(a.x, b.x, g),
     sy = mix(a.y, b.y, g),
     sd = mix(a.d, b.d, g),
-    D = tall ? 9.5 : 13,
-    near = V(lag.x + 1.6, lag.y + 1.4, lag.z + D);
+    D = tall ? 7.4 : 8.2,
+    near = V(lag.x + 1.6, lag.y + 1.4, Math.max(lag.z, 0.4) + D); // behind the post it keeps clear of the rail in front
   P.set(sx + (tall ? 0 : u < 1 ? -3.6 * (1 - f) : 0), sy + (tall ? 0 : u < 1 ? -3 * (1 - f) : 0), sd).lerp(
     near,
     ride,

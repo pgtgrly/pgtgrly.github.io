@@ -125,7 +125,10 @@ function motion() {
     return [recoil * 0.08, 0, 0.028 * Math.sin(k * 1.6) + recoil * 0.12, 1 + 0.008 * Math.cos(k * 4)];
   return [Math.cos(k) * 0.012, Math.sin(k) * 0.018, Math.cos(k) * 0.06 + 0.28 * recoil, 1 - 0.09 * recoil];
 }
-const STEP = 1.18;
+const STEP = 1.18,
+  HOLD = 0.3, // seconds with one doodle at the very start,
+  PULL = 1.65, // seconds back from it until millions of them are the name,
+  RUSH = 5; // and how many times faster for whoever scrolls meanwhile
 let route = [];
 const spot = (i) => route[i]?.top ?? i * STEP * H;
 
@@ -358,6 +361,10 @@ function go(to, secs) {
 }
 function home() {
   if (!away || away.home) return;
+  if (away.first) {
+    away.rush = RUSH;
+    return;
+  }
   pick.on = 0;
   tag.hidden = true;
   $('[data-back]').hidden = true;
@@ -366,6 +373,17 @@ function home() {
 function look() {
   if (!away) {
     cam = base();
+    return;
+  }
+  if (away.first) {
+    // The end is wherever the page is by now, so whoever scrolls lands in the right place.
+    const a = away.first,
+      b = base(),
+      e = smooth(0, away.d, away.t),
+      w = a[2] * (b[2] / a[2]) ** e,
+      j = Math.abs(b[2] - a[2]) < 1 ? e : (w - a[2]) / (b[2] - a[2]);
+    cam = [mix(a[0], b[0], j), mix(a[1], b[1], j), w];
+    if (e >= 1) away = null;
     return;
   }
   const k = clamp(away.t / away.d),
@@ -543,7 +561,12 @@ function draw() {
     cy = Math.floor(cam[1]);
   let n = 0;
   calmHow.fill(0);
-  const out = away ? (away.home ? clamp((away.t / away.d) * 2 - 1) : 1 - clamp((away.t / away.d) * 3)) : 1,
+  const out =
+      away && !away.first
+        ? away.home
+          ? clamp((away.t / away.d) * 2 - 1)
+          : 1 - clamp((away.t / away.d) * 3)
+        : 1,
     put = (r, a, say = 0) => {
       if (a <= 0.001 || n > 11) return;
       calmSay[n] = say;
@@ -667,7 +690,8 @@ function step(dt, real = dt) {
   const f = 1 - Math.exp(-real * 12);
   pos = still || pinned ? aim : mix(pos, aim, f);
   if (Math.abs(pos - aim) < 2e-4) pos = aim;
-  if (away) away.t += dt;
+  // The opening keeps to the clock on the wall, however long a frame takes.
+  if (away) away.t += away.first ? real * away.rush : dt;
   pulse.on = still ? 0 : 1 - smooth(0.1, 0.82, t - pulse.time);
   pick.t += dt;
   pick.hop =
@@ -868,6 +892,7 @@ async function start() {
       } else setTimeout(fill, 0);
     };
   soon = 1;
+  if (!all && scrollY < 40) opening();
   const complete = page.more(all ? 1e9 : 60);
   page.look();
   draw();
@@ -875,9 +900,52 @@ async function start() {
   if (complete) {
     soon = 0;
     begin();
-  } else fill();
+  } else {
+    // The view already moves back while the rest of the doodles are drawn.
+    if (away) begin();
+    fill();
+  }
 }
+// Close on one doodle in the ink of the name. From there the view goes back.
+function opening() {
+  const [x, y, w] = views[0],
+    mid = y - ((w * H) / W) * 0.1;
+  let d = null,
+    least = 1e9;
+  for (let j = Math.floor(y) - 20; j < y + 14; j++)
+    for (let i = Math.floor(x) - 30; i < x + 30; i++) {
+      const o = at(i, j),
+        far = Math.hypot(i + o[2] / 2 - x, j + o[2] / 2 - mid),
+        { name, wear } = LIST[o[3]];
+      if (o[0] !== i || o[1] !== j || far >= least || wear < 0) continue;
+      if (!/^(cat|round fellow|snail|robot dog)/.test(name)) continue;
+      d = o;
+      least = far;
+    }
+  if (!d) return;
+  const s = d[2],
+    side = Math.min(W, H) * (slim ? 0.56 : 0.46);
+  away = {
+    first: [d[0] + s / 2, d[1] + s * 0.82, (s * W) / side],
+    t: -HOLD,
+    d: PULL,
+    to: views[0],
+    home: false,
+    at: scrollY,
+    rush: 1,
+  };
+  cam = away.first;
+  // It is drawn before all others, and then the rows its neighbours are in.
+  const need = new Array(16).fill(0);
+  for (let j = -6; j < 7; j++) for (let i = -8; i < 9; i++) need[at(d[0] + i, d[1] + j)[3] >> 5]++;
+  need[d[3] >> 5] = 1e9;
+  need[MAIN >> 5] = 1e8;
+  page.order.sort((a, b) => (b === d[3]) - (a === d[3]) || need[b >> 5] - need[a >> 5] || a - b);
+}
+let going = false;
 function begin() {
+  if (going) return;
+  going = true;
   last = performance.now();
   if (!pinned)
     whileVisible(frame, {

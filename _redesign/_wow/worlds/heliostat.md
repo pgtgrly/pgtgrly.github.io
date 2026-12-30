@@ -87,7 +87,7 @@ Numbers of 29 December, phone size: first picture 345 ms; script 1.7 / 2 ms; gap
 
 ## After building, 30 December 2026
 
-**17 of 20**, by the one who built it, from still pictures and rows of pictures in time. Nobody else has scored it yet.
+**19 of 20**, by the one who built it, from still pictures and rows of pictures in time. Nobody else has scored it yet.
 
 | Test | Before | Now | Why |
 |---|---|---|---|
@@ -96,13 +96,13 @@ Numbers of 29 December, phone size: first picture 345 ms; script 1.7 / 2 ms; gap
 | Journey | 1 | 2 | One camera path. The mirror as tall as the window, the wiped mirror, the tower and the field of crescents are between the stops, not at them |
 | Light | 1 | 2 | One sun. The rock behind the words is lit by it and falls to about a quarter of its light before the dark |
 | Depth | 1 | 1 | Mirrors, lamp and glider pass close. The cliff itself is a flat wall with painted relief, and only the full level shifts it a little |
-| Alive | 1 | 1 | The spots have motors and push each other, and the toys play by themselves. But once a figure stands, its spots only tremble |
+| Alive | 1 | 2 | Fetch hunts a spot by his own rules: speed, weight, a jump that misses. The spots climb to the tower while you only watch, and the toys play by themselves. The weak place is the name: once it stands, its spots only tremble |
 | Tap | 2 | 2 | The nearest mirrors turn, spots gather under the finger, one stays, and it is there as a crescent at the last stop |
 | Payoff | 1 | 2 | Shadow over the rock, black sun, stars, lamps in the cliff, then one bead of sun and the name leaps back |
-| Cast | 1 | 1 | Botch wipes the mirror that lights the middle of the sunflower, and both of them hold the lamp for the apps. Fetch has nothing of its own to do |
+| Cast | 1 | 2 | Botch wipes the mirror that lights the middle of the sunflower. Fetch jumps against its post, the light swings away, and Botch has to set it right. At the end Fetch sits before the black sun and leaps at the bead |
 | Retell | 1 | 2 | The one where every dot of the name turns into a crescent, because each was a picture of the sun |
 
-**The counter at the light level:** nothing over a limit. Words after 0.2 s, picture after 0.9 s, longest standstill 244 ms while loading and 80 ms while scrolling, script 3.5 ms with the processor slowed six times, 8 programs, none linked late, 0.45 million dots, nothing sent or copied while running, 0.52 million dots of canvas.
+**The counter at the light level:** nothing over a limit. Words after 0.3 s, picture after 1.3 s, longest standstill 91 ms while loading and 80 ms while scrolling, 75 ms after a tap, script 5.5 ms with the processor slowed six times, 8 programs, none linked late, 0.45 million dots, nothing sent or copied while running, 0.52 million dots of canvas.
 
 **What it is made of:** `flight.js` and `swarm.js`, now in the shared parts. 260 spots and 220 mirrors at the light level, up to 1,000 of each at the full one, but about 420 spots on a phone, where more would run into each other. Rock and sky are worked out once while loading. After that one pass over the whole window draws rock, floor, sky, sun and moon. The first and the last stop take four draws at the light level, the apps 14.
 
@@ -115,6 +115,8 @@ Numbers of 29 December, phone size: first picture 345 ms; script 1.7 / 2 ms; gap
 - The moon doesn't wait. At the last stop it goes round in 40 seconds, dark for seven of them, and a tap moves it on.
 - Magnet Mob's magnet pulls the spots of the frame round the app. The name is not in sight there, so it can't go dark.
 - Still is not one wall with two sheets. It is nine held pictures along the path, and the change from one to the next goes through dark.
+- The spots don't run together on the tower at once. They leave the app one after another, run along the foot of the rock, climb, and go once round the head. The tower is as bright as the share of them it has. Both levels do it, the light one with 64 on their way at a time and the full one with 210.
+- Fetch chases a spot of sun, which was not in the plan: on the ground before the talks, at the foot of the rock, beside the clean mirror, and on the edge of the cliff at the last stop. A tap there sends him under the finger. Both levels have it. In the still one he sits and looks at the spot.
 - At the last stop the letters are looser than at the first, so that each crescent has some dark round it.
 
 **Not tested:** the time on any graphics card, the M2 and the weak phone included, so both boxes above stay open. Safari. A real phone. The sounds by ear. How the opening feels when somebody sees it for the first time.

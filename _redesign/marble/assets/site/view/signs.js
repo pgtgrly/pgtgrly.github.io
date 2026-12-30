@@ -122,7 +122,7 @@ export function signs(w) {
   w.signal.addEventListener(
     'abort',
     () => {
-      for (const { el } of list) el.style.transform = '';
+      for (const { el } of list) el.style.transform = el.style.opacity = '';
     },
     { once: true },
   );
@@ -191,6 +191,9 @@ export function signs(w) {
   /* every frame: the same matrix for the words as the camera has for the plate */
   const clip = new T.Matrix4();
   const lay = (s) => {
+    // The words are for those who stand in front of the plate. From beside the rails they would be cut off, and lie on top of the marbles.
+    const shows = (1 - smooth(0.2, 0.55, w.close ?? 0)).toFixed(2);
+    if (shows !== s.shows) s.el.style.opacity = s.shows = shows;
     const e = clip.elements,
       k = s.s,
       up = s.y + s.H / 2, // it turns on its top edge
@@ -241,7 +244,7 @@ export function signs(w) {
       // passes behind them to follow a ball down the return wire.
       if (s.slide) {
         const was = s.x;
-        const out = smooth(w.u < 2 ? 0.2 : 0.23, 0.39, Math.abs(w.u - 2));
+        const out = Math.abs(w.u - 2) < 0.5 ? w.close : 1;
         s.x = s.origin + s.slide * out * (s.W / 2 + 22);
         const y = s.rest + (s.slide < 0 ? w.lift : 0);
         if (y !== s.y) {

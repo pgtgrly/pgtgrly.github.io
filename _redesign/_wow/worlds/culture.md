@@ -19,6 +19,8 @@ A glass dish on a light box with the name grown in fat, shiny colonies, each let
 
 **What was lost since 26 December, and what to give back:** The opening is gone: for five seconds the view backed off from the living edge of the first letters to the whole dish. Give it back from w.born in scene.js at 0c1b145d and build on it. The five dyes went too, which is right.
 
+**Given back on 30 December, on the branch `claude/give-back`:** The opening (`scene.js`, `opening`). You look low across the first letters while the gold dots swell and the blue G puts out its first branches, and in 2.7 seconds the view backs off to the whole dish. The colonies start younger than before and grow twice as fast until then; a phone with low power keeps today's growth. The printed first line lies still from the first picture, on wide screens too (`w.rest`, `lab/boards.js`). Scrolling finishes the opening at four times the speed. **Left out:** the five dyes and the fresh dish and the wider sway. **Tested on 30 December:** the full check in a browser without a graphics card; every place looked at upright, on its side and on a wide window; in Chrome on an M2 Mac as smooth as the version before. **Not tested:** a real phone, Safari, Firefox, sound. **For the new idea:** `opening()` gives the one number that says how close the view is.
+
 ## The idea
 
 **One cell splits. The view backs away exactly as fast as they double, so the screen is always full, until the crowd turns out to be the name.**

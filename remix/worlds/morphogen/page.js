@@ -1,12 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{bookmark}from'/remix/parts/reader.js';
 import{pageTurns}from'/remix/parts/page-turns.js';
 import{whileVisible,whenVisible}from'/remix/parts/visible.js';
 import{lowPower}from'./window.js';
 import{$,S,r,root,cv,px,pin,warm,still,held}from'./set.js';
 import{size,lay,stand,draw}from'./layout.js';
-import{acts,hire,move,dismiss}from'./cast.js';
+import{acts,hire,grow,move,dismiss}from'./cast.js';
 import{stars}from'./burst.js';
 import{look,tap,over}from'./pointing.js';
 import{repaint}from'./chips.js';
@@ -33,7 +32,7 @@ now=c;
 c.close=isClose(c);
 if(c.close&&!c.want){
 c.want=true;
-if(c.a&&c!==acts[0]&&!held)c.w.postMessage({t:'grow'});
+grow(c);
 }
 if(c.seen&&!c.w&&!c.asleep)hire(c);
 }
@@ -110,10 +109,7 @@ root.classList.remove('js','lit','grown');
 }
 cv.addEventListener('webglcontextlost',stop,{signal});
 cv.addEventListener('growthfailed',stop,{signal});
-const restore=bookmark('.wall');
-root.classList.add('js');
 size();
-restore();
 const turns=pageTurns('.wall',{signal});
 addEventListener(
 'resize',

@@ -173,7 +173,7 @@ density=k<0.42?0.54:k<0.68?0.77:k<0.88?0.98:1.25;
 }
 export function mount(w,h,paint,limit=1){
 const print=document.createElement('canvas');
-const ink=print.getContext('2d',{willReadFrequently:true});
+const ink=print.getContext('2d');
 let current;
 function refresh(){
 current=min(limit,density);

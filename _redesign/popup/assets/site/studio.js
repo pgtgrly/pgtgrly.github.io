@@ -68,7 +68,7 @@ export function studio(w) {
       if (still) {
         o.x = go;
         o.v = 0;
-      } else if (p.since > (go ? 2 - i : i + 1) * 0.03) spring(o, go, dt, go ? 280 : 185, go ? 27 : 17);
+      } else if (p.since > (go ? 2 - i : i + 2) * 0.12) spring(o, go, dt, go ? 90 : 70, go ? 19 : 9);
       if (o.x > 1) o.x = 1;
     });
   });
@@ -83,7 +83,7 @@ export function studio(w) {
         !p.home() || p.state === 'gone' ? null : V(-0.42, -0.32, 0.2).applyMatrix4(mark.end.matrix),
     }),
     hound = dog(p, { ...at.dog, strip: 'Tap the strip' }),
-    blast = new Blast(p, w, mark, zBomb, at.ice.front + 0.7),
+    blast = new Blast(p, w, mark, zBomb, at.ice.front + 0.7, () => under(0)),
     onRobot = crumbs(
       p,
       () => robo.meshes[0].matrix,
@@ -164,18 +164,20 @@ export function studio(w) {
     if (i >= 0) p.hop(i);
   };
   // another app: the ice goes down through its slits, and the app's own picture comes up
+  let here = true;
   const update = (app) => {
     p.state = 'whole';
     p.pull = p.hot = p.when = 0;
     p.goals.pull = 0;
-    p.since = 0;
+    // from one of the others to the next, the ice stays on its way down
+    if (p.home() !== here) p.since = 0;
+    here = p.home();
     onDog.lie = onRobot.lie = false;
     others.show(p.home() ? null : app, apps.at);
   };
   if (!p.home()) update(apps.app);
   const stop = apps.onFrame(({ app }) => {
     w.sound?.('change');
-    p.since = 0;
     p.tugs = 0.9;
     p.used = true;
     robo.touch();

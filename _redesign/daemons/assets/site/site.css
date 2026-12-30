@@ -573,9 +573,10 @@ html.calm {
   gap: 0 0.5em;
   white-space: nowrap;
 }
+/* It stands beside the link. Below it there is no room left, and the frame would cut it off. */
 .tall.ready [data-fuse] {
-  font-size: min(18px, 4.6vw);
-  padding: 0.5em 0.55em 0.45em;
+  font-size: min(17px, 4.15vw);
+  padding: 0.5em 0.45em 0.45em;
 }
 .news {
   display: none;

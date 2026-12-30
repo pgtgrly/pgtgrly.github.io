@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{random,paper,place,line,oval,sin,cos,TAU,wash}from'/remix/parts/paintbox.js';
+import{random,proof,place,line,oval,sin,cos,TAU,wash}from'/remix/parts/paintbox.js';
 import{sprig,blossom,turn,ring,milk,dark,gold}from'./brushwork.js';
 import{draw}from'/remix/parts/marks.js';
 import{clay}from'./clay.js';
@@ -18,7 +18,7 @@ other:[dark,blue],
 const style=(app)=>accents[app?.motion]??accents.other;
 export const enamel=(app)=>style(app)[1];
 function tile(){
-return paper(1664,248,(c)=>{
+return proof(1664,248,(c)=>{
 const r=random(814);
 c.fillStyle=wash(c,0,0,0,248,'#cbaf7e',milk,'#f4e5c6',milk,'#a5b1b4');
 c.fillRect(0,0,1664,248);
@@ -59,7 +59,7 @@ line(c,path,gold,4);
 });
 }
 function seal(app){
-return paper(240,240,(c)=>{
+return proof(240,240,(c)=>{
 c.translate(120,120);
 const ink=style(app)[0];
 c.fillStyle=ink;
