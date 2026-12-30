@@ -1,0 +1,29 @@
+Fetching Jekyll. This happens once.
+Building reef, cinema, beetles, naturalia ...
+Building reef, cinema, beetles, naturalia with other words and long lists ...
+Building reef, cinema, beetles, naturalia with one of everything ...
+Building reef, cinema, beetles, naturalia without any app ...
+    cinema: plain without a script took 18 s
+    reef: plain without a script took 23 s
+    cinema: plain without a script on a phone took 7 s
+    reef: plain without a script on a phone took 6 s
+    reef: plain without 3D took 96 s
+    cinema: plain without 3D took 135 s
+    cinema: keyboard  took 43 s
+✗ cinema: 1 fault (203 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    beetles: plain without a script took 42 s
+    beetles: plain without a script on a phone took 5 s
+    reef: keyboard  took 145 s
+✗ reef: 1 fault (270 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    naturalia: plain without a script took 120 s
+    naturalia: plain without a script on a phone took 7 s
+    naturalia: plain without 3D took 11 s
+    naturalia: keyboard  took 10 s
+✓ naturalia (149 s)
+    beetles: plain without 3D took 230 s
+    beetles: keyboard  took 26 s
+✓ beetles (305 s)
+
+4 worlds in 9.1 minutes: faults in 2 (reef, cinema).

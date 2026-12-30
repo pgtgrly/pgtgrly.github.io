@@ -1,0 +1,33 @@
+Fetching Jekyll. This happens once.
+Building funicular, joust, aurora, insideout ...
+Building funicular, joust, aurora, insideout with other words and long lists ...
+Building funicular, joust, aurora, insideout with one of everything ...
+Building funicular, joust, aurora, insideout without any app ...
+    funicular: plain without a script took 7 s
+    joust: plain without a script took 7 s
+    joust: plain without a script on a phone took 4 s
+    funicular: plain without a script on a phone took 5 s
+    joust: plain without 3D took 369 s
+    joust: keyboard  took 65 s
+✗ joust: 1 fault (446 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    aurora: plain without a script took 44 s
+    aurora: plain without a script on a phone took 7 s
+    funicular: plain without 3D took 551 s
+    funicular: keyboard  took 67 s
+✗ funicular: 1 fault (630 s)
+    contrast: “Studio” is too faint: 1.0, should be 4.5  [without 3D, screen 5]
+    insideout: plain without a script took 59 s
+    insideout: plain without a script on a phone took 9 s
+    insideout: plain without 3D took 14 s
+    insideout: keyboard  took 16 s
+✗ insideout: 4 faults (99 s)
+    contrast: “Now and then I give a talk about the wor” is too faint: 4.2, should be 4.5  [without a script on a phone, screen 5]
+    contrast: “Now and then I give a talk about the wor” is too faint: 4.0, should be 4.5  [without a script on a phone, screen 5]
+    contrast: “OpenSearch plugin architecture, and hot ” is too faint: 3.9, should be 4.5  [without a script on a phone, screen 5]
+    contrast: “OpenSearch plugin architecture, and hot ” is too faint: 4.4, should be 4.5  [without a script on a phone, screen 5]
+    aurora: plain without 3D took 305 s
+    aurora: keyboard  took 30 s
+✓ aurora (385 s)
+
+4 worlds in 14.4 minutes: faults in 3 (funicular, joust, insideout).

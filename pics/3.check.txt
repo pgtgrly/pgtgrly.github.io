@@ -1,0 +1,29 @@
+Fetching Jekyll. This happens once.
+Building firefly, safari, cyanotype, luthier ...
+Building firefly, safari, cyanotype, luthier with other words and long lists ...
+Building firefly, safari, cyanotype, luthier with one of everything ...
+Building firefly, safari, cyanotype, luthier without any app ...
+    safari: plain without a script took 4 s
+    firefly: plain without a script took 6 s
+    safari: plain without a script on a phone took 4 s
+    firefly: plain without a script on a phone took 6 s
+    firefly: plain without 3D took 347 s
+    safari: plain without 3D took 358 s
+    firefly: keyboard  took 23 s
+✓ firefly (381 s)
+    safari: keyboard  took 30 s
+✓ safari (395 s)
+    cyanotype: plain without a script took 27 s
+    cyanotype: plain without a script on a phone took 4 s
+    luthier: plain without a script took 24 s
+    luthier: plain without a script on a phone took 6 s
+    luthier: plain without 3D took 319 s
+    cyanotype: plain without 3D took 368 s
+    luthier: keyboard  took 41 s
+✗ luthier: 2 faults (391 s)
+    contrast: “Google Summer of Code 2018: A Preface” is too faint: 1.4, should be 4.5  [without a script on a phone, screen 3]
+    contrast: “April 2018” is too faint: 1.1, should be 4.5  [without a script on a phone, screen 3]
+    cyanotype: keyboard  took 42 s
+✓ cyanotype (441 s)
+
+4 worlds in 14.2 minutes: faults in 1 (luthier).

@@ -1,0 +1,32 @@
+Fetching Jekyll. This happens once.
+Building ballpark, koi, locks, glass ...
+Building ballpark, koi, locks, glass with other words and long lists ...
+Building ballpark, koi, locks, glass with one of everything ...
+Building ballpark, koi, locks, glass without any app ...
+    koi: plain without a script took 7 s
+    ballpark: plain without a script took 8 s
+    koi: plain without a script on a phone took 5 s
+    ballpark: plain without a script on a phone took 5 s
+    ballpark: plain without 3D took 344 s
+    ballpark: keyboard  took 59 s
+✗ ballpark: 1 fault (416 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    koi: plain without 3D took 428 s
+    locks: plain without a script took 40 s
+    locks: plain without a script on a phone took 7 s
+    koi: keyboard  took 86 s
+✗ koi: 1 fault (525 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    glass: plain without a script took 51 s
+    glass: plain without a script on a phone took 6 s
+    glass: plain without 3D took 6 s
+    glass: keyboard  took 11 s
+✓ glass (74 s)
+    locks: plain without 3D took 175 s
+    locks: keyboard  took 15 s
+✗ locks: 3 faults (236 s)
+    contrast: “Blog” is too faint: 1.0, should be 4.5  [without 3D, screen 5]
+    contrast: “Résumé” is too faint: 1.1, should be 4.5  [without 3D, screen 5]
+    contrast: “Studio” is too faint: 2.1, should be 4.5  [without 3D, screen 5]
+
+4 worlds in 11.4 minutes: faults in 3 (ballpark, koi, locks).

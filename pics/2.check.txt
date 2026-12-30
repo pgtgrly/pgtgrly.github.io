@@ -1,0 +1,49 @@
+Fetching Jekyll. This happens once.
+Building badlands, rivals, sunbeam, flaps ...
+Building badlands, rivals, sunbeam, flaps with other words and long lists ...
+Building badlands, rivals, sunbeam, flaps with one of everything ...
+Building badlands, rivals, sunbeam, flaps without any app ...
+    rivals: plain without a script took 3 s
+    badlands: plain without a script took 7 s
+    rivals: plain without a script on a phone took 4 s
+    badlands: plain without a script on a phone took 5 s
+    rivals: plain without 3D took 104 s
+    rivals: keyboard  took 144 s
+✗ rivals: 1 fault (256 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    sunbeam: plain without a script took 118 s
+    sunbeam: plain without a script on a phone took 4 s
+    badlands: plain without 3D took 424 s
+    sunbeam: plain without 3D took 72 s
+    badlands: keyboard  took 57 s
+✓ badlands (492 s)
+    flaps: plain without a script took 68 s
+    flaps: plain without a script on a phone took 4 s
+    flaps: plain without 3D took 5 s
+    flaps: keyboard  took 18 s
+✗ flaps: 20 faults (95 s)
+    keyboard: nothing shows that “OpenSearch plugin architecture, and hotr” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Creating an API definition for OpenSearc” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Rubyplot: a plotting library for Ruby” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Let’s create an open-source project in P” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Ruby API for GR Framework!!” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Using C Extensions for Ruby to create a ” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Google Summer of Code 2018: Chapter 1: T” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Google Summer of Code 2018: A Preface” has the keyboard  [keyboard]
+    keyboard: nothing shows that “All posts” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Visit the studio” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Light the fuse” has the keyboard  [keyboard]
+    keyboard: nothing shows that “GitHub” has the keyboard  [keyboard]
+    keyboard: nothing shows that “LinkedIn” has the keyboard  [keyboard]
+    keyboard: nothing shows that “X” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Résumé” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Blog” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Front page” has the keyboard  [keyboard]
+    keyboard: nothing shows that “All worlds” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Plain page” has the keyboard  [keyboard]
+    keyboard: nothing shows that “Back to the top” has the keyboard  [keyboard]
+    sunbeam: keyboard  took 196 s
+✗ sunbeam: 1 fault (390 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+
+4 worlds in 11.3 minutes: faults in 3 (rivals, sunbeam, flaps).

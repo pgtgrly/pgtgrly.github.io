@@ -1,0 +1,34 @@
+Fetching Jekyll. This happens once.
+Building mosaic, patang, orangery, air ...
+Building mosaic, patang, orangery, air with other words and long lists ...
+Building mosaic, patang, orangery, air with one of everything ...
+Building mosaic, patang, orangery, air without any app ...
+    patang: plain without a script took 11 s
+    mosaic: plain without a script took 11 s
+    patang: plain without a script on a phone took 6 s
+    mosaic: plain without a script on a phone took 7 s
+    mosaic: plain without 3D took 77 s
+    patang: plain without 3D took 81 s
+    mosaic: keyboard  took 68 s
+✗ mosaic: 1 fault (163 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    patang: keyboard  took 77 s
+✗ patang: 3 faults (176 s)
+    contrast: “Visit the studio” is too faint: 1.3, should be 3  [without a script, screen 3]
+    contrast: “Visit the studio” is too faint: 1.3, should be 4.5  [without a script on a phone, screen 2]
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    orangery: plain without a script took 48 s
+    orangery: plain without a script on a phone took 6 s
+    air: plain without a script took 53 s
+    air: plain without a script on a phone took 5 s
+    air: plain without 3D took 6 s
+    air: keyboard  took 9 s
+✗ air: 3 faults (74 s)
+    overlap: “Blog” and “Pranav Garg” lie on top of each other  [without a script, screen 2]
+    overlap: “Résumé” and “Pranav Garg” lie on top of each other  [without a script, screen 2]
+    overlap: “Studio” and “Pranav Garg” lie on top of each other  [without a script, screen 2]
+    orangery: plain without 3D took 393 s
+    orangery: keyboard  took 54 s
+✓ orangery (501 s)
+
+4 worlds in 11.7 minutes: faults in 3 (mosaic, patang, air).

@@ -1,0 +1,31 @@
+Fetching Jekyll. This happens once.
+Building orrery, bonbon, nesting, foxtrot ...
+Building orrery, bonbon, nesting, foxtrot with other words and long lists ...
+Building orrery, bonbon, nesting, foxtrot with one of everything ...
+Building orrery, bonbon, nesting, foxtrot without any app ...
+    bonbon: plain without a script took 9 s
+    bonbon: plain without a script on a phone took 6 s
+    orrery: plain without a script took 32 s
+    orrery: plain without a script on a phone took 10 s
+    bonbon: plain without 3D took 131 s
+    bonbon: keyboard  took 58 s
+✗ bonbon: 1 fault (203 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    orrery: plain without 3D took 181 s
+    nesting: plain without a script took 51 s
+    nesting: plain without a script on a phone took 7 s
+    orrery: keyboard  took 70 s
+✗ orrery: 1 fault (294 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    foxtrot: plain without a script took 60 s
+    foxtrot: plain without a script on a phone took 5 s
+    foxtrot: plain without 3D took 4 s
+    foxtrot: keyboard  took 21 s
+✗ foxtrot: 1 fault (89 s)
+    overlap: “Plain page” covers part of “Studio”  [without a script on a phone, screen 1]
+    nesting: plain without 3D took 177 s
+    nesting: keyboard  took 21 s
+✗ nesting: 1 fault (256 s)
+    contrast: “Pranav Garg” is too faint: 1.9, should be 3  [without a script on a phone, screen 1]
+
+4 worlds in 8.2 minutes: faults in 4 (orrery, bonbon, nesting, foxtrot).
