@@ -82,7 +82,7 @@ export function rounds(kit, { fine, most }) {
     sent = false;
   return {
     set(list) {
-      const near = [...list].sort((a, b) => b[2] - a[2]).slice(0, most);
+      const near = list.slice(0, most).sort((a, b) => b[2] - a[2]);
       near.forEach(([x, y, z, r, h, kind, dice, tint], i) => all.data.set([x, y, z, r, h, kind, dice, tint], i * 8));
       n = near.length;
       sent = false;

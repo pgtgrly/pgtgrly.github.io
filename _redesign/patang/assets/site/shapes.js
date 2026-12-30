@@ -68,7 +68,7 @@ export function shapes() {
           t = d.map((v) => v / l);
         // the frame is carried along, so the pipe doesn't twist
         let s = side.map((v, j) => v - t[j] * (side[0] * t[0] + side[1] * t[1] + side[2] * t[2]));
-        if (hypot(...s) < 0.1) s = [0, t[2], -t[1]];
+        if (hypot(...s) < 0.1) s = Math.abs(t[0]) > 0.9 ? [-t[2], 0, t[0]] : [0, t[2], -t[1]];
         const sl = hypot(...s);
         side = s.map((v) => v / sl);
         const up = [

@@ -117,14 +117,16 @@ void main() {
   } else if (kind < 0.5 || kind == 8.0) {
     // ---- a flat roof: lime, broken white tiles, or red ones, and what the rain left
     float style = fract(seed * 4.7);
-    vec3 lime = vec3(0.50, 0.44, 0.36), china = vec3(0.62, 0.60, 0.55), red = vec3(0.42, 0.18, 0.10);
+    vec3 lime = vec3(0.36, 0.30, 0.235), china = vec3(0.44, 0.43, 0.40), red = vec3(0.36, 0.14, 0.075);
     vec2 g = fract(uv * 2.6) - 0.5;
     float joint = smoothstep(0.47 - px * 2.0, 0.49, max(abs(g.x), abs(g.y))) * near;
     float chip = texture(tile, uv * 1.9).a;
     c = style < 0.42 ? lime : style < 0.68 ? mix(china * (0.8 + 0.3 * chip * near), lime * 0.7, joint * 0.35) : mix(red * (0.8 + 0.4 * texture(tile, floor(uv * 2.6) * 0.137).a), red * 0.4, joint);
     if (kind == 8.0) c = mix(vec3(0.46, 0.19, 0.11) * (0.8 + 0.4 * texture(tile, floor(uv * 2.6) * 0.137).a), vec3(0.2, 0.09, 0.06), joint);
-    c *= 0.72 + 0.55 * t1.r;
-    c = mix(c, c * 0.52, smoothstep(0.52, 0.68, t2.r) * 0.55);
+    c *= 0.42 + 1.1 * t1.r;
+    c = mix(c, c * 0.45, smoothstep(0.50, 0.66, t2.r) * 0.7);
+    // where the water stands after the rain, and the paths that feet have made
+    c = mix(c, c * vec3(0.62, 0.66, 0.60), smoothstep(0.55, 0.63, texture(tile, uv * 0.045 + seed * 2.0).g));
     float rim = min(half1.x - abs(uv.x), half1.y - abs(uv.y));
     c *= 0.6 + 0.4 * smoothstep(0.1, 0.9, rim + (t2.g - 0.5) * 0.6);
   } else if (kind == 1.0) {
@@ -141,15 +143,26 @@ void main() {
     c = mix(vec3(0.44, 0.17, 0.09) * (0.65 + 0.7 * texture(tile, floor(g) * 0.137).a), vec3(0.42, 0.36, 0.29), joint);
     c *= 0.75 + 0.5 * t1.r;
   } else if (kind == 2.0) {
-    // ---- the hut over the stairs, with its door
-    c = mix(c, vec3(0.68, 0.62, 0.5), 0.35) * (0.72 + 0.5 * t1.g) * mix(1.0, 0.45 + 1.05 * rain, 0.55);
-    vec2 m = vec2(uv.x + (seed - 0.5) * half1.x * 0.5, uv.y + half1.y - 0.98);
-    float door = slab(m, vec2(0.42, 0.95)), in1 = smoothstep(px, -px, door) * side * (1.0 - top);
-    vec3 wood = timber(fract(seed * 17.0)) * 2.2;
-    c = mix(c, wood * (0.7 + 0.5 * step(0.1, abs(fract(m.x * 3.6) - 0.5)) + 0.2 * t2.g), in1);
-    c = mix(c, vec3(0.6, 0.5, 0.36), smoothstep(px, -px, abs(door - 0.06) - 0.05) * side * (1.0 - top) * 0.7);
-    float bulb = length(vec2(m.x, m.y - 1.2));
-    own += vec3(1.0, 0.62, 0.26) * lamps * step(fract(seed * 23.0), 0.55) * side * (1.0 - top) * (smoothstep(0.05 + px, 0.03, bulb) * 5.0 + 0.55 * c * exp(-bulb * 1.3));
+    // ---- the hut over the stairs: a painted foot, a row of holes for the air, and its door with marigolds over it
+    c = mix(c, vec3(0.58, 0.50, 0.38), 0.45) * (0.62 + 0.55 * t1.g + 0.25 * t2.r) * mix(1.0, 0.45 + 1.05 * rain, 0.6);
+    float foot = uv.y + half1.y, front1 = side * (1.0 - top);
+    vec3 paint1 = fract(seed * 7.0) < 0.5 ? vec3(0.40, 0.09, 0.05) : vec3(0.07, 0.17, 0.30);
+    c = mix(c, paint1 * (0.7 + 0.6 * t1.g), smoothstep(px, -px, foot - 0.52) * (1.0 - top));
+    c = mix(c, vec3(0.74, 0.66, 0.50), smoothstep(px, -px, abs(foot - 0.56) - 0.03) * (1.0 - top));
+    vec2 g = vec2(fract(uv.x / 0.24) - 0.5, (half1.y - uv.y - 0.26) / 0.24);
+    c = mix(c, c * vec3(0.14, 0.11, 0.12), smoothstep(px * 4.0, -px * 4.0, abs(g.x) + abs(g.y) - 0.36) * (1.0 - top) * step(abs(uv.x), half1.x - 0.22));
+    vec2 m = vec2(uv.x + (seed - 0.5) * half1.x * 0.5, foot - 0.94);
+    float round2 = 0.42 - sqrt(max(0.0, 0.1764 - m.x * m.x));
+    float door = max(abs(m.x) - 0.42, max(-m.y - 0.94, m.y - 0.94 + round2 * 0.8)), in1 = smoothstep(px, -px, door) * front1;
+    vec3 wood = timber(fract(seed * 17.0)) * 2.0;
+    float board = abs(fract(m.x * 4.2) - 0.5), panel = max(abs(abs(m.x) - 0.2) - 0.12, abs(abs(m.y + 0.1) - 0.42) - 0.32);
+    c = mix(c, wood * (0.72 + 0.3 * t2.g) * (1.0 - 0.45 * smoothstep(0.03, 0.0, abs(panel)) * near) * (1.0 - 0.6 * smoothstep(px + 0.008, 0.0, abs(m.x))), in1);
+    c = mix(c, vec3(0.62, 0.50, 0.32) * (0.8 + 0.4 * step(0.5, fract((m.x + m.y) * 7.0))), smoothstep(px, -px, abs(door - 0.07) - 0.055) * front1);
+    float loop1 = m.y - 0.98 + 0.10 * abs(sin(m.x * 9.5)), bead = step(0.5, fract(m.x * 16.0));
+    c = mix(c, mix(vec3(0.85, 0.33, 0.01), vec3(0.88, 0.58, 0.03), bead), smoothstep(px, -px, abs(loop1) - 0.045) * front1 * step(abs(m.x), 0.56));
+    dark *= 1.0 - 0.4 * smoothstep(0.35, 0.0, half1.y - uv.y) * (1.0 - top);
+    float bulb = length(vec2(m.x, m.y - 1.22));
+    own += vec3(1.0, 0.62, 0.26) * lamps * step(fract(seed * 23.0), 0.6) * front1 * (smoothstep(0.05 + px, 0.03, bulb) * 5.0 + 0.7 * c * exp(-bulb * 1.2));
   } else if (kind == 3.0) {
     vec4 g = texture(tile, uv.yx * vec2(1.7, 0.31) + seed);
     c = timber(is.z) * (1.2 + 1.7 * g.g);
@@ -216,7 +229,7 @@ export function walls(kit, { fine, most }) {
   return {
     // The nearest first: what stands behind them is then not even worked out
     set(boxes) {
-      const list = [...boxes].sort((a, b) => b[2] - a[2]).slice(0, most);
+      const list = boxes.slice(0, most).sort((a, b) => b[2] - a[2]);
       list.forEach((q, i) => all.data.set(q, i * 12));
       n = list.length;
       sent = false;

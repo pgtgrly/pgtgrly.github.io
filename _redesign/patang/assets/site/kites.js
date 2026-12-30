@@ -4,7 +4,7 @@
 // Tissue paper on two canes, bent by the wind. The sun shines through it. Each string is one thin line that hangs a little.
 import { FRAG, VERT, SKY, LIGHT, out } from './glsl.js';
 import { quads } from './stage/swarm.js';
-import { random, sin, cos, atan2, hypot, max, min, PI, TAU } from './paintbox.js';
+import { random, sin, cos, atan2, hypot, max, min } from './paintbox.js';
 
 // The shape: a square that stands on its corner, and the small fin under it
 const FACES = (n) => {
@@ -22,8 +22,8 @@ vec3 tissue(vec3 dye, float layers, float cane, vec3 n, vec3 d, float sun) {
   if (dot(n, d) > 0.0) n = -n;
   float on = max(0.0, dot(n, sunDir)), through = max(0.0, -dot(n, sunDir)), into = max(0.0, dot(d, sunDir));
   vec3 thin = pow(dye, vec3(0.75 + 0.75 * layers));
-  vec3 c = dye * (around(n) * 0.62 + sunCol * on * 0.40 * sun);
-  c += thin * (sunCol * sun * (through * 0.22 + 0.05 + 0.34 * pow(into, 14.0)) + (horizon + glowCol * 0.5) * 0.30) * (1.0 - 0.86 * cane);
+  vec3 c = dye * (around(n) * 0.72 + sunCol * on * 0.36 * sun);
+  c += thin * (sunCol * sun * (through * 0.17 + 0.03 + 0.42 * pow(into, 18.0)) + (horizon + glowCol * 0.5) * 0.30) * (1.0 - 0.86 * cane);
   return mix(c, c * 0.25 + vec3(0.30, 0.19, 0.09) * (around(n) * 0.6 + sunCol * on * 0.4 * sun), cane * 0.7);
 }
 `;
@@ -140,10 +140,12 @@ export function kites(kit, { fine, most }) {
     band.push(a, -1, 0, b, -1, 0, b, 1, 0, a, -1, 0, b, 1, 0, a, 1, 0);
   }
   const all = quads(gl, { most, parts: [4, 4, 4], shape: { corners: FACES(fine ? 5 : 2), size: 3 } }),
-    strings = quads(gl, { most, parts: [4, 4, 4], shape: { corners: band, size: 3 } });
+    strings = quads(gl, { most: most + 330, parts: [4, 4, 4], shape: { corners: band, size: 3 } });
   const roll = random(505),
     between = (a, b) => a + (b - a) * roll();
-  let list = [];
+  let list = [],
+    still = [];
+  const extra = [];
   const pose = (k) => {
     const x = WIND + k.wx + k.a / k.l,
       y = k.h + k.b / k.l,
@@ -162,6 +164,7 @@ export function kites(kit, { fine, most }) {
     get list() {
       return list;
     },
+    string: (from, to, dice, slack = 0) => extra.push([from, to, dice, slack]),
     // each from somebody on a roof: where from, how long its string is
     set(flyers) {
       list = flyers.slice(0, most).map(({ from, l, h = between(0.45, 1.35), wx = between(-0.42, 0.42), size = between(0.42, 0.62) }) => {
@@ -171,6 +174,10 @@ export function kites(kit, { fine, most }) {
         pose(k);
         return k;
       }); // prettier-ignore
+    },
+    // the ones that nobody here flies: x, y, z, size, which way the nose, dice, what they look at
+    rest(lying) {
+      still = lying;
     },
     step(dt, wind = 1) {
       for (const k of list) {
@@ -221,22 +228,24 @@ export function kites(kit, { fine, most }) {
         n++;
       }
       strings.data.set(all.data.subarray(0, n * 12));
+      const flying = n;
+      for (const [x, y, z, size, nose, dice, to = [x + 0.6, y + 0.5, z + 4]] of still)
+        if (n < most) all.data.set([x, y, z, size, ...nose, dice, ...to, 0], n++ * 12);
       gl.disable(gl.CULL_FACE);
       gl.disable(gl.BLEND);
       gl.depthMask(true);
       kit.use(look, values);
       all.draw(n);
+      n = flying;
       return () => {
+        // and whatever else hangs on a string
+        for (const [from, to, dice, slack] of extra.splice(0)) if (n < most + 330) strings.data.set([...to, 0, 0, 1, 0, dice, ...from, slack], n++ * 12);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        gl.depthMask(false);
         kit.use(line, values);
         strings.draw(n);
-        gl.depthMask(true);
         gl.disable(gl.BLEND);
       };
     },
   };
 }
-export const HALF_TURN = PI,
-  WHOLE_TURN = TAU;

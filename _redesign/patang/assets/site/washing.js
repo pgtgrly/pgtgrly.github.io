@@ -82,9 +82,9 @@ export function washing(kit, { fine, most }) {
   let n = 0,
     sent = false;
   return {
-    // each: x, y, z of the middle of its upper edge, width, length, dice, beat, swing
+    // the first ones are the ones that matter. Each: x, y, z of the middle of its upper edge, width, length, dice, beat, swing
     set(list) {
-      const near = [...list].sort((a, b) => b[2] - a[2]).slice(0, most);
+      const near = list.slice(0, most).sort((a, b) => b[2] - a[2]);
       near.forEach(([x, y, z, w, h, dice, beat, swing = 0.5], i) => all.data.set([x, y, z, w, h, dice, beat, swing], i * 8));
       n = near.length;
       sent = false;

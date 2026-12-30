@@ -142,7 +142,7 @@ void main() {
   vec2 t1 = texture(tile, q * vec2(0.35, 0.9) + q.yx * 0.25).rg, t2 = texture(tile, q * 1.7).gb;
   N = normalize(N + vec3(t1 - 0.5, 0.0) * 0.55 + vec3(t2 - 0.5, 0.0) * 0.2);
   vec3 dye = texture(paint, q * vec2(0.5, -0.5) + 0.5).rgb;
-  dye = dye * dye * (0.86 + 0.28 * t2.x);
+  dye = dye * dye * (0.80 + 0.40 * t2.x);
   if (tail > 0.5) dye = mix(vec3(0.9, 0.35, 0.02), vec3(0.75, 0.02, 0.16), step(0.5, fract(q.x * 14.0)));
   // the canes are bamboo: one straight, one bent like a bow
   float bow = q.y - 0.93 + 0.99 * abs(q.x) * abs(q.x) * (0.5 + 0.5 * abs(q.x));
@@ -154,6 +154,9 @@ void main() {
   // seen through the paper a cane is a dark line with a bright edge
   vec3 wood = vec3(0.36, 0.20, 0.07) * (around(N) * 0.8 + sunCol * 0.05) * (0.5 + 0.7 * sqrt(max(0.0, 1.0 - min(1.0, min(a, b) * min(a, b)))));
   c = mix(c, wood * 0.8 + c * 0.22, cane * 0.85);
+  // tissue that was folded and flown: lighter along the creases, and never the same twice
+  float crease = smoothstep(0.02, 0.0, abs(t1.x - 0.5)) * 0.10 + smoothstep(0.018, 0.0, abs(texture(tile, q * 0.55 + 0.4).r - 0.52)) * 0.12;
+  c *= (0.80 + 0.42 * smoothstep(0.32, 0.68, t1.y)) * (1.0 + crease) * (1.0 - 0.22 * smoothstep(0.55, 1.0, far1));
   // it shines a little where it is tight
   vec3 m = reflect(d, dot(N, d) > 0.0 ? -N : N);
   c += (sunCol * pow(max(0.0, dot(m, sunDir)), 18.0) * 0.05 + sky(vec3(m.x, abs(m.y), m.z)) * 0.035);

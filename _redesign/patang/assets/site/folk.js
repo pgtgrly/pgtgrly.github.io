@@ -3,7 +3,7 @@
 // One mesh for all, with the parts of a man and of a woman in it, and each keeps only its own.
 import { FRAG, VERT, SKY, SHADE, LIGHT, out } from './glsl.js';
 import { shapes } from './shapes.js';
-import { sin, cos, TAU } from './paintbox.js';
+import { sin, cos } from './paintbox.js';
 
 const SKIN = 0,
   TOP = 1,
@@ -14,6 +14,7 @@ const SKIN = 0,
 const BODY = 0,
   LEFT = 1,
   RIGHT = 2,
+  STEP = 3, // the left leg, and 4 the right one
   MAN = 10,
   WOMAN = 20;
 
@@ -22,8 +23,8 @@ function build(fine) {
     r = fine ? 7 : 4,
     e = fine ? 7 : 4;
   for (const x of [-1, 1]) {
-    s.pipe([[0.09 * x, 0.88, 0], [0.105 * x, 0.46, 0.02], [0.11 * x, 0.05, 0]], (t) => 0.082 - 0.03 * t, LOW, BODY + MAN, { round: r, ends: false });
-    s.egg([0.11 * x, 0.04, 0.05], [0.05, 0.04, 0.12], HAIR, BODY + MAN, { fine: 4 });
+    s.pipe([[0.09 * x, 0.88, 0], [0.105 * x, 0.46, 0.02], [0.11 * x, 0.05, 0]], (t) => 0.082 - 0.03 * t, LOW, STEP + (x + 1) / 2 + MAN, { round: r, ends: false });
+    s.egg([0.11 * x, 0.04, 0.05], [0.05, 0.04, 0.12], HAIR, STEP + (x + 1) / 2 + MAN, { fine: 4 });
   }
   s.egg([0, 1.14, 0], [0.19, 0.33, 0.12], TOP, BODY + MAN, { square: 0.8, fine: e });
   s.pipe([[0, 0.92, 0], [0, 0.72, 0]], (t) => 0.165 + 0.02 * t, TOP, BODY + MAN, { round: r + 2, ends: false });
@@ -59,11 +60,26 @@ void main() {
   float hang = more.w, who = 0.0, woman = step(0.56, fract(b.x * 7.0)), t = time * 2.4 + b.w * 40.0;
   if (hang > 15.0) { hang -= 20.0; who = 1.0 - woman; } else if (hang > 5.0) { hang -= 10.0; who = woman; }
   vec3 q = at.xyz, m = more.xyz;
-  float joy = max(cheer * step(0.25, fract(b.x * 31.0)), step(1.5, b.y) * (0.5 + 0.5 * sin(t * 0.31 + b.x * 60.0)));
-  if (hang > 0.5) {
+  float runs = step(2.5, b.y), turn = a.w;
+  // children run up and down after a kite that comes down
+  vec3 stand = a.xyz;
+  if (runs > 0.5) {
+    float w = fract(time * 0.11 + b.w), go = w < 0.5 ? 1.0 : -1.0;
+    woman = 0.0;
+    who = hang > 15.0 || more.w > 15.0 ? 1.0 : 0.0;
+    stand.x += (w < 0.5 ? w * 4.0 - 1.0 : 3.0 - w * 4.0) * 4.6;
+    turn = go * 1.5708;
+  }
+  float joy = max(cheer * step(0.25, fract(b.x * 31.0)), step(1.5, b.y) * (1.0 - runs) * (0.5 + 0.5 * sin(t * 0.31 + b.x * 60.0)));
+  if (hang > 2.5) {
+    float step1 = sin(time * 11.0 + b.w * 20.0) * (hang < 3.5 ? 1.0 : -1.0) * runs * 0.85;
+    q = roll1(q - vec3(0.0, 0.88, 0.0), step1, 0.0) + vec3(0.0, 0.88, 0.0);
+    m = roll1(m, step1, 0.0);
+  } else if (hang > 0.5) {
     float s = hang < 1.5 ? -1.0 : 1.0, up;
     // hand over hand
     float pull = b.y < 0.5 ? -1.55 + 0.55 * sin(t * 1.6 + s * 1.57) : b.y < 1.5 ? -0.15 : -0.5;
+    if (runs > 0.5) pull = s > 0.0 ? -2.7 + 0.3 * sin(t * 3.0) : -0.4 + 0.9 * sin(time * 11.0 + b.w * 20.0);
     up = mix(pull, -2.75 + 0.3 * sin(t * 3.0 + s), clamp(joy, 0.0, 1.0));
     float out1 = s * mix(0.10, 0.34, clamp(joy, 0.0, 1.0));
     q = roll1(q, up, out1);
@@ -74,8 +90,9 @@ void main() {
   q.x += 0.03 * sin(t * 0.7) * q.y;
   q.z -= 0.05 * q.y * q.y * (b.y < 0.5 ? 1.0 : 0.3);
   q *= b.z * (1.0 - who);
-  float s1 = sin(a.w), c1 = cos(a.w);
-  p = vec3(q.x * c1 + q.z * s1, q.y, -q.x * s1 + q.z * c1) + a.xyz;
+  q.y += runs * 0.09 * abs(sin(time * 11.0 + b.w * 20.0));
+  float s1 = sin(turn), c1 = cos(turn);
+  p = vec3(q.x * c1 + q.z * s1, q.y, -q.x * s1 + q.z * c1) + stand;
   n = vec3(m.x * c1 + m.z * s1, m.y, -m.x * s1 + m.z * c1);
   is = vec4(at.w, b.x, woman, 0.0);
   gl_Position = seen(p);
@@ -136,7 +153,7 @@ export function folk(kit, { fine, most }) {
   let n = 0;
   return {
     corners: index.length,
-    // each: x, y, z, which way it looks, dice, what it does (0 flies a kite, 1 looks, 2 shouts), how tall, its own beat
+    // each: x, y, z, which way it looks, dice, what it does (0 flies a kite, 1 looks, 2 shouts, 3 runs), how tall, its own beat
     set(list) {
       n = Math.min(most, list.length);
       for (let i = 0; i < n; i++) many.set(list[i], i * 8);
@@ -174,4 +191,3 @@ export function crowd(roofs, roll, { flyers, others }) {
   }
   return { people, hands };
 }
-export const ROUND = TAU;

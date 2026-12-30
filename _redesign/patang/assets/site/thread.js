@@ -126,7 +126,6 @@ export function thread(kit, { fine }) {
       }
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.depthMask(false);
       const { near, far } = eye;
       kit.use(look, { ...values, lens: [(far + near) / (far - near), (-2 * far * near) / (far - near), 0, 0] });
       gl.bindVertexArray(all);
@@ -134,7 +133,6 @@ export function thread(kit, { fine }) {
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, N * 2);
       gl.bindVertexArray(null);
-      gl.depthMask(true);
       gl.disable(gl.BLEND);
     },
     // where it is in the picture, a part of the way up

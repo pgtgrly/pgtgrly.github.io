@@ -17,13 +17,13 @@ const WAY = [
   [0.54, 0.05, 0.02, 3.2, 0.42, 0.5],
   [0.76, -0.1, -0.12, 4.4, 0.52, 0.5],
   [0.92, 0.2, 0.4, 6, 0.9, 0.4],
-  [1, 0.6, 0.74, 8, 1, 0.3],
+  [1, 0.66, 0.7, 7.2, 1, 0.3],
   [1.3, 0.2, 0.55, 6, 1.06, 0.3],
-  [1.7, -0.35, 0.5, 7, 0.94, 0.3],
-  [2, -0.58, 0.74, 8, 1, 0.3],
+  [1.7, 0.45, 0.5, 6.4, 0.94, 0.3],
+  [2, 0.62, 0.72, 7.2, 1, 0.3],
   [2.4, 0.1, 0.62, 7, 1.05, 0.3],
   [2.7, 0.3, 0.66, 8, 0.95, 0.3],
-  [3, 0.6, 0.76, 8.5, 1, 0.3],
+  [3, 0.64, 0.7, 7.6, 1, 0.3],
   [3.4, 0.2, 0.62, 9, 1.04, 0.3],
   [4, 0.7, 0.88, 10, 1, 0.3],
 ];
@@ -34,6 +34,13 @@ const at = (u, n) => {
 };
 
 // `eye`: the camera as it stands. `now`: seconds that pass, for the wind. Gives what namekite.js wants, and where the string ends
+// where the hand is, at the lower edge or, when words are there, at the right one
+export const hand = (u, tall) => {
+  const near = Math.min(1, ...[1, 2, 3].map((n) => Math.abs(u - n) / 0.3)),
+    k = u > 3.4 ? 0 : 1 - ease(near);
+  return [mix(tall ? 0.5 : 0.24, 1.08, k), mix(-1.12, tall ? -0.42 : -0.9, k), 0.9];
+};
+
 export function flight({ u, t, now, eye, wide, jump = 0, calm }) {
   // it fills the window from side to side, or as much of its height as the words leave free
   const near = Math.max(HALF / (0.94 * eye.across), HALF / (mix(0.44, 0.66, wide) * eye.high)),
@@ -87,3 +94,36 @@ export function flight({ u, t, now, eye, wide, jump = 0, calm }) {
   }
   return { x, y, far, half1: HALF, roll, nod, yaw, billow, shake, mid: eye.place(x, y, far) };
 }
+
+// Between the first and the second stop: a red kite, as wide as the window, cuts in front of the eye, its string saws through
+// another one's, and that one falls like a leaf. Gives both as kites.js wants them, and their strings: from, to, dice, slack.
+export function duel(u, now, eye) {
+  if (u < 1.1 || u > 1.97) return null;
+  const k = clip((u - 1.12) / 0.34),
+    cut = clip((u - 1.46) / 0.46);
+  const from = (x, y, far) => eye.place(x, y, far),
+    nose = (a) => eye.right.map((v, i) => v * sin(a) + eye.up[i] * cos(a));
+  // red comes from the left behind the eye's shoulder, goes round the other one, and leaves upwards
+  const a = -0.6 + k * 4.6,
+    red = from(mix(-2.1, 0.15, ease(k * 1.5)) + 0.45 * sin(a) * k + cut * 1.6, mix(0.5, 0.36, k) + 0.3 * cos(a * 1.2) * k + cut * 0.7, mix(1.9, 7, ease(k * 1.2)) + cut * 4),
+    redNose = 1.75 - k * 2.4 + 0.12 * sin(now * 3) - cut * 0.4;
+  const fall = cut * cut * (0.4 + 0.6 * cut),
+    swing = sin(cut * 15 + now * 0.4) * clip(cut * 3),
+    blue = from(mix(0.2, -0.1, k) + 0.05 * sin(now * 1.3) + swing * 0.34 * (1 - cut * 0.3), mix(0.62, 0.42, k) - fall * 1.35 + 0.07 * Math.abs(swing), mix(9, 7.4, k) + cut * 5),
+    blueNose = 0.2 * sin(now * 1.7) + swing * 1.25 + cut * 5;
+  const low = from(-0.5, -1.5, 14),
+    mine = from(1.1, -1.5, 9),
+    // a kite without a string turns its face away from everybody
+    looks = cut > 0 ? blue.map((v, i) => v - eye.front[i] * 4 + eye.up[i] * 7 * swing + eye.right[i] * 3 * cos(now + cut * 9)) : mine;
+  return {
+    kites: [
+      [...red, 0.62, nose(redNose), 0.7555, low],
+      [...blue, 0.6, nose(blueNose), 0.624, looks],
+    ],
+    strings: [
+      [low, red, 0.3, 0.02],
+      cut > 0 ? [blue.map((v, i) => v + eye.right[i] * -swing * 1.5 - (i === 1 ? 2.6 : 0)), blue, 0.8, 0.5] : [mine, blue, 0.8, 0.01],
+    ],
+    cut,
+  };
+} // prettier-ignore
