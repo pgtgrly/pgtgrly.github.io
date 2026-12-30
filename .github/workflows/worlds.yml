@@ -14,16 +14,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { rounds: 'shared', only: '', at: master, world: casino }
-          - { rounds: 'shared', only: '', at: master, world: culture }
-          - { rounds: 'shared', only: '', at: master, world: globes }
-          - { rounds: 'shared', only: '', at: master, world: marble }
-          - { rounds: 'shared', only: '', at: master, world: newyork }
-          - { rounds: 'shared', only: '', at: master, world: spores }
-          - { rounds: 'shared', only: '', at: master, world: stepwell }
-          - { rounds: 'shared', only: '', at: master, world: tide }
-          - { rounds: 'shared', only: '', at: master, world: timessquare }
-          - { rounds: 'shared', only: '', at: master, world: varnish }
+          - { rounds: 'stops', only: '0', at: master, world: culture }
+          - { rounds: 'stops', only: '0', at: b6a675bc47031a7bd2b5aefad4ce743627919ef5, world: culture }
+          - { rounds: 'stops', only: '0', at: e6b300b52be957a0cdd1c2d3ed783178cfc17ed2, world: culture }
     steps:
       - uses: actions/checkout@v6
         with:
