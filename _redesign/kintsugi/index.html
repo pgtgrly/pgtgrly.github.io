@@ -25,7 +25,7 @@ layout: null
   <h1 data-view><span>{{ t.name }}</span></h1>
   <div class="words">
     <p class="lead">{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Botch says it was the dog. Tap a piece.</button></p>
+    <p class="aside live"><button type="button" data-tap>{{ t.studio.cast.robot }} says it was the dog. Tap a piece.</button></p>
   </div>
 </header>
 <main id="more" tabindex="-1">
@@ -88,7 +88,7 @@ layout: null
       <li><a href="/blog/">{{ t.say.blog }}</a></li>
     </ul>
     <p class="aside live"><button type="button" data-tap>What broke it wrote it. Tap to add a line.</button></p>
-    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top">Drop it again</a></p>
+    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top" data-again-from-top>Drop it again</a></p>
   </div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>

@@ -249,9 +249,9 @@ export function playing(kit, { level, said }) {
     pen.textBaseline = 'alphabetic';
     list.forEach((text, i) => {
       let size = CELL * 0.98;
-      pen.font = font(size, 700);
+      pen.font = font(size, 400);
       size *= Math.min(1, (CELL * 0.86) / pen.measureText(text).width);
-      pen.font = font(size, 700);
+      pen.font = font(size, 400);
       const m = pen.measureText(text);
       pen.fillText(text, (i + 0.5) * CELL, CELL / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
     });

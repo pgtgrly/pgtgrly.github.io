@@ -5,7 +5,7 @@ import { FRAG, AROUND, DONE } from './glsl.js';
 import { METAL } from './gold.js';
 import { random, hypot, max } from './paintbox.js';
 
-const THICK = 15, // px
+const THICK = 17, // px
   AWAY = 60; // how far in front of the eye
 const VERTEX = `#version 300 es
 precision highp float;
@@ -17,7 +17,8 @@ out vec3 p;
 out vec4 how;
 out vec4 way;
 void main() {
-  p = mid + (right * at.x + up * at.y - front * at.z) * px;
+  // seen a little from above and from the left, so that one sees how thick it is
+  p = mid + (right * (at.x - at.z * 0.34) + up * (at.y + at.z * 0.9) - front * at.z) * px;
   how = at;
   way = vec4(right * more.x + up * more.y - front * more.z, more.w);
   vec4 q = vec4(p, 1.0);
@@ -31,46 +32,78 @@ out vec4 o;
 uniform vec3 eye, card;
 uniform sampler2D tile, band;
 uniform vec2 half1;
+uniform vec3 right1, up1, front;
+uniform vec4 hits[3]; // where a finger was: x, y, seconds since, which star
 uniform vec4 line1; // the mended corner: a place on the line, and the way it runs
-uniform float which, bright;
+uniform float which;
+const float THICK = ${THICK.toFixed(1)};
 ${AROUND}
 ${METAL}
 ${DONE}
+// cracks from a finger: five rays, each with a way of its own. x: how far from the nearest, y: how far out on it
+vec2 star(vec2 q, vec4 at) {
+  vec2 r = q - at.xy;
+  float l = length(r), best = 99.0;
+  if (l > 210.0) return vec2(99.0, l);
+  for (float i = 0.0; i < 5.0; i++) {
+    float a = at.w + i * 1.2566 + 0.8 * sin(i * 7.1 + at.w * 3.0);
+    vec2 e = vec2(cos(a), sin(a));
+    float along = dot(r, e), off = dot(r, vec2(-e.y, e.x));
+    if (along < 0.0 || along > 90.0 + 110.0 * fract(at.w * 3.7 + i * 0.37)) continue;
+    off += (texture(tile, vec2(along * 0.0031 + i * 0.21, at.w)).r - 0.5) * 46.0 * smoothstep(0.0, 60.0, along) + (texture(tile, vec2(along * 0.021, at.w + i * 0.13)).g - 0.5) * 7.0 * smoothstep(0.0, 9.0, along);
+    best = min(best, abs(off));
+  }
+  return vec2(best, l);
+}
 void main() {
   vec3 d = normalize(p - eye), N = normalize(way.xyz);
   vec2 q = how.xy;
   float in1 = how.w, face = way.w;
   vec3 g = texture(tile, q * 0.0021 + which * 0.37).rgb, g2 = texture(tile, q * 0.017 + how.z * 0.02).rgb;
-  vec3 white = vec3(0.90, 0.905, 0.89), c;
+  vec3 c;
   if (face > 0.5) {
     // the glaze bends down to the break, and has jumped off it here and there
-    float chip = smoothstep(5.0, 3.4, in1 + (g2.g - 0.5) * 9.0);
-    vec3 n = normalize(N + (g - 0.5).x * 0.06 - 0.5 * exp(-in1 * 0.16) * N);
+    float chip = smoothstep(2.4, 1.4, in1 - 5.0 * smoothstep(0.66, 0.8, g2.r));
+    vec3 n = normalize(N * (1.0 + 1.6 * exp(-in1 * 0.22)) - front);
+    n = normalize(n + right1 * (g.r - 0.5) * 0.05 + up1 * (g.g - 0.5) * 0.05);
     // a strip of the country from the rim, along the foot
-    float y = (q.y + half1.y) / 96.0;
-    float ink = 0.0;
+    float y = (q.y + half1.y) / 104.0, ink = 0.0;
     if (y < 1.0) ink = texture(band, vec2(q.x / 1536.0 + which * 0.217, clamp(y, 0.0, 1.0) * 0.8 + 0.02)).r * smoothstep(1.0, 0.8, y);
     ink *= 0.62 + 0.76 * (g2.g * 0.6 + g2.r * 0.4);
-    float light = 0.95 + 0.1 * (q.y / half1.y) * 0.5 + (g.g - 0.5) * 0.05;
-    c = white * card * light * exp(-ink * vec3(4.3, 2.65, 0.72));
-    vec3 m = reflect(d, normalize(n + vec3(g.r - 0.5, 0.0, g.g - 0.5) * 0.05));
-    c += min(room(p, m, 1.6) * 0.05, vec3(0.1)) + min(lampSeen(p, m, 0.03) * 0.04, vec3(0.5));
-    c = mix(c, vec3(0.84, 0.8, 0.73) * card * (0.7 + 0.4 * g2.r), chip);
-    c *= 1.0 - 0.12 * exp(-in1 * 0.1);
+    // two lines from the brush, all the way round
+    float brush = smoothstep(1.7, 0.7, abs(in1 - 12.5 + (g.g - 0.5) * 3.0)) + 0.6 * smoothstep(1.0, 0.3, abs(in1 - 17.5 + (g.g - 0.5) * 3.0));
+    ink = max(ink, brush * (0.45 + 0.6 * g2.g));
+    float light = 0.80 + 0.12 * (q.y / half1.y) + 0.06 * (q.x / half1.x) + (g.g - 0.5) * 0.05;
+    c = vec3(0.90, 0.91, 0.90) * card * light * exp(-ink * vec3(4.6, 2.9, 0.8));
+    // the window in the glaze. It slides over it while the page goes by
+    vec3 m = reflect(d, normalize(n + up1 * 0.16 - right1 * 0.1));
+    float f = 0.05 + 0.6 * smoothstep(16.0, 0.0, in1);
+    c += min(mirror(p, m, 1.2) * f * 0.5, vec3(0.16) + 0.5 * smoothstep(9.0, 2.0, in1)) + min(lampSeen(p, m, 0.03) * f, vec3(0.6));
+    c = mix(c, vec3(0.86, 0.82, 0.75) * card * (0.62 + 0.4 * g2.r), chip);
     // gold where a corner came off
     vec2 r = q - line1.xy;
-    float along = dot(r, line1.zw), off = dot(r, vec2(-line1.w, line1.z)) + (texture(tile, vec2(along * 0.0016, which * 0.2)).r - 0.5) * 34.0 + (texture(tile, vec2(along * 0.012, which * 0.3)).g - 0.5) * 7.0;
-    float wide = 2.1 + 1.6 * (texture(tile, vec2(along * 0.006, 0.7)).g - 0.4), v = off / wide;
+    float along = dot(r, line1.zw), off = dot(r, vec2(-line1.w, line1.z)) + (texture(tile, vec2(along * 0.0016, which * 0.2)).r - 0.5) * 44.0 + (texture(tile, vec2(along * 0.007, which * 0.3)).g - 0.5) * 6.0;
+    float v = off / (2.3 + 1.4 * (texture(tile, vec2(along * 0.004, 0.7)).g - 0.5)), old = 1.0;
+    // and where a finger was: dark for a moment, then the gold comes
+    for (int i = 0; i < 3; i++) {
+      if (hits[i].z < 0.0) continue;
+      vec2 s = star(q, hits[i]);
+      float run = smoothstep(0.0, 24.0, hits[i].z * 1900.0 - s.y), gold = smoothstep(0.0, 30.0, (hits[i].z - 0.5) * 260.0 - s.y);
+      float w = s.x / mix(0.7, 1.9, gold);
+      if (w < abs(v) && run > 0.0) { v = w; old = gold; }
+    }
     if (abs(v) < 1.4) {
-      vec3 n2 = normalize(N + (vec3(1.0, 0.0, 0.0) * -line1.w + vec3(0.0, 1.0, 0.0) * line1.z) * v * 0.9 + (g2 - 0.5) * 0.4);
-      c = mix(c, metal(p, n2, d, 0.3) * 0.55 + vec3(0.62, 0.32, 0.07) * card * (0.55 + 0.6 * sqrt(max(0.0, 1.0 - v * v))), smoothstep(1.15, 0.85, abs(v)));
+      vec3 n2 = normalize(N + (right1 * -line1.w + up1 * line1.z) * v * 0.9 + (g2 - 0.5) * 0.4);
+      vec3 au = metal(p, n2, d, 0.3) * 0.5 + vec3(0.66, 0.36, 0.08) * card * (0.5 + 0.7 * sqrt(max(0.0, 1.0 - v * v)));
+      c = mix(c, mix(vec3(0.05, 0.04, 0.05), au, old), smoothstep(1.15, 0.85, abs(v)));
     }
   } else {
-    float deep = -how.z / ${THICK.toFixed(1)}, skin = smoothstep(0.14, 0.09, deep) + smoothstep(0.88, 0.93, deep);
+    // the break: clay like sugar between two skins of glaze
+    float deep = -how.z / THICK, skin = smoothstep(0.12, 0.07, deep) + smoothstep(0.9, 0.94, deep);
     N = normalize(N + (g2 - 0.5) * 0.9);
-    float up1 = 0.5 + 0.5 * dot(N, vec3(0.0, 1.0, 0.0));
-    c = vec3(0.86, 0.8, 0.72) * card * (0.3 + 0.55 * up1) * (0.75 + 0.5 * g2.g);
-    c = mix(c, vec3(0.62, 0.72, 0.72) * card * (0.5 + 0.5 * up1), skin * 0.7);
+    float up2 = 0.5 + 0.5 * dot(N, vec3(0.0, 1.0, 0.0));
+    c = vec3(0.92, 0.87, 0.80) * card * (0.4 + 0.5 * up2) * (0.72 + 0.5 * g2.g);
+    c = mix(c, vec3(0.72, 0.82, 0.84) * card * (0.42 + 0.5 * up2), skin * 0.8);
   }
   o = vec4(film(c), 1.0);
 }`;
@@ -81,7 +114,7 @@ function outline(w, h, seed) {
     x = w / 2,
     y = h / 2,
     sx = Math.min(9, w * 0.02),
-    sy = 26;
+    sy = 34;
   const rough = [];
   const side = (a, b, out, most, many) => {
     for (let i = 0; i < many; i++) {
@@ -90,18 +123,19 @@ function outline(w, h, seed) {
       rough.push([a[0] + (b[0] - a[0]) * t + out[0] * k, a[1] + (b[1] - a[1]) * t + out[1] * k]);
     }
   };
-  side([-x, -y], [x, -y], [0, -1], sy, 4);
-  side([x, -y], [x, y], [1, 0], sx, 4);
-  side([x, y], [-x, y], [0, 1], sy, 4);
-  side([-x, y], [-x, -y], [-1, 0], sx, 4);
-  // each break wanders a little
+  side([-x, -y], [x, -y], [0, -1], sy, 3);
+  side([x, -y], [x, y], [1, 0], sx, 3);
+  side([x, y], [-x, y], [0, 1], sy, 3);
+  side([-x, y], [-x, -y], [-1, 0], sx, 3);
+  // each break is a shallow bow that wanders a little
   return rough.flatMap((a, i) => {
     const b = rough[(i + 1) % rough.length],
       long = hypot(b[0] - a[0], b[1] - a[1]),
-      many = max(1, Math.round(long / 26));
+      many = max(1, Math.round(long / 22)),
+      bow = (dice() - 0.5) * Math.min(12, long * 0.05);
     return Array.from({ length: many }, (_, k) => {
       const t = k / many,
-        j = k ? (dice() - 0.5) * 5 : 0;
+        j = k ? (dice() - 0.5) * 1.6 + bow * 4 * t * (1 - t) : 0;
       return [a[0] + (b[0] - a[0]) * t - ((b[1] - a[1]) / long) * j, a[1] + (b[1] - a[1]) * t + ((b[0] - a[0]) / long) * j];
     });
   });
@@ -157,7 +191,11 @@ export function slabs(kit, { fine }) {
         gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16);
       }
       gl.bindVertexArray(null);
-      return Object.assign(s, { w, h, which, many: sides.length + top.length });
+      return Object.assign(s, { w, h, which, hits: old?.hits ?? [[0, 0, 1e9, 0], [0, 0, 1e9, 0], [0, 0, 1e9, 0]], many: sides.length + top.length });
+    },
+    // a finger, so many px from the middle
+    hit(s, x, y, now) {
+      s.hits = [...s.hits.slice(1), [x, y, now, (x * 0.37 + y * 0.71 + now) % 6]];
     },
     // x and y: its middle in the window, in px
     draw(s, { x, y, W, H, eye, v }) {
@@ -171,7 +209,10 @@ export function slabs(kit, { fine }) {
         px,
         half1: [s.w / 2, s.h / 2],
         which: s.which,
-        line1: [s.w / 2 - 40, s.h / 2 - 10, 0.55, -0.835],
+        right1: eye.right,
+        up1: eye.up,
+        line1: s.w > 300 ? [s.w / 2 - 44, s.h / 2 - 10, 0.6, -0.8] : [9e3, 0, 1, 0],
+        hits: s.hits.flatMap(([a, b, born, star]) => [a, b, v.now - born, star]),
       });
       gl.bindVertexArray(s.all);
       gl.drawElements(gl.TRIANGLES, s.many, gl.UNSIGNED_SHORT, 0);

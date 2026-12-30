@@ -75,7 +75,15 @@ export function way(u, aspect, crack) {
     high = mix(high, along(IN, u, 4), inside);
     near = mix(near, along(IN, u, 5), inside);
   }
-  // a wide window sees less up and down
   const wide = clip((aspect - 0.6) / 0.9);
+  // at the end the name goes from one side of a narrow window to the other, and in a wide one it stands over the words
+  const last = during(u, 3.42, 4);
+  if (last > 0) {
+    const all = Math.max(92 / aspect / 370, 0.4 / mix(1, 0.8, wide));
+    at = at.map((v, i) => mix(v, [0, 119 - 370 * all * mix(0.27, 0.2, wide), -330][i], last));
+    lift = mix(lift, 0, last);
+    high = mix(high, all, last);
+  }
+  // a wide window sees less up and down
   return { at, turn, lift, near, high: high * mix(1, mix(0.8, 0.62, inside), wide) };
 }

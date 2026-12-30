@@ -66,20 +66,20 @@ void main() {
   float glaze = smoothstep(0.62, 0.5, deep);
   N = normalize(N + bump * (1.0 - glaze) * vec3(0.5, 0.8, 0.5));
   // white clay, sugar where it broke
-  vec3 body = vec3(0.93, 0.87, 0.79) * (0.72 + 0.5 * g.g);
+  vec3 body = vec3(0.93, 0.905, 0.86) * (0.78 + 0.4 * g.g);
   // from above, through the clay and down the gap
   vec3 l = lamp - p;
   float k = 90000.0 / dot(l, l);
-  vec3 day = lampCol * k * (0.5 + 0.5 * max(0.0, dot(N, normalize(l)))) + sky(0.4) * 0.35;
-  float down = exp(-deep * 0.2);
+  vec3 day = lampCol * k * (0.3 + 0.7 * max(0.0, dot(N, normalize(l)))) + vec3(0.46, 0.6, 0.8) * sky(0.6).b * 0.5;
+  float down = exp(-deep * 0.13);
   vec3 light = day * down * (0.45 + 0.55 * max(0.0, N.y * 0.6 + 0.5));
-  // through it: what is left of the light is red
-  light += lampCol * k * exp(-deep * vec3(0.10, 0.24, 0.5)) * 0.42;
+  // through it: what is left of the light is warm
+  light += (lampCol * k * 0.5 + vec3(0.30, 0.27, 0.22)) * exp(-deep * vec3(0.07, 0.115, 0.19)) * 0.5;
   // up from the gold, with the glitter of its waves
   vec2 q = vec2(how.y * 0.05 + time * 0.012, p.y * 0.06 - time * 0.016);
   float net = 1.0 - abs(texture(tile, q).r + texture(tile, q * 1.7 + vec2(0.3, time * 0.013)).r - 1.0) * 5.0;
-  float up = 1.0 / (1.0 + max(0.0, high) * 0.2 + high * high * 0.018);
-  light += vec3(1.0, 0.56, 0.17) * deepCol * up * (0.5 + 0.35 * max(0.0, 0.6 - N.y) + 0.95 * pow(max(0.0, net), 3.0) * exp(-max(0.0, high) * 0.13));
+  float up = 1.0 / (1.0 + max(0.0, high) * 0.34 + high * high * 0.05);
+  light += vec3(1.0, 0.6, 0.2) * deepCol * up * (0.4 + 0.35 * max(0.0, 0.6 - N.y) + 0.95 * pow(max(0.0, net), 3.0) * exp(-max(0.0, high) * 0.13));
   vec3 c = body * light;
   // grains that catch the light
   float grain = hash1(floor(s * 24.0));
@@ -96,7 +96,7 @@ void main() {
   }
   // where the gold touches the wall it climbs a little
   float wet = smoothstep(0.34, 0.1, high + (g.r - 0.5) * 0.9);
-  c = mix(c, metal(p, normalize(N + vec3(0.0, 0.8, 0.0)), d, 0.2) + vec3(0.5, 0.26, 0.07) * deepCol, wet);
+  c = mix(c, metal(p, normalize(N + vec3(0.0, 0.8, 0.0)), d, 0.2) + vec3(0.42, 0.24, 0.07) * deepCol * 0.6, wet);
   o = give(c, 1.0);
 }`;
 const FLOW = `${VERT}
@@ -119,6 +119,7 @@ out vec4 o;
 uniform vec3 eye, deepCol;
 uniform sampler2D tile;
 uniform float time, open, top, swell;
+uniform vec4 splash; // x, z, seconds since, how hard
 ${AROUND}
 ${METAL}
 ${out(fine)}
@@ -126,9 +127,14 @@ void main() {
   vec3 d = normalize(p - eye);
   float far = length(p - eye);
   // it is thick: slow folds, drawn out along the way
-  vec2 s = vec2(how.x * 0.05 - time * 0.05, how.y * 0.085);
-  vec2 a = texture(tile, s).rg - 0.5, b = texture(tile, s * vec2(2.6, 2.2) + vec2(-time * 0.03, 0.4)).rg - 0.5, c1 = texture(tile, s * 7.0 + vec2(-time * 0.05, 0.1)).rg - 0.5;
-  vec2 w = a * 0.75 + b * 0.36 + c1 * 0.1 * exp(-far * 0.05);
+  vec2 s = vec2(how.x * 0.022 - time * 0.02, how.y * 0.05);
+  s += (texture(tile, s * 0.7 + 0.37).rg - 0.5) * vec2(0.10, 0.05);
+  vec2 a = textureLod(tile, s, 2.0).rg - 0.5, b = textureLod(tile, s * vec2(2.3, 2.0) + vec2(-time * 0.013, 0.4), 1.6).rg - 0.5;
+  vec2 w = a * 1.15 + b * 0.5;
+  // rings, where a finger or a drop met it
+  vec2 r = p.xz - splash.xy;
+  float away = length(r), ring = sin(away * 2.6 - splash.z * 9.0) * exp(-away * 0.16 - splash.z * 1.3) * smoothstep(splash.z * 7.0 + 1.0, splash.z * 7.0 - 1.0, away) * splash.w;
+  w += vec2(dot(r, vec2(-how.w, how.z)), dot(r, how.zw)) / max(away, 0.3) * ring * 0.9;
   vec2 along = vec2(-how.w, how.z), flow = along * w.x + how.zw * (w.y + swell * how.y * 0.9);
   vec3 N = normalize(vec3(flow.x, 1.0, flow.y));
   vec3 m = reflect(d, N);
@@ -139,12 +145,15 @@ void main() {
   vec3 l = lamp - p;
   float k = 90000.0 / dot(l, l);
   float g = texture(tile, vec2(how.x * 0.03 + m.x * way * 0.03, high * 0.09)).g;
-  vec3 wall = vec3(0.93, 0.87, 0.79) * (0.5 + g) * (lampCol * k * exp(-max(0.0, deep) * vec3(0.12, 0.22, 0.4)) + vec3(1.0, 0.56, 0.17) * deepCol * 0.75 / (1.0 + high * 0.2));
+  vec3 wall = vec3(0.93, 0.89, 0.82) * (0.35 + 1.3 * g) * ((lampCol * k + vec3(0.46, 0.6, 0.8) * sky(0.6).b * 0.45) * exp(-max(0.0, deep) * vec3(0.13, 0.15, 0.18)) + vec3(1.0, 0.7, 0.34) * deepCol * 0.7 / (1.0 + high * high * 0.09));
   vec3 mirrored = mix(wall, room(p, m, 2.0) + lampSeen(p, m, 0.1), smoothstep(0.0, 1.5, -deep));
   float f = pow(1.0 - clamp(dot(N, -d), 0.0, 1.0), 5.0);
-  vec3 c = mix(GOLD, vec3(1.0, 0.95, 0.82), f) * mirrored * 1.25;
+  mirrored = mix(mirrored, vec3(dot(mirrored, vec3(0.3, 0.55, 0.15))), 0.8);
+  // rich where it is dark, pale only where it is dazzling
+  float y = mirrored.g;
+  vec3 c = mix(vec3(0.95, 0.5, 0.10), vec3(1.0, 0.76, 0.34), smoothstep(0.1, 1.1, y)) * pow(y, 1.35) * 0.95;
   // and it is warm by itself where it is deep
-  c += vec3(1.0, 0.42, 0.08) * deepCol * (0.1 + 0.32 * smoothstep(0.2, -0.4, w.x));
+  c += vec3(1.0, 0.5, 0.1) * deepCol * (0.05 + 0.1 * smoothstep(0.2, -0.5, w.x));
   o = give(c, 1.0);
 }`;
 

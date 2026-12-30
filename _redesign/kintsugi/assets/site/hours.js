@@ -6,7 +6,7 @@
 //   gap, level, swell   the great crack: how wide, how high the gold stands in it under the glaze, and how it bulges
 //   deepCol             how much light the gold gives, inside the crack
 //   fill, pen, ember    how far gold has run, how far the name is written, how it glows in the dark
-//   card                the light on the pieces with words
+//   card                the light on the pieces with words. gleam: what the gold throws on Botch and Fetch
 //   focus, open, soft   where the lens is sharp, how little of it is, how blurred the room behind is
 import { ease, mix } from './paintbox.js';
 
@@ -22,7 +22,7 @@ const HOURS = [
     bright: 0.92,
     soft: 1.6,
     focus: 392,
-    open: 0.014,
+    open: 0.008,
     glow: 0.05,
     gap: 7,
     level: -14.4,
@@ -31,21 +31,22 @@ const HOURS = [
     pen: 0,
     ember: 0,
     night: 0,
+    gleam: 0,
     dust: 1,
-    card: [0.98, 0.9, 0.8],
+    card: [0.98, 0.92, 0.84],
   },
-  { u: 0.5, focus: 160, open: 0.012, lamp: [-120, 300, 190] },
-  { u: 1, focus: 280, skyLow: [1.5, 1.15, 1.45], skyHigh: [0.4, 0.8, 2.0], lampCol: [1.25, 0.7, 0.32], lamp: [90, 330, 160], card: [0.86, 0.92, 1.05] },
+  { u: 0.5, focus: 160, open: 0.005, lamp: [-120, 300, 190] },
+  { u: 1, focus: 280, open: 0.008, skyLow: [1.5, 1.15, 1.45], skyHigh: [0.4, 0.8, 2.0], lampCol: [1.25, 0.7, 0.32], lamp: [90, 330, 160], card: [0.86, 0.92, 1.05] },
   { u: 1.45, focus: 90, open: 0.01, lamp: [0, 250, 160], deepCol: 0.8 },
-  { u: 1.75, focus: 14, open: 0.007, deepCol: 1.7, lampCol: [0.75, 0.42, 0.2], skyLow: [0.9, 0.7, 0.9], card: [1.05, 0.9, 0.7] },
+  { u: 1.75, focus: 14, open: 0.005, deepCol: 1.25, lampCol: [0.75, 0.42, 0.2], skyLow: [1.0, 0.85, 1.1], skyHigh: [0.42, 0.75, 1.7], card: [1.02, 0.93, 0.8] },
   { u: 2, focus: 14, lamp: [20, 230, 200] },
-  { u: 2.3, focus: 14, level: -12, gap: 6.4, deepCol: 1.9 },
-  { u: 2.6, focus: 40, level: -0.6, gap: 3, deepCol: 0.9, lamp: [70, 120, 330], lampCol: [1.6, 0.72, 0.26], fill: 6 },
+  { u: 2.3, focus: 14, level: -12, gap: 6.4, deepCol: 1.35, gleam: 0.5 },
+  { u: 2.6, focus: 150, open: 0.004, gleam: 0.6, level: -0.6, gap: 3, deepCol: 0.9, lamp: [0, 200, 330], lampCol: [1.6, 0.72, 0.26], fill: 6 },
   { u: 2.85, level: 0, swell: 0.7, gap: 1.8, deepCol: 0, fill: 60, skyLow: [1.3, 0.55, 0.5], skyHigh: [0.2, 0.3, 0.95], bounce: [0.05, 0.04, 0.06] },
-  { u: 3, focus: 70, open: 0.01, lamp: [64, 66, 330], lampCol: [1.7, 0.7, 0.24], fill: 110, card: [1.05, 0.88, 0.76] },
-  { u: 3.35, focus: 150, fill: 170, lampCol: [0.9, 0.34, 0.1], skyLow: [0.3, 0.18, 0.26], skyHigh: [0.07, 0.11, 0.3], ember: 0.12, card: [0.8, 0.66, 0.6] },
-  { u: 3.6, focus: 260, lampCol: [0.05, 0.02, 0.01], skyLow: [0.03, 0.035, 0.07], skyHigh: [0.016, 0.03, 0.085], bounce: [0.002, 0.003, 0.007], ember: 0.45, night: 0.6, pen: 0.1 },
-  { u: 4, focus: 366, open: 0.008, lampCol: [0, 0, 0], ember: 1.15, night: 1, pen: 1.1, dust: 0.4 },
+  { u: 3, focus: 150, open: 0.006, gleam: 0.5, lamp: [0, 168, 330], lampCol: [1.7, 0.7, 0.24], fill: 110, card: [1.05, 0.88, 0.76] },
+  { u: 3.35, focus: 150, gleam: 0.5, fill: 170, lamp: [0, 120, 330], lampCol: [0.9, 0.34, 0.1], skyLow: [0.3, 0.18, 0.26], skyHigh: [0.07, 0.11, 0.3], ember: 0.3, card: [0.8, 0.66, 0.6] },
+  { u: 3.6, focus: 260, lampCol: [0.05, 0.02, 0.01], skyLow: [0.03, 0.035, 0.07], skyHigh: [0.016, 0.03, 0.085], bounce: [0.002, 0.003, 0.007], ember: 0.7, night: 0.7, pen: 0.1, gleam: 0.22 },
+  { u: 4, focus: 366, open: 0.008, lampCol: [0, 0, 0], ember: 1.15, night: 1, pen: 1.1, gleam: 0.42, skyLow: [0.05, 0.07, 0.15], skyHigh: [0.02, 0.045, 0.13], dust: 0.4 },
 ]; // prettier-ignore
 for (let i = 1; i < HOURS.length; i++) HOURS[i] = { ...HOURS[i - 1], ...HOURS[i] };
 

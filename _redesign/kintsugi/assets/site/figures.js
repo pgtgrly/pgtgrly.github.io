@@ -101,7 +101,7 @@ in vec4 rest;
 out vec4 o;
 uniform vec3 eye;
 uniform sampler2D tile;
-uniform float ember, wink;
+uniform float gleam;
 ${AROUND}
 ${out(fine)}
 ${fine ? SHADOW : 'float shaded(vec3 p) { return 1.0; }'}
@@ -141,8 +141,8 @@ void main() {
   float s = shaded(p + N * 2.0), nl = max(0.0, dot(N, l));
   vec3 day = sky(0.35);
   vec3 light = lampCol * k * nl * s + day * 0.36 * smoothstep(-0.35, 1.0, dot(N, vec3(0.0, 0.2, 0.98))) + room(p, N, 7.0) * 1.1 + bounce * (0.6 - 0.4 * N.y);
-  // the plate's gold lights their faces from below when nothing else does
-  light += ember * vec3(1.0, 0.45, 0.12) * 0.1 * (0.6 - 0.4 * N.y);
+  // the gold lights their faces from below when nothing else does
+  light += gleam * vec3(1.0, 0.56, 0.2) * (0.62 - 0.38 * N.y) * smoothstep(0.7, -0.9, N.z);
   vec3 m = reflect(d, N);
   float f = gloss * (base + (1.0 - base) * pow(1.0 - clamp(dot(N, -d), 0.0, 1.0), 5.0));
   vec3 mirrored = room(p, m, mix(3.0, 0.8, gloss)) + lampSeen(p, m, 0.014) * mix(0.3, 1.0, s) * gloss;

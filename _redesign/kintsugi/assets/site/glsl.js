@@ -85,7 +85,7 @@ vec3 mirror(vec3 o, vec3 d, float soft) {
   vec3 far = max((LOW - o) / d, (TOP - o) / d);
   vec3 to = o + d * min(far.x, min(far.y, far.z)) - MID;
   vec4 c = textureLod(around, fold(normalize(to)), soft);
-  return c.rgb * c.rgb * (lampCol + bounce) + c.a * c.a * 6.0 * sky(normalize(to).y);
+  return c.rgb * c.rgb * (lampCol + bounce) + c.a * c.a * 12.0 * sky(normalize(to).y);
 }
 // the lamp itself, a globe, mirrored in something. rough: how blurred its edge is
 vec3 lampSeen(vec3 p, vec3 d, float rough) {

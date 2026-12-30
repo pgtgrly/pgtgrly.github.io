@@ -18,10 +18,13 @@ function upTo(d) {
   return l < 1e-5 ? (d[1] > 0 ? [0, 0, 0, 1] : axis(X, PI)) : axis(unit(c), Math.atan2(l, d[1]));
 }
 
+const BOTCH = ['botch', 'head', 'eyeL', 'eyeR', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR'];
+
 export function acting(joints) {
   const SIZE = 0.86;
   // root: where he stands and which way he looks. The rest are his joints
   function botch({ at, yaw = 0, lean = 0, nod = 0, tilt = 0, look = 0, left, right, wide = 1, size = SIZE }) {
+    if (!size) return void BOTCH.forEach((n) => joints.set(n, [0, 0, 0, 1], at, 0));
     const q = times(axis(Y, yaw), axis(X, lean)),
       put = (p) =>
         add(
@@ -138,36 +141,45 @@ export function acting(joints) {
       const on = fetch({ at: [x, abs(run) * 4, z], yaw: Math.atan2(cos(a) * 150, -sin(a) * 46), trot: run, nod: 0.12 + 0.05 * run, wag: 0.5 * sin(t * 11), jaw: 0.5, ear: 0.2 * run, wide: blink(t) }); // prettier-ignore
       const at = [-150, 0, 330];
       botch({ at, yaw: PI + 0.5, nod: -0.3, look: -0.2, left: add(at, [18, 150 + 10 * sin(t), -10]), right: add(at, [-4, 124 - 10 * sin(t), -14]), wide: blink(t, 2) }); // prettier-ignore
-      return { at: on([0, -5, 50]), q: axis(Y, a) };
+      return { at: on([0, -6, 56]), q: times(axis(Y, Math.atan2(cos(a) * 150, -sin(a) * 46)), axis(X, -1.2)) };
     }
-    // round the plate, which is as large as a field from where the eye is
+    if (u < 2.5) {
+      // from the bottom of the crack: the dog jumps over it, as large as a cloud
+      const k = clip((u - 2.24) / 0.22),
+        x = mix(-190, 190, k);
+      const on = fetch({ at: [x * 1.1, 24 + 26 * sin(k * PI), 226], yaw: PI / 2, lean: 0.25 - 0.5 * k, trot: 1, nod: -0.05, look: 0.35, wag: sin(t * 9), jaw: 0.5, ear: 0.6, wide: blink(t) }); // prettier-ignore
+      botch({ at: [0, BENCH, 0], size: 0 });
+      return { at: on([0, -6, 56]), q: times(axis(Y, PI / 2), axis(X, -1.3)) };
+    }
+    // behind the far rim, as large as mountains. Then behind the plate, which the two of them hold up
     const p = lying(raise, FLAT + (-TILT - FLAT) * spin),
-      up = raise,
-      side = (x, y) => add(p.at, turned(times(axis(Y, PI), axis(X, (-PI / 2) * (1 - raise))), [x, y, 0]));
-    const b = lerp([128, 0, 176], [128, 0, 18], up),
-      f = lerp([-108, 0, 214], [-132, 0, 22], up);
-    const bow = ease((u - 2.72) / 0.2) * (1 - ease((u - 3.12) / 0.2));
+      up = ease(raise * 1.4),
+      rim = (a) => add(p.at, turned(times(axis(Y, PI), axis(X, (-PI / 2) * (1 - raise))), [100 * cos(a), 100 * sin(a), 0]));
+    const b = lerp([29, 4, 226], [45, 136, 92], up),
+      f = lerp([-43, 6, 222], [-45, 142, 96], up);
+    const bow = ease((u - 2.72) / 0.16) * (1 - ease((u - 3.08) / 0.16));
+    const hands = up > 0.5;
     botch({
       at: b,
-      yaw: mix(PI + 0.5, PI + 0.25, up),
-      nod: mix(0.28, 0.02, up) + 0.02 * sin(t * 1.1),
-      tilt: 0.05 * sin(t * 0.6),
-      look: mix(0.1, 0.1 * sin(t * 0.5), up),
-      left: up > 0.02 ? lerp(add(b, [10, 40, -30]), side(-99, 12), ease(up * 4)) : null,
-      right: up > 0.02 ? lerp(add(b, [-30, 30, -20]), side(-88, -46), ease(up * 4)) : add(b, [-52, 44 + 4 * sin(t * 1.5), -46]),
+      yaw: PI + mix(0.12, 0.05, up),
+      nod: mix(0.34, 0.3, up) + 0.02 * sin(t * 1.1),
+      tilt: 0.06 * sin(t * 0.6),
+      look: mix(-0.1, -0.12 + 0.14 * sin(t * 0.5), up),
+      left: hands ? rim(1.3) : add(b, [-32, 60 + 2 * sin(t * 1.5), -26]),
+      right: hands ? rim(2.45) : add(b, [34, 28, -18]),
       wide: blink(t),
     });
     const on = fetch({
       at: f,
-      yaw: mix(PI - 0.45, PI - 0.3, up),
-      lean: 0.1 * bow,
-      nod: mix(0.05 + 0.5 * bow, -0.06, up) + 0.02 * sin(t * 1.4),
-      look: 0.12 * sin(t * 0.43) * up,
+      yaw: PI - mix(0.14, 0.05, up),
+      lean: 0.22 * bow,
+      nod: mix(0.12 + 0.5 * bow, 0.24, up) + 0.02 * sin(t * 1.4),
+      look: mix(0.1, 0.1 + 0.12 * sin(t * 0.43), up),
       wag: 0.6 * sin(t * mix(5, 9, up)),
       jaw: 0.3,
       wide: blink(t, 1.9),
       ear: 0.1 * sin(t * 1.9),
     });
-    return { at: on([0, -5, 50]), q: axis(Y, 0.4) };
+    return { at: on([0, -6, 54]), q: axis(X, -PI / 2 + 0.25) };
   };
 }

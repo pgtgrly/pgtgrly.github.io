@@ -5,27 +5,29 @@ import { card } from './stage/card.js';
 import { ahead } from './stage/ahead.js';
 import { level } from './stage/levels.js';
 import { surface } from './surface.js';
-import { ease } from './paintbox.js';
+import { clip, ease, random } from './paintbox.js';
 import { nameRows } from './words.js';
 import { loaded } from './faces.js';
 import { drive } from './drive.js';
-import { camera } from './eye.js';
+import { axis, camera, times } from './eye.js';
 import { way, during } from './path.js';
 import { hour } from './hours.js';
 import { film } from './film.js';
 import { tile } from './tile.js';
 import { room } from './room.js';
-import { plate } from './plate.js';
-import { pieces, lying, FLAT, HIT, BENCH } from './pieces.js';
+import { plate, TILT } from './plate.js';
+import { pieces, star, within, lying, FLAT, HIT, SLIP, BENCH } from './pieces.js';
 import { porcelain } from './porcelain.js';
 import { gold } from './gold.js';
 import { gorge } from './gorge.js';
 import { figures } from './figures.js';
 import { acting } from './acting.js';
 import { slabs } from './slab.js';
+import { playing } from './playing.js';
 import { dust } from './dust.js';
 import { middle, rim } from './painting.js';
 
+const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 const canvas = document.querySelector('.world');
 
 if (await surface(canvas, { colour: null, depth: true })) await start();
@@ -43,12 +45,11 @@ async function start() {
     lampEye = camera();
   const rows = nameRows.filter(Boolean),
     made = plate(rows, { chips: fine ? 300 : 90 });
-  const SPARE = made.pieces.length; // the piece that Fetch carries has a place of its own in the list
   const parts = {
     tile: tile(kit),
     film: fine ? film(kit) : null,
     room: room(kit, { fine }),
-    clay: porcelain(kit, { fine, clay: made.clay, most: SPARE + 4 }),
+    clay: porcelain(kit, { fine, clay: made.clay, most: made.pieces.length }),
     gold: gold(kit, { fine, band: made.gold }),
     gorge: gorge(kit, { fine, fault: made.fault }),
     cast: figures(kit, { fine }),
@@ -56,7 +57,9 @@ async function start() {
     dust: dust(kit, { fine, most: fine ? 1400 : 220 }),
   };
   const all = pieces(made.pieces, parts.clay.data),
-    act = acting(parts.cast);
+    act = acting(parts.cast),
+    show = playing(kit, { level: fine ? 'full' : 'light', said: (what, name) => noise(`${name}-${what}`) }),
+    dice = random(77);
   await Promise.all([kit.ready(), loaded]);
   parts.tile.make();
   parts.room.make(parts.tile.t);
@@ -83,52 +86,155 @@ async function start() {
   );
   await jobs.hurry((j) => j.at === 0);
 
-  const cards = [...document.querySelectorAll('[data-shard]')].map((e, i) => ({ e, which: i + 1 }));
-  let since = 0; // seconds since the plate was first seen
+  const cards = [...document.querySelectorAll('[data-shard]')].map((e, i) => ({ e, which: i + 1, stage: e.querySelector('[data-show]') }));
+  let since = 0, // seconds since the plate was first seen
+    splash = [0, 0, 99, 0],
+    fast = 1,
+    s0 = null;
 
   const plan = {
-    *size() {
+    *size(s) {
+      s0 = s;
       parts.film?.size(canvas.width, canvas.height);
       yield;
       for (const c of cards) {
         const r = c.e.getBoundingClientRect();
         Object.assign(c, { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2 });
         c.piece = parts.slabs.make(r.width, r.height, c.which, c.piece);
+        if (!c.stage) continue;
+        const q = c.stage.getBoundingClientRect();
+        c.show = { x: q.left + q.width / 2, y: q.top + scrollY + q.height / 2, w: q.width, h: q.height };
+        show.fit(q.width, q.height);
       }
     },
-    warm() {},
-    level() {},
+    // every kind of picture once, one dot large: a card builds what it needs on the first use, and that is better done now
+    warm() {
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, 0, 1, 1);
+      for (const u of [1, 2, 3, 4]) draw({ ...s0, u, gone: true });
+      gl.disable(gl.SCISSOR_TEST);
+    },
+    level() {
+      parts.film?.size(canvas.width, canvas.height);
+    },
     jump(s) {
       since = s.from ?? (s.u > 0.02 || s.held ? 9 : since);
     },
     step(s, dt) {
-      since += dt;
+      // whoever scrolls at once doesn't wait for the plate: it is on the floor before they are past it
+      if (s.u > 0.02 && since < HIT + 0.6) fast = 3;
+      const before = since;
+      since += dt * (since < HIT + 0.6 ? fast : 1);
+      if (before < SLIP && since >= SLIP) noise('slip');
+      if (before < HIT && since >= HIT) noise('smash');
+      splash[2] += dt;
       all.step(dt);
+      const on = played(s);
+      if (!on) return;
+      if (show.now !== (s.app?.slug ?? '')) {
+        show.now = s.app?.slug ?? '';
+        show.change(s.app);
+        if (s.calm || s.held) show.settle();
+      }
+      if (!s.calm) show.step(dt, on.k, s.speed);
     },
-    tap() {},
-    press() {},
-    change() {},
+    tap(s, x, y) {
+      const on = played(s);
+      if (on) {
+        const a = (x - on.c.show.x) / on.c.show.w + 0.5,
+          b = (y - on.y) / on.c.show.h + 0.5;
+        if (a > 0 && a < 1 && b > 0 && b < 1) return show.tap(a, b);
+      }
+      touch(s, x, y);
+    },
+    press(s, i) {
+      // the button does what a finger would do in the middle of the picture
+      touch(s, s.W * (0.3 + 0.4 * dice()), s.H * (i ? 0.26 : 0.4) * (0.8 + 0.4 * dice()));
+    },
+    change() {
+      noise('app');
+    },
     draw,
   };
 
+  // the piece with the apps, while it is in the window: how far it has come through it, from 0 to 1
+  function played(s) {
+    const c = cards.find((q) => q.show);
+    if (!c) return null;
+    const y = c.show.y - scrollY;
+    return y < -c.show.h || y > s.H + c.show.h * 0.5 ? null : { c, y, k: clip(1 - y / s.H) };
+  }
+  // A finger cracks what it touches. The gold comes after it, and it is still there at the end
+  function touch(s, x, y) {
+    const c = cards.find(({ x: a, y: b, piece: { w, h } }) => Math.abs(x - a) < w / 2 && Math.abs(y + scrollY - b) < h / 2);
+    if (c) {
+      parts.slabs.hit(c.piece, x - c.x, c.y - scrollY - y, s.t);
+      noise('ping');
+      return mark(s, (x / s.W) * 1.3 - 0.65, 0.5 - y / s.H);
+    }
+    const { eye: e } = look(s),
+      way1 = e.ray((x / s.W) * 2 - 1, 1 - (y / s.H) * 2);
+    if (s.u > 1.45 && s.u < 2.9 && e.at[1] < 40) {
+      // on the gold, or on the wall over it
+      const t = (24 + hour(s.u).level - e.at[1]) / way1[1];
+      splash = t > 0 && t < 90 ? [e.at[0] + way1[0] * t, e.at[2] + way1[2] * t, 0, 1] : [e.at[0] + way1[0] * 9, e.at[2] + way1[2] * 9, 0, 1];
+      noise('drop');
+      return mark(s, (x / s.W) * 1.3 - 0.65, 0.5 - y / s.H);
+    }
+    const met = all.meet(e.at, way1);
+    if (!met) return noise('air');
+    crack(met.id, met.at, s.t);
+    all.hit(met.id, way1);
+    noise('ping');
+  }
+  function crack(id, at, now) {
+    parts.gold.crack({ id, lines: star(all.all[id].ring, at, dice) }, now);
+  }
+  // what is touched elsewhere is marked on the plate too, at the same place as in the window
+  function mark(s, x, y) {
+    const at = [x * 90, y * 90],
+      c = Math.cos(TILT),
+      d = Math.sin(TILT),
+      p = [at[0] * c - at[1] * d, at[0] * d + at[1] * c];
+    const id = all.all.findIndex((q) => !q.chip && within(q.ring, p));
+    if (id >= 0) crack(id, p, s.t);
+  }
+  // where the eye is
+  function look({ W, H, u }) {
+    const w = way(u, W / H, parts.gorge.way),
+      t = since;
+    // while it falls the eye goes down with it, and the floor shakes when it is there
+    const fall = 1 - ease((t - 1.0) / 0.78),
+      shake = t > HIT ? 5 * Math.exp(-(t - HIT) * 7) * Math.sin((t - HIT) * 60) : 0;
+    if (u < 0.3) w.at = [w.at[0], w.at[1] + (BENCH * fall + shake) * (1 - ease(u / 0.3)), w.at[2]];
+    eye.near = under.near = w.near;
+    eye.set(w.at, w.turn, w.lift, w.high, W / H);
+    under.set([w.at[0], -w.at[1], w.at[2]], w.turn, -w.lift, w.high, W / H);
+    return { w, eye };
+  }
+
   function draw(s) {
     const { W, H, u } = s,
-      aspect = W / H,
-      t = since;
-    const w = way(u, aspect, parts.gorge.way),
+      t = since,
+      { w } = look(s),
       light = hour(u);
-    // while it falls the eye goes down with it
-    const fall = 1 - ease((t - 1.0) / 0.78);
-    if (u < 0.3) w.at = [w.at[0], w.at[1] + BENCH * fall * (1 - ease(u / 0.3)), w.at[2]];
-    eye.near = under.near = w.near;
-    eye.set(w.at, w.turn, w.lift, w.high, aspect);
-    under.set([w.at[0], -w.at[1], w.at[2]], w.turn, -w.lift, w.high, aspect);
     const raise = during(u, 3.25, 3.8),
       spin = during(u, 3.3, 3.86),
       home = during(u, 1.02, 1.46);
     const holds = act({ t, u, lamp: light.lamp, plate: all.whole(Math.min(t, HIT)), raise, spin });
-    all.pose({ t, home, gap: light.gap * (1 - during(u, 2.6, 2.95)), raise, spin });
-    void holds;
+    // small bits of the plate go down the river like boats
+    const afloat = u > 1.45 && u < 2.62 && ((i, p) => {
+      const j = i - made.pieces.length + 1;
+      if (j <= -46) return null;
+      const s1 = 40 + ((((j * 53.7 + s.t * 1.1) % 150) + 150) % 150),
+        side = Math.sin(j * 9.1),
+        b = parts.gorge.way.place(s1, (side + Math.sign(side) * 0.45) * light.gap * 0.26),
+        size = (0.35 + 0.75 * Math.abs(Math.sin(j * 4.7))) / p.wide;
+      const q = times(axis([0, 1, 0], j + s.t * 0.12), axis([1, 0, 0], -Math.PI / 2 + 0.22 * Math.sin(s.t * 0.9 + j)));
+      return [[b.at[0], b.at[1] + light.level + 0.12 + 0.05 * Math.sin(s.t * 1.3 + j), b.at[2]], q, size];
+    }); // prettier-ignore
+    const much = during(u, 0.6, 0.72) * (1 - during(u, 2.84, 3));
+    all.pose({ t, home, gap: light.gap * (1 - during(u, 2.6, 2.95)), raise, spin, held: holds && { ...holds, much }, boats: afloat || null });
     parts.cast.send();
     parts.clay.send();
     const glaze = lying(0, FLAT).at[1];
@@ -149,6 +255,8 @@ async function start() {
       open: light.gap,
       level: glaze + light.level,
       top: glaze,
+      splash,
+      burst: Math.exp(-Math.max(0, t - HIT) * 0.8) * (t > HIT ? 1 : 0),
       flat1: [Math.cos(FLAT), Math.sin(FLAT), 0, 60],
     };
     const from = (e, over) => ({
@@ -220,7 +328,7 @@ async function start() {
       air(v);
       // sharp is what matters: the plate while it falls, later what the hour says
       const c = all.whole(Math.min(t, HIT)).at,
-        focus = u < 0.02 || t < HIT ? Math.hypot(...c.map((v, i) => v - w.at[i])) : light.focus;
+        focus = u < 1.3 || t < HIT ? Math.hypot(...c.map((v, i) => v - w.at[i])) : light.focus;
       f.show({ much: light.glow, time: s.t, lens: { near: eye.near, far: eye.far, focus, open: light.open } });
     } else {
       kit.onto(null);
@@ -234,8 +342,31 @@ async function start() {
     const v = from(eye, 1);
     for (const c of cards) {
       const y = c.y - scrollY;
-      if (y - c.piece.h / 2 < H + 60 && y + c.piece.h / 2 > -60) parts.slabs.draw(c.piece, { x: c.x, y, W, H, eye, v });
+      if (!s.gone && (y - c.piece.h / 2 > H + 60 || y + c.piece.h / 2 < -60)) continue;
+      parts.slabs.draw(c.piece, { x: c.x, y, W, H, eye, v });
+      if (c.show) show.draw({ x: c.show.x, y: c.show.y - scrollY, W, H, eye, v });
     }
   }
-  await drive(gl, canvas, plan);
+  const s1 = await drive(gl, canvas, plan);
+  // once more from the beginning
+  document.querySelector('[data-again-from-top]')?.addEventListener('click', () => {
+    since = 0;
+    fast = 1;
+  });
+  // a mouse pushes the pieces that it passes
+  let before = null;
+  addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'mouse' || s1.calm || s1.u > 1.2 || since < HIT + 0.4) return;
+      const now = [(e.clientX / s1.W) * 2 - 1, 1 - (e.clientY / s1.H) * 2],
+        quick = before ? Math.hypot(now[0] - before[0], now[1] - before[1]) : 0;
+      before = now;
+      if (quick < 0.01) return;
+      const way1 = eye.ray(...now),
+        met = all.meet(eye.at, way1);
+      if (met) all.hit(met.id, way1, Math.min(0.25, quick));
+    },
+    { passive: true },
+  );
 }

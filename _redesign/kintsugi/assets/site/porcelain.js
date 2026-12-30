@@ -60,7 +60,7 @@ ${AROUND}
 ${GLAZING(fine)}
 ${NOISE}
 ${out(fine)}
-uniform float ember, clear;
+uniform float ember, night, deepCol, top;
 ${fine ? SHADOW : 'float shaded(vec3 p) { return 1.0; }'}
 void main() {
   float r = length(rest.xy), kind = edge.x;
@@ -70,7 +70,7 @@ void main() {
   vec3 d = to / far;
   vec4 back = vec4(-q.xyz, q.w);
   vec3 v = turned(back, -d);
-  vec3 body = vec3(0.86, 0.87, 0.85), wash = vec3(1.0);
+  vec3 body = vec3(0.86, 0.87, 0.85), wash = vec3(1.0), seen1 = vec3(1.0);
   float gloss = 1.0, dry = 0.0;
   vec3 t1 = texture(tile, rest.xy * 0.013).rgb;
   float near = texture(paint, rest.xy * 0.005 + 0.5).g * step(0.0001, gap);
@@ -78,7 +78,8 @@ void main() {
     vec3 h = dish(r);
     n = normalize(vec3(-way * h.y, 1.0));
     n.xy += (t1.rg - 0.5) * 0.05;
-    float ink = cobalt(rest.xyz, v);
+    // in the dark only the country round the rim is left of the painting
+    float ink = cobalt(rest.xyz, v) * (1.0 - night * step(r, 56.0));
     wash = through(ink);
     // the glaze has jumped off here and there along the break
     float chip = smoothstep(0.82, 0.86, near + (texture(tile, rest.xy * 0.11).g - 0.5) * 0.34);
@@ -91,6 +92,8 @@ void main() {
     float f = (r - 52.0) / 3.4;
     if (abs(f) < 1.0) { n = normalize(n + vec3(way * f * 1.6, 0.0)); dry = smoothstep(0.55, 0.4, abs(f)); }
     wash = through(0.8 * smoothstep(0.7, 0.2, abs(r - 62.0)) + 0.5 * smoothstep(0.4, 0.1, abs(r - 64.5)));
+    // against the light the painting on the other side comes through
+    seen1 = through(0.9 * cobalt(rest.xyz, vec3(0.0)));
   } else if (kind < 2.5) {
     // a chip can have broken flat as well
     n = dot(edge.yz, edge.yz) > 0.1 ? normalize(vec3(edge.yz, 0.0)) : vec3(0.0, 0.0, rest.w < 0.5 ? 1.0 : -1.0);
@@ -122,14 +125,18 @@ void main() {
     + room(p, N, 7.0) * 1.1 + bounce * (0.55 - 0.45 * N.y);
   // what comes through from behind: warm, and the painting stands dark in it
   vec3 behind = lampCol * k * max(0.0, -nl) * thin * 0.75 + day * 0.4 * smoothstep(0.0, 1.0, -nw);
-  vec3 c = body * light + behind * vec3(1.0, 0.64, 0.38) * mix(wash, vec3(1.0), dry) * (kind > 1.5 && kind < 2.5 ? 0.9 : 0.62);
+  vec3 c = body * light + behind * vec3(1.0, 0.8, 0.6) * mix(wash * seen1, vec3(1.0), dry) * (kind > 1.5 && kind < 2.5 ? 0.9 : 0.62);
+  // at night the window shines through all of it
+  c += night * vec3(0.13, 0.2, 0.46) * 0.34 * smoothstep(0.2, 1.0, -nw) * mix(wash, vec3(1.0), dry);
+  // in the crack the light comes up from the gold
+  c += body * vec3(1.0, 0.66, 0.3) * deepCol * (0.55 - 0.45 * N.y) * smoothstep(top + 2.0, top - 4.0, p.y);
   // the glaze
   float f = gloss * (0.045 + 0.955 * pow(1.0 - clamp(dot(N, -d), 0.0, 1.0), 5.0));
   vec3 m = reflect(d, N);
   c = c * (1.0 - f) + (mirror(p, m, ${fine ? '0.6' : '1.0'}) + lampSeen(p, m, 0.012) * mix(0.35, 1.0, s)) * f;
   c += dry * lampCol * k * s * 0.05 * pow(max(0.0, dot(normalize(l - d), N)), 12.0);
   // gold shines into the clay beside it
-  c += ember * vec3(1.0, 0.42, 0.1) * body * texture(paint, rest.xy * 0.005 + 0.5).b * 0.22 * step(kind, 0.5);
+  c += ember * vec3(1.0, 0.42, 0.1) * body * texture(paint, rest.xy * 0.005 + 0.5).b * 0.12 * step(kind, 0.5);
   o = give(c, 1.0);
 }`;
 // where the lamp is hidden behind another piece. The lamp is large, so the edge of a shadow is soft

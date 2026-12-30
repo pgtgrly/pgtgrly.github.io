@@ -7,6 +7,7 @@ import { random } from './paintbox.js';
 const VERTEX = `${VERT}
 in vec4 at; // where in the box, 0 to 1, and how large
 uniform vec3 box, drift, lamp, lampCol, skyHigh, warm;
+uniform float burst;
 uniform float dots, time, focus, open, tall, size;
 out vec4 light;
 out float soft;
@@ -14,13 +15,13 @@ void main() {
   vec3 q = fract(at.xyz + (drift - eye) / box + 0.02 * vec3(sin(time * 0.31 + at.w * 40.0), sin(time * 0.23 + at.x * 50.0) - time * 0.06, cos(time * 0.27 + at.y * 30.0)));
   vec3 p = eye + (q - 0.5) * box;
   gl_Position = seen(p);
-  float z = gl_Position.w, r = size * (0.4 + 1.6 * at.w * at.w * at.w) * dots / z;
+  float z = gl_Position.w, r = size * (0.4 + 1.6 * at.w * at.w * at.w) * (1.0 + burst * 0.7) * dots / z;
   float blurred = abs((z - focus) / z) * open * tall;
   float wide = max(1.6, r + blurred);
   soft = clamp(blurred / wide, 0.0, 1.0);
   gl_PointSize = min(wide * 2.0, 90.0);
   vec3 l = lamp - p;
-  float k = 90000.0 / (dot(l, l) + 9000.0), near = smoothstep(0.02, 0.1, z / box.z);
+  float k = 90000.0 / (dot(l, l) + 9000.0) * (1.0 + 2.0 * burst), near = smoothstep(0.02, 0.1, z / box.z);
   float edge = smoothstep(0.5, 0.4, max(abs(q.x - 0.5), max(abs(q.y - 0.5), abs(q.z - 0.5))));
   float twinkle = 0.55 + 0.45 * sin(time * (1.0 + 3.0 * at.x) + at.y * 60.0);
   light = vec4((lampCol * k * 1.5 + skyHigh * 0.25 + warm) * twinkle * near * edge * min(1.0, pow(r * 1.6 / wide, 1.4) * 5.0), 1.0);

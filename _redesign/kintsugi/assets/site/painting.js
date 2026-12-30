@@ -100,7 +100,6 @@ export function* middle(rows, seams, size) {
     for (const s of seams) if (s.bold === 1) s.line.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p)));
     c.stroke();
   }
-  void line;
   return c.canvas;
 }
 function name(c, rows, dice) {
