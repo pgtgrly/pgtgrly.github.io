@@ -67,14 +67,17 @@ export function standing(p, { x, z, high, lean }) {
   // One axle, one pair of meshes and one hit target whatever the length of
   // the catalogue. Retain a few recently cut sheets for the return trip.
   let selected = null,
+    next = null, // the one that waits until the old one is through its slit
+    wait = 0,
     wheel,
     stand,
     alternate = false;
   const down = sp(),
     twirl = sp();
   p.each((f, dt) => {
+    if (next && (wait -= dt) <= 0 && (!selected || down.x > 0.97)) raise(...next);
     if (!selected) return;
-    spring(down, 0, dt, 202, 18);
+    spring(down, next ? 1 : 0, dt, next ? 120 : 62, next ? 21 : 8.5);
     const lie = mix(PI / 2 - 0.02, lean, p.flat),
       low = down.x * high * 1.17,
       wobble = still ? 0 : Math.sin(p.t * 1.6),
@@ -84,36 +87,47 @@ export function standing(p, { x, z, high, lean }) {
     stand.matrix.multiply(put(0, 0.02 - low, 0, -lie, 0, clamp(down.v * -0.012, -0.12, 0.12)));
     wheel.matrix.copy(stand.matrix).multiply(put(0, R * 1.06, 0, 0, wobble * 0.066, swivel));
   });
+  const raise = (app, i) => {
+    selected = app;
+    next = null;
+    if (!app) {
+      if (wheel) wheel.visible = stand.visible = false;
+      return;
+    }
+    const pair = made.get(app) ?? make(app, i);
+    made.delete(app);
+    made.set(app, pair);
+    if (!wheel) {
+      wheel = p.mesh(pair.sheet);
+      stand = p.mesh(pair.feet);
+      p.handle(wheel, { kind: 'press', tile: 'mark' });
+    } else {
+      wheel.geometry = pair.sheet;
+      stand.geometry = pair.feet;
+    }
+    if (made.size > 4) {
+      const [key, old] = made.entries().next().value;
+      made.delete(key);
+      old.sheet.dispose();
+      old.feet.dispose();
+    }
+    wheel.visible = stand.visible = true;
+    alternate = false;
+    down.x = still ? 0 : 1;
+    down.v = 0;
+    twirl.x = 0.78;
+    twirl.v = -3.6;
+  };
   return {
+    // The old one goes down through its slit first, or the ice does; then the
+    // new one comes up. Only the last choice is cut out of its card.
     show(app, i) {
-      selected = app;
-      if (!app) {
-        if (wheel) wheel.visible = stand.visible = false;
-        return;
+      if (still) raise(app, i);
+      else if (app === selected) next = null;
+      else {
+        if (!next) wait = 0.4;
+        next = [app, i];
       }
-      const pair = made.get(app) ?? make(app, i);
-      made.delete(app);
-      made.set(app, pair);
-      if (!wheel) {
-        wheel = p.mesh(pair.sheet);
-        stand = p.mesh(pair.feet);
-        p.handle(wheel, { kind: 'press', tile: 'mark' });
-      } else {
-        wheel.geometry = pair.sheet;
-        stand.geometry = pair.feet;
-      }
-      if (made.size > 4) {
-        const [key, old] = made.entries().next().value;
-        made.delete(key);
-        old.sheet.dispose();
-        old.feet.dispose();
-      }
-      wheel.visible = stand.visible = true;
-      alternate = false;
-      down.x = still ? 0 : 0.65;
-      down.v = still ? 0 : -2.1;
-      twirl.x = 0.78;
-      twirl.v = -3.6;
     },
     nudge() {
       if (!selected) return;

@@ -19,6 +19,8 @@ A pop-up book lies open on a dark desk under a lamp: the name, the studio on ice
 
 **What was lost since 26 December, and what to give back:** Visible: fewer shadows on the phone, so the paper lies flatter. The new print now flips in 0.24 seconds instead of running over the page slat by slat in 1.1 (0c1b145d, turning.js). Give that back, and one good moving lamp instead of four still ones.
 
+**Given back on 30 December, on the branch `claude/give-back`:** A new app takes over the page in 1.1 seconds again, slat by slat (`turning.js`). The paper folds with it: ice, letters, sun and bomb sink through their slits, then the app's wheel comes up (`studio.js`, `standing.js`, `blast.js`). In between, the sun just vanished and the wheel jumped up. Another choice on the way takes over the slats that have changed, and old print never shows on the next spread. **Left out:** a third shadow lamp on the phone. With smaller maps, the same dots in all, the pictures looked no different, and it draws the book once more. The moving lamp comes with the new idea. **Not tested:** a browser, a real phone, how the printed words look while they change.
+
 ## The idea
 
 **On the last page the book does not stop at flat. It goes on opening until its covers meet back to back, and all five scenes stand at once as a star round one lamp, turning, with the name as a giant shadow on the wall.**
