@@ -2,7 +2,7 @@
 // What each picture really needs. The eye gets everything that is close by. From further off, in shadows and in the water a plainer copy will do, and what stands behind the wall of the gate is not drawn at all.
 import * as T from './kit/three.min.js';
 import { join } from './kit/geo.js';
-import { GATE } from './gate.js';
+import { GATE } from './place.js';
 
 // the camera you look through (any other one belongs to the water or to a shadow), and from how far it can make out small things, in metres
 export const eye = { cam: null, reach: 100 };

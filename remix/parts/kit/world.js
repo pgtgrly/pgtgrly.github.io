@@ -337,6 +337,9 @@ sun.intensity=L.sunI;
 sun.visible=L.sunI>0.001;
 }
 
+
+w.hour=()=>hour(place());
+
 const pose=new Array(10).fill(0),
 P=(w.P=new T.Vector3()),
 A=(w.A=new T.Vector3());
