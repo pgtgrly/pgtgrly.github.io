@@ -34,18 +34,18 @@ export async function show(canvas, s, { places }) {
   if (!gl) return null;
   const kit = card(gl),
     lamp = lantern(kit),
-    S = sheets(kit, { light: lamp, pages: 5, most: 1600 }),
+    S = sheets(kit, { light: lamp, pages: 7, most: 1600 }),
     next = ahead(),
     names = Object.keys(places);
-  s.light = true;
-  s.near = s.fire = null;
   let views = {},
     air = null, // the ways in between
     pen = null,
     tidy = false; // everything is on the card, and what it was painted on is gone
   await kit.ready();
   const own = {
+    // it takes over here and not before: until then the full picture may still be drawn
     size() {
+      Object.assign(s, { light: true, near: null, fire: null });
       s.sharp = sceneRatio(s.W, s.H, Math.min(devicePixelRatio || 1, 1.25), 1, DOTS, 4096);
       canvas.width = Math.round(s.W * s.sharp);
       canvas.height = Math.round(s.H * s.sharp);

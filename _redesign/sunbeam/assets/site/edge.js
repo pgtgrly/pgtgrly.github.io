@@ -51,6 +51,7 @@ export const NEAREST = 7; // the zoom that this place begins with
 
 export class Edge {
   thrown = Infinity;
+  small = 1;
 
   size(s) {
     const f = this.free,

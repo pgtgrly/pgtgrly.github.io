@@ -34,6 +34,7 @@ const SAID = 0.76; // how far down the window the scene says something, as in si
 const SOON = 70; // px of the page in which that comes and goes
 const SOFT = 9; // how quickly the picture follows the page
 const POINTED = 3.5; // seconds that the light stays where it was sent
+const OFF = 0.11; // of the first way: from here on the Sun's bright middle comes up behind the first words
 const breath = () => new Promise((go) => setTimeout(go));
 
 export async function stage({ places, ways, wide }) {
@@ -88,7 +89,9 @@ export async function stage({ places, ways, wide }) {
     canvas = other;
     canvas.addEventListener('click', tapped);
   }
-  // too slow, or the card gave up: the old picture stays until the simpler one is there
+  // the card gave up: what it did before was too much for it
+  const gone = () => (level.now === 'full' ? level.down() : simpler());
+  // too slow, or too much: the old picture stays until the simpler one is there
   async function simpler() {
     const [old, was] = [canvas, screen];
     if (!was || was.leaving) return;
@@ -99,7 +102,7 @@ export async function stage({ places, ways, wide }) {
     was.putAway();
     old.replaceWith(canvas);
     screen = next;
-    screen.gone = simpler;
+    screen.gone = gone;
     screen.size();
     all.forEach((p) => p.size(s));
     screen.sized?.();
@@ -273,8 +276,10 @@ export async function stage({ places, ways, wide }) {
     plates[i].style.setProperty('--lx', `${Math.round(s.lamp[0] - words.x)}px`);
     plates[i].style.setProperty('--ly', `${Math.round(s.lamp[1] - words.y - below + lift)}px`);
   }
+  let left = false; // the way out has begun
   function show() {
     drawn = s.u;
+    if (left !== s.u > OFF) stops[0].classList.toggle('left', (left = !left));
     const i = Math.min(all.length - 1, Math.floor(s.u + 1e-4)),
       k = s.u - i;
     settle(i);
@@ -290,13 +295,16 @@ export async function stage({ places, ways, wide }) {
     last = t;
     remember();
     const to = where();
+    // the weakest phones get a picture only when there is something new to see
+    const quiet = level.now === 'still' && !point;
+    if (quiet && Math.abs(to - drawn) < 1e-4 && scrollY === rolled) return clocked.rest?.();
     s.speed += ((scrollY - rolled) / s.H / Math.max(0.004, real) - s.speed) * Math.min(1, dt * 12);
     rolled = scrollY;
     s.u =
       Math.abs(to - s.u) < 0.0015 || Math.abs(to - s.u) > 1.6
         ? to
         : s.u + (to - s.u) * (1 - Math.exp(-dt * SOFT));
-    move(dt);
+    move(quiet ? 0 : dt);
     show();
     clocked(t); // a tired machine gets the simpler picture
   }
@@ -305,6 +313,7 @@ export async function stage({ places, ways, wide }) {
     stop = null;
   // from here on it moves by itself
   function run() {
+    s.still = calm || held || level.now === 'still';
     stop?.();
     clocked = watch();
     const spin = screen.pace?.(frame);
@@ -322,7 +331,7 @@ export async function stage({ places, ways, wide }) {
   await breath();
   look();
   screen = await begin();
-  screen.gone = simpler;
+  screen.gone = gone;
   const restore = bookmark('.stop', undefined, holdApp());
   document.documentElement.classList.add('lit');
   restore();
@@ -363,6 +372,7 @@ export async function stage({ places, ways, wide }) {
   }
   canvas.addEventListener('click', tapped);
 
+  level.on(simpler);
   if (held) {
     window.photograph = async (u, warm = 20) => {
       if (u >= stops.length) return;
@@ -385,7 +395,6 @@ export async function stage({ places, ways, wide }) {
     await screen.ready?.(s.u);
     show();
     run();
-    level.on(simpler);
   }
   window.world = s;
   return s;
