@@ -247,6 +247,7 @@ size();
 if (S.look.r.getContext().getExtension('KHR_parallel_shader_compile')) {
   root.classList.remove('js');
   await Promise.all([S.sCu, S.sSk, S.scene].map((scene) => warm(S.look.r, scene, S.cam)));
+  window.loading?.wait(S.look.fetch(S.scene, S.cam));
 } else root.classList.remove('js');
 const restore = bookmark();
 root.classList.add('js');

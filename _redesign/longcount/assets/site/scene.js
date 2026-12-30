@@ -109,6 +109,7 @@ fit();
 hour();
 aim();
 if (gl.getExtension('KHR_parallel_shader_compile')) await compileScene(r, scene, cam);
+window.loading?.wait(look.fetch(scene, cam));
 if (signal.aborted) throw signal.reason;
 const restore = bookmark('.act');
 root.classList.add('js', 'lit');
