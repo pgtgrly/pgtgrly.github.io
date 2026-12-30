@@ -202,7 +202,7 @@ export function lights() {
         mid: his ? AMBER : now.mid,
         other: his ? TEAL : now.other,
         top: his ? TEAL.map((v) => 0.8 * v) : now.top,
-        weave: [3, 1, 0.05, 0.16],
+        weave: [3, 1, 0.05, 1.1],
         pen: [0.005, now.pen[1], 0.4, 0],
         front: [now.front[0], 0.3, 1, 0],
         race: [now.race[1], now.race[0], 1, 1],

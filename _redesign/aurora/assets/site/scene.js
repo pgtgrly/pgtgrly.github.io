@@ -69,6 +69,7 @@ const HOW = {
 const canvas = document.querySelector('canvas.world'),
   root = document.documentElement;
 const held = new URLSearchParams(location.search).has('u');
+const FRIENDS = 1.65; // from here on the dog and Botch are there
 const breath = () => new Promise((go) => setTimeout(go));
 const ready = (part) => window.loading?.to(part); // how far he is with his way back, in the loader
 
@@ -168,7 +169,7 @@ async function start() {
       yield;
       friend = hard.load(yield* botch(how.fine));
     },
-    { at: 1.65 },
+    { at: FRIENDS },
   );
   await kit.ready();
   ready(0.1);
@@ -192,7 +193,7 @@ async function start() {
 
   /* ---- time ---- */
   const QUICK = 8.5; // how closely the eye follows the page
-  const STUCK = [0, 0.55, 0.5, 0.45, 0]; // where words are longer than the window the eye goes down with them, so far
+  const STUCK = [0, 1, 1, 1, 0]; // where words are longer than the window the eye goes down with them, so far
   const CLINGS = [0, 0.42, 0, 0.55, 0]; // parts of the window
   function look(s, dt) {
     // one soft spring for all: the eye, and whoever has his part at this place of the page
@@ -217,8 +218,13 @@ async function start() {
     };
     const go = ease((dawn - OPENING.from) / (OPENING.run + 0.5));
     const shift = s.u < 0.3 && dawn < 5 ? -9.8 * (1 - (dawn > 4 ? 1 : go)) : 0,
-      i = Math.floor(s.u + 1e-6);
-    const sink = ((s.inside / s.H) * pose.wide * s.H * STUCK[i] * (1 - ease((s.u - i) / 0.3))) / s.W;
+      i = Math.round(s.u),
+      { top, end } = s.frames[i],
+      past = s.u - i;
+    const sink =
+      ((min(end - top, max(0, scrollY - top)) * STUCK[i]) / s.W) *
+      pose.wide *
+      (1 - ease(past > 0 ? past / 0.3 : (-past - 0.12) / 0.3));
     // the eye waits for whoever runs, and is not faster than he is
     const beside = (a, b) => ease((s.u - a) / 0.03) * ease((b - s.u) / 0.07);
     const wait = clip(0.5 + team.late / 16) * 16 - 8,
@@ -229,9 +235,9 @@ async function start() {
       along = 0.92 * wait * with_,
       higher = crest(pose.look[0] + along) - crest(pose.look[0]);
     // where words come up the picture goes up with them, until what it shows has left the window
-    const gone = max(0, scrollY - s.frames[i].end),
+    const gone = max(0, scrollY - end),
       room = CLINGS[i] * s.H;
-    if (room && !held) pose.look[1] -= ((room * Math.tanh(gone / room)) / s.W) * pose.wide * ease((0.42 - (s.u - i)) / 0.2); // prettier-ignore
+    if (room && !held) pose.look[1] -= ((room * Math.tanh(gone / room)) / s.W) * pose.wide * ease((0.42 - past) / 0.2); // prettier-ignore
     for (const p of [pose.at, pose.look]) {
       p[0] += shift + along;
       p[1] += (s.u < 1 || s.u > 3 ? higher : 0) - sink;
@@ -263,7 +269,7 @@ async function start() {
     else if (u > 2.7 && u < 3.3) lamps.near = act.den.lamp(s);
     else if (u > 3.3) {
       const more = rays.light,
-        k = (team.catches > 0 ? 1.3 : 0.4 + 0.9 * Math.exp(-team.dog.flick * 4)) + 1.9 * more;
+        k = team.catches > 0 ? 1 + 0.9 * more : 0.4 + 0.9 * Math.exp(-team.dog.flick * 4) + 1.9 * more;
       lamps.near = {
         at: team.dog.bones[15] ? team.dog.end() : [0, 0, 0],
         hue: [1.5 * k, 0.55 * k, 0.1 * k],
@@ -413,7 +419,7 @@ async function start() {
       if (team.catches > 0.05)
         curtains.draw(
           eye,
-          { ...lamps.wide((tall(s) ? 0.62 : 0.5) * ease(team.catches * 1.5), true), ...all },
+          { ...lamps.wide((tall(s) ? 1.05 : 0.7) * ease(team.catches * 1.5), true), ...all },
           w.speck,
           {
             line: false,
@@ -601,7 +607,7 @@ async function start() {
     jump(s) {
       if (s.u > 0.2 || s.calm || held) dawn = max(dawn, 9);
       if (s.calm || held) {
-        next.now((j) => Math.abs(j.at - s.u) < 0.9);
+        next.now((j) => Math.abs(j.at - s.u) < 0.9 || (s.u > 2.8 && j.at === FRIENDS));
         act.workshop.settle();
       }
       look(s, 0);
@@ -638,6 +644,7 @@ async function start() {
         act.fjord.sing();
         return w.noise('whale');
       }
+      if (u > 3.8) team.round();
       lamps.tap(x / s.W);
       w.flick(0.35);
       w.noise('ray');

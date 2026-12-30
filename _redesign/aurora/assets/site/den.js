@@ -8,14 +8,17 @@ import { DEN } from './path.js';
 import { ease } from './paintbox.js';
 import { PRINT, SPARK } from './sprites.js';
 
-const { sin, max } = Math;
+const { sin, cos, hypot, max } = Math;
 // the prints that lead to it, each lying flat on the snow
 const PRINTED = { shape: PRINT, hue: [0.02, 0.04, 0.12], alpha: 0.6 },
-  WAY = Array.from({ length: 34 }, (_, i) => {
-    const to = [-0.74, -0.67],
+  WAY = Array.from({ length: 40 }, (_, i) => {
+    // it winds towards whoever looks, so that a narrow window has all of it
+    const bend = 0.055 - 0.62 * 0.21 * cos(i * 0.21),
+      far = hypot(bend, 0.15),
+      to = [bend / far, -0.15 / far],
       side = i % 2 ? 0.075 : -0.075,
-      x = DEN + 0.85 + i * 0.17 + 0.1 * sin(i * 0.5) + side * to[1],
-      z = 0.75 + i * 0.155 - side * to[0];
+      x = DEN + 0.8 - 0.055 * i + 0.62 * sin(i * 0.21) + side * to[1],
+      z = 0.8 + i * 0.15 - side * to[0];
     const e = 0.2,
       r = 0.062,
       sx = (ground(x + e, z) - ground(x - e, z)) / (2 * e),
