@@ -94,7 +94,7 @@ export function relief(kit) {
       values.view = [w, h, ...eye];
     },
     // `mask` is a picture of the letters, from S.canvas in stage/sheets.js. In strips, so that a weak card can breathe
-    *bake(mask, w, h, dots, old = null) {
+    *bake(mask, w, h, dots, old = null, tell = () => {}) {
       const page = kit.target(Math.round(w * dots), Math.round(h * dots), {
         reuse: old?.t ? old : undefined,
       });
@@ -108,6 +108,7 @@ export function relief(kit) {
         kit.fill();
         gl.disable(gl.SCISSOR_TEST);
         gl.flush();
+        tell((i + 1) / STRIPS);
         yield;
       }
       finer(page);

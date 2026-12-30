@@ -22,7 +22,7 @@ import { tray } from './tray.js';
 import { talk } from './talk.js';
 import { tracks } from './tracks.js';
 import { hanging } from './ways.js';
-import { FALL, FIRST, INKED, NEAR, hangs, opened } from './open.js';
+import { DRAWN, FALL, FIRST, INKED, NEAR, hangs, opened } from './open.js';
 import { field, line } from './line.js';
 
 const DOTS = { full: 2300000, light: 400000, still: 455000 }, // of the canvas
@@ -34,7 +34,8 @@ export const HEAD = 0.34, // windows of blank paper above a stop
   BLACK = 0.1,
   LIFT = 0.66,
   APART = 1.05, // seconds between two hits, at the least
-  DRY = 7; // seconds until the ink is
+  DRY = 7, // seconds until the ink is
+  WAITS = 1.4; // seconds that the roller takes at the most
 const FLAT = [0, 0, 0, 0],
   SHINE = [1, 0.8, 0.5, 0.4], // how much of the lamp the ink of each page shows
   EVER = 1e3; // seconds: long ago
@@ -79,6 +80,8 @@ export async function world(canvas, s) {
     last = -9, // when the iron fell the last time
     thumb = 0.6, // how much ink is on it
     opening = -1, // seconds since the start, while it lasts
+    rolled = 0, // how far the roller has gone over the name: as far as the first way down is ready, from 0 to 1
+    drawn = 0, // seconds since it got to the end
     shown = 0, // pictures so far
     lifted = 1,
     ran = 0;
@@ -178,8 +181,14 @@ export async function world(canvas, s) {
       forme = set(stop.el, stop.from, bare),
       dots = Math.min(s.sharp, Math.sqrt(PAGE[level.now] / (forme.wide * forme.high)));
     yield;
-    const mask = yield* back.canvas(forme.wide, forme.high, forme.paint, { scale: dots });
-    page.relief = yield* R.bake(mask, forme.wide, forme.high, dots, page.relief);
+    const paint = (c, y0, y1) => {
+      forme.paint(c, y0, y1);
+      page.made = Math.max(page.made ?? 0, (0.6 * y1) / forme.high);
+    };
+    const mask = yield* back.canvas(forme.wide, forme.high, paint, { scale: dots });
+    page.relief = yield* R.bake(mask, forme.wide, forme.high, dots, page.relief, (k) => {
+      page.made = Math.max(page.made, 0.6 + 0.4 * k);
+    });
     back.drop(mask);
     page.forme = forme;
     for (let i = marks.length; i--;) if (marks[i][0] === page) marks.splice(i, 1);
@@ -279,6 +288,10 @@ export async function world(canvas, s) {
         await caught();
       }
     },
+    // how much of the first stretch is ready. The roller shows it
+    get made() {
+      return pages[0].ready ? Math.min(1, pages[1].made ?? 0) : 0;
+    },
     // before the picture takes over from the page
     before() {
       for (const page of pages) say(page, s.still || page.i <= s.u ? '' : 'blank');
@@ -291,7 +304,7 @@ export async function world(canvas, s) {
         uncover(page, null);
         say(page, page.i ? (page.printed ? '' : 'blank') : 'dark');
       }
-      opening = 0;
+      opening = rolled = drawn = 0;
       noise('roll');
       hit = null;
       last = -9;
@@ -331,10 +344,17 @@ export async function world(canvas, s) {
         pages.at(-1).stop.el.style.opacity = (lifted = lifts) === 1 ? '' : lifts.toFixed(2);
       if (opening >= 0) {
         opening += dt;
-        if (opening > INKED + 0.25 && pages[0].ready) {
+        // it takes its time while the next page is being made, and doesn't wait for it for ever
+        const ready = pages[1].made >= 1 ? 1 : Math.max(0.1 + 0.8 * (pages[1].made ?? 0), opening / WAITS);
+        rolled = Math.max(
+          rolled,
+          Math.min(ready, smooth((opening - 0.04) / (INKED - 0.04)), rolled + dt * 2.7),
+        );
+        if (rolled >= 1) drawn += dt;
+        if (drawn > 0.25 && pages[0].ready) {
           opening = -1;
           last = -9;
-          strike(pages[0], FIRST + 150);
+          strike(pages[0], FIRST + DRAWN);
         } else if (s.y > s.H * 0.08) {
           // nobody waits for it
           opening = -1;
@@ -438,7 +458,8 @@ export async function world(canvas, s) {
       }, 900);
     },
     show() {
-      shown++;
+      // now the page that comes after the first hit, and in a hurry: the roller waits for it
+      if (++shown === 4 && !s.still) next.hurry((job) => job.at === 1);
       next.go(s.u);
       press(s.still ? 1e4 : 8);
       if (s.still) finer(true);
@@ -535,7 +556,8 @@ export async function world(canvas, s) {
           : falling
             ? hit.page.i
             : Math.min(pages.length - 1, i + 1);
-      if (from < to) open(n, { look, from, to, hit, opening, knock, k: n ? own.way(n - 1) : 1 });
+      if (from < to)
+        open(n, { look, from, to, hit, opening, rolled, drawn, knock, k: n ? own.way(n - 1) : 1 });
 
       if (hit && !falling) {
         lift(B, lifting, W, H, e, INKS[hit.page.i][0], hit.page.i === 3);

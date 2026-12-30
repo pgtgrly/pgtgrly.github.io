@@ -3,7 +3,7 @@
 // window that no paper covers.
 //
 //   const open = opened({ … });
-//   open(n, { look, from, to, hit, opening, k, knock })       page n is what hangs there. `k` is how far the way to it has been gone
+//   open(n, { look, from, to, hit, opening, rolled, drawn, k, knock })       page n is what hangs there. `k` is how far the way to it has been gone
 import { mix, smooth } from './ease.js';
 import { roller, shaft } from './iron.js';
 import { INKS, LAMP } from './colours.js';
@@ -14,7 +14,8 @@ import { level } from '../stage/levels.js';
 export const FALL = 0.2, // seconds that it falls
   NEAR = 300, // px away: where it stops and waits
   FIRST = 215, // where it hangs when the page is opened
-  INKED = 0.62; // seconds until the name has ink on it
+  INKED = 0.62, // seconds until the name has ink on it
+  DRAWN = 75; // px that it is drawn back before it falls. Any more, and the first line would stand on the pillars
 const FAR = 1750,
   CHASE = 46, // px of the iron frame round the type
   FLAT = [0, 0, 0, 0];
@@ -29,13 +30,13 @@ export function opened({ gl, canvas, R, B, back, glow, s, pages, blank }) {
     const [x, y, to, foot] = pages[0].forme?.text ?? FLAT;
     return [x, y - s.y, to, foot - s.y];
   };
-  return (n, { look, from, to, hit, opening, k, knock }) => {
+  return (n, { look, from, to, hit, opening, rolled, drawn, k, knock }) => {
     const coming = pages[n],
       { W, H, e, time } = s,
       first = n === 0,
       rich = level.now === 'full',
       high = coming.stop.high;
-    let z = first ? FIRST + 150 * smooth((opening - INKED) / 0.25) : hangs(k);
+    let z = first ? FIRST + DRAWN * smooth(drawn / 0.25) : hangs(k);
     if (hit) z = hit.from * (1 - (hit.t / FALL) ** 2.2);
     const near = (900 + z) / 900,
       top = coming.stop.from - s.y,
@@ -53,7 +54,7 @@ export function opened({ gl, canvas, R, B, back, glow, s, pages, blank }) {
     const dy = first ? 0 : (H / 2 - (top + Math.min(high, H * 1.1) / 2)) * smooth(z / 900),
       y = top + dy,
       // on the first page a roller goes over the name, from one side to the other, and nowhere near the words
-      run = first && !hit ? smooth((opening - 0.04) / (INKED - 0.04)) : 1,
+      run = first && !hit ? rolled : 1,
       inked = mix(-60, W + 90, run),
       shakes = 9 * e * Math.exp(-5 * (time - knock.at)) * Math.sin((time - knock.at) * 60);
     const lamp = [...look.lamp];
