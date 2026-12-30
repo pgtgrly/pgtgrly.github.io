@@ -953,3 +953,9 @@ html:not(.js) .next a {
     gap: 0.36em;
   }
 }
+/* A phone on its side: the heading of the talks begins behind the menu. */
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  .js #h-talks {
+    margin-left: 3.6ch;
+  }
+}
