@@ -558,7 +558,10 @@ html[data-starting][data-starting][data-starting] .exits.exits.exits {
 html[data-starting][data-starting][data-starting] .exits.exits.exits {
   position: fixed; /* some worlds keep them inside a menu further down */
   z-index: 9001;
-  top: var(--exits-first, max(0.45rem, env(safe-area-inset-top))); /* --exits-first: for a loader with its menu at the top */
+  top: var(
+    --exits-first,
+    max(0.45rem, env(safe-area-inset-top))
+  ); /* --exits-first: for a loader with its menu at the top */
   --exits-ink: var(--opening-ink);
   --exits-chip: transparent;
   --exits-halo: none;
