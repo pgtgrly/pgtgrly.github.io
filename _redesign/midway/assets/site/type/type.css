@@ -14,3 +14,12 @@
   font-style: normal;
   font-display: swap;
 }
+/* the G of that typeface has no bar, and from afar it is a C. This one, drawn for this world, has one */
+@font-face {
+  font-family: 'Sansita';
+  src: url('/assets/site/type/fair-g-900.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+47;
+}

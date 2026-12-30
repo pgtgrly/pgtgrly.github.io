@@ -93,9 +93,10 @@ export function solids() {
     },
     // every point that `make` puts down gets its last two numbers from there
     marked(how, make) {
+      const was = mark;
       mark = how;
       make(s);
-      mark = null;
+      mark = was;
     },
     // points and triangles from elsewhere (carve.js): xyz, nxyz
     mesh({ points, faces }, of, paint) {

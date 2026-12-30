@@ -228,8 +228,10 @@
 [data-board='tickets'] .lines li {
   border: 0;
 }
+/* a little air between two of them: the strip swings, and no finger should hit two tickets */
 [data-board='tickets'] .lines li a {
-  padding: 0.82em 0;
+  padding: 0.7em 0;
+  margin: 0.12em 0;
 }
 [data-board='tickets'] :is(h2, .all) {
   text-align: center;
@@ -254,16 +256,20 @@
 .toys .apps-nav {
   justify-content: center;
 }
-@media (min-width: 60rem) {
+@media (min-width: 60rem), (min-width: 44rem) and (max-height: 34rem) {
   .talks .words,
   .writing .words {
     margin-left: auto;
     margin-right: 7vw;
-    width: 26rem;
+    width: min(26rem, 44vw);
   }
   .studio .words {
     margin-left: 7vw;
-    width: 26rem;
+    width: min(26rem, 44vw);
+  }
+  .front header[data-stop] {
+    min-height: 23rem;
+    grid-template-rows: auto minmax(2rem, 1fr) auto;
   }
   /* the ride has the middle of a wide window, from edge to edge. What there is to say stands beside it */
   :is(.lit, .developing) :is(.ride, .top) .words {

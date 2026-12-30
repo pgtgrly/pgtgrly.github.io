@@ -53,6 +53,7 @@ layout: null
         <div class="actions">
           <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
         </div>
+        <p class="aside live"><button type="button" data-tap>While Fetch runs, the lamps burn. Tap to pull the lever.</button></p>
       </div>
       {% if game %}<div class="board toys" data-board="stall" data-play>
       <div class="show live" data-show></div>
@@ -76,6 +77,7 @@ layout: null
           {% for q in site.posts limit: 5 %}<li data-ticket><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
         </ol>
         <p class="all"><a href="/blog/">{{ t.say.posts }}</a></p>
+        <p class="aside live"><button type="button" data-tap>Rides are free tonight. Tap for tickets.</button></p>
       </div>
     </div>
   </section>

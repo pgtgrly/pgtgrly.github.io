@@ -38,7 +38,11 @@ function top(s, y, fine, { hat = true, arms = true } = {}) {
 // fine: 0 from afar, 1 close by for a weak card, 2 with hands and shoes
 export function walker(fine) {
   const s = solids();
-  s.at([0, 0.08, 0], 0, 1, () => top(s, 0.86, fine));
+  // only arms and legs swing
+  s.marked(
+    () => [0, 0],
+    () => s.at([0, 0.08, 0], 0, 1, () => top(s, 0.86, fine)),
+  );
   for (const x of [-1, 1])
     s.marked(
       ([, h]) => [-x * 0.34 * max(0, 0.86 - h), 0],

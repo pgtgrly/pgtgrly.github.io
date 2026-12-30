@@ -38,6 +38,14 @@ A carousel at dusk with the name on its canopy and carved horses going round. Sc
 - **What makes it move:** Every chair hangs at the same angle, whatever sits in it, a letter, a robot or a dog: the angle comes from the speed of the turn and nothing else. A slow ride hangs, a fast one flies.
 - **The end:** From the top of the big wheel you look straight down on the chair ride. It is open like a flower, the name running round its rim. Botch throws the lever, it closes, letter by letter, and the last lamp goes out.
 
+**Three ideas that were weighed before anything was drawn:**
+
+1. The chair ride: ten letters hang shut round its pole, the turn throws them out into the name, and the visitor sits in the empty chair.
+2. The hall of mirrors: the name stands in pieces in nine crooked mirrors, and only from one place do they agree.
+3. The last night: the fair is taken down behind the visitor, ride by ride, until one lorry with ten lamps drives off.
+
+The first won. It is the only one that is felt in the stomach, its best moment comes in the first three seconds without a touch, and the same thing seen from above is a new picture for the end. The mirrors are a riddle, and a riddle needs patience. The last night is sad and has its best moment at the bottom, where few people get to.
+
 **Keep it apart from its neighbours:**
 
 - Something hangs in the air: here, nothing hangs still here: the turn holds the letters up. Not to be mixed up with instant, exploded, kitchen ([IDEAS.md](../IDEAS.md)).
@@ -50,26 +58,26 @@ A carousel at dusk with the name on its canopy and carved horses going round. Sc
 - **rim** (AFTERARC): The ball is a hot lamp inside the big wheel, the paddle a cabin on the rim, the crystals glass prizes.
 - **grains** (Drizzl): Coloured sugar pours into a paper cone, heaps up and slides when the page moves.
 
-## Levels
+## How it is made
 
-- **light**, build this one first: Letters, chairs and chains are 30 flat pieces in one draw, all at one angle worked out once a frame. Behind them one baked picture of the fair that turns slowly, four horse sheets, two crowd strips. About 0.4 million dots, one pass. Reflection goes first, then the crowd. A dark bundle that opens into a flying name is strong at any size.
-- **full:** Ten letters and twenty chairs on chains, 12 horses, 80 visitors, steam, lamp light on wood and faces.
-- **still:** The open ride over the painted fair, with two lamp sheets that change over as you scroll.
+Everything is built from numbers when the page opens: no pictures, no models.
 
-## Speed today, on an M2
+| File | What it does |
+|---|---|
+| `ride.js` | The chair ride: one number for the speed, one angle from it for every chain, a brake, and an evening that closes letter by letter |
+| `name.js`, `carve.js` | Boxes of enamel and gold, cut from the outline of a typeface, with lamps along every stroke, on both sides. Any name can hang there |
+| `path.js`, `hours.js` | Where the eye is, first in the ride, then in the chair, then alone, and what the light does, for every place on the page |
+| `fair.js`, `rides.js`, `booths.js`, `horse.js`, `yard.js` | The plan of the fair, and all that stands on it |
+| `folk.js`, `cast.js`, `pair.js` | The visitors and where they stroll, and Botch and Fetch |
+| `lamps.js`, `lines.js` | Four thousand lamps, the glow that they throw on everything near them, ropes and chains |
+| `stuff.js`, `ground.js`, `paint.js` | Wood, brass, canvas, enamel, a wet meadow with puddles, and the painted boards |
+| `puffs.js`, `flakes.js`, `tune.js` | Steam, tickets and confetti, and the tune of the organ |
+| `boards.js`, `playing.js` | What the words are lettered on, and the toys on the counter |
+| `film.js` | The mirror picture for the puddles, glow, a lens, grain |
 
-Smooth on the M2. Each new ride is painted as it comes in, which will jolt the weak phone at every stop.
-
-**Most expensive:** Painting the organ and the wheel while the finger moves.
-
-Numbers of 29 December, phone size: first picture 401 ms; script 1.3 / 1.7 ms; gap 16.7 ms; frozen while loading 298 ms; scrolling: 95th 8.6, worst 76 ms, frozen 188, one gap of 133 ms; 69 canvases, 6.5 million dots; 37 files, 115 kB
-
-## Building it
-
-- **Drawn today with:** One flat 2D canvas, put together each frame from about 70 cut-outs painted once
-- **Needs of its own:** The chair ride: one number for the speed, one angle from it for every chain, and letters placed so that they read in order as they pass the front.
-- **Files that change first:** `scene.js`, `round.js`, `wheel.js`, `fairground.js`, `rides.js`
-- **Watch out:** Letters on a ring are seen from behind for half of the way. Put the name on the front half, let the ride slow a little while it passes, and turn letters at the back to their dark side.
+- **light:** one pass at 0.38 million dots and 186,000 triangles. No mirror picture (lamps are drawn into the puddles instead), no film, 160 visitors. A board and the sky cost only the part of the window that they cover.
+- **full:** 340 visitors, puddles that mirror the whole fair, glow, a lens. 540,000 triangles.
+- **still:** one picture for each place. The ride is open from the start, and nothing moves by itself.
 
 ## Done when
 

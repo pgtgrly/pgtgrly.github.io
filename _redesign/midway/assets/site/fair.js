@@ -53,7 +53,7 @@ export function* fairground(joints, fine) {
   // a second row looks the other way, at the lane between the organ and the engine
   for (const [x, z, k] of [[4.6, -23.4, 4], [10.2, -22.6, 0], [22.4, -24.6, 1], [22.6, -48.4, 2], [34, -51.5, 3]]) { stall(y, [x, 0, z], z < -40 ? -0.4 : PI + x * 0.012, k, { wide: 4.4 }); yield; } // prettier-ignore
   helter(y, [-34, 0, 12]);
-  for (const [x, z, r, k] of [[-26, 40, 9.5, 0], [34, 40, 7, 1], [-46, -34, 8.5, 3], [27, -36, 4.2, 3], [34.6, -31, 4, 1], [42.5, -35.5, 5, 0], [35, -43, 4.6, 2], [52, -44, 6, 1], [28, -52, 5.4, 0], [40, -56, 6.4, 2]]) { bigTop(y, [x, 0, z], r, k); yield; } // prettier-ignore
+  for (const [x, z, r, k] of [[-26, 40, 9.5, 0], [34, 40, 7, 1], [-46, -34, 8.5, 3], [27, -36, 4.2, 3], [35, -35.4, 4, 1], [44.6, -36, 5, 0], [35, -43, 4.6, 2], [52, -44, 6, 1], [28, -52, 5.4, 0], [40, -56, 6.4, 2]]) { bigTop(y, [x, 0, z], r, k); yield; } // prettier-ignore
   balloon(y, [55, 10, -27], 5);
 
   // masts in a ring round the ride, a rope of lamps from one to the next, and more ropes out over the road
@@ -140,7 +140,7 @@ export function* fairground(joints, fine) {
         wall([w / 2, 0, d / 2], [w / 2, 0, -d / 2], d);
         wall([-w / 2, 0, -d / 2], [-w / 2, 0, d / 2], d);
         for (const e of [-1, 1]) {
-          s.sheet([-w / 2, h, (e * d) / 2], [w / 2, h, (e * d) / 2], [0, h + steep, (e * d) / 2], [0, h + steep, (e * d) / 2], OF.house, [u, 40.95, u + 0.1, 40.95]); // prettier-ignore
+          s.sheet([-w / 2, h, (e * d) / 2], [w / 2, h, (e * d) / 2], [0, h + steep, (e * d) / 2], [0, h + steep, (e * d) / 2], OF.house, [u, 41.2, u + 0.1, 41.2]); // prettier-ignore
           s.sheet([(e * w) / 2 + e * 0.3, h - 0.3, -d / 2 - 0.3], [(e * w) / 2 + e * 0.3, h - 0.3, d / 2 + 0.3], [0, h + steep, -d / 2 - 0.3], [0, h + steep, d / 2 + 0.3], OF.roof); // prettier-ignore
         }
         if (dice() < 0.7)

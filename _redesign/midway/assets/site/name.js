@@ -12,9 +12,6 @@ const DOTS = 72, // the height of a letter while it is measured
   DEEP = 0.17, // of its height, half of its thickness
   TALL = 1.2; // the letters of a fair are taller than those of a book
 
-// the G of the typeface has no bar, and from afar it is a C. This one has. In letter heights from the middle, y down
-const OWN = { G: { wide: 0.95, path: 'M-.075 -.06Q-.075 .05 -.06 .12Q-.045 .195 -.005 .24Q.035 .285 .11 .285Q.16 .285 .195 .27L.19 .125L.05 .125L.05 -.045L.475 -.06L.475 .43Q.38 .47 .28 .487Q.18 .5 .06 .5Q-.12 .5 -.237 .434Q-.355 .369 -.415 .257Q-.475 .145 -.475 .006Q-.475 -.249 -.33 -.375Q-.185 -.5 .088 -.5Q.26 -.5 .368 -.463Q.475 -.426 .475 -.33Q.475 -.255 .415 -.215Q.355 -.178 .26 -.178Q.225 -.178 .17 -.182Q.172 -.205 .172 -.235Q.172 -.3 .15 -.345Q.128 -.39 .065 -.39Q-.075 -.39 -.075 -.06Z' } }; // prettier-ignore
-
 // how far each spot is from the edge of the letter, in letter heights. Inside it is above 0
 function measure(letter, c) {
   const { width: W, height: H } = c.canvas;
@@ -24,18 +21,11 @@ function measure(letter, c) {
     high = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || 70,
     k = DOTS / high,
     left = m.actualBoundingBoxLeft,
-    own = OWN[letter],
-    wide = own ? own.wide * DOTS : (left + m.actualBoundingBoxRight) * k;
+    wide = (left + m.actualBoundingBoxRight) * k;
   c.save();
-  if (own) {
-    c.translate(W / 2, H / 2);
-    c.scale(DOTS, DOTS);
-    c.fill(new Path2D(own.path));
-  } else {
-    c.translate(W / 2 - wide / 2 + left * k, H / 2 + DOTS / 2 - m.actualBoundingBoxDescent * k);
-    c.scale(k, k);
-    c.fillText(letter, 0, 0);
-  }
+  c.translate(W / 2 - wide / 2 + left * k, H / 2 + DOTS / 2 - m.actualBoundingBoxDescent * k);
+  c.scale(k, k);
+  c.fillText(letter, 0, 0);
   c.restore();
   const ink = c.getImageData(0, 0, W, H).data,
     d = new Float32Array(W * H),

@@ -8,6 +8,6 @@ gl: true
 light: true
 og_alt: "At dusk, over a funfair full of lamps, ten letters fly round the pole of a chair ride on their chains and spell Pranav Garg."
 pair: 106
-type: [sansita-400.woff2, sansita-900.woff2]
+type: [sansita-400.woff2, sansita-900.woff2, fair-g-900.woff2]
 apps: roll
 music: alone
