@@ -354,6 +354,9 @@ export async function stage({ places, ways, wide }) {
   screen = await begin();
   screen.gone = gone;
   const restore = bookmark('.stop', undefined, holdApp());
+  // the page opens with the first picture, not with the class that makes room for it
+  let shown;
+  window.loading?.wait(new Promise((go) => (shown = go)));
   document.documentElement.classList.add('lit');
   restore();
   await breath();
@@ -422,6 +425,7 @@ export async function stage({ places, ways, wide }) {
     show();
     run();
   }
+  requestAnimationFrame(() => shown?.());
   window.world = s;
   return s;
 }
