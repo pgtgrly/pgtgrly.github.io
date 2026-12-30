@@ -66,7 +66,8 @@ export function clock(step, target = null) {
     ask();
   };
   const ask = () => {
-    if (!frame && seen && awake && !document.hidden && power.level !== 'still') frame = requestAnimationFrame(tick);
+    if (!frame && seen && awake && !document.hidden && power.level !== 'still')
+      frame = requestAnimationFrame(tick);
   };
   const rest = () => {
     cancelAnimationFrame(frame);
@@ -166,7 +167,8 @@ export function shaped(tell) {
   tell();
 }
 
-// A headline as single letters that can be moved. It is still read aloud as one.
+// A headline as single letters that can be moved. It is still read aloud as one. The pieces have names of their own,
+// so that no rule of the page for a span in a headline meets them.
 export function letters(el) {
   const out = [];
   const split = (node) => {
@@ -179,10 +181,10 @@ export function letters(el) {
           parts.append(word ? ' ' : '');
           continue;
         }
-        const whole = document.createElement('span');
+        const whole = document.createElement('x-word');
         whole.className = 'whole'; // a word never breaks
         for (const letter of word) {
-          const one = document.createElement('span');
+          const one = document.createElement('x-letter');
           one.className = 'letter';
           one.textContent = letter;
           whole.append(one);
@@ -194,11 +196,11 @@ export function letters(el) {
     }
   };
   const says = el.textContent.replace(/\s+/g, ' ').trim();
-  const inner = document.createElement('span');
+  const inner = document.createElement('x-all');
   inner.setAttribute('aria-hidden', 'true');
   inner.append(...el.childNodes);
   split(inner);
-  const plain = document.createElement('span');
+  const plain = document.createElement('x-said');
   plain.className = 'said';
   plain.textContent = says;
   el.append(plain, inner);

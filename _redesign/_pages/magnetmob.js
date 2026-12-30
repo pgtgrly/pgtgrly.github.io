@@ -58,7 +58,7 @@ function lay() {
   const shell = box($('.hero'));
   phone = innerWidth <= 860;
   size = phone ? 27 : 34;
-  const left = [Math.max(4, shell.x - 4), shell.x + 40];
+  const left = [3, shell.x + 30];
   const wide = phone ? [0, innerWidth] : [shell.x, shell.right];
   road = [];
   gates = [];
@@ -66,19 +66,21 @@ function lay() {
   const hero = $('.hero');
   const [h, fig] = [box(hero.children[0]), hero.children[1]];
   begins = h.y + 20;
-  zone(shell.y - 60, Math.max(h.bottom, box(fig).bottom) - 10, between(hero.children[0], fig, left));
-  for (const el of document.querySelectorAll('.section-head, .feature-list, .eras, .shots, .questions')) {
+  zone(shell.y, Math.max(h.bottom, box(fig).bottom) - 10, between(hero.children[0], fig, left));
+  for (const el of document.querySelectorAll(
+    '.section-head, .feature-list, .eras, .shots, .questions, .availability',
+  )) {
     const b = box(el);
     if (el.matches('.section-head')) {
       const field = $('.gate', el);
       const beside = phone ? left : [Math.min(b.right + 24, wide[1] - 260), wide[1]];
       const g = box(field);
-      zone(b.y, g.y - 34, beside);
+      zone(b.y, g.y - 36, beside);
       const good = gates.length % 2 ? 1 : 0; // the better one is now left and now right
       const line = g.y + g.h * 0.62;
       const half = Math.min(g.w, phone ? 9e3 : 860) / 2;
       const mid = g.x + g.w / 2;
-      zone(g.y + 6, g.bottom - 6, wide);
+      zone(g.y + 4, g.bottom - 4, wide);
       gates.push({
         text: field.dataset.gate,
         worse: field.dataset.worse,
@@ -91,10 +93,10 @@ function lay() {
         lit: 0,
         seen: 0,
       });
-      if (b.bottom - g.bottom > 60) zone(g.bottom + 34, b.bottom, beside);
+      if (b.bottom - g.bottom > 60) zone(g.bottom + 36, b.bottom, beside);
       continue;
     }
-    const row = el.matches('.questions') ? el.children[0] : el;
+    const row = el.matches('.questions, .availability') ? $('.questions').children[0] : el;
     const second = row.children[1];
     zone(
       b.y + (phone ? 0 : 10),
@@ -104,7 +106,7 @@ function lay() {
   }
   badge = $('.finish .store-badge') && box($('.finish .store-badge'));
   const f = box($('.finish'));
-  zone(f.y + 10, f.bottom, wide);
+  zone(f.y + 6, f.bottom, wide);
   ends = f.bottom - 16;
   road.sort((p, q) => p.y - q.y);
   draw();
@@ -133,7 +135,7 @@ function draw() {
   const [l, r] = [[], []];
   for (let y = from; y <= ends + 40; y += 14) {
     const [a, b] = edges(y);
-    const rough = Math.sin(y * 0.031) * 3 + Math.sin(y * 0.0123) * 4;
+    const rough = (Math.sin(y * 0.031) * 3 + Math.sin(y * 0.0123) * 4) * (phone ? 0.4 : 1);
     l.push(`${(a + rough).toFixed(1)} ${y}`);
     r.unshift(`${(b + rough).toFixed(1)} ${y}`);
   }
@@ -147,7 +149,9 @@ function draw() {
   }
   svg.setAttribute('width', document.documentElement.clientWidth);
   svg.setAttribute('height', high);
-  svg.innerHTML = `<path class="edge" d="${path}"/><path class="bed" d="${path}"/><path class="stones" d="${stones.join('')}"/>`;
+  svg.innerHTML =
+    `<path d="${path}" fill="none" stroke="#3a51a6" stroke-width="10" stroke-linejoin="round"/><path d="${path}" fill="#1b2b66"/>` +
+    `<path d="${stones.join('')}" fill="none" stroke="#27408f" stroke-width="7" stroke-linecap="round"/>`;
 }
 
 // --- who runs where
@@ -188,7 +192,7 @@ function line(n, lead) {
 
 const wanted = (lead) =>
   Math.min(
-    MOST[power.level] ?? MOST.light,
+    MOST,
     gates.reduce((n, g) => (lead > g.y + 10 ? after(g.text, n) : n), START),
   );
 const where = () =>
@@ -252,7 +256,7 @@ function run(dt) {
     const v = Math.hypot(p.vx, p.vy);
     p.pace = still ? 0 : v;
     p.stride += dt * (still || v < 14 ? 0 : 7 + v * 0.02);
-    p.back = p.vy < -40;
+    p.back = ty - p.y < -size * 1.6; // only who really runs back up turns round
     p.grown = Math.min(1, p.grown + dt * 5);
     if (p.gone) p.gone += dt * 4;
     // Nobody stands quite still: now and then one hops, and at the end all of them do.
@@ -283,7 +287,7 @@ function furnish() {
   if (!coins.length)
     for (let y = begins + 160; y < ends - 120; y += roll.between(90, 190)) {
       const [a, b] = edges(y);
-      if (gates.some((g) => y > g.top - 10 && y < g.y + 24)) continue;
+      if (gates.some((g) => y > g.top - 10 && y < g.y + 24) || (badge && y > badge.y - 30)) continue;
       coins.push({
         x: mix(a + 12, b - 12, roll()),
         y,
@@ -375,7 +379,14 @@ function attract(x, y) {
     titles: titled,
   };
   for (const r of pull.reds) Object.assign(r, { ax: r.x, ay: r.y - size * 0.5, vx: 0, vy: 0 });
-  for (const l of titled) l.el.style.willChange = 'transform';
+  const all = titled.reduce((n, l) => n + l.w + 5, 0) || 1;
+  let at = 0;
+  for (const l of titled) {
+    l.at = 0.56 + (at + l.w / 2) / all;
+    at += l.w + 5;
+    l.el.style.willChange = 'transform';
+  }
+  pull.round = (all * 1.04) / (2 * Math.PI);
 }
 
 function drag(p, dt, x, y, t, reach) {
@@ -406,9 +417,9 @@ function hold(dt) {
       [one.x, one.y] = [mix(one.one.x, m.x, t), mix(one.one.y, m.y, t)];
     }
     m.titles.forEach((l, i) => {
-      // Letters are too big for the heap. They hang on around it.
-      const a = (i / m.titles.length) * 2 * Math.PI + m.t * 0.9;
-      const far = reach + l.h * 0.36;
+      // Letters are too big for the heap. They hang around it in a circle, each with as much room as it is wide.
+      const a = l.at * 2 * Math.PI + m.t * 0.7;
+      const far = Math.max(reach + l.h * 0.36, m.round);
       const t = smooth((m.t - (i % 5) * 0.03) / (PULL * 0.8));
       l.dx = mix(0, m.x + Math.cos(a) * far - l.x, t);
       l.dy = mix(0, m.y + Math.sin(a) * far - l.y, t);
@@ -549,6 +560,7 @@ function picture() {
     }
   }
   for (const r of reds) if (r.hit && r.hit < 1.6 && seen(r.y)) cast.put(c, 'red', CHEER, r.x, r.y, r.a);
+  count();
   if (pull) {
     const m = pull;
     for (const p of [...(m.flung ? [] : m.reds), ...air])
@@ -577,6 +589,35 @@ function picture() {
     }
     c.restore();
   }
+}
+
+// How many they are, on a small sign that runs ahead of them.
+let sign = START;
+let swell = 0;
+function count() {
+  const n = people.reduce((k, p) => k + !p.gone, 0);
+  if (n !== sign) swell = 1;
+  sign = n;
+  swell *= 0.9;
+  if (!people.length || pull) return;
+  const x = people[0].x + (people[Math.min(1, n - 1)].x - people[0].x) / 2;
+  const y = Math.max(...people.slice(0, 8).map((p) => p.y)) + 17;
+  const high = (phone ? 17 : 21) * (1 + swell * 0.3);
+  c.font = `400 ${high * 0.74}px "Alfa Slab One", Rockwell, Georgia, serif`;
+  const wide = c.measureText(String(n)).width + high * 0.9;
+  const [a, b] = edges(y);
+  const at = clamp(x, a + wide / 2 + 3, b - wide / 2 - 3);
+  c.beginPath();
+  c.roundRect(at - wide / 2, y - high / 2, wide, high, high / 2);
+  c.fillStyle = '#070d24';
+  c.fill();
+  c.lineWidth = 1.5;
+  c.strokeStyle = swell > 0.2 ? '#ffc93c' : '#4a7dff';
+  c.stroke();
+  c.fillStyle = '#fff6e2';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(String(n), at, y + high * 0.04);
 }
 
 function step(dt, now) {
