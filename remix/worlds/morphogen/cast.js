@@ -11,6 +11,9 @@ import{PLACES}from'./places.js';
 import{$$,S,r,cam,scene,pin,still,held,cv}from'./set.js';
 import{lay}from'./layout.js';
 
+const LONGEST=lowPower?4000:1500;
+
+
 
 export const acts=$$('[data-cast]').flatMap((el)=>
 el.dataset.cast
@@ -20,6 +23,8 @@ el.dataset.cast
 );
 export const who=Object.fromEntries(acts.map((c)=>[c.k,c]));
 for(const c of acts)c.back=who[c.on]??c;
+
+export const present=(c)=>c.ready===2||(c.prepared&&!held);
 
 const lights=new Map();
 export const colourOf=(c)=>c.el.dataset.wall||getComputedStyle(c.el).getPropertyValue('--c').trim();
@@ -48,34 +53,36 @@ if(c.plane)o.material.clippingPlanes=[c.plane];
 });
 c.hairs=c.a.b.fur?.geometry.instanceCount;
 scene.add(c.a.group);
-
-c.prepared=true;
-if(r.getContext().getExtension('KHR_parallel_shader_compile')){
-c.prepared=false;
-compileScene(r,c.a.group,cam,scene)
-.catch(()=>{})
-.then(()=>{
-c.prepared=true;
-if(c.fresh!=null)c.ready=2;
-S.dirty=true;
-});
-}
-
 c.ready=1;
+if(r.getContext().getExtension('KHR_parallel_shader_compile'))
+Promise.race([
+compileScene(r,c.a.group,cam,scene).catch(()=>{}),
+new Promise((late)=>setTimeout(late,LONGEST)),
+]).then(()=>enter(c));
+else enter(c);
 c.arrived?.(c);
 lay();
-if(c.want&&c!==acts[0]&&!held)c.w.postMessage({t:'grow'});
 S.dirty=true;
 next();
 }
-function dress(c,{a,h}){
+
+function enter(c){
+c.prepared=true;
+if(c.fresh!=null)c.ready=2;
+if(c.want)grow(c);
+S.dirty=true;
+}
+export function grow(c){
+if(c.prepared&&!held)c.w.postMessage({t:'grow'});
+}
+function dress(c,{a,h,done}){
 c.a.b.skin(a,h);
 
 
 c.w.postMessage({t:'reuse',a,h},h?[a.buffer,h.buffer]:[a.buffer]);
-if(c.fresh==null&&c===acts[0]&&!held)c.w.postMessage({t:'resume',still:false});
 if(c.prepared)c.ready=2;
 c.fresh=performance.now();
+c.grown||=done;
 S.dirty=true;
 if(still)for(let i=0;i<40;i++)move(c,0.05);
 }
@@ -117,13 +124,21 @@ export function hire(c){
 
 if(closed||c.w||c.asleep||document.hidden||(lowPower&&carving))return;
 const slot=acts.indexOf(c);
+const another=hands.length<(lowPower?1:3);
 try{
-if(hands.length<(lowPower?1:3))hand();
+if(another)hand();
 }catch{
 cv.dispatchEvent(new Event('growthfailed'));
 return;
 }
-const w=hands[turn++%hands.length];
+
+
+const{hand:taken,want,grown}=acts[0],
+others=want&&!grown?hands.filter((w)=>w!==taken):hands,
+free=others.length?others:hands;
+if(free!==others&&!c.close)return;
+const w=another?hands.at(-1):free[turn++%free.length];
+if(c===acts[0])c.hand=w;
 carving=true;
 c.w={
 postMessage(m,move){
@@ -135,8 +150,7 @@ t:'make',
 name:c.of.form,
 letters:c.of.letters,
 say:(words.name||'').toUpperCase(),
-
-still:held||c===acts[0],
+still:held,
 quality:lowPower?(S.small?0.5:0.62):S.small?0.62:1,
 mode:{...dial(c.v),small:S.small},
 ...c.make,

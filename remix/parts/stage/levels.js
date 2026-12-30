@@ -12,6 +12,7 @@
 
 
 
+
 const WINDOW=500,
 FEWEST=4,
 TOO_LONG={full:24,light:45},
@@ -21,9 +22,13 @@ OF=4,
 PAUSE=260,
 CAPPED=34;
 const STEP={full:'light',light:'still'};
+const POOR={full:50},
+ENOUGH=3000,
+LAST=5,
+BAD=3;
 
 
-export function judge(now,step){
+export function judge(now,step,limits=TOO_LONG){
 let last=null,
 long=0,
 from=null,
@@ -38,7 +43,7 @@ skipped=0;
 };
 function close(){
 const middle=[...gaps].sort((a,b)=>a-b)[gaps.length>>1];
-const most=Math.max(TOO_LONG[now],fastest*1.45);
+const most=Math.max(limits[now],fastest*1.45);
 if(gaps.length+skipped>=FEWEST||middle>WINDOW/FEWEST){
 windows.push(middle>most||skipped>(gaps.length+skipped)*SKIPPED);
 if(windows.length>OF)windows.shift();
@@ -82,18 +87,20 @@ const asked=globalThis.location?/[?&](quality|u)=/.test(location.search):true;
 const told=new Set();
 let mine=false;
 
-function remember(is,slow){
-try{
-localStorage.setItem('level',JSON.stringify({is,at:Date.now(),slow}));
-}catch{
 
-}
-}
 function kept(){
 try{
-return JSON.parse(localStorage.getItem('level'))??{};
+const note=JSON.parse(localStorage.getItem('level'));
+return note?.v===2&&Date.now()-note.at<2592e6?note:{};
 }catch{
 return{};
+}
+}
+function remember(more){
+try{
+localStorage.setItem('level',JSON.stringify({...kept(),...more,v:2,at:Date.now()}));
+}catch{
+
 }
 }
 
@@ -111,7 +118,7 @@ const was=level.now;
 level.now=to;
 root?.setAttribute('data-level',to);
 root?.setAttribute('data-low-power','');
-if(!asked)remember(to,[]);
+if(!asked)remember({is:to});
 for(const f of told)f(to,was);
 },
 };
@@ -125,24 +132,38 @@ return judge(level.now,(to)=>level.down(to));
 
 
 if(root&&!asked&&level.now==='full'){
+const name=root.dataset.look??location.pathname;
 let going=false,
-until=0;
-const look=judge('full',()=>{
+until=0,
+was=0,
+scrolled=0,
+said=null;
+const note=(slow)=>{
+if(mine||said===slow)return;
+said=slow;
+const worlds=[...(kept().worlds??[]).filter(([n])=>n!==name),[name,slow]].slice(-LAST);
+remember({worlds,poor:worlds.filter(([,s])=>s).length>=BAD});
+};
+const look=judge(
+'full',
+()=>{
 removeEventListener('scroll',moved);
 until=0;
-if(mine)return;
-const{is,at,slow=[]}=kept();
-const old=Date.now()-at>2592e6;
-const names=[...new Set([...(old?[]:slow),root.dataset.look??location.pathname])];
-remember(names.length>1?'light':is==='light'&&!old?is:'full',names);
-});
+note(true);
+},
+POOR,
+);
 const tick=(t)=>{
 if(document.hidden||mine||t>until){
 going=false;
+was=0;
 look.rest();
 return;
 }
+if(was)scrolled+=t-was;
+was=t;
 look(t);
+if(scrolled>ENOUGH&&said===null)note(false);
 requestAnimationFrame(tick);
 };
 function moved(){

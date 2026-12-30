@@ -24,7 +24,9 @@ const low = !pinned && root.hasAttribute('data-low-power');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches || query.has('still');
 const WORDS = document.querySelector('h1').textContent.toUpperCase().trim().split(' ');
 const BREATH = 24 / (music.bpm / 60); // seconds from one breath of the drone to the next, four bars of it
-const OPENING = 5.4; // seconds from the dark to first light
+const OPENING = 5.4; // how far the dawn has to go, from the dark to first light
+const DAWN = 3; // seconds that takes
+const PUFF = 9; // seconds from one breath of air along the washing line to the next
 const tall = () => innerWidth < (root.clientHeight || innerHeight) * 0.9;
 
 /* ---- the graphics card, and the pictures the cloth is worked out from ---- */
@@ -150,10 +152,10 @@ function build() {
     },
     table,
   );
-  // the first screen comes up one cloth after another
+  // the first screen comes up one cloth after another, the one behind the words before the others
   list
     .filter((s) => s.home === 0 && !s.word)
-    .sort((a, b) => Math.abs(a.z - 10.5) - Math.abs(b.z - 10.5))
+    .sort((a, b) => Boolean(b.holds) - Boolean(a.holds) || Math.abs(a.z - 10.5) - Math.abs(b.z - 10.5))
     .forEach((s, i) => (s.turn = i));
 }
 function fit() {
@@ -183,7 +185,7 @@ const now = {
   u: 0,
   along: 0,
   t: 3,
-  opened: still || pinned ? OPENING : 4.1,
+  opened: still || pinned ? OPENING : soft ? 4.1 : 0, // drawn without a graphics card, only the last of it
   spin: 0,
   view: null,
   day: null,
@@ -282,12 +284,16 @@ function move(u, eye, dt) {
 }
 function swing(s, dt) {
   const w = s.swings;
-  // The text settles completely once a tapped flag comes to rest.
-  w.v += (-w.by * 22 - w.v * 1.6) * dt;
+  // Now and then a little air goes along the line, one cloth after another. In between the words hang still.
+  const since = (now.t + (s.shape[1] - s.shape[0]) * 0.5) % PUFF;
+  const puff = since < 1.2 ? Math.sin((Math.PI * since) / 1.2) : 0;
+  const air = still || low || Math.abs(now.u - s.home) > 0.3 ? 0 : puff * 0.22;
+  w.v += (air - w.by * 22 - w.v * 1.6) * dt;
   w.by += w.v * dt;
-  if (Math.abs(w.v) + Math.abs(w.by) < 0.0005) w.v = w.by = 0;
+  if (!air && Math.abs(w.v) + Math.abs(w.by) < 0.0015) w.v = w.by = 0;
+  if (s.more[1] === w.by) return;
   s.more[1] = w.by;
-  s.el.style.transform = `skewX(${(Math.atan(s.more[1]) * 180) / Math.PI}deg)`;
+  s.el.style.transform = w.by ? `skewX(${(Math.atan(w.by) * 180) / Math.PI}deg)` : '';
 }
 
 /* ---- the picture ---- */
@@ -372,7 +378,9 @@ function tune(dt) {
 }
 function tick(dt, elapsed = dt) {
   now.t += dt;
-  now.opened = Math.min(OPENING, now.opened + elapsed * (now.u > 0.03 ? 5 : 2.5));
+  // whoever scrolls on has the rest of the dawn at once
+  const pace = (OPENING / DAWN) * (now.u > 0.03 || scrollY > H * 0.03 ? 6 : 1);
+  now.opened = Math.min(OPENING, now.opened + Math.min(elapsed, 0.35) * pace);
   if (!still && !pinned) ({ u: now.u, along: now.along } = page.at(scrollY));
   const { u } = now;
   now.view = climb.at(Math.min(u, 6));
@@ -498,6 +506,7 @@ function place(i, control, along = 0) {
   scrollTo({ top, behavior: 'instant' });
 }
 restore((i, part, control) => place(i, control));
+if (scrollY > H * 0.03) now.opened = OPENING;
 hands({
   signal,
   now,

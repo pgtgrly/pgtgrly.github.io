@@ -1,0 +1,24 @@
+<style>
+#first-view{background: #efe9d8; color: #23262e; --words: 38svh;}
+#first-view .l-back{background: linear-gradient(#7a9cc833 1px, #0000 1px) 0 0 / 100% 22px, linear-gradient(90deg, #7a9cc833 1px, #0000 1px) 0 0 / 22px 100%, #f3eedf;}
+#first-view .l-box svg{fill: none; stroke: #3a3d46; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round;}
+#first-view .l-line{stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - var(--q));}
+#first-view .l-hatch{stroke-width: 1.6; opacity: 0.55;}
+#first-view .l-pencil{offset-path: path('M20 236L76 236L76 204L132 204L132 168L180 168L180 196L226 196L226 150L276 150L276 112L340 112'); offset-distance: calc(var(--q) * 100%); offset-rotate: 0deg;}
+#first-view .l-man{offset-path: path('M20 236L76 236L76 204L132 204L132 168L180 168L180 196L226 196L226 150L276 150L276 112L340 112'); offset-distance: calc(max(0, var(--q) - 0.1) * 100%); offset-rotate: 0deg;}
+#first-view .l-man .l-up{animation: l-hops 0.42s infinite alternate ease-out;}
+@keyframes l-hops{from { transform: translateY(0); } to { transform: translateY(-9px); }}
+#first-view .l-man .l-a{animation: l-steps 0.42s infinite l-steps(1);}
+#first-view .l-man .l-b{animation: l-steps 0.42s -0.21s infinite l-steps(1);}
+@keyframes l-steps{0% { opacity: 1; } 50% { opacity: 0; }}
+#first-view .l-flag{position: absolute; left: 88%; top: 9%; width: 12%; height: 28%;}
+#first-view .l-flag svg{width: 100%; height: 100%; animation: l-flaps 0.8s infinite alternate ease-in-out; will-change: transform; transform-origin: 10% 50%;}
+@keyframes l-flaps{from { transform: skewY(-3deg); } to { transform: skewY(5deg); }}
+#first-view[data-open] .l-box{animation: l-leaps 0.65s both cubic-bezier(0.5, 0, 0.9, 0.5);}
+@keyframes l-leaps{20% { transform: translateY(4%); } to { transform: translate(-70%, 60%) scale(1.8); opacity: 0; }}
+#first-view[data-open] .l-back{animation: loader-out 0.45s 0.25s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A pencil draws the ground, and somebody runs on it as fast as it is drawn. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-box"><svg viewBox="0 0 360 300"><path class="l-line" pathLength="1" d="M20 236L76 236L76 204L132 204L132 168L180 168L180 196L226 196L226 150L276 150L276 112L340 112"/><path class="l-line l-hatch" pathLength="1" transform="translate(3 9)" d="M20 236L76 236L76 204L132 204L132 168L180 168L180 196L226 196L226 150L276 150L276 112L340 112"/><g class="l-man"><g class="l-up" stroke-width="3.6"><circle cx="0" cy="-37" r="7.5" fill="#f3eedf"/><path d="M0-29v15M0-25l10 6M0-25l-9 7"/><path class="l-a" d="M0-14l9 7-3 7M0-14l-9 5-6-2"/><path class="l-b" d="M0-14l2 14M0-14l-6 7 2 7"/></g></g><g class="l-pencil"><path d="M0 0l4-13 9 7zM4-13L44-62l9 7-40 49z" fill="#f2b92a" stroke-width="2.4"/><path d="M44-62l6-7 9 7-6 7z" fill="#e5705f" stroke-width="2.4"/></g></svg><div class="l-flag"><svg viewBox="0 0 44 84"><path d="M6 82V6l30 12L6 30" fill="#e5402f"/></svg></div></div></div>

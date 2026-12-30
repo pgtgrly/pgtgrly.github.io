@@ -789,6 +789,10 @@ min-width: 0;
 padding: 1rem;
 overflow-wrap: anywhere;
 }
+
+html:not(.lit) .front #apps .edge {
+background: var(--c1);
+}
 html:not(.lit) .front .apps {
 --app-w: 0px;
 min-width: 0;

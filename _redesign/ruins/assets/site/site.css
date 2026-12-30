@@ -77,11 +77,11 @@ html:not(.js) .world {
 .stop {
   position: relative;
   z-index: 1;
-  min-height: 158svh;
+  min-height: 200svh;
   pointer-events: none;
 }
 .hero {
-  min-height: 142svh;
+  min-height: 150svh;
 }
 .front .top {
   position: fixed;
@@ -525,7 +525,10 @@ html:not(.lit) .front .top {
   color: var(--ink);
 }
 .lit .end {
-  min-height: 122svh;
+  min-height: 150svh;
+}
+.lit [data-stop='star']:not([data-extra]) {
+  min-height: 140svh; /* one short line, and on to the end */
 }
 @media (max-width: 560px) {
   :root {
@@ -535,13 +538,6 @@ html:not(.lit) .front .top {
   .front .top {
     padding: 0.1rem 0.9rem 0.4rem 1.6rem;
     gap: 1rem;
-  }
-  .lit .stop {
-    min-height: 150svh;
-  }
-  .lit .hero,
-  .lit .end {
-    min-height: 135svh;
   }
 }
 /* On the phone these links shrink to about four fifths of their original height on the stone. */
@@ -581,7 +577,7 @@ html:not(.lit) .app h3 .chased-gold {
   overflow-anchor: none;
 }
 .lit .stop[data-extra] {
-  min-height: calc(158svh + var(--extra, 0px));
+  min-height: calc(200svh + var(--extra, 0px));
 }
 .lit.cut-stone .sign {
   --app-w: 0px;

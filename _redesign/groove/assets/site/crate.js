@@ -10,7 +10,7 @@ const { min } = Math;
 const CELL = 512,
   EDITIONS = 6,
   PLAIN = ['#8d6a45', '#6f5031', '#5b4129'];
-const MOVE = 0.52;
+const MOVE = 1.15; // seconds from one sleeve to the next
 
 function brown(ctx, i) {
   const n = CELL;
@@ -76,7 +76,9 @@ export class Crate {
     this.since = performance.now();
     this.step(0);
     this.play('flick');
-    if (!this.calm) this.play('drop', { wait: 0.44, gain: 0.48, pitch: 1.3 });
+    if (this.calm) return;
+    this.play('flick', { wait: 0.42 });
+    this.play('drop', { wait: 0.95, gain: 0.48, pitch: 1.3 });
   }
   get moving() {
     return this.t < 1;

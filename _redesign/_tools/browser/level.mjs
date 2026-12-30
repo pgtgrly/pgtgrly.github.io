@@ -77,10 +77,16 @@ const busy = [];
 const drawn = judge('full', (to) => busy.push(to));
 for (let i = 0, t = 0; i < 125; i++) drawn((t += 16), i % 2 === 1);
 assert.deepEqual(busy, ['light']);
+// the worlds with only two levels are looked at with more patience
+const calm = [];
+const patient = judge('full', (to) => calm.push(to), { full: 50 });
+for (let i = 0, t = 0; i < 200; i++) patient((t += 40));
+assert.deepEqual(calm, []);
 
 /* ---- the first guess, and what is remembered ---- */
 const base = (f) => readFile(new URL('../../' + f, import.meta.url), 'utf8');
 const guess = (await base('_base/_includes/level.html')).match(/<script>[\s\S]*?<\/script>/)[0];
+const forWorld = (made) => guess.replace(/\{\{[^}]*\}\}/, made); // made for the light level, or an older world with two
 const levels = await base('_base/assets/site/stage/levels.js');
 const draw = (await base('_live/draw.html')).replace(/\{%-? comment %\}[\s\S]*?\{% endcomment -?%\}/g, '');
 const all = Array.from({ length: 20 }, (_, i) => 'w' + i);
@@ -98,7 +104,7 @@ try {
       contentType: 'text/html',
       body: `<!doctype html><script>Object.defineProperties(navigator, { deviceMemory: { value: ${memory} },
         hardwareConcurrency: { value: ${cores} }, connection: { value: { saveData: ${!!save} } } });
-        ${draw.replace('/*LIGHT*/[]', JSON.stringify(light))}</script>${guess}<body style="height:9000px">`,
+        ${draw.replace('/*LIGHT*/[]', JSON.stringify(light))}</script>${forWorld(url.searchParams.has('made'))}<body style="height:9000px">`,
     });
   });
   const page = await context.newPage();
@@ -107,10 +113,12 @@ try {
     return page.evaluate(() => document.documentElement.dataset.level);
   };
   const iphone = { cores: 4 },
-    cheap = { cores: 8, memory: 4 },
+    cheap = { cores: 8, memory: 2 },
+    unsure = { cores: 8, memory: 4 }, // 4 or 6 GB: Chrome says 4 for both
     good = { cores: 8, memory: 8 };
   assert.equal(await open(iphone), 'full');
   assert.equal(await open(cheap), 'light');
+  assert.equal(await open(unsure), 'full');
   assert.equal(await open(good), 'full');
   assert.equal(await open({ ...good, save: true }), 'light');
   assert.equal(await open(good, '&quality=low'), 'light');
@@ -137,13 +145,19 @@ try {
     };
   });
   assert.deepEqual(said, { heard: [['light', 'full']], now: 'light', page: 'light', low: true });
-  assert.equal(await open(iphone), 'light', 'remembered');
-  assert.equal(await open(iphone, '&quality=full'), 'full', 'but the address comes first');
+  assert.equal(await open(iphone, '&made'), 'light', 'remembered');
+  assert.equal(await open(iphone), 'full', 'but not for a world whose light level is a poorer picture');
+  assert.equal(await open(iphone, '&made&quality=full'), 'full', 'and the address comes first');
   await page.evaluate(() => {
     const kept = JSON.parse(localStorage.getItem('level'));
     localStorage.setItem('level', JSON.stringify({ ...kept, at: kept.at - 31 * 864e5 }));
   });
-  assert.equal(await open(iphone), 'full', 'for a month');
+  assert.equal(await open(iphone, '&made'), 'full', 'for a month');
+  await page.evaluate(() =>
+    localStorage.setItem('level', JSON.stringify({ is: 'light', at: Date.now(), slow: [] })),
+  );
+  assert.equal(await open(iphone, '&made'), 'full', 'a note from the older, stricter rule is not believed');
+  await page.evaluate(() => localStorage.clear());
 
   // a level that was asked for, and a picture that is held still, stay as they are
   for (const query of ['&quality=full', '&u=2'])
@@ -160,28 +174,36 @@ try {
       'full',
     );
 
-  // a world that only knows two levels: one slow one says nothing yet, a second one does
-  const heavy = async (name) => {
+  // Worlds that only know two levels: three of the last five have to be really slow
+  const visit = async (name, ms) => {
     await open(good);
-    return page.evaluate(async (name) => {
-      document.documentElement.dataset.look = name;
-      await import('/levels.js');
-      const end = performance.now() + 2600;
-      let y = 0;
-      while (performance.now() < end) {
-        const from = performance.now();
-        scrollTo(0, (y += 20));
-        while (performance.now() - from < 55); // as long as a heavy picture takes
-        await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
-      }
-      return JSON.parse(localStorage.getItem('level'));
-    }, name);
+    return page.evaluate(
+      async ([name, ms]) => {
+        document.documentElement.dataset.look = name;
+        await import('/levels.js');
+        const end = performance.now() + (ms > 50 ? 2600 : 3600);
+        let y = 0;
+        while (performance.now() < end) {
+          const from = performance.now();
+          scrollTo(0, (y += 20));
+          while (performance.now() - from < ms); // as long as a picture takes
+          await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
+        }
+        return JSON.parse(localStorage.getItem('level'));
+      },
+      [name, ms],
+    );
   };
-  await page.evaluate(() => localStorage.clear());
-  const one = await heavy('ruins');
-  assert.deepEqual([one?.is, one?.slow], ['full', ['ruins']]);
-  assert.equal((await heavy('ruins')).is, 'full', 'the same world twice is still one world');
-  assert.equal((await heavy('torch')).is, 'light');
+  assert.deepEqual((await visit('ruins', 60)).worlds, [['ruins', true]]);
+  assert.deepEqual(
+    (await visit('ruins', 60)).worlds,
+    [['ruins', true]],
+    'the same world twice is still one world',
+  );
+  assert.deepEqual((await visit('koi', 4)).worlds.at(-1), ['koi', false], 'a quick one counts as well');
+  assert.equal((await visit('torch', 60)).poor, false);
+  assert.equal(await open(good), 'full', 'two slow ones say nothing yet');
+  assert.equal((await visit('cola', 60)).poor, true);
   assert.equal(await open(good), 'light');
   await page.evaluate(() => localStorage.clear());
 
@@ -204,6 +226,7 @@ try {
   assert.deepEqual([...new Set(weak.slice(0, 3))].sort(), [...light].sort(), 'first the ones that run on it');
   assert.equal(new Set(weak.slice(0, 20)).size, 20, 'then the others');
   const firsts = { weak: 0, strong: 0 };
+  assert.ok(light.includes((await drawn100(unsure))[0]), 'and so does one that may be weak');
   for (let i = 0; i < 60; i++) {
     await open(cheap);
     firsts.weak += light.includes(await page.evaluate((all) => drawWorld(all, [], null), all));
@@ -213,7 +236,7 @@ try {
   assert.equal(firsts.weak, 60);
   assert.ok(firsts.strong < 30, `a strong device gets any of them: ${firsts.strong} of 60`);
   console.log(
-    'Passed the made-up clocks, eleven devices, what is remembered, and which world a weak phone gets.',
+    'Passed the made-up clocks, twelve devices, what is remembered, and which world a weak phone gets.',
   );
 } finally {
   await b.close();

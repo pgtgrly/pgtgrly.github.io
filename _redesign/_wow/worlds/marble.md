@@ -19,6 +19,8 @@ On a dark green workshop wall the name is bent out of rails, and glass marbles r
 
 **What was lost since 26 December, and what to give back:** "Ride a marble" is gone: one tap used to put you on a marble that carried you through the whole page. The way between stops is 155 percent of the window instead of 260. Give the ride back as the way scrolling works, with no button (0c1b145d, play.js, ride and follow), and the longer way (site.css).
 
+**Given back on 30 December, on the branch `claude/give-back`:** The ride, as the way scrolling works. Between two plates the view goes over to one marble and stays beside it for about 1.1 screens, closer than before (`view/camera.js`, `run/marbles.js`). Between two flicks the view rolls on with it for a moment, then the marble runs ahead, and the next flick catches it. The view changes from plate to ride by the clock, so nobody stops in front of a plate that is cut off, and the words fade meanwhile. A link goes straight to its plate. **Left out:** the button, the tap that rides by itself, leaning in the bends. **Tested on 30 December:** the full check in a browser without a graphics card; every place looked at upright, on its side and on a wide window; in Chrome on an M2 Mac as smooth as the version before. **Not tested:** a real phone, Safari, Firefox, sound. Whether the ride makes anybody feel sick is for a person to say.
+
 ## The idea
 
 **You ride a hand’s breadth behind one big glass marble. Everything that is coming is already in it, upside down: the next bend, the wheel, Botch’s hat. You see it in the ball before it is there.**

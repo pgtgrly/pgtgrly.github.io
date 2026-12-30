@@ -557,6 +557,14 @@ html:not(.lit) .stones li {
     linear-gradient(#262a58, #7d3f5e 45%, #e58d63);
   border-bottom: 3px solid #d99a3c;
 }
+/* On a phone the words go all the way across, so the dark does, too. */
+@media (max-width: 40rem) {
+  .inner .mast {
+    background-image:
+      linear-gradient(90deg, #14122e 10%, #14122e99), url('/assets/site/ridges.svg'),
+      linear-gradient(#262a58, #7d3f5e 45%, #e58d63);
+  }
+}
 .inner .nav a {
   text-shadow: var(--exits-halo);
 }

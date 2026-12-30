@@ -1,0 +1,20 @@
+<style>
+#first-view{background: #1d2a38; --words: 40svh;}
+#first-view .l-back{background: linear-gradient(#22405a, #1d2a38 50svh, #141d28);}
+#first-view .l-icons{position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 9% 6%; padding: 9% 7%;}
+#first-view .l-icons i{--on: clamp(0, (var(--q) * 13 - var(--i)) * 3, 1); position: relative; border-radius: 0.4rem; background: linear-gradient(#0000 26%, #cfd9e4 26% 28%, #e9eff5 28%) 50% 0 / 62% 72% no-repeat;}
+#first-view .l-icons i::before{content: ''; position: absolute; left: 19%; top: 14%; width: 30%; height: 14%; border-radius: 0.2rem 0.2rem 0 0; background: #e9eff5;}
+#first-view .l-icons i::after{content: ''; position: absolute; inset: -8% 2%; border-radius: 0.4rem; background: #4a9aff66; box-shadow: inset 0 0 0 1px #9ac8ff; opacity: var(--on);}
+#first-view .l-frame{position: absolute; left: 3%; top: 3%; width: 94%; height: 94%; transform-origin: 0 0; transform: scale(calc(0.02 + var(--p) * 0.98)); background: #4a9aff26; box-shadow: inset 0 0 0 1.5px #9ac8ff;}
+#first-view .l-goes-with{position: absolute; left: 3%; top: 3%; width: 94%; height: 94%; transform: translate(calc(2% + var(--p) * 98%), calc(2% + var(--p) * 98%));}
+#first-view .l-goes-with svg{position: absolute; left: -2px; top: -2px; width: 2rem; height: 2.8rem; filter: drop-shadow(0 0.2rem 0.3rem #0008); animation: l-trembles 0.9s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-trembles{from { transform: translate(0, 0); } to { transform: translate(2px, 3px); }}
+#first-view[data-open] .l-frame{transition: none; animation: l-takes 0.55s both cubic-bezier(0.4, 0, 0.8, 0.5); transform-origin: 50% 50%;}
+@keyframes l-takes{from { transform: none; } to { transform: scale(3.4); opacity: 0; }}
+#first-view[data-open] :is(.l-icons, .l-goes-with){animation: loader-out 0.25s both;}
+#first-view[data-open] .l-back{animation: loader-out 0.4s 0.2s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A pointer drags a frame across the page. When it lets go, the page is chosen. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-box"><div class="l-icons"><i style="--i:0.0"></i><i style="--i:2.6"></i><i style="--i:5.2"></i><i style="--i:7.8"></i><i style="--i:5.4"></i><i style="--i:5.4"></i><i style="--i:6.4"></i><i style="--i:8.0"></i><i style="--i:10.9"></i><i style="--i:10.9"></i><i style="--i:10.9"></i><i style="--i:11.2"></i></div><div class="l-frame l-goes"></div><div class="l-goes-with l-goes"><svg viewBox="0 0 24 34"><path d="M2 2v24l6-6 4 11 5-2-5-10h9z" fill="#fff" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/></svg></div></div></div>

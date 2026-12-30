@@ -5,7 +5,7 @@ import { clamp } from './kit/shape.js';
 import { V3 } from './coat.js';
 import { touch } from './animals/touch.js';
 import { S, px, cam, pin, still, OVER } from './set.js';
-import { acts, wash } from './cast.js';
+import { acts, present, wash } from './cast.js';
 import { taps } from './studio.js';
 import { sound } from './noises.js';
 
@@ -21,7 +21,7 @@ function feel(c, x, y) {
 // the animal at a place on the screen, and where on its skin
 export function over(x, y) {
   for (const c of [...acts].reverse()) {
-    const p = c.ready === 2 && c.seen && feel(c, x, y);
+    const p = present(c) && c.seen && feel(c, x, y);
     if (p) return [c, p];
   }
   return null;

@@ -16,7 +16,7 @@ const HOLD={study:[0.42,0.1,0.05],show:[-0.12,0.1,0.08],wear:[0,0,0]};
 export async function studio(flame,x,apps,{calm,air,leaf,play}){
 const w=await workshop(flame,x,apps),
 {bot,pup,self,hat}=w;
-const up=new Spring({stiff:216,loss:21}),
+const up=new Spring({stiff:24,loss:9}),
 rock=new Spring({stiff:60,loss:3.2}),
 sway=new Spring({stiff:24,loss:1.6});
 const jaw=new Spring({stiff:90,loss:10}),
@@ -185,7 +185,7 @@ w.crests.forEach((c)=>c.on.snap());
 up.snap();
 }else{
 play('unhook',{pan:0.1});
-hook=0.26;
+hook=0.52;
 }
 }
 

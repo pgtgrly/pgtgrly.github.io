@@ -4,7 +4,7 @@ import { dwell } from './dwell.js';
 import { bookmark } from './reader.js';
 import { apps } from './apps.js';
 import { state } from './state.js';
-import { mix } from './tube.js';
+import { mix, smooth } from './tube.js';
 import { root, $, $$, Q, STOPS, STUCK } from './loading.js';
 import { canvas, fixed, still, G, W, stops, bell, pl, folk, show, out, look } from './stage.js';
 import { draw } from './draw.js';
@@ -12,7 +12,12 @@ import { text, raw, ledges, room, fit } from './text.js';
 import { tap, DO, goTo } from './hands.js';
 
 const TOP = 0.012, // as long as one is this near the top, the bar is stuck
-  RUSH = 1.15; // how much of the tube fills or empties in a second when it starts again
+  RUSH = 1.15, // how much of the tube fills or empties in a second when it starts again
+  CREEP = 0.0085, // how far it gets while it is stuck: enough to say 98%
+  AGAIN = 9; // seconds, and then it tries once more
+let idle = 0;
+// Stuck, it creeps on for a while, and slips back.
+const creep = (t) => CREEP * smooth(1.4, 6, t) * (1 - smooth(7, 7.4, t));
 // Equal lengths of page for every scene. The markers on the glass itself
 // are unevenly spaced, so ease the camera and the words in stops first.
 function position() {
@@ -24,7 +29,9 @@ function position() {
 export function tick(dt) {
   state.now += dt;
   position();
-  const full = state.at < TOP ? STUCK : state.at,
+  const top = state.at < TOP;
+  idle = top ? idle + dt : 0;
+  const full = top ? STUCK + (fixed || still ? 0 : creep(idle % AGAIN)) : state.at,
     gap = full - state.p;
   state.p = fixed || still || Math.abs(gap) < RUSH * dt ? full : state.p + Math.sign(gap) * RUSH * dt;
   const e = 1 - Math.exp(-dt * 5);
@@ -231,7 +238,10 @@ if (fixed) {
     { passive: true },
   );
 } else {
-  run(20);
+  for (let i = 0; i < 20; i++) tick(0.05);
+  if (state.at < TOP) state.p = idle = 0; // and there it goes: from nothing to 97 in a second, and stuck
+  draw(0.6);
+  text();
   root.classList.add('lit');
   const wake = () => {
     cancelAnimationFrame(asked);

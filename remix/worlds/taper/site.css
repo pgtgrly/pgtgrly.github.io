@@ -185,7 +185,9 @@ position: sticky;
 top: 0;
 height: 100vh;
 height: 100svh;
+display: flow-root;
 overflow: hidden;
+overflow: clip;
 }
 .js .run {
 height: 1500vh;

@@ -127,7 +127,6 @@ const w = {
   shake: 0,
   flash: 0,
   end: 0,
-  tool: null,
   pointer: null,
   lift: [], // how far each ship's flags are out, and how far they should be
   want: [],
@@ -160,7 +159,7 @@ const w = {
       },
 };
 const life = new Life(scene, land, w),
-  view = { x: 0, z: 0, half: 20, wide: 50, deep: 80, p: new T.Vector3() };
+  view = { x: 0, z: 0, half: 20, shape: 1, wide: 50, deep: 80, p: new T.Vector3() };
 if (!band)
   try {
     const l = JSON.parse(localStorage.getItem(KEY) || '[]');
@@ -269,7 +268,7 @@ function stand(dt) {
     view.x = x - k;
     view.z = z + k;
   }
-  const a2 = W / H;
+  const a2 = (view.shape = W / H);
   view.wide = half * a2 * Math.SQRT2 + 7;
   view.deep = half * 2 * Math.SQRT2 + 26;
   view.p.set(view.x, 0, view.z);
@@ -331,8 +330,17 @@ function step(dt, real = dt) {
     }
   }
   life.tick(dt, view);
-
   if (!band) carry();
+  if (pin === null && !still && !band) meet();
+}
+/* the dragon comes by himself once, close to you, the first time you go from one island to the next */
+let met = false,
+  been = null;
+function meet() {
+  const f = u - Math.floor(u),
+    going = been !== null && Math.abs(u - been) > 0.0005;
+  been = u;
+  if (!met && going && f > 0.35 && f < 0.85) met = life.visit();
 }
 
 const boards = $('[data-cloud]');
@@ -347,7 +355,7 @@ function carry() {
   life.carry(l, eye, W, H, now);
 }
 
-/* A tap wakes the king, launches lanterns or calls the pair on the quay. */
+/* A tap wakes the king, launches lanterns or calls the pair on the quay. On open ground it builds, and anywhere else, sea or walls, it calls the dragon. */
 const spotAt = (x, y) => eye.spot(x, y);
 function act(p, x, y) {
   const [bx, by, bz] = land.spots.bomb,
@@ -363,6 +371,7 @@ function act(p, x, y) {
     life.kingT = life.t + 4;
     life.say('king', ...[0, 2].map((i) => land.spots.king[i]));
     life.dust(...land.spots.king, 14, hex('#ffc93c'));
+    return;
   }
   if (U.uNight.value > 0.85) {
     life.say('lantern', p.x, p.z);
@@ -376,6 +385,7 @@ function act(p, x, y) {
         t: 0,
       });
   }
+  if (!life.build(p)) life.strike(p);
 }
 if (!band) {
   addEventListener('click', (e) => {

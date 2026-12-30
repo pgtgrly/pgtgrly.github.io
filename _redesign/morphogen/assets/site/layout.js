@@ -3,7 +3,7 @@
 import { lowPower } from './window.js';
 import { clamp } from './kit/shape.js';
 import { $, S, px, r, cv, cam, key, wall, scene, held, VIEW, FAR, OVER } from './set.js';
-import { acts } from './cast.js';
+import { acts, present } from './cast.js';
 import { stars } from './burst.js';
 
 export function size() {
@@ -77,7 +77,7 @@ export function draw() {
   r.clear();
   cam.position.x = S.shake ? px(Math.sin(S.t * 60) * S.shake * 9) : 0;
   for (const c of order) {
-    if (c.ready < 2 || !c.seen || c.a.away) continue;
+    if (!present(c) || !c.seen || c.a.away) continue;
     const behind = c.behind?.[S.small ? 1 : 0] ?? 2.6, // how far behind them the wall is
       k = (FAR + behind) / FAR,
       w = c.back,
@@ -91,8 +91,8 @@ export function draw() {
     key.target.position.copy(at);
     r.clearDepth();
     r.render(scene, cam);
-    c.drawn?.(c);
-    if (c === acts[0]) document.documentElement.classList.add('grown');
+    // the name in plain type goes as the one in the fur comes
+    if (c === acts[0] && c.ready === 2) document.documentElement.classList.add('grown');
   }
   S.dirty = false;
 }

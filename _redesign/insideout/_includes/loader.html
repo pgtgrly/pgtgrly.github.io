@@ -1,0 +1,20 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A foot pump and a red balloon. It takes as much air as the page needs time. {% endcomment -%}
+<style>
+#first-view { background: #e9d5c6; color: #2a1210; --words: 43svh; }
+.back { background: radial-gradient(80% 50% at 40% 24%, #f6e8dd, #e0c6b4); }
+.ball { --d: min(66vw, 30svh); position: absolute; left: calc(50% - var(--d) / 2); top: calc(39svh - var(--d)); width: var(--d); height: var(--d); transform-origin: 50% 100%; transform: scale(calc(0.24 + var(--p) * 0.76)); }
+.ball i { position: absolute; inset: 0; border-radius: 50% 50% 50% 50% / 54% 54% 46% 46%; background: radial-gradient(16% 11% at 33% 24%, #fff, #fff0 90%), radial-gradient(circle at 36% 28%, #ff7a66, #e0241f 42%, #9c0f12 86%); box-shadow: inset 0 -1.4rem 2rem #6a060a80; transform-origin: 50% 100%; animation: puffs 0.72s infinite ease-out; will-change: transform; }
+@keyframes puffs { 0%, 100% { transform: none; } 18% { transform: scale(1.06, 0.97); } 42% { transform: scale(0.98, 1.03); } }
+.neck { position: absolute; left: calc(50% - 0.55rem); top: 38.6svh; width: 1.1rem; height: 1.1rem; background: #b3171a; clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+.hose { position: absolute; left: 50%; top: 39.6svh; width: min(38vw, 12rem); height: 4.6svh; border: 0.4rem solid #3a2420; border-top: 0; border-right: 0; border-radius: 0 0 0 2.4rem; }
+.pump { position: absolute; left: calc(50% + min(38vw, 12rem) - 0.4rem); top: 36svh; width: 4.2rem; height: 9svh; margin-left: -2.6rem; }
+.pump b { position: absolute; left: 0; right: 0; bottom: 0; height: 55%; border-radius: 0.3rem; background: linear-gradient(90deg, #7a1a18, #d9443a 40%, #8a1f1c); }
+.pump s { position: absolute; left: 0; right: 0; top: 0; height: 60%; animation: treads 0.72s infinite ease-in-out; will-change: transform; background: linear-gradient(#3a2420 0 22%, #0000 0), linear-gradient(90deg, #0000 42%, #9a8f88 42% 58%, #0000 58%); }
+@keyframes treads { 0%, 60%, 100% { transform: none; } 22% { transform: translateY(38%); } }
+#first-view[data-open] .ball { transition: none; animation: bursts 0.5s both cubic-bezier(0.3, 0, 0.4, 1); }
+@keyframes bursts { 0% { transform: scale(1); } 30% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(5.4); opacity: 0; } }
+#first-view[data-open] :is(.neck, .hose, .pump) { animation: loader-out 0.2s both; }
+#first-view[data-open] .back { animation: loader-out 0.35s 0.2s both; }
+</style>
+<div class="back"></div><div class="art"><div class="ball goes"><i></i></div><div class="neck"></div><div class="hose"></div><div class="pump"><s></s><b></b></div></div>

@@ -82,6 +82,7 @@ export const views = () => {
       at(2, mid(2), 0),
       at(3, mid(4), 0),
       at(4, mid(6), L[6].y),
+      at(5, tall ? mid(8) : (mid(7) + mid(8)) / 2, L[8].y),
     ];
   return [whole(first), ...inside, whole(last)];
 };

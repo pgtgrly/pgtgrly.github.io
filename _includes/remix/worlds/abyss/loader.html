@@ -1,0 +1,23 @@
+<style>
+#first-view{background: #000306; --words: 40svh;}
+#first-view .l-back{background: radial-gradient(120% 60% at 50% 0, #04222c, #000306 60%);}
+#first-view .l-lure{position: absolute; left: 50%; top: 27svh; width: 0; height: 0; animation: l-sways 3.6s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-sways{from { transform: translate(-1.1rem, 0.5rem) rotate(-7deg); } to { transform: translate(1rem, -0.4rem) rotate(6deg); }}
+#first-view .l-lure i{position: absolute; left: -11rem; top: -11rem; width: 22rem; height: 22rem; border-radius: 50%; background: radial-gradient(closest-side, #d9fff6 3%, #7af5dd 6%, #2cc7b466 16%, #0e6e6e40 44%, #0000); transform: scale(calc(0.3 + var(--p) * 1.2));}
+#first-view .l-lure::after{content: ''; position: absolute; left: -1px; top: -24svh; width: 2px; height: 24svh; background: linear-gradient(#0000, #0f3d40 70%, #48b9a8);}
+#first-view .l-fish{position: absolute; left: 50%; top: 14svh; width: min(130vw, 60svh); translate: -50% 0;}
+#first-view .l-fish :is(path, circle){opacity: clamp(0, var(--q) * 1.7 - 0.55, 1);}
+#first-view .l-jaw{transform: translateY(calc((1 - var(--q)) * 14px));}
+#first-view .l-snow{position: absolute; inset: -20svh 0 0; background: radial-gradient(#9fe8dd80 1px, #0000 1.6px) 0 0 / 71px 97px, radial-gradient(#9fe8dd59 1px, #0000 1.6px) 31px 40px / 113px 83px; animation: l-sinks 14s infinite linear; will-change: transform;}
+@keyframes l-sinks{to { transform: translateY(97px); }}
+#first-view[data-open] .l-fish .l-upper{animation: l-bites-down 0.42s both cubic-bezier(0.7, 0, 1, 0.6);}
+#first-view[data-open] .l-fish .l-jaw{animation: l-bites-up 0.42s both cubic-bezier(0.7, 0, 1, 0.6);}
+@keyframes l-bites-down{to { transform: translateY(66px); }}
+@keyframes l-bites-up{to { transform: translateY(-58px); }}
+#first-view[data-open] .l-lure{animation: loader-out 0.06s 0.34s both;}
+#first-view[data-open] .loader{animation: loader-out 0.5s 0.45s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A small light in the deep. It grows, and shows what is holding it. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-snow"></div><svg class="l-fish" viewBox="0 0 400 260"><g class="l-upper"><path d="M20 96Q90 6 220 10q130 6 170 84-60 34-190 34T20 96z" fill="#021014"/><path d="M35 100L47 127L59 109Q47 109 35 100zM61 110L73 143L85 117Q73 117 61 110zM87 117L99 170L111 123Q99 124 87 117zM113 123L124 181L136 128Q124 130 113 123zM138 128L150 164L162 131Q150 133 138 128zM164 131L176 167L188 132Q176 136 164 131zM190 132L202 165L214 132Q202 136 190 132zM216 132L228 167L240 130Q228 135 216 132zM242 130L254 180L266 126Q254 132 242 130zM268 126L280 156L291 121Q280 128 268 126zM293 121L305 163L317 115Q305 122 293 121zM319 114L331 146L343 106Q331 114 319 114zM345 106L357 124L369 96Q357 105 345 106z" fill="#a9e8dc"/><circle cx="92" cy="66" r="11" fill="#bff7ea"/><circle cx="94" cy="66" r="5" fill="#000"/></g><g class="l-jaw"><path d="M40 176Q190 262 366 172q-20 80-160 84Q70 252 40 176z" fill="#021014"/><path d="M49 187L61 170L73 198Q61 189 49 187zM75 199L87 161L99 209Q87 200 75 199zM101 210L113 170L125 217Q113 210 101 210zM127 218L139 191L151 223Q139 217 127 218zM153 223L165 199L177 226Q165 221 153 223zM179 226L191 191L203 227Q191 223 179 226zM205 227L217 194L229 225Q217 222 205 227zM231 225L243 176L255 221Q243 220 231 225zM257 221L269 174L281 215Q269 214 257 221zM283 214L295 168L307 206Q295 206 283 214zM309 205L321 159L333 194Q321 196 309 205zM335 193L347 144L359 181Q347 183 335 193z" fill="#7fc4b8"/></g></svg><div class="l-lure"><i class="l-goes"></i></div></div>

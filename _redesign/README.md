@@ -39,6 +39,7 @@ For a quick check of the shared controls, run these from the top of the repo wit
 | Swipes in both directions, with and without a map blocking the centre | `node _redesign/_tools/browser/swipe-test.mjs` |
 | How a page finds out how much a device can draw, and which worlds a weak phone gets | `node _redesign/_tools/browser/level.mjs` |
 | Phone text shadows in each built world, the blog and a post | `node _redesign/_tools/browser/lettering.mjs` |
+| The page stays put until its world is ready, and always opens. Give it the address of a built site and a world | `node _redesign/_tools/browser/loader-test.mjs http://… kabuto` |
 | The queue, the sheets and the lantern that draw for weak phones | `node _redesign/_tools/browser/stage-test.mjs` |
 | The four apps as small working models, without a browser | `node --test _redesign/_tools/toys.test.mjs` |
 
@@ -168,7 +169,7 @@ A world is one folder in `_redesign/`. It's laid over two shared ones, so it onl
 | `_kit/` | Tools for drawing: Botch and Fetch, shapes, light, letters. A world asks for it with `kit: true` |
 | `yarn/` and the others | One world each: `index.html`, its scene in `assets/site/`, its typeface in `assets/site/type/`, its tune in `tune.js` |
 
-`_data/look.yml` in each world says who it is: its title and line for `/remix/worlds/`, the colour of the browser's bar, the picture's description, which word pair it builds, how its apps change (`apps:`), what plays its music (`music:`) and which typeface loads first (`type:`). `name_first: true` shows the name in the world's own typeface until its scene has loaded; its ink, size and place are the `--first-…` lines in `site.css`.
+`_data/look.yml` in each world says who it is: its title and line for `/remix/worlds/`, the colour of the browser's bar, the picture's description, which word pair it builds, how its apps change (`apps:`), what plays its music (`music:`) and which typeface loads first (`type:`). `name_first: true` shows the name in the world's own typeface on the loader; its ink, size and place are the `--first-…` lines in `site.css`. The loader itself is `_includes/loader.html`: see [The loader](MAKING.md#the-loader).
 
 - **Rest a world:** `worlds rest <name>`. Its own address keeps working.
 - **Remove one for good:** delete its folder here and run `worlds put` again.

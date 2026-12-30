@@ -557,6 +557,14 @@ url('/remix/worlds/mountain/ridges.svg') center bottom / max(100%, 62rem) auto n
 linear-gradient(#262a58, #7d3f5e 45%, #e58d63);
 border-bottom: 3px solid #d99a3c;
 }
+
+@media (max-width: 40rem) {
+.inner .mast {
+background-image:
+linear-gradient(90deg, #14122e 10%, #14122e99), url('/remix/worlds/mountain/ridges.svg'),
+linear-gradient(#262a58, #7d3f5e 45%, #e58d63);
+}
+}
 .inner .nav a {
 text-shadow: var(--exits-halo);
 }

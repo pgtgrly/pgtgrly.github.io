@@ -109,7 +109,12 @@ async function start() {
       return a && b && k !== 3 ? ((f.end - f.top) * (a[1] - b[1])) / (H * 0.1) : 0;
     });
     path = flight(way(W, H, lower));
-    stops = s.frames.map((f, k) => ({ ...f, eye: seenFrom(path.path(k), W, H), lower: lower[k] }));
+    stops = s.frames.map((f, k) => {
+      const at = path.path(k),
+        down = ([x, y, z]) => [x, y - lower[k], z];
+      const end = { ...at, at: down(at.at), look: down(at.look) };
+      return { ...f, eye: seenFrom(at, W, H), leaving: seenFrom(end, W, H), lower: lower[k] };
+    });
     const pad = min(W * 0.05, 40);
     const inner = (f, dx = pad, dy = 0) => ({
       x: f.x + dx,
@@ -221,12 +226,23 @@ async function start() {
     pose.look[1] -= lower;
     eye = seenFrom(pose, s.W, s.H, s.calm ? 0 : clip(s.speed * 0.12 + 0.5) * 0.04 - 0.02);
   }
+  // The camera sets off slowly, the words don't. What stands among them goes up at their pace, or they would lie on it.
+  // On a wide window they stand beside it, and it has to be gone before the camera brings it under them. `p` is a thing of
+  // stop k, and this is how many metres it is up
+  function hauled(s, k, p) {
+    const past = (scrollY - stops[k].end) * (s.W > s.H * 1.05 ? 2.2 : 1);
+    if (s.calm || past <= 0) return 0;
+    const at = [p.x, p.y, p.z ?? 0],
+      now = eye.dot(at),
+      to = eye.meets(now[0], stops[k].leaving.dot(at)[1] - past, at[2]);
+    return now[2] > 0 && to ? clip(past / 90) * max(0, to[1] - p.y) : 0;
+  }
   // which figure the spots make at a place of the page
   function figure(u, dark) {
     if (u < 0.36) return 'name';
     if (u < 1.24) return 'sign';
     if (u < 1.7) return 'sun';
-    if (u < 2.1) return 'frame';
+    if (u < 2.01) return 'frame';
     if (u < 2.88) return 'climb';
     if (u < 3.12) return 'point';
     if (u < 3.8) return 'close';
@@ -426,11 +442,11 @@ async function start() {
       const to = towardsHead();
       // they go on by themselves when somebody stops here
       if (dt) alone = clip(alone + dt / 26);
-      if (to) share = sun.climb(to, clip((u - 2.1) / 0.68 + alone));
+      if (to) share = sun.climb(to, clip((u - 2.08) / 0.7 + alone), flock(s));
       return carry(s);
     }
-    if (u < 2.1 || u > 2.88) alone = 0;
-    if (u < 2.1) share = 0;
+    if (u < 2.01 || u > 2.88) alone = 0;
+    if (u < 2.01) share = 0;
     if (want === 'point') {
       const to = towardsHead();
       if (to) sun.gather(to[0], to[1]);
@@ -494,6 +510,12 @@ async function start() {
       fetch.step(dt, now);
       if (fetch.since < was) noise('glass');
     }
+  }
+  // where the spots wait for their turn to climb: in the lower half of the window, where the words are gone
+  function flock(s) {
+    const [x, y] = eye.meets(s.W / 2, s.H * 0.72) ?? [eye.at[0], 10],
+      off = s.calm ? 1 : clip((s.u - 2.01) / 0.05);
+    return { x, y, w: 40 * eye.across * 1.7, h: 40 * eye.high * 0.62, off, t: s.calm ? 0 : s.t };
   }
   // the spot he is after: on the rock, and at the last stop just below its edge
   const caught = () => {
@@ -577,12 +599,15 @@ async function start() {
     }
     if (near1(2, 0.62)) {
       const on = ease(1 - (Math.abs(u - 2) - 0.34) / 0.26);
+      // nobody is home where words come by
+      const home = s.calm ? 1 : clip(1 - (scrollY - stops[2].end) / 160);
       windows.forEach(
         ([x, y, r], i) =>
           openWindows > i &&
-          rock.put(x, y, r, r * 1.5, 0, WINDOW, 0, [1, 0.72, 0.34], clip(openWindows - i) * 0.95),
+          home > 0 &&
+          rock.put(x, y, r, r * 1.5, 0, WINDOW, 0, [1, 0.72, 0.34], clip(openWindows - i) * 0.95 * home),
       );
-      apps.draw(t, on);
+      apps.draw(t, on, hauled(s, 2, apps.box));
     }
     if (near1(4, 0.3)) {
       // when it is dark, somebody lights a lamp here and there
@@ -700,12 +725,19 @@ async function start() {
 
     parts.begin(eye.at, (s.sharp * s.H) / (2 * eye.high));
     const heat = [TOWER.x, TOWER.high, TOWER.z, hot * 1.4];
+    const risen = (k, p) => ({ ...p, y: p.y + hauled(s, k, p) });
     if (blaze > 0.004) {
       flare(parts, null, GIANT.x - 0.4, GIANT.y + 0.5, GIANT.z + 0.6, 8, 0xfff0c8, 1.1 * blaze, 0.12);
       flare(parts, null, GIANT.x - 0.4, GIANT.y + 0.5, GIANT.z + 0.7, 13, 0xffb665, 0.5 * blaze, 0, true);
     }
     if (near1(1, 0.75))
-      lamp(parts, stops[1].lamp, [stops[1].sign.x, stops[1].sign.y, 0], blink ? max(...blink) : 0.1, t);
+      lamp(
+        parts,
+        risen(1, stops[1].lamp),
+        [stops[1].sign.x, stops[1].sign.y, 0],
+        blink ? max(...blink) : 0.1,
+        t,
+      );
     if (near1(1.5, 0.42))
       wiping(parts, { x: DUSTY.x + 2.2, z: DUSTY.z + 2.2 }, wiped, t, den?.post ? fetch.since : 99);
     if (den) {
@@ -716,7 +748,7 @@ async function start() {
       if (!den.at.rim)
         under(parts, dog.x, 0, dog.z, 2.6 - 0.4 * dog.up, 1.5 - 0.2 * dog.up, 0.7 - 0.15 * dog.up);
     }
-    if (near1(2, 0.8)) cradle(parts, stops[2].cradle, max(busy, 0.12 + 0.1 * sin(t)), t, 1);
+    if (near1(2, 0.8)) cradle(parts, risen(2, stops[2].cradle), max(busy, 0.12 + 0.1 * sin(t)), t, 1);
     if (u > 1.9 && u < 3.7) tower(parts, TOWER, hot, t);
     if (u > 2.3 && u < 3 && hot > 0.03) {
       const head = [TOWER.x, TOWER.high, TOWER.z];

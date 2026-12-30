@@ -1,0 +1,21 @@
+<style>
+#first-view{background: #e9e2d2; color: #2c2620; --words: 41svh;}
+#first-view .l-back{background: linear-gradient(120deg, #f4eee0, #ded4bf);}
+#first-view .l-sun{position: absolute; left: 50%; top: 44svh; width: 0; height: 0; transform: rotate(calc(var(--p) * 150deg - 75deg));}
+#first-view .l-sun i{position: absolute; left: -9rem; top: -42svh; width: 18rem; height: 18rem; border-radius: 50%; background: radial-gradient(closest-side, #fff8dc 24%, #ffe9a866 50%, #0000);}
+#first-view .l-plate{position: absolute; left: 50%; top: 40svh; width: min(88vw, 27rem); height: 20svh; translate: -50% -50%;}
+#first-view .l-plate svg{width: 100%; height: 100%;}
+#first-view .l-cast{position: absolute; left: 50%; top: 40svh; width: 0; height: 0; transform: scaleY(0.46) rotate(calc(var(--p) * 150deg - 255deg));}
+#first-view .l-cast i{position: absolute; left: -0.5rem; top: 0; width: 1rem; height: min(37vw, 11.4rem); background: linear-gradient(#4a3f3099, #4a3f3040); clip-path: polygon(0 0, 100% 0, 64% 100%, 36% 100%); rotate: 180deg; transform-origin: 50% 0;}
+#first-view .l-pin{position: absolute; left: calc(50% - 1.1rem); top: calc(40svh - 6.6rem); width: 2.2rem; height: 6.7rem; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: linear-gradient(90deg, #c9a35a, #7a5a28);}
+#first-view .l-birds{position: absolute; left: 0; right: 0; top: 15svh; height: 6svh; animation: l-crosses 9s infinite linear; will-change: transform;}
+#first-view .l-birds svg{width: 7rem; height: 3rem; fill: none; stroke: #5a4f40; stroke-width: 3; stroke-linecap: round;}
+@keyframes l-crosses{from { transform: translateX(-9rem); } to { transform: translateX(105vw); }}
+#first-view[data-open] .l-sun i{animation: l-noon 0.7s both cubic-bezier(0.5, 0, 0.8, 0.6);}
+@keyframes l-noon{to { transform: scale(7); }}
+#first-view[data-open] .loader{animation: loader-out 0.5s 0.3s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A sundial. The shadow goes from the first hour to the last. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-sun l-goes"><i></i></div><div class="l-birds"><svg viewBox="0 0 112 48"><path d="M4 22q10-12 18 0 8-12 18 0M50 36q8-10 15 0 7-10 15 0M72 12q8-10 15 0 7-10 15 0"/></svg></div><div class="l-plate"><svg viewBox="0 0 400 180"><ellipse cx="200" cy="96" rx="194" ry="82" fill="#b9ab90"/><ellipse cx="200" cy="88" rx="194" ry="82" fill="#f0e8d6"/><ellipse cx="200" cy="88" rx="164" ry="68" fill="none" stroke="#8a7a5e" stroke-width="2"/><path d="M360 106L378 108" stroke="#5a4c36" stroke-width="4"/><path d="M366 88L384 88" stroke="#5a4c36" stroke-width="4"/><path d="M360 70L378 68" stroke="#5a4c36" stroke-width="4"/><path d="M344 54L359 50" stroke="#5a4c36" stroke-width="4"/><path d="M317 39L330 34" stroke="#5a4c36" stroke-width="4"/><path d="M283 28L292 21" stroke="#5a4c36" stroke-width="4"/><path d="M243 21L248 14" stroke="#5a4c36" stroke-width="4"/><path d="M200 19L200 11" stroke="#5a4c36" stroke-width="4"/><path d="M157 21L152 14" stroke="#5a4c36" stroke-width="4"/><path d="M117 28L108 21" stroke="#5a4c36" stroke-width="4"/><path d="M83 39L70 34" stroke="#5a4c36" stroke-width="4"/><path d="M56 54L41 50" stroke="#5a4c36" stroke-width="4"/><path d="M40 70L22 68" stroke="#5a4c36" stroke-width="4"/><path d="M34 88L16 88" stroke="#5a4c36" stroke-width="4"/><path d="M40 106L22 108" stroke="#5a4c36" stroke-width="4"/></svg></div><div class="l-cast l-goes"><i></i></div><div class="l-pin"></div></div>

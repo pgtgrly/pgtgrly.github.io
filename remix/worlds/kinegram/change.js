@@ -2,15 +2,14 @@
 
 
 import{apps}from'/remix/parts/apps.js';
-import{calm}from'./page.js';
+import{calm,spare}from'./page.js';
 import{round}from'./edge.js';
 import{AppSign}from'./signs.js';
 import{fired,plaster}from'./plaster.js';
 
 const FAST=3.4,
-SWAP=0.135,
-HASTE=13,
-SETTLE=8;
+
+[SWAP,HASTE,SETTLE]=spare?[0.135,13,8]:[0.4,8,3];
 
 export class Change{
 constructor(disc,edge,{fresh,sound}){
@@ -74,7 +73,10 @@ const before=this.t;
 this.t+=dt;
 this.disc.haste=this.t<SWAP?HASTE:SETTLE;
 if(before<SWAP&&this.t>=SWAP)this.#wear(this.app);
-if(this.t>SWAP*2.3)this.t=-1;
+if(this.t>SWAP*2.3){
+this.t=-1;
+if(!spare)this.disc.release(SETTLE);
+}
 return true;
 }
 }

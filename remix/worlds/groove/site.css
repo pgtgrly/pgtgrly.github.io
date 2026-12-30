@@ -119,8 +119,9 @@ display: block;
 font-size: 1.02rem;
 }
 
+
 .front .first {
-min-height: 112svh;
+min-height: 140svh;
 }
 .front .first .hold {
 position: sticky;
@@ -161,14 +162,14 @@ font-weight: 500;
 position: relative;
 
 
-height: 78svh;
+height: 220svh;
 }
 .front .fall .hold {
 min-height: 0;
 position: absolute;
 left: 0;
-top: 0;
-bottom: 0;
+top: 186svh;
+bottom: -20svh;
 width: 100%;
 display: block;
 padding-block: 0;
@@ -592,6 +593,16 @@ font-size: 122%;
 .front .screen {
 transition: none;
 }
+
+.front .first {
+min-height: 112svh;
+}
+.front .fall {
+height: 78svh;
+}
+.front .fall .hold {
+inset-block: 0;
+}
 }
 .js .front .crate {
 min-height: 147svh;
@@ -703,12 +714,4 @@ font-size: 0.91rem;
 --exits-size: 0.91rem;
 --exits-gap: 0.28rem;
 }
-}
-
-#first-view .first-mark {
-width: min(40vw, 20svh, 12rem);
-height: min(40vw, 20svh, 12rem);
-background: var(--vinyl);
-border-radius: 50%;
-box-shadow: 0 0.55rem 1rem #130907aa;
 }

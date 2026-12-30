@@ -9,7 +9,7 @@ import{sea}from'./sea.js';
 import{works,reset,light,bang}from'./works.js';
 import{crest,newCrest,showApp,ripple}from'./crest.js';
 import{Duo}from'./duo.js';
-import{fly,strike}from'./dragon.js';
+import{fly,strike,visit}from'./dragon.js';
 import{birds,storm,weather,flowers,lanterns,clouds,carry}from'./sky.js';
 import{build,rebuild}from'./mine.js';
 
@@ -94,11 +94,12 @@ v:V(1,0,0),
 trail:[],
 mode:'roam',
 wing:0,
+size:1,
 fire:0,
+since:0,
 aim:null,
-up:0,
 };
-for(let i=0;i<90;i++)this.dragon.trail.push(this.dragon.p.clone().add(V(-i*0.3,0,0)));
+for(let i=0;i<170;i++)this.dragon.trail.push(this.dragon.p.clone().add(V(-i*0.3,0,0)));
 this.word={
 ...land.spots.word,
 t:0,
@@ -149,6 +150,9 @@ storm(this,p);
 }
 strike(p){
 strike(this,p);
+}
+visit(){
+return visit(this);
 }
 light(){
 if(this.bomb.away)return ripple(this);

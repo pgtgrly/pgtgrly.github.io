@@ -122,7 +122,7 @@ keys=document.querySelector('.keys');
 w.signal.addEventListener(
 'abort',
 ()=>{
-for(const{el}of list)el.style.transform='';
+for(const{el}of list)el.style.transform=el.style.opacity='';
 },
 {once:true},
 );
@@ -191,6 +191,9 @@ if(Math.abs(at-2)<0.18&&w.over[2]&&readingApp(false))return 2+PAGE;
 
 const clip=new T.Matrix4();
 const lay=(s)=>{
+
+const shows=(1-smooth(0.2,0.55,w.close??0)).toFixed(2);
+if(shows!==s.shows)s.el.style.opacity=s.shows=shows;
 const e=clip.elements,
 k=s.s,
 up=s.y+s.H/2,
@@ -241,7 +244,7 @@ for(const s of list){
 
 if(s.slide){
 const was=s.x;
-const out=smooth(w.u<2?0.2:0.23,0.39,Math.abs(w.u-2));
+const out=Math.abs(w.u-2)<0.5?w.close:1;
 s.x=s.origin+s.slide*out*(s.W/2+22);
 const y=s.rest+(s.slide<0?w.lift:0);
 if(y!==s.y){

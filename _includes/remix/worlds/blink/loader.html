@@ -1,0 +1,22 @@
+<style>
+#first-view{background: #07110e;}
+#first-view .loader{position: absolute; inset: 0; z-index: -1; overflow: hidden;}
+#first-view .name-first{margin-top: 24svh;}
+#first-view .l-eye .l-back{background: none;}
+#first-view .l-eye .l-glow{position: absolute; inset: 12svh 0 44svh; background: radial-gradient(60% 50% at 50% 50%, #ffd894, #d98a34 34%, #5a2f10 70%, #07110e);}
+#first-view .l-eye .l-lid{position: absolute; left: -30vw; width: 160vw; background: linear-gradient(#050b09, #0c1c17);}
+#first-view .l-eye .l-low{top: 35svh; bottom: -30svh; background: linear-gradient(#142b23, #07110e 18svh); border-radius: 50% 50% 0 0 / 5svh 5svh 0 0; transform: translateY(calc(var(--p) * 1.6svh));}
+#first-view .l-eye .l-up{top: -40svh; height: 77svh; transform: translateY(calc(var(--p) * -5.4svh)); background: none;}
+#first-view .l-eye .l-up i{position: absolute; inset: 0; border-radius: 0 0 50% 50% / 0 0 9svh 9svh; background: linear-gradient(#050b09 60%, #0b1915 88%, #1d3a2f); box-shadow: 0 1px 0 #3a5f4d, 0 0 2.6rem #000; transform-origin: 50% 0; animation: l-heavy 3.4s infinite ease-in-out; will-change: transform;}
+@keyframes l-heavy{0%, 62%, 100% { transform: none; } 30% { transform: translateY(-0.5svh); } 70% { transform: translateY(2.6svh); } 78% { transform: translateY(0.3svh); } 84% { transform: translateY(2.2svh); } 92% { transform: none; }}
+#first-view .l-eye svg{position: absolute; left: 0; bottom: -7svh; width: 100%; height: 16svh; overflow: visible; fill: none; stroke: #030806; stroke-width: 5; stroke-linecap: round;}
+#first-view[data-open] .l-eye .l-glow{animation: loader-out 0.05s both;}
+#first-view[data-open] .l-eye .l-up i{animation: l-wakes-up 0.95s both cubic-bezier(0.4, 0, 0.3, 1);}
+#first-view[data-open] .l-eye .l-low{animation: l-wakes-low 0.95s both cubic-bezier(0.4, 0, 0.3, 1);}
+@keyframes l-wakes-up{0% { transform: none; } 26% { transform: translateY(-14svh); } 44% { transform: translateY(4svh); } 100% { transform: translateY(-58svh); }}
+@keyframes l-wakes-low{0% { transform: translateY(1.6svh); } 26% { transform: translateY(12svh); } 44% { transform: translateY(1svh); } 100% { transform: translateY(74svh); }}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Somebody wakes up in the dark. The lids part a little more each moment, and then they blink. {% endcomment -%}
+
+<div class="l-eye"><div class="l-back"></div><div class="l-glow"></div><div class="l-lid l-low l-goes"></div><div class="l-lid l-up l-goes"><i><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M300 36q-10 18-26 26M345 46q-8 20-22 31M392 53q-6 22-16 34M440 57q-3 23-10 37M488 59q-1 24-3 38M536 58q3 23 8 37M584 54q6 22 15 34M631 47q8 20 21 31M678 38q10 18 25 27"/></svg></i></div></div>

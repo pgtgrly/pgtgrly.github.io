@@ -5,6 +5,7 @@ import * as T from './kit/three.min.js';
 import { at, can, join, mesh, paint } from './kit/geo.js';
 import { BRAND, bomb } from './kit/studio.js';
 import { loops } from './marks.js';
+import { spare } from './page.js';
 import { PLASTER } from './parts.js';
 
 const INK = '#0c0d10',
@@ -65,8 +66,8 @@ function relief(app, size, thick) {
 
 const R = 1.29, // the board
   THICK = 0.2,
-  TURNS = 1, // half turns from one picture to the next: odd, or the wrong side would be in front
-  LONG = 0.38; // seconds that takes
+  TURNS = spare ? 1 : 3, // half turns from one picture to the next: odd, or the wrong side would be in front
+  LONG = spare ? 0.38 : 1.5; // seconds that takes. After the first half of it the next picture is nearly there
 const ease = (t) => 1 - (1 - t) ** 3;
 
 export class AppSign {

@@ -18,7 +18,7 @@ import { loads } from './loads.js';
 import { sizeBoards } from './paint/board.js';
 import { loop } from './loop.js';
 import { noise } from './noise.js';
-import { $, canvas, KINDS, PIN, POSTS, root, still, STUDIO } from './page.js';
+import { $, CALL, canvas, KINDS, PIN, POSTS, root, say, still, STUDIO } from './page.js';
 import { air as makeAir } from './road/air.js';
 import { life } from './road/life.js';
 import { marigolds } from './road/marigolds.js';
@@ -90,8 +90,9 @@ export async function open(fail) {
     if (i !== STUDIO) trucks.studio?.gate?.rest();
     crew.met();
     sound.at(i);
+    if (root.dataset.truck) say(CALL[KINDS[i]]);
     root.dataset.truck = KINDS[i];
-    $('[data-pass]').textContent = i === KINDS.length - 1 ? 'First truck' : 'Next truck';
+    $('[data-pass]').textContent = i === KINDS.length - 1 ? 'First truck' : 'Overtake';
     for (const b of document.querySelectorAll('[data-go]')) {
       if (b.dataset.go === KINDS[i]) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
@@ -192,11 +193,15 @@ export async function open(fail) {
   });
   drive.start(start);
   hands(w, drive, { tap, draw });
+  let wide = innerWidth;
   addEventListener(
     'resize',
     () => {
       if (!innerWidth || !innerHeight) return;
       const now = shapes(soft);
+      // A phone's own bar comes and goes while you scroll. That is no reason to go back to the truck.
+      const turned = innerWidth !== wide;
+      wide = innerWidth;
       if (now.tall !== w.tall) {
         Object.assign(w, now);
         crew.fit();
@@ -204,7 +209,10 @@ export async function open(fail) {
         drive.start(w.i);
       }
       measure(w);
-      park(w.i);
+      if (turned) {
+        drive.start(w.i);
+        park(w.i);
+      }
       text.again();
       draw();
     },

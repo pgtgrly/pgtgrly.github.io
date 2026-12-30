@@ -60,7 +60,9 @@ this.born[i]=this.now+when(c,i);
 this.wind[i]=-1;
 this.speed[i]=0;
 this.#wake(i);
+this.#show(i);
 });
+this.coils.send();
 }
 
 hold(i,wind,x=0,y=0,spin=0){

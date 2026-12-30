@@ -1,0 +1,31 @@
+<style>
+#first-view,#first-view .l-back{background: radial-gradient(circle at 50% 38%, #ebe2cc 12%, #ebe2cc00 60%), radial-gradient(#15121622 22%, #0000 24%) 0 0 / 7px 7px, repeating-conic-gradient(from 4deg at 50% 38%, #8fcbd3 0 8deg, #ebe2cc 0 16deg);}
+#first-view .l-fuse{position: relative; width: 320px; height: 250px; margin: 5svh auto 3svh;}
+#first-view .l-fuse svg{position: absolute; inset: 0; overflow: visible;}
+#first-view .l-fuse .l-rope{fill: none; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: calc(var(--q) * -1);}
+#first-view .l-fuse .l-shakes{position: absolute; inset: 0; transform-origin: 218px 190px; animation: l-shakes 0.36s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-shakes{from { transform: rotate(-2.2deg) scale(1.01, 0.99); } to { transform: rotate(2.2deg) scale(0.99, 1.015); }}
+#first-view .l-fuse .l-spark{position: absolute; left: 0; top: 0; width: 0; height: 0; offset-path: path('M16 214C44 128 92 250 126 176S62 92 104 52S208 22 214 78Q216 96 218 112'); offset-distance: calc(var(--q) * 100%); offset-rotate: 0deg;}
+#first-view .l-fuse .l-spark i{position: absolute; inset: -30px; clip-path: polygon(50% 0, 58% 32%, 85% 12%, 70% 41%, 100% 50%, 70% 59%, 85% 88%, 58% 68%, 50% 100%, 42% 68%, 15% 88%, 30% 59%, 0 50%, 30% 41%, 15% 12%, 42% 32%); background: radial-gradient(#fff 14%, #ffd62a 32%, #f26a1b 60%, #c4163f); animation: l-fizz 0.24s infinite alternate steps(3); will-change: transform;}
+@keyframes l-fizz{from { transform: rotate(0) scale(0.72); } to { transform: rotate(40deg) scale(1.08); }}
+#first-view .l-fuse em{position: absolute; left: 16px; top: 4px; font: 800 1.55rem/1 var(--hand); color: var(--red); -webkit-text-stroke: 0.9px var(--ink); rotate: -11deg; animation: l-tss 0.5s infinite alternate steps(2);}
+@keyframes l-tss{to { transform: translate(2px, -3px) scale(1.06); }}
+#first-view .l-fuse .l-boom{position: absolute; left: 218px; top: 178px; width: 0; height: 0;}
+#first-view .l-fuse .l-boom i{position: absolute; inset: -60px; transform: scale(0); clip-path: polygon(50% 0, 56% 25%, 72% 5%, 70% 30%, 93% 17%, 78% 40%, 100% 50%, 78% 58%, 95% 80%, 69% 70%, 73% 96%, 56% 75%, 48% 100%, 43% 76%, 25% 95%, 31% 70%, 6% 82%, 22% 60%, 0 51%, 23% 42%, 5% 20%, 30% 31%, 26% 6%, 43% 26%);}
+#first-view[data-open] .l-fuse .l-boom i{animation: l-boom 0.62s both cubic-bezier(0.3, 0.1, 0.2, 1);}
+#first-view[data-open] .l-fuse .l-boom i + i{animation-delay: 0.07s;}
+#first-view[data-open] .l-fuse .l-boom i + i + i{animation-delay: 0.14s;}
+@keyframes l-boom{0% { transform: scale(0); opacity: 1; } 55% { opacity: 1; } 100% { transform: scale(22) rotate(24deg); opacity: 0; }}
+#first-view[data-open] .l-back{animation: loader-out 0.01s 0.26s both;}
+#first-view[data-open] .l-fuse > :not(.l-boom){animation: loader-out 0.01s 0.16s both;}
+@media (min-width: 60rem) and (min-height: 50rem){#first-view .l-fuse{zoom: 1.25;}}
+@media (max-height: 480px){#first-view .l-fuse{zoom: 0.45; margin-block: 0;}}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A fuse burns down, and the bomb blows the page open. {% endcomment -%}
+
+<div class="l-back"></div>
+<div class="l-fuse">
+<svg width="320" height="250"><path class="l-rope" pathLength="1" stroke="#151216" stroke-width="10" d="M16 214C44 128 92 250 126 176S62 92 104 52S208 22 214 78Q216 96 218 112"/><path class="l-rope" pathLength="1" stroke="#e6b45c" stroke-width="5" d="M16 214C44 128 92 250 126 176S62 92 104 52S208 22 214 78Q216 96 218 112"/></svg>
+<div class="l-shakes"><svg width="320" height="250"><rect x="200" y="106" width="36" height="24" rx="4" fill="#c4163f" stroke="#151216" stroke-width="5"/><circle cx="218" cy="184" r="62" fill="#151216"/><path d="M178 166a46 46 0 0 1 26-28" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M168 196q-1-7 1-13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><g fill="#f6efdc"><ellipse cx="206" cy="184" rx="9" ry="14"/><ellipse cx="238" cy="184" rx="9" ry="14"/></g><g fill="#151216"><circle cx="207" cy="178" r="4.5"/><circle cx="239" cy="178" r="4.5"/></g><path d="M208 212q14-9 28 0" fill="none" stroke="#f6efdc" stroke-width="5" stroke-linecap="round"/></svg></div>
+<em>tsss</em><div class="l-spark"><i></i></div><div class="l-boom"><i style="background:#c4163f"></i><i style="background:#ffd62a"></i><i style="background:#fffbe9"></i></div></div>
