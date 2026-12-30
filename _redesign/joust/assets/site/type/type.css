@@ -1,23 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-/* This world's own type. The licences are beside the files. */
+/* This world's own type. The licence is beside the file. */
 @font-face {
-  font-family: 'Pirata One';
-  src: url('/assets/site/type/pirata-one-400.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Gentium Book Plus';
-  src: url('/assets/site/type/gentium-book-plus-400.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Gentium Book Plus';
-  src: url('/assets/site/type/gentium-book-plus-700.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Grenze';
+  src: url('/assets/site/type/grenze.woff2') format('woff2');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
