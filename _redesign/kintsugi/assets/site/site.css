@@ -80,6 +80,11 @@
   line-height: 1.35;
 }
 
+/* on the way back the browser knows the place before the pieces are laid out. It must not run after them */
+[data-loading] body {
+  overflow-anchor: none;
+}
+
 /* ---- the plate on the bench ---- */
 .front header[data-stop] {
   position: relative;
@@ -91,7 +96,15 @@
 .smash .menu {
   position: relative;
   z-index: 1;
-  background: linear-gradient(#140b0fb0, #140b0f80 68%, transparent);
+}
+/* pieces fly behind it, white ones as well */
+.smash .menu::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -2.6rem;
+  pointer-events: none;
+  background: linear-gradient(#140b0fb4 calc(100% - 4.4rem), transparent);
 }
 /* Without a scene the name still stands on a plate */
 .smash h1 {
@@ -126,6 +139,7 @@
 .smash h1 span {
   display: block;
   width: min-content;
+  overflow-wrap: normal;
 }
 :is(.lit, .developing) .smash h1 {
   color: transparent;

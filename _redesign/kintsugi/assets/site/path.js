@@ -91,7 +91,7 @@ export function way(u, aspect, crack) {
   // and the dog only when it turns a little to him
   turn += 0.1 * (1 - wide) * during(u, 2.42, 2.52) * (1 - during(u, 2.6, 2.75));
   // beside the words there is room for both of them in a wide one
-  turn -= 0.085 * wide * during(u, 2.76, 2.96) * (1 - during(u, 3.1, 3.3));
+  turn -= 0.115 * wide * during(u, 2.76, 2.96) * (1 - during(u, 3.1, 3.3));
   // a wide window sees less up and down
   return { at, turn, lift, near, high: high * mix(1, mix(0.8, 0.62, inside), wide) };
 }
