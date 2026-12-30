@@ -477,7 +477,8 @@ export async function start(plan) {
       if (on || p.always) p.update?.(dt, u, w.t);
     }
     plan.tick?.(w, dt, u);
-    if (blind) return;
+    // Behind the loader nobody sees the picture, and the time is better spent on what is still being made
+    if (blind || (!still && window.loading?.busy)) return;
     scene.updateMatrixWorld();
     for (const f of w.pre) f(dt);
     canvas.classList.toggle('wait', waiting(u));

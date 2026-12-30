@@ -3,7 +3,7 @@
 import*as T from'./three.min.js';
 import{clamp}from'./shape.js';
 import{lowPower,sampleLimit,sceneRatio}from'../surface.js';
-import{compileScene}from'../linking.js';
+import{compileScene,prepared}from'../linking.js';
 import{fetched}from'./fetch.js';
 import{warm}from'./warm.js';
 
@@ -38,6 +38,13 @@ r.outputColorSpace=T.LinearSRGBColorSpace;
 r.shadowMap.enabled=true;
 r.shadowMap.type=T.PCFShadowMap;
 r.info.autoReset=false;
+
+const render=r.render;
+this.bakes=[];
+r.render=(scene,cam)=>{
+if(this.bakes.length)this.bake();
+render.call(r,scene,cam);
+};
 this.quad=new T.Mesh(new T.PlaneGeometry(2,2));
 this.quad.frustumCulled=false;
 this.qs=new T.Scene();
@@ -106,13 +113,9 @@ this.r.render(this.qs,this.qc);
 }
 
 
+
 tile({size=this.compact?768:1024,height,colour,bump=1,dark=1,head=''}){
 if(this.low)size=Math.min(512,size);
-const bake=(material,target)=>{
-this.blit(material,target);
-material.dispose();
-this.quad.material=null;
-};
 const RT=(type,mips)=>{
 const t=new T.WebGLRenderTarget(size,size,{
 type,
@@ -130,7 +133,8 @@ H=RT(T.HalfFloatType,false),
 C=RT(T.UnsignedByteType,true),
 N=RT(T.UnsignedByteType,true),
 t={value:H.texture};
-bake(
+const steps=[
+[
 this.mat(
 TILE+
 head+
@@ -138,8 +142,8 @@ head+
 {},
 ),
 H,
-);
-bake(
+],
+[
 this.mat(
 TILE+
 head+
@@ -147,24 +151,61 @@ head+
 {t},
 ),
 C,
-);
-bake(
-this.mat(
-`uniform sampler2D t;float H(vec2 o){return texture2D(t,vUv+o/${size}.).x;}void main(){float s=${size}./2.2*${bump.toFixed(3)},h=H(vec2(0));vec2 g=vec2(H(vec2(1,0))-H(vec2(-1,0)),H(vec2(0,1))-H(vec2(0,-1)))*s;vec3 n=normalize(vec3(-g,1.6));float o=0.;for(int i=0;i<16;i++){float a=float(i)*2.4,r=2.+float(i)*1.6;o+=clamp((H(vec2(cos(a),sin(a))*r)-h)*${size}./r*1.1,0.,1.);}gl_FragColor=vec4(n.xy*.5+.5,clamp(1.-o/16.*1.5*${dark.toFixed(3)},0.,1.),clamp(h*9.+.45,0.,1.));}`,
-{t},
-),
+],
+
+[
+(this.mBump??=this.mat(
+'uniform sampler2D t;uniform vec3 uS;float H(vec2 o){return texture2D(t,vUv+o/uS.x).x;}void main(){float s=uS.x/2.2*uS.y,h=H(vec2(0));vec2 g=vec2(H(vec2(1,0))-H(vec2(-1,0)),H(vec2(0,1))-H(vec2(0,-1)))*s;vec3 n=normalize(vec3(-g,1.6));float o=0.;for(int i=0;i<16;i++){float a=float(i)*2.4,r=2.+float(i)*1.6;o+=clamp((H(vec2(cos(a),sin(a))*r)-h)*uS.x/r*1.1,0.,1.);}gl_FragColor=vec4(n.xy*.5+.5,clamp(1.-o/16.*1.5*uS.z,0.,1.),clamp(h*9.+.45,0.,1.));}',
+{t:{value:null},uS:{value:new T.Vector3()}},
+)),
 N,
-);
-this.r.setRenderTarget(null);
-H.dispose();
+{t:H.texture,uS:new T.Vector3(size,bump,dark)},
+],
+];
+this.sent(steps);
+const job={steps,H};
+this.bakes.push(job);
 return{
 c:C.texture,
 n:N.texture,
-dispose(){
+dispose:()=>{
+const i=this.bakes.indexOf(job);
+if(i>=0){
+this.bakes.splice(i,1);
+for(const[material]of steps)if(material!==this.mBump)material.dispose();
+}
 C.dispose();
 N.dispose();
 },
 };
+}
+
+sent(steps){
+const{r,quad}=this,
+[target,before]=[r.getRenderTarget(),quad.material];
+for(const[material,to]of steps){
+quad.material=material;
+r.setRenderTarget(to);
+r.compile(this.qs,this.qc);
+}
+quad.material=before;
+r.setRenderTarget(target);
+}
+
+bake(){
+const{r,quad,bakes}=this,
+[target,before]=[r.getRenderTarget(),quad.material];
+this.bakes=[];
+for(const{steps,H}of bakes){
+for(const[material,to,values={}]of steps){
+for(const key in values)material.uniforms[key].value=values[key];
+this.blit(material,to);
+if(material!==this.mBump)material.dispose();
+}
+H.dispose();
+}
+quad.material=before;
+r.setRenderTarget(target);
 }
 
 
@@ -388,6 +429,10 @@ const before=this.quad.material;
 r.setRenderTarget(this.main);
 try{
 const tasks=[warm(r,scene,cam)];
+if(this.bakes.length){
+const of=({steps})=>steps.map(([m])=>r.properties.get(m).currentProgram?.program);
+tasks.push(prepared(r.getContext(),this.bakes.flatMap(of).filter(Boolean)));
+}
 
 
 
@@ -432,7 +477,21 @@ if(!window.loading?.spare()||lowPower||!this.main)return;
 this.fetched??=new WeakSet();
 await fetched(this.r,scene,cam,{main:this.main,seen:this.fetched,over:()=>this.lost});
 }
+
+
+later(scene,cam){
+const first=!this.owed;
+this.owed=[scene,cam];
+const again=()=>{
+if(!this.owed||this.lost)return;
+if(window.loading.busy)requestAnimationFrame(again);
+else this.render(...this.owed);
+};
+if(first)requestAnimationFrame(again);
+}
 render(scene,cam){
+if(window.loading?.busy)return this.later(scene,cam);
+this.owed=null;
 const U=this.U,
 l=this.lens,
 r=this.r;

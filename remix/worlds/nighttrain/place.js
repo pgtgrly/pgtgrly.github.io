@@ -2,6 +2,7 @@
 
 import*as T from'/remix/parts/kit/three.min.js';
 import{mesh}from'/remix/parts/kit/geo.js';
+import{reflection}from'/remix/parts/kit/mirror.js';
 import{clamp}from'/remix/parts/kit/shape.js';
 import{stock}from'./stock.js';
 
@@ -77,12 +78,11 @@ return h;
 }
 
 mirror(at,power=1){
-const pm=new T.PMREMGenerator(this.look.r);
 this.scene.environment=null;
-const e=pm.fromScene(this.scene,0.02,0.05,60,{position:new T.Vector3(...at)});
+const position=new T.Vector3(...at);
+const e=reflection(this.look.r,this.scene,0.02,0.05,60,{position});
 this.scene.environment=e.texture;
 this.scene.environmentIntensity=power;
-pm.dispose();
 this.look.r.setRenderTarget(null);
 this.look.r.setClearColor(0,1);
 }

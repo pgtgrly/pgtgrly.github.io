@@ -177,6 +177,14 @@ export async function open(fail) {
   if (early(look.r.getContext())) {
     // A target with the final colour and depth formats, before the cab has a layout.
     look.size(2, 2, 1);
+    // Nobody drives yet: the other trucks are painted while the card gets its programs ready
+    if (window.loading?.on && !still && !look.low && !soft)
+      window.loading.wait(
+        trucks.whole(
+          (g) => look.link([g], w.scene, w.cam),
+          () => look.warm(w.scene, w.cam),
+        ),
+      );
     await look.warm(w.scene, w.cam);
   }
   if (signal.aborted) throw new Error('lost the graphics card while getting ready');
@@ -230,9 +238,7 @@ export async function open(fail) {
       loop(look, { step, draw, signal, resize: () => measure(w) });
       // The smaller budget makes only the trucks and gates the rider
       // asks for. Full quality can paint the others in idle slices.
-      if (look.low || soft) return;
-      window.loading?.wait(trucks.whole(() => look.warm(w.scene, w.cam)));
-      trucks.rest();
+      if (!look.low && !soft) trucks.rest();
     },
   };
 }

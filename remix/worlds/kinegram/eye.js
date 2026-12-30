@@ -36,7 +36,7 @@ this.fresh=true;
 }
 draw(scene,cam){
 if(!this.show)return this.look.render(scene,cam);
-if(!this.photo)return;
+if(!this.photo||window.loading?.busy)return;
 this.exposure.value=this.fresh?1:this.keep;
 this.fresh=false;
 this.look.render(scene,cam);

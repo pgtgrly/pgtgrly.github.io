@@ -174,7 +174,7 @@ mode:{...dial(c.v),small:S.small},
 });
 }
 
-function next(){
+export function next(){
 if(pin!=null||lowPower||closed)return;
 
 if(window.loading?.on){

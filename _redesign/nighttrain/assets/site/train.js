@@ -138,6 +138,7 @@ function frame(t) {
   const ms = Math.max(0, t - last);
   last = t;
   const dt = Math.min(0.05, ms / 1000);
+  if (window.loading?.busy) return; // behind the loader nobody sees it, and the other carriages are being built
   pace(ms); // before the picture: a new size empties the canvas
   step(dt);
   draw();
@@ -250,12 +251,15 @@ const warmed = (p) =>
   );
 /* nobody scrolls yet: couple the other carriages. A weak phone gets them one by one, on the way */
 async function couple() {
+  // The driver makes the programs of one carriage while the next one is built
+  const jobs = [];
   for (let i = 0; i <= LAST; i++) {
     if (places[i]) continue;
-    await warmed(place(i));
-    window.loading.to((i + 1) / (LAST + 1));
+    jobs.push(warmed(place(i)));
     await new Promise((next) => requestAnimationFrame(next));
   }
+  let done = 0;
+  await Promise.all(jobs.map((job) => job.then(() => window.loading.to(++done / (jobs.length + 1)))));
 }
 async function go() {
   if (!size()) return addEventListener('resize', go, { once: true });

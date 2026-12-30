@@ -10,12 +10,12 @@ import { Writing } from './writing.js';
 import { End } from './end.js';
 
 export const SHOTS = [
-  { Make: Name, uses: ['back', 'bulbs', 'wok', 'fire', 'noodles'], burn: 150 },
-  { Make: Egg, uses: ['back', 'bulbs', 'wok', 'fire'], burn: 150 },
+  { Make: Name, uses: ['back', 'bulbs', 'wok', 'fire', 'noodles'], burn: 100 },
+  { Make: Egg, uses: ['back', 'bulbs', 'wok', 'fire'], burn: 100 },
   { Make: Plate, uses: ['back', 'bulbs'] },
-  { Make: Toss, uses: ['back', 'bulbs', 'wok', 'fire', 'noodles'], burn: 150 },
+  { Make: Toss, uses: ['back', 'bulbs', 'wok', 'fire', 'noodles'], burn: 100 },
   { Make: Studio, uses: ['back', 'bulbs', 'noodles'] },
   { Make: Talks, uses: ['back', 'bulbs', 'noodles'] },
-  { Make: Writing, uses: ['back', 'bulbs', 'fire'], burn: 150 },
+  { Make: Writing, uses: ['back', 'bulbs', 'fire'], burn: 100 },
   { Make: End, uses: ['back', 'noodles'] },
 ];
