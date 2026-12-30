@@ -17,7 +17,7 @@ import { lettered, strewn } from './letters.js';
 import { seen, pose, fitted, way } from './view.js';
 import { bench, bow, paintWall, paintRoof, BENCH } from './bench.js';
 import { fiddle, holeSheet, HOLE, HALL_SUN, GROUND, mote, TOP } from './fiddle.js';
-import { boards, UNIT } from './boards.js';
+import { boards, drawing, UNIT } from './boards.js';
 import { games } from './games.js';
 import { plane, PLANE } from './plane.js';
 import { crew } from './crew.js';
@@ -569,14 +569,9 @@ export function world(kit, held) {
   function plankPlace(s, eye, grow) {
     const { W, H, t } = s,
       m = on(grow, wood.place(s, 2)),
-      f = s.frames[2],
-      { broad } = paths;
+      { k, cx, cy } = drawing(s.frames[2], W, H);
     shop.put(wood.shades[2], m, { air: true });
     shop.put(wood.sheet, m);
-    const v = broad ? { x: W * 0.52, y: H * 0.06, w: W * 0.44, h: H * 0.86 } : f.view,
-      k = min((v.w * 0.93) / SHEET.l, (v.h * (broad ? 0.54 : 0.56)) / SHEET.w) / UNIT,
-      cx = (v.x + v.w / 2) / UNIT,
-      cy = -(v.y + v.h - (broad ? 0.1 * v.h : 4)) / UNIT + (SHEET.w / 2) * k;
     const own = on(m, [0, 0, k, cx, k, 0, 0, cy, 0, k, 0, 0.012]);
     const K = k * 1.02,
       floor = cy + (SHEET.w / 2) * k + 0.05,

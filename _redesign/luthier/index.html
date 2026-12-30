@@ -33,16 +33,16 @@ layout: null
     <div class="view" data-view></div>
     <div class="board" data-board>
       <div class="words">
+        <h2 id="shop">{{ t.studio.name }}</h2>
         {% if game %}{% include apps-start.html %}
         {% for game in apps %}{% include app.html %}
         <div class="app">
-          <h2>{{ game.name }}</h2>
+          <h3>{{ game.name }}</h3>
           <p>{{ game_line }}</p>
           <a class="go" href="{{ game.link }}">{{ game.when }}</a>
         </div>
         {% endfor %}
         {% include apps-end.html %}{% endif %}
-        <h2 id="shop">{{ t.studio.name }}</h2>
         <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
         <p>{{ cast_line }}</p>
         <p class="line"><a class="go" href="{{ t.studio.url }}">{{ t.say.studio }}</a><button class="live" type="button" data-tap>Play along</button></p>

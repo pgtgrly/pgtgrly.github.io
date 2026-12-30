@@ -10,6 +10,7 @@
 //   b.back, b.front, b.sheet, b.label, b.shades[k]
 import { gather, cutting, tube, box, grid, at, on, scaled, ball, METAL, SHADE, CLOTH, Y } from './solids.js';
 import { fhole } from './fiddle.js';
+import { SHEET } from './sand.js';
 import { seen } from './view.js';
 import { max, min, abs, hypot, cos, sin, PI, TAU, ease, clip, mix } from './paintbox.js';
 
@@ -56,6 +57,18 @@ const facing = ({ p, n, f, rim }) => {
   const turned = (v) => v.map((_, i) => [v[i], -v[i + 1], v[i - 1]][i % 3]);
   return { p: turned(p), n: turned(n), f, rim };
 };
+
+// Where the figures of the third stop are drawn on their plank: how large one unit of the sheet is there, and its middle
+export function drawing(f, W, H) {
+  const broad = W > H && W >= 700,
+    v = broad ? { x: W * 0.52, y: H * 0.06, w: W * 0.44, h: H * 0.86 } : f.view,
+    k = min((v.w * 0.93) / SHEET.l, (v.h * (broad ? 0.54 : 0.56)) / SHEET.w) / UNIT;
+  return {
+    k,
+    cx: (v.x + v.w / 2) / UNIT,
+    cy: -(v.y + v.h - (broad ? 0.1 * v.h : 4)) / UNIT + (SHEET.w / 2) * k,
+  };
+}
 
 export function boards(shop, full) {
   const made = {},
@@ -160,6 +173,19 @@ export function boards(shop, full) {
       ...wood,
       dye: [0.86, 0.66, 0.42],
     });
+    // somebody has marked with a pencil how far the sand may go. The lines run past the corners, as they do
+    const { k, cx, cy } = drawing(f, W, H),
+      a = (SHEET.l / 2) * k + 0.03,
+      c = (SHEET.w / 2) * k + 0.03,
+      thin = 0.02,
+      LEAD = { dye: [0.5, 0.45, 0.46], grain: 0.2, gloss: 0.1, along: Y };
+    for (const [p, q, r, t] of [
+      [-a - 0.5, c, a + 0.32, c],
+      [-a - 0.28, -c, a + 0.55, -c],
+      [-a, -c - 0.4, -a, c + 0.26],
+      [a, -c - 0.24, a, c + 0.44],
+    ])
+      g.put(flat(cx + p - (p === r) * thin, cy + q - (q === t) * thin, cx + r + (p === r) * thin, cy + t + (q === t) * thin), at(0, 0, 0.012), LEAD); // prettier-ignore
     const d = gather();
     d.put(
       ...shade(
