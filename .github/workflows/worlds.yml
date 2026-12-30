@@ -1,18 +1,33 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
-name: Check the worlds
-on: push
-
+# For a short time only: looks at the ruins of claude/ruins in a real browser. This branch goes away again.
+name: The full check of ruins, in parts
+on:
+  push:
+    branches: [claude/ruins-check]
 permissions:
   contents: read
-
 jobs:
-  read:
+  ruins:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rounds: stops }
+          - { rounds: 'phone,touch' }
+          - { rounds: lists }
+          - { rounds: 'plain,still,keyboard' }
+          - { rounds: 'inside,counts' }
+          - { rounds: hands, words: 'today’s words' }
+          - { rounds: hands, words: 'other words' }
+          - { rounds: hands, words: 'one of everything' }
+          - { rounds: hands, words: 'without apps' }
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          ref: claude/ruins
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -22,10 +37,31 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Check the assembled site and changed content
-        run: _redesign/_tools/worlds check --read
-      - name: Check JavaScript and formatting
-        working-directory: _redesign
+      - name: Browser
+        working-directory: _redesign/_tools
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Check
+        env:
+          ROUNDS: ${{ matrix.rounds }}
+          WORDS: ${{ matrix.words }}
+          EVERY: '1'
+          WORLDS_SHOTS: ${{ github.workspace }}/shots
         run: |
-          npm ci --ignore-scripts
-          npm run check
+          mkdir -p shots
+          python3 - <<'EOF'
+          import os
+          w = os.environ['WORDS']
+          if w:
+              p = '_redesign/_tools/browser/look.mjs'
+              s = open(p).read()
+              open(p, 'w').write(''.join(l for l in s.splitlines(True) if not l.startswith("    ['hands'") or f"'{w}'" in l))
+          EOF
+          _redesign/_tools/worlds check ruins > check.txt 2>&1 || true
+          grep -v 'is not code' check.txt | tail -80
+          echo "not code: $(grep -c 'is not code' check.txt)"
+      - uses: actions/upload-artifact@v4
+        if: matrix.rounds == 'stops'
+        with:
+          name: shots
+          path: shots
+          retention-days: 3
