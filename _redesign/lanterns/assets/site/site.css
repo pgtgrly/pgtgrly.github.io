@@ -87,12 +87,12 @@
 .lake h1 {
   align-self: start;
   margin: 0;
-  padding: clamp(0.6rem, 3svh, 3rem) 3vw 0;
+  /* the last letter brings its space along: as much of it on the left keeps the name in the middle */
+  padding: clamp(0.6rem, 3svh, 3rem) 3vw 0 calc(3vw + 0.05em);
   text-align: center;
   text-transform: uppercase;
   font: 600 clamp(3rem, min(20vw, 16svh), 15rem) / 1.22 var(--head);
   letter-spacing: 0.05em;
-  margin-right: -0.05em;
   color: #ffd9a0;
 }
 @media (min-aspect-ratio: 105/100) {

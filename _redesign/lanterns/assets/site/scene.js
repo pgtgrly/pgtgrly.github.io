@@ -169,6 +169,8 @@ async function start() {
     },
     step(s, dt) {
       since += dt;
+      // who doesn't wait for the flames takes them along
+      if (s.u > 0.03) since = Math.max(since, Math.min(5, since + dt * 6, s.u * 16));
       dt1 = dt;
       all.step(dt);
       ship.step(dt);
