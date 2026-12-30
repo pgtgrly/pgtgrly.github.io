@@ -143,7 +143,8 @@ void main() {
   // gold leaf is known by its colour
   float most = max(c.r, c.g), gold = own ? smoothstep(0.62, 0.8, (min(c.r, c.g * 1.75) - c.b * 1.6) / max(most, 0.02)) * smoothstep(0.24, 0.42, c.r) : 0.0;
   float hush = 0.0;
-  if (quiet[k].x > 0.0 && own) {
+  // only on her front: what stands behind her keeps its colours
+  if (quiet[k].x > 0.0 && own && p.z > stand[k].y) {
     vec2 e = min(p.xy - calm[k].xy, calm[k].zw - p.xy);
     hush = quiet[k].x * smoothstep(-quiet[k].y, quiet[k].y, min(e.x, e.y));
   }

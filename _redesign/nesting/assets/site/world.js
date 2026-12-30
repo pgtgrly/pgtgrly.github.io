@@ -28,6 +28,7 @@ import { lighting, SUNS, BARK } from './light.js';
 import { apps } from './apps.js';
 
 const LOW = [0.12, 0.3]; // of a window's height: how far below its upper edge the eye is, at home and in a doll
+const COATS = [[0.8, 0.1, 0.1], [0.05, 0.31, 0.35], [0.17, 0.11, 0.42], [0.88, 0.75, 0.55], [0.8, 0.1, 0.1]]; // prettier-ignore
 // how much paler (or, below zero, deeper) each of them is behind her words
 const PAPER = [0, 0, 0, 0.55, -0.3];
 const SHINE = [1, 1, 0.9, 0.45, 1];
@@ -66,7 +67,8 @@ export function world(kit, next, held) {
       // the first one stands on the table, under the words
       const top = f.words.y + f.words.h + 0.022 * H,
         foot = (W > H * 0.95 ? 0.83 : 0.772) * H,
-        R = min((foot - top) / 3.3, 0.36 * W);
+        // with room above her head for when she opens
+        R = min((foot - top) / 3.72, 0.36 * W);
       const line = outline({ head: 0.65 * R, belly: R, seam: -2.24 * R, foot: -3.3 * R });
       return { line, crown: foot - 3.3 * R, R, S: foot - 1.06 * R };
     });
@@ -80,6 +82,8 @@ export function world(kit, next, held) {
       else turn();
     }
     home.size(dolls[0]);
+    // one colour for each, until she is painted
+    if (!old) for (const i in COATS) b.flat(+i, COATS[i]);
     ten.size(dolls[0], dolls[last], v, LOW.map((k) => k * H)); // prettier-ignore
     toys.fit(dolls[1].niche, dolls[1].line.seam);
     stage.fit(dolls[2].niche, dolls[2].line.seam);

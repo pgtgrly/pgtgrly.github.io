@@ -57,19 +57,24 @@ export function ten(b, full) {
   // where they stand in front of doll d, whose foot is at `foot` px in the window. sy are heights in the window. Seen from her axis
   function stand({ W, H, D }, low, d, foot, last) {
     const all = LETTERS.map((_, i) => i),
-      one = last || W > H * 0.95;
+      one = last || W > H * 0.95,
+      beside = last && W > H * 0.95;
     const rows = one
       ? [all]
       : [0, 1].map((r) => all.filter((i) => LETTERS[i].row === r)).filter((r) => r.length);
     const feet = one ? [last ? 0.982 : min(0.955, 0.9 + 0.05 * (H / 900))] : [0.818, 0.974];
     const out = [];
     rows.forEach((row, j) => {
-      const gap = one ? 0.6 : 0,
+      const k = max(beside ? 0.5 : 0.9, (feet[j] * H - low) / (foot - low));
+      // in a wide window the last doll reaches down to its edge, and they stand to both sides of her
+      const half = beside
+        ? min((0.485 * W - 0.8 * d.R) / max(...nameRows.map((w) => w.length)), 0.15 * H)
+        : 0;
+      const gap = beside ? (1.6 * d.R + 0.4 * half) / half : one ? 0.6 : 0,
         many = row.length + gap,
-        k = max(0.9, (feet[j] * H - low) / (foot - low)),
-        broad = min((W * (one && !last ? 0.88 : 0.965)) / many, H * (one ? 0.2 : j ? 0.107 : 0.075)),
+        broad = half || min((W * (one && !last ? 0.88 : 0.965)) / many, H * (one ? 0.2 : j ? 0.107 : 0.075)),
         size = (broad * 0.95) / k;
-      let x = -broad * (many / 2 - 0.5);
+      let x = beside ? -broad * (gap / 2 + nameRows[0].length - 0.5) : -broad * (many / 2 - 0.5);
       for (const i of row) {
         if (one && LETTERS[i].row === 1 && LETTERS[i - 1]?.row === 0) x += broad * gap;
         out[i] = { x: x / k, z: D * (1 - 1 / k) + d.R, size: size * (1 - 0.012 * (i % 6)) };
@@ -117,7 +122,7 @@ export function ten(b, full) {
         b.put(patches[i], row ? m.lower : m.upper, {
           layer: LAYERS.small,
           cell: [(c % 4) / 4, Math.floor(c / 4) / 4, 0.25, 0.25],
-          far: 1 + gone,
+          far: gone && 1 + gone,
           shine: 1,
           ...look,
         });
@@ -129,7 +134,7 @@ export function ten(b, full) {
         shut = t - DONE + 0.05;
       return {
         up:
-          0.62 * up * (1 + 0.05 * sin(t * 9)) +
+          0.42 * up * (1 + 0.05 * sin(t * 9)) +
           (shut > 0 ? 0.05 * Math.exp(-shut * 14) * Math.abs(sin(shut * 30)) : 0),
         tip: -0.16 * up,
         spin: 0,

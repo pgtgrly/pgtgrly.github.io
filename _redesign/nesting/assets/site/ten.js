@@ -161,11 +161,11 @@ export function lid(t, high = 0.8, hang = 0.5) {
   if (t < 0) return [0, 0, 0];
   const up = (k) => 4 * k * (1 - k);
   // it comes to rest with the painting in one piece again
-  const all = 9 * hang + 9 / 2.4,
+  const all = 9 * hang + 9 / 4.6,
     quick = (9 * TAU * max(1, Math.round(all / TAU))) / all;
   if (t < hang) return [high * up(t / hang), quick * t, 0.25 * sin((t / hang) * PI) * sin(t * 9)];
   const b = (t - hang) / (hang * 0.42);
-  const spin = quick * hang + quick * ((1 - Math.exp(-(t - hang) * 2.4)) / 2.4);
+  const spin = quick * hang + quick * ((1 - Math.exp(-(t - hang) * 4.6)) / 4.6);
   if (b < 1) return [high * 0.1 * up(b), spin, 0.07 * (1 - b) * sin(t * 40)];
   return [0, spin, 0.035 * Math.exp(-(t - hang) * 5) * sin(t * 34)];
 }

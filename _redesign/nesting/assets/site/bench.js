@@ -146,6 +146,16 @@ export function bench(kit, { side, layers }) {
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, skins);
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, x, y, layer, w, h, 1, gl.RGBA, gl.UNSIGNED_BYTE, list);
     },
+    // all of one layer in one colour
+    flat(layer, ink) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, into);
+      gl.clearColor(...ink, 1);
+      for (let k = 0; k < steps; k++) {
+        gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, skins, k, layer);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    },
     // smaller copies of one layer, once it is painted. The card can only do that for all of them in one go, which takes long
     smooth(layer) {
       const spot = (kind, frame, level) => {

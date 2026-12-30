@@ -75,6 +75,7 @@ export function ledge(crew, b) {
       });
       b.put(parts.peg, on(me, rod([0.62, 0.3, 0], [0.38, 0.44 + 0.14 * pump, 0.13], 0.05)), brass);
     },
-    side: (v, o) => Math.asin(min(0.62, (v.W * 0.36 * (v.D - o.cup.z + o.cup.r)) / v.D / o.cup.r)),
+    side: (v, o) =>
+      Math.asin(min(0.62, (v.W * (v.W > v.H ? 0.3 : 0.36) * (v.D - o.cup.z + o.cup.r)) / v.D / o.cup.r)),
   };
 }

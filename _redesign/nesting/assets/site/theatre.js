@@ -128,7 +128,7 @@ export function theatre(b, crew, full) {
             { cell: cell(k), soft: 0.08 },
           );
       }
-      // curtains, and the short one above
+      // curtains, and the short one above, far enough out that no fold dips into her
       const red = [0.72, 0.08, 0.2];
       for (const q of [-1, 1]) {
         const c = wide(
@@ -141,7 +141,7 @@ export function theatre(b, crew, full) {
       }
       put(
         valance,
-        wide(at(-w * 0.54, y + h * 1.04, z(0.92)), w * 1.08, h * 0.24, w * 0.4),
+        wide(at(-w * 0.54, y + h * 1.04, z(0.92) + w * 0.03), w * 1.08, h * 0.24, w * 0.4),
         [0.8, 0.12, 0.22],
         { shine: 0.35 },
       );

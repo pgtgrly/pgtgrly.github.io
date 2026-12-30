@@ -12,8 +12,8 @@ const between = (a, b, t) => a * (b / a) ** t;
 
 // sizes of the dolls whose words are on the page
 export function measured(f, W, H) {
-  const head = min(0.3 * W, 0.235 * H),
-    belly = min(0.58 * W, 0.42 * H),
+  const head = min(0.3 * W, 0.178 * H),
+    belly = min(0.58 * W, 0.4 * H),
     neck = f.head.y + f.head.h - 0.1 * head,
     crown = neck - 1.8 * head,
     seam = f.seam ? f.seam.y + f.seam.h * 0.45 : f.words.y + f.words.h + 0.2 * belly;

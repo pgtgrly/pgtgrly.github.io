@@ -174,7 +174,7 @@ export function halls(b, crew, full) {
   ];
   function flock(o, base, { t, pass, v }) {
     for (let n = 0; n < 3; n++) {
-      const f = (pass - 0.4 - 0.09 * n) / 0.44;
+      const f = (pass - 0.4 - 0.06 * n) / 0.42;
       if (f <= 0 || f >= 1) continue;
       const r = o.cup.r,
         side = n % 2 ? 1 : -1,
