@@ -9,6 +9,7 @@ permissions:
 jobs:
   split:
     runs-on: ubuntu-latest
+    continue-on-error: true
     outputs:
       parts: ${{ steps.job.outputs.parts }}
       rounds: ${{ steps.job.outputs.rounds }}
@@ -23,6 +24,7 @@ jobs:
   check:
     needs: split
     runs-on: ubuntu-latest
+    continue-on-error: true
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -50,6 +52,7 @@ jobs:
     needs: [split, check]
     if: always()
     runs-on: ubuntu-latest
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v4

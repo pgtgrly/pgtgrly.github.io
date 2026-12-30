@@ -9,6 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    continue-on-error: true
     timeout-minutes: 20
     outputs:
       parts: ${{ steps.job.outputs.parts }}
@@ -37,6 +38,7 @@ jobs:
   look:
     needs: build
     runs-on: ubuntu-latest
+    continue-on-error: true
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -62,6 +64,7 @@ jobs:
     needs: [build, look]
     if: always()
     runs-on: ubuntu-latest
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v4

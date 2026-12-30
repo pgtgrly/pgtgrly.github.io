@@ -1,1 +1,1 @@
-{"mode": "test", "machines": 6, "most": 420, "slot": "-t", "ref": "claude/world-loaders-next", "names": ["cola", "atlas", "redline", "tide", "yarn", "mountain"]}
+{"mode": "trace", "machines": 7, "most": 420, "slot": "-tr", "ref": "master", "card": true, "longest": 330000, "names": ["truck", "nighttrain", "varnish", "wok", "morphogen", "cumulus", "abyss"]}

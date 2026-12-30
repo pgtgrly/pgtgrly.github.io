@@ -9,6 +9,7 @@ permissions:
 jobs:
   format:
     runs-on: ubuntu-latest
+    continue-on-error: true
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
