@@ -134,10 +134,9 @@ function follow(e) {
       !world.places.some((r) => r !== q && q.el.contains(r.el) && r.el.contains(e.target)),
   );
   if (!p || !e.target.matches(':focus-visible')) return;
-  scrollTo({
-    top: world.line.stop(world.places.indexOf(p), p.share(e.target)) * world.h,
-    behavior: 'instant',
-  });
+  const to = world.line.stop(world.places.indexOf(p), p.share(e.target));
+  if (Math.abs(to - y) > 0.8) y = to; // Tab goes straight to another table, without the way between
+  scrollTo({ top: to * world.h, behavior: 'instant' });
 }
 
 async function begin() {
