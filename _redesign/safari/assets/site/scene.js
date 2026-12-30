@@ -167,6 +167,11 @@ async function start() {
     const r = eye.ray(x, y),
       n = hypot(...r),
       d = r.map((v) => v / n);
+    const flat = s.u < LAND || s.u >= BACK; // from the air it is the plain, without a hill in it
+    if (flat && d[1] < -0.01) {
+      const k = (0.4 - eye.at[1]) / d[1];
+      return { p: eye.at.map((v, i) => v + d[i] * k), d, far: k, ground: true };
+    }
     let far = 0.5;
     for (let i = 0; i < 90; i++) {
       const p = eye.at.map((v, k) => v + d[k] * far);
@@ -350,9 +355,9 @@ async function start() {
     level() {},
     // a finger on the picture
     tap(s, x, y) {
-      const { p, d, ground } = touch(s, x, y);
+      const { p, d, far, ground } = touch(s, x, y);
       if (s.u < 0.3) {
-        flock.poke(p);
+        flock.poke(p, far);
         basket.look(p);
       } else if (s.u < 0.8) {
         herd.look(p);
@@ -372,7 +377,7 @@ async function start() {
           herd.look(p);
           herd.call(p, eye.at);
         }
-      } else night.point(p, s.u, x, y);
+      } else night.point(p, s.u, x, y, far);
     },
     // the line of words that is a button does the same somewhere in the middle
     press(s) {

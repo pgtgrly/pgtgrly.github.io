@@ -183,12 +183,12 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
     get end() {
       return end;
     },
-    point(p, u, x, y) {
+    point(p, u, x, y, far) {
       at = p;
       torch = 1;
       if (u > BACK) {
         waves.push({ x, y, t: 0 });
-        flock.scare(p);
+        flock.scare(p, far);
       } else if (u > 2.6) {
         roar = 0;
         noise('roar');

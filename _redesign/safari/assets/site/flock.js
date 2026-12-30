@@ -195,22 +195,23 @@ export function flock({ st, air, tall, full, next, noise }) {
       }
     },
     // a finger on the plain: they part there, in a cloud of dust
-    poke([x, , z]) {
-      pokes.push({ x, z, t: 0 });
+    poke([x, , z], far = 32) {
+      const wide = max(8, far * 0.25); // as large in the window, near or far
+      pokes.push({ x, z, wide, t: 0 });
       if (pokes.length > 4) pokes.shift();
       for (let i = 0; i < (full ? 26 : 14); i++) {
         const [a, k] = [dice() * 6.3, dice()];
-        air.bit({ x: x + sin(a) * 2, y: 0.3, z: z + cos(a) * 2, slip: -FAST * 0.6, vx: sin(a) * 7 * k, vy: 0.8 + dice(), vz: cos(a) * 7 * k, size: 1.1, grow: 2.4, alpha: 0.3, life: 1.4 + dice(), ink: [1, 0.72, 0.42] }); // prettier-ignore
+        air.bit({ x: x + sin(a) * 2, y: 0.3, z: z + cos(a) * 2, slip: -FAST * 0.6, vx: sin(a) * 0.9 * wide * k, vy: 0.8 + dice(), vz: cos(a) * 0.9 * wide * k, size: 0.14 * wide, grow: 2.4, alpha: 0.3, life: 1.4 + dice(), ink: [1, 0.72, 0.42] }); // prettier-ignore
       }
       noise('herd');
     },
     // by night they run from a finger, turn round out there, and come back to have another look
-    scare([x, , z]) {
+    scare([x, , z], away = 45) {
       for (const a of all) {
         const dx = a.x - x,
           dz = a.z - z,
           d = hypot(dx, dz) + 0.01,
-          wide = 7.5 + 2 * a.seed;
+          wide = (0.2 + 0.05 * a.seed) * max(38, away);
         if (d > wide || a.away) continue;
         const far = (wide - d) * (0.9 + a.seed * 0.5) + 1.5,
           q = 0.7 * (a.seed - 0.5);
@@ -277,7 +278,7 @@ export function flock({ st, air, tall, full, next, noise }) {
           fz += (dz / d) * k * 1.3 + (dz > 0 ? 0.3 : -0.3) * k;
           if (hop && a.hop > 1.2 && a.seed < 0.5) a.hop = 0;
         };
-        for (const p of pokes) flee(p.x, p.z, 8 * ease(p.t / 0.18), 150 * (1 - ease((p.t - 1.2) / 2)), p.t < 0.3); // prettier-ignore
+        for (const p of pokes) flee(p.x, p.z, p.wide * ease(p.t / 0.18), 21 * p.wide * (1 - ease((p.t - 1.2) / 2)), p.t < 0.3); // prettier-ignore
         const most = 95;
         fx = max(-most, min(most, fx));
         fz = max(-most, min(most, fz));
