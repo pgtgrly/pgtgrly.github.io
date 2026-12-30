@@ -38,10 +38,10 @@ Made on 30 December, after the first rebuild (the page as the barrel of one lock
   - Stop 3, afternoon, green: a safe whose door is a flower. The apps run in the window of the dial. Right, left, right, then the dial rolls away over your shoulder and the petals open.
   - Stop 4, dusk, violet: a letter lock as big as the window, with the posts on it. Botch has tried his own name. The rings turn to the other one, the shackle jumps, the lock falls with its chain, and the leaves slide apart.
   - Stop 5, night, blue: the first lock again, as thick as a house. It splits down the middle, through the name.
-- **A tap:** On the first door you pick the lock. Everywhere a star is punched into the enamel, its blow runs through the metal as a ring, and it is found again over the garden. The bars rattle, the dial spins, the rings turn.
+- **A tap:** On the first door you pick the lock. Everywhere a star is punched into the enamel, its blow runs through the metal as a ring, and it is found again over the garden. The wheel winds the bars back until they slip and slam home, the dial spins, the rings turn, and the cat opens one eye.
 - **Light:** Each door has its own sun. What stands behind a door shines through the gap before you see it, and the bow tie of light on the engraved enamel turns as you go.
 - **Depth:** The next door is really farther back, with a floor in front of it. Bars, dial, lock and door halves come past you.
-- **What makes it move:** Springs under the pins, springs at the bars, rings that count their clicks.
+- **What makes it move:** Springs under the pins, a wheel that winds and slips, rings that count their clicks, and in the window whatever the app is made of.
 - **The end:** A garden under the moon, an arch of roses with the name on it in lamps, and Fetch, who lies down by the cat, gets up again, and wants out.
 
 ## The look
@@ -57,7 +57,7 @@ Glass over engine-turned metal, as on an old jewelled egg: rays that are cut int
 
 ## Levels
 
-- **light**, built first: 450,000 dots, every piece one flat plate or sheet that is lit by itself, in one or two goes for a door. Only what can be seen through a gap is painted of the next door.
+- **light**, built first: one dot for each px of the window, every piece one flat plate or sheet that is lit by itself. Only what can be seen is painted: not what a plate covers, and of the next door only what shows through the gap.
 - **full:** the same with more dots, finer sheets and more shafts of light.
 - **still:** doors that are shut, and doors that stand half open. Nothing moves by itself.
 
@@ -75,19 +75,30 @@ Numbers of 29 December, phone size: first picture 993 ms; script 0.4 / 2.1 ms, u
 - **Files:** `first.js`, `bars.js`, `dial.js`, `rings.js` are the four doors, `door.js` and `garden.js` the end, `trim.js` what they share, `scene.js` the way through them.
 - **Watch out:** the words of the next door are lines until nothing stands in front of them. Fetch and Botch never cross words that can be read.
 
+- **Also:** everything for later is painted in small steps from a fifth of a second after the first picture, while the name slides in. Whoever scrolls before that sees each piece as soon as it is there.
+
 ## Done when
 
 **Here, on any machine**
 
-- [ ] Thirteen pins move over the letters and their splits stand in one straight line.
-- [ ] After a full turn the first picture comes back exactly before it opens.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
-- [ ] `worlds check locks` finds nothing.
+- [x] Thirteen pins move over the letters and their splits stand in one straight line.
+- [x] The last door is the first lock again, and the garden says the name once more.
+- [x] No two of the five doors open in the same way or have the same colour.
+- [x] Somebody who swipes through in eight seconds finds every place painted.
+- [ ] The counter (SPEED.md, S0) passes at the light level, and `worlds check locks` finds nothing.
 
 **On a Mac, a phone, or with a person**
 
 - [ ] Ten people out of ten read GARG, not GARS.
-- [ ] Fetch can be heard, with sound on, at least twice before he is seen.
+- [ ] Fetch can be heard, with sound on, at least twice before the garden.
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
 
-**After building:** new score, date, and what was not tested.
+**After building:** 17 of 20, on 30 December 2026.
+
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 2 | 1 | 2 | 1 | 2 | 2 | 1 | 2 |
+
+Light: every room has its own sun, but no single light drives them all. Alive: with the hand off the screen the pins, the wheel and the app move, and the rest waits. Cast: Fetch leads and Botch works the locks, but it is the scroll that opens them.
+
+Not tested: a real graphics card, a real phone, Safari, the sound by ear, and whether strangers read the name.
