@@ -1,1 +1,1 @@
-{"mode": "film", "machines": 1, "most": 200, "slot": "-3", "line": "slow", "kbit": 4000, "ref": "claude/world-loaders-live", "names": ["funicular"]}
+{"mode": "film", "machines": 1, "most": 200, "slot": "-4", "film": true, "down": true, "kbit": 4000, "ref": "claude/world-loaders-live", "names": ["autoroute"]}
