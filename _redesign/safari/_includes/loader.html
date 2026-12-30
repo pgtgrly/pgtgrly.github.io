@@ -2,7 +2,9 @@
 {%- comment %} The sun comes up while the herd runs in front of it. A young giraffe is late and has Fetch behind it, and Botch wants to be the first. The last picture is the first one of the scene: leaders.js has the same animals at the same places. All outlines are the world’s own animals at eight moments of a leap. {% endcomment -%}
 <style>
 html[data-starting] [class~='exits'][class~='exits'][class~='exits'] { --exits-ink: #fff2d7; }
-#first-view { background: #c8702a; --r: min(40vw, 20svh); --m: min(12.6vw, 7.4svh); --h: 46svh; --words: 55.5svh; --up: 1.05; --high: 1.11; --side: 1.035; }
+#first-view { background: #c8702a; --r: min(40vw, 20svh); --m: min(12.6vw, 7.4svh); --h: 46svh; --words: 55.5svh; --up: 1.05; --high: 1.11; --side: 1.035; transition: none; }
+/* only the birds go by --q. Whoever inherits a number that moves is worked out again for every picture */
+.loader, .bird { --q: 0; --n: 0; }
 #first-view:has(.back) { align-content: start; padding-top: 0; }
 #first-view .name-first strong { max-width: 4.4em; overflow-wrap: normal; margin-bottom: 1.8svh; font-size: min(21vw, 9.6svh); line-height: 0.86; text-shadow: 0 -0.016em 0 #ffe39c, 0 0.03em 0 #7c2c10, 0 0.07em 0.03em #8c3a1699, 0 0.22em 0.16em #8c3a1655; }
 #first-view .name-first > span { max-width: 34ch; font-size: clamp(1rem, 2.15svh, 1.3rem); }
@@ -62,7 +64,7 @@ html[data-starting] [class~='exits'][class~='exits'][class~='exits'] { --exits-i
 .slow { transform: translateX(calc(-5.6em + var(--p) * 2.9em)); }
 
 /* half way: birds go up out of the grass */
-.birds { position: absolute; left: 50%; top: calc(var(--h) + var(--m) * 0.2); font-size: calc(var(--r) * 0.4); --k: clamp(0, (var(--q) - 0.48) * 999, 1); }
+.birds { position: absolute; left: 50%; top: calc(var(--h) + var(--m) * 0.2); font-size: calc(var(--r) * 0.4); --q: var(--p); --k: clamp(0, (var(--q) - 0.48) * 999, 1); transition: --q var(--pt) var(--pe); }
 .bird { position: absolute; left: calc(var(--l) * 1em); width: calc(var(--w) * 0.62em); height: calc(var(--w) * 0.23em); opacity: var(--k); transform: translate(calc(var(--k) * var(--x) * 1em), calc(var(--k) * var(--y) * 1em)); transition: transform var(--t) cubic-bezier(0.3, 0, 0.3, 1), opacity 0.2s; }
 .bird svg { width: 100%; height: 100%; animation: flaps 0.42s infinite alternate ease-in-out; }
 @keyframes flaps { from { transform: scaleY(1.5); } to { transform: scaleY(-0.8); } }
