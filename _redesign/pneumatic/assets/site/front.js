@@ -96,8 +96,10 @@ export function front(k) {
     high = 1,
     jump = 0,
     landed = true,
-    rest = 0;
+    rest = 0,
+    away = 0;
   return {
+    jump: () => (away = post.lead > 0 ? 1 : 0),
     top: -700,
     low: L + 90 * e,
     // true when somebody works here
@@ -140,15 +142,24 @@ export function front(k) {
         wag: abs(air) * sin(t * 20) * 0.5,
         feet: [air * 5, air * 2],
       });
+      // when the first letter is gone he goes after it
+      const off = post.lead > 0 ? 1 : 0,
+        still = away === off;
+      away = off ? min(1, away + dt / 1.1) : max(0, away - dt / 1.4);
+      const x = mix(W * 0.4 - 108 * e, W + 110 * e, away ** (off ? 1.6 : 1));
       crew.fetch({
-        at: [W * 0.4 - 108 * e, -L, Z + 26 * e],
-        sit: 1,
-        howl: 0.35 + 0.1 * sin(s.t * 2),
+        at: [x, -L + (away > 0.55 ? sin(((away - 0.55) / 0.45) * PI) * 40 * e : 0), Z + 34 * e],
+        sit: 1 - min(1, away * 7),
+        howl: (0.35 + 0.1 * sin(s.t * 2)) * (1 - min(1, away * 7)),
+        turn: off || still ? 0 : PI,
+        pace: still ? 0 : 1,
+        run: x / 70 / e,
         wag: s.t * 13 * min(1, k.awake),
         flap: crouch * 0.6,
         blink: (s.t + 1) % 4.3 < 0.13 ? 1 : 0,
+        hide: away === 1,
       });
-      return works;
+      return works || !still;
     },
   };
 }

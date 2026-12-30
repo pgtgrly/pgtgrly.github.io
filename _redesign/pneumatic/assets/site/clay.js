@@ -34,6 +34,15 @@ export function stand([x, y, z], { turn: [a, b, c] = [0, 0, 0], big = 1 } = {}) 
     (-rb * cc + cb * ra * rc) * sx, (rb * rc + cb * ra * cc) * sy, cb * ca * sz, z,
   ]; // prettier-ignore
 }
+// a matrix that puts its own upright along `dir`
+export function aim([x, y, z], dir, big = 1) {
+  const u = unit(dir),
+    s = unit(cross(u, Math.abs(u[2]) > 0.9 ? [0, 1, 0] : [0, 0, 1])),
+    f = cross(s, u);
+  return [s[0], u[0], f[0], x, s[1], u[1], f[1], y, s[2], u[2], f[2], z].map((v, i) =>
+    i % 4 === 3 ? v : v * big,
+  );
+}
 export const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 export function clay() {

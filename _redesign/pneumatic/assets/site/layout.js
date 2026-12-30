@@ -3,44 +3,108 @@
 import { max, min } from './paintbox.js';
 
 export const up = (page) => -page;
+export const CELLAR = 5; // the room under the last one, which has no words
 
 export function layout({ W, H, frames, name }) {
   const wide = W > 760,
     e = wide ? max(1.05, min(1.5, W / 1150)) : min(1.2, W / 360), // how large things are
     R = 19 * e, // half the pipe
-    far = max(1.12 * H, 0.98 * W); // how far the visitor stands from the wall
-  const floors = frames.map((f, i) => {
-    const next = frames[i + 1];
-    return { i, f, low: next ? (f.end + H + next.top) / 2 : f.end + H + 700 };
-  });
+    far = max(1.12 * H, 0.98 * W), // how far the visitor stands from the wall
+    at = W - 32 * e; // beside the words the pipe always runs here
+  const last = frames.length - 1,
+    end = frames[last];
+  const bottom = (i) => frames[i].end + H; // where the words of a stop are over at the latest
+  const middle = (i) => (bottom(i) + frames[i + 1].top) / 2;
+
+  // the last way has two floors: the cellar has a ceiling and a wall to the outside
+  const dug = [bottom(last - 1) + 40 * e, end.top - 24 * e];
+  const floors = frames.map((f, i) => ({ room: i, f, low: i === last ? f.end + H + 900 : i === last - 1 ? dug[0] : middle(i) })); // prettier-ignore
+  floors.splice(last, 0, { room: CELLAR, low: dug[1] });
   floors.forEach((f, i) => (f.top = i ? floors[i - 1].low : -700));
 
+  /* ---- the pipe, corner by corner ---- */
   const corners = [];
-  const go = (x, page, z, bend = 60 * e, wide = R, more) =>
-    corners.push({ x, y: up(page), z, bend, wide, ...more }) - 1;
-  const last = name.at(-1),
-    row = name.filter((l) => Math.abs(l.y - last.y) < 4);
+  const go = (x, page, z, bend = 60 * e, thick = R, more) =>
+    corners.push({ x, y: up(page), z, bend, wide: thick, ...more }) - 1;
+  const G = name.at(-1),
+    row = name.filter((l) => Math.abs(l.y - G.y) < 4);
   const r = (wide ? 50 : 40) * e;
-  // it stands beside the last letter, over the lower edge of the sign
-  const bell = {
-    x: min(W - r - 5 * e, last.x + last.w / 2 + r + 16 * e),
-    page: row[0].y + (wide ? 6 : 34) * e,
-    r,
-  };
-  const at = W - 32 * e; // beside the words it always runs here
+  // the bell stands beside the last letter, over the lower edge of the sign
+  const bell = { x: min(W - r - 5 * e, G.x + G.w / 2 + r + 16 * e), page: row[0].y + (wide ? 6 : 34) * e, r };
   go(bell.x - 12 * e, bell.page, 104 * e, 0, R, { room: 0 });
   go(bell.x, bell.page, 42 * e, 40 * e);
   go(bell.x, bell.page + 84 * e, 42 * e, 40 * e);
   go(at, bell.page + 124 * e, 42 * e, 40 * e);
-  floors.slice(0, -1).forEach(({ low }, i) => {
-    go(at, low - 190 * e, 42 * e, 90 * e, R, { room: i });
-    go(at - 10 * e, low - 90 * e, 330 * e, 90 * e, R * 1.5, { room: i });
-    go(W * 0.24, low - 20 * e, 360 * e, 90 * e, R * 1.7, { room: i });
-    go(W * 0.22, low + 120 * e, 330 * e, 90 * e, R * 1.5, { room: i + 1 });
-    go(at, low + 190 * e, 42 * e, 90 * e, R, { room: i + 1 });
-  });
-  const end = frames.at(-1);
-  go(at, end.top + 160 * e, 42 * e, 80 * e, R, { room: frames.length - 1 });
-  go(at - 60 * e, end.top + 260 * e, 200 * e, 80 * e, R);
-  return { W, H, e, R, far, wide, at, bell, floors, corners, frames, marks: name };
+
+  // out towards the visitor, once across the window and back in, one floor lower
+  let low = floors[0].low;
+  const span = min(W, 900 * e);
+  go(at, low - 190 * e, 42 * e, 90 * e, R, { room: 0 });
+  const swoop = [go(at - 10 * e, low - 90 * e, 330 * e, 90 * e, R * 1.5, { room: 0 })];
+  go(W - span * 0.76, low - 20 * e, 360 * e, 90 * e, R * 1.7, { room: 0 });
+  swoop.push(go(W - span * 0.78, low + 120 * e, 330 * e, 90 * e, R * 1.5, { room: 1 }));
+  go(at, low + 190 * e, 42 * e, 90 * e, R, { room: 1 });
+
+  // straight at his eye, down with him for a while, made of glass, and back to the wall
+  const ride = { from: bottom(1) + H * 0.5, to: frames[2].top - H * 0.08, wide: 58 * e };
+  go(at, ride.from, 42 * e, 80 * e, R, { room: 1 });
+  go(W * 0.6, ride.from + 6 * e, far * 0.42, 100, ride.wide * 0.92, { room: 1, glass: 1 });
+  const first = go(W / 2, ride.from, far, 110 * e, ride.wide, { room: 1, glass: 1 });
+  go(W / 2, ride.to, far, 110 * e, ride.wide, { room: 2, glass: 1 });
+  go(W * 0.6, ride.to + 6 * e, far * 0.42, 100, ride.wide * 0.92, { room: 2, glass: 1 });
+  go(at, ride.to + 30 * e, 42 * e, 80 * e, R, { room: 2 });
+
+  // to and fro, so that the whole name can be read as it runs by
+  low = floors[2].low;
+  const [a, b] = [W - min(W, 700 * e) + 34 * e, W - 30 * e];
+  const zigzag = [go(at, low - 236 * e, 42 * e, 46 * e, R, { room: 2 })];
+  go(a, low - 236 * e, 150 * e, 62 * e, R * 1.2, { room: 2 });
+  go(a, low - 100 * e, 290 * e, 62 * e, R * 1.3, { room: 2 });
+  go(b - 24 * e, low - 84 * e, 300 * e, 62 * e, R * 1.3, { room: 2 });
+  go(b - 24 * e, low + 50 * e, 300 * e, 62 * e, R * 1.3, { room: 3 });
+  go(a, low + 66 * e, 290 * e, 62 * e, R * 1.3, { room: 3 });
+  go(a, low + 200 * e, 150 * e, 62 * e, R * 1.2, { room: 3 });
+  zigzag.push(go(at, low + 204 * e, 42 * e, 46 * e, R, { room: 3 }));
+
+  // a knot in the cellar, too tight for ten letters
+  const [q0, q1] = dug,
+    deep = q1 - q0;
+  const knot = (t) => q0 + deep * t;
+  go(at, knot(0.2), 42 * e, 60 * e, R, { room: CELLAR });
+  go(at - 10 * e, knot(0.3), 250 * e, 60 * e, R * 1.3, { room: CELLAR });
+  go(W - span * 0.2, knot(0.86), 330 * e, 90 * e, R * 1.7, { room: CELLAR });
+  go(W - span * 0.8, knot(0.8), 360 * e, 90 * e, R * 1.8, { room: CELLAR });
+  go(W - span * 0.8, knot(0.32), 330 * e, 90 * e, R * 1.8, { room: CELLAR });
+  const plug = go(W - span * 0.42, knot(0.36), 240 * e, 70 * e, R * 1.5, { room: CELLAR });
+  // out of the cellar, round once more, and up into the horn
+  const edge = W - 24 * e,
+    horn = { x: W - (wide ? 170 : 92) * e, page: end.top + H * 0.36, r: (wide ? 74 : 56) * e };
+  go(edge - 6 * e, knot(0.6), 180 * e, 60 * e, R * 1.2, { room: CELLAR });
+  go(edge, knot(1) + 40 * e, 80 * e, 60 * e, R, { room: last });
+  go(edge, horn.page + 128 * e, 60 * e, 34 * e, R, { room: last });
+  go(horn.x + 6 * e, horn.page + 128 * e, 60 * e, 34 * e, R, { room: last });
+  go(horn.x, horn.page + 60 * e, 60 * e, 60 * e, R, { room: last });
+  go(horn.x - 22 * e, horn.page, 76 * e, 0, R * 1.15, { room: last });
+
+  return {
+    W,
+    H,
+    e,
+    R,
+    far,
+    wide,
+    at,
+    bell,
+    horn,
+    ride,
+    first,
+    plug,
+    runs: [swoop, zigzag],
+    dug,
+    floors,
+    corners,
+    frames,
+    last,
+    marks: name,
+  };
 }

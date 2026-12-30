@@ -26,15 +26,17 @@ export function mail(way, { slot = 3.05, count = MANY, looks } = {}) {
     told = [];
   const tell = (what, more) => told.push({ what, ...more });
   // far enough from the next one that both have room
-  const gap = (at) => way.at(at).wide * slot;
+  const most = Math.min(...way.slices.map((s) => s.wide)) * 1.75;
+  const gap = (at) => min(most, way.at(at).wide) * slot;
   const m = {
     d,
     v,
     fat,
     dents,
-    // those that are not in the pipe at all
+    // those that are not in the pipe: 1 is not in it yet, 2 has left it at the other end
     out: new Uint8Array(count),
     lead: 0,
+    plug: Infinity, // nothing gets past this place until it is taken away
     patch: -1, // the letter that was in the way of a finger
     get held() {
       return held;
@@ -53,7 +55,10 @@ export function mail(way, { slot = 3.05, count = MANY, looks } = {}) {
     jump() {
       d.set(m.goals());
       v.fill(0);
-      for (let i = 0; i < count; i++) fat[i] = d[i] > 0 && d[i] < way.long ? 1 : 0;
+      for (let i = 0; i < count; i++) {
+        if (d[i] > m.plug) d[i] = m.plug - (count - 1 - i) * gap(m.plug) * 0.66;
+        fat[i] = d[i] > 0 && d[i] < way.long ? 1 : 0;
+      }
       waves.length = 0;
       held = null;
       dents.forEach((q) => (q.k = 1));
@@ -103,14 +108,14 @@ export function mail(way, { slot = 3.05, count = MANY, looks } = {}) {
       for (const q of dents) q.k = min(1, q.k + dt * 1.6);
       for (let i = count - 1; i >= 0; i--) {
         if (m.out[i]) {
-          d[i] = -1;
+          d[i] = m.out[i] === 2 ? way.long + 1 : -1;
           v[i] = 0;
           fat[i] *= Math.exp(-dt * 14);
           continue;
         }
         const far = goals[i] - d[i];
         // quick when it is far behind, soft when it is nearly there
-        v[i] += (max(-5200, min(5200, far * 46)) - v[i] * 9.5) * dt;
+        v[i] += (max(-26000, min(26000, far * 46)) - v[i] * 9.5) * dt;
         const before = d[i];
         d[i] += v[i] * dt;
         const most = i < count - 1 ? d[i + 1] - gap(d[i]) * 0.66 : Infinity;
@@ -122,10 +127,15 @@ export function mail(way, { slot = 3.05, count = MANY, looks } = {}) {
           d[i] = held.d - way.at(held.d).wide * 1.5;
           v[i] = min(0, v[i]);
         }
+        if (d[i] > m.plug) {
+          d[i] = m.plug;
+          v[i] = min(0, v[i]);
+        }
         const inside = d[i] > 0 && d[i] < way.long;
         fat[i] += ((inside ? 1 : 0) - fat[i]) * min(1, dt * 16);
       }
     },
+    gap,
     calm: () =>
       !held &&
       !waves.length &&
@@ -153,8 +163,8 @@ export function mail(way, { slot = 3.05, count = MANY, looks } = {}) {
         const w = way.at(max(0, d[i])).wide,
           long = min(1.5, 1 + abs(v[i]) / 2600);
         bump(d[i], w * 2.05 * long, (FULL * fat[i]) / long ** 0.5, (k, n, p, x) => {
-          size[n] = max(size[n], p);
-          if (k < from || k > to || abs(x) > w * 1.75 + step || fat[i] < 0.5) return;
+          if (!slices[max(0, min(slices.length - 1, k))].glass) size[n] = max(size[n], p);
+          if (k < from || k > to || abs(x) > w * 1.75 + step || fat[i] < 0.5 || slices[k].glass) return;
           const old = state[k * 8 + 2];
           if (old >= 0 && abs(state[k * 8 + 3]) < abs(x)) return;
           state[k * 8 + 2] = looks?.[i] ?? i;

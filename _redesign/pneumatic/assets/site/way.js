@@ -68,7 +68,7 @@ export function way(list) {
     slices.push({
       p: [0, 1, 2].map((q) => mix(fine[i][0][q], fine[i + 1][0][q], t)),
       wide: mix(a.wide, b.wide, ease(f)),
-      glass: a.glass ? 1 : 0,
+      glass: a.glass && b.glass ? 1 : 0,
       room: mix(a.room ?? 0, b.room ?? 0, ease(f)),
       corner: c,
     });

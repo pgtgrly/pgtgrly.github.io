@@ -10,10 +10,11 @@ export function walls(k) {
   const { c, W, e, floors, R, pipe, bone, set, post } = k,
     full = W * 2.4,
     out = DEEP * e;
-  for (const { i, top, low } of floors) {
-    c.in(i).paint(ROOMS[i].wall, { rough: 0.72, gloss: 0.2 });
+  for (const { room, top, low } of floors) {
+    // the last one is out of doors
+    if (room === k.last) break;
+    c.in(room).paint(ROOMS[room].wall, { rough: 0.72, gloss: 0.2 });
     c.at([W / 2, -(top + low) / 2, -10], () => c.box(full, low - top, 20));
-    if (i === floors.length - 1) break;
     c.at([W / 2, -low, 0], () => {
       c.paint('#fff1d6', { rough: 0.35, gloss: 0.8 });
       c.at([0, 0, out / 2], () => c.box(full, 44 * e, out, 5 * e));

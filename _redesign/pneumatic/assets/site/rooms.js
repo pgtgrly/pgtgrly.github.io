@@ -54,4 +54,15 @@ export const ROOMS = [
     holes: [0, 0, 0, 1 / 1500],
     around: { wall: '#b45a78', high: '#443078', low: '#241a44', lamp: '#ffb878', open: true },
   },
+  // the cellar has one small window
+  {
+    wall: '#a8452f',
+    up: '#c98a6a',
+    down: '#7c2f2a',
+    air: 0.62,
+    sun: '#ffc98a',
+    strong: 1.15,
+    holes: [0.8, 0, 0, 1 / 1500],
+    around: { wall: '#b05a3c', high: '#c47a58', low: '#3a1a16', lamp: '#ffe2ac' },
+  },
 ];

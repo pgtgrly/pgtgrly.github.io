@@ -113,10 +113,13 @@ export function fetch({ c, bone, set, size }) {
   c.paint(...IVORY).ball(17, 14.5, 15, 18);
   c.paint(...IVORY).at([14, -5, 0], () => c.ball(10, 7, 8, 14));
   c.paint(...NIGHT).at([22, -2.5, 0], () => c.ball(4, 3.4, 4.4, 10));
-  // the small screen is on the side that the visitor sees
-  c.paint(...NIGHT).at([3.5, 2, 6.5], () => c.ball(11.5, 9, 9.6, 14));
+  // the small screen goes all the way round, for he runs to the left and to the right
+  for (const s of [-1, 1]) c.paint(...NIGHT).at([3.5, 2, 6.5 * s], () => c.ball(11.5, 9, 9.6, 14));
   c.on(b.eyes).paint(...EYE);
-  c.at([0, 0, 0], () => c.ball(2.3, 4.6, 1.6, 10)).at([8, 0, -0.6], () => c.ball(2, 4.3, 1.6, 10));
+  for (const s of [-1, 1]) {
+    c.at([0, 0, 15.6 * s], () => c.ball(2.3, 4.6, 1.6, 10));
+    c.at([8, 0, 15 * s], () => c.ball(2, 4.3, 1.6, 10));
+  }
   c.on(b.ear).paint(...TEAL);
   c.at([0, -9, 0], () => c.ball(6.5, 11.5, 3.6, 12));
   c.on(b.tail).paint(...JOINT);
@@ -156,7 +159,7 @@ export function fetch({ c, bone, set, size }) {
     set(b.body, body);
     const head = times(root, stand([mix(24, 11, sit), mix(41, 47, sit) + hop * 1.2, 1], { turn: [0, 0, howl * 0.95 + pace * 0.1 * sin(a * 2 + 1)] })); // prettier-ignore
     set(b.head, head);
-    set(b.eyes, times(head, stand([1.5, 3, 15.6], { big: [1, max(0.1, 1 - blink), 1] })));
+    set(b.eyes, times(head, stand([1.5, 3, 0], { big: [1, max(0.1, 1 - blink), 1] })));
     set(b.ear, times(head, stand([-7, 9, 11], { turn: [0.15, 0, -flap * 1.2 - howl * 0.6 - pace * (0.7 + 0.5 * sin(a * 2 + 2))] }))); // prettier-ignore
     set(b.tail, times(body, stand([-21, 5, 0], { turn: [0, 0, sin(wag) * 0.5 - 0.1] })));
     [

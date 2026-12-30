@@ -34,7 +34,7 @@ uniform vec3 eye, sun, up[ROOMS], down[ROOMS], ray[ROOMS];
 uniform vec4 holes[ROOMS], haze;
 uniform vec4 shadeRows[4];
 uniform sampler2DArray around;
-uniform sampler2D print, blinds;
+uniform sampler2D print, blinds, live;
 uniform sampler2DShadow shade;
 uniform float time;
 out vec4 o;
@@ -81,8 +81,10 @@ void main() {
   there = clamp(dot(normalize(Nn), V) / max(fwidth(dot(normalize(Nn), V)), 0.02) + 0.5, 0.0, 1.0);
 #endif
 #ifndef PIPE
+  // a glow of one stands for the small sheet that changes while it is looked at
+  bool lively = paint.a > 0.995;
   if (stuff.w > 0.75) {
-    vec4 ink = texture(print, uv);
+    vec4 ink = lively ? texture(live, uv) : texture(print, uv);
     c.rgb = c.rgb * (1.0 - ink.a) + ink.rgb * ink.rgb / max(ink.a, 0.01);
   }
 #endif
@@ -104,7 +106,7 @@ void main() {
   vec3 H = normalize(V + sun);
   float a = max(rough * rough, 0.012), nh = max(dot(N, H), 0.0), d = nh * nh * (a * a - 1.0) + 1.0;
   float spark = min(a * a / (PI * d * d) * 0.25, 9.0) * max(sunny, 0.0) * s;
-  vec3 light = body + f * (shine + ray[room] * spark) + c.rgb * paint.a * 1.6;
+  vec3 light = body + f * (shine + ray[room] * spark) + c.rgb * (paint.a > 0.995 ? 0.0 : paint.a) * 1.6;
   float far = clamp((haze.w - P.z) * 0.00022, 0.0, 0.92);
   light = mix(light, haze.rgb, far * step(P.z, haze.w));
   light = light / (1.0 + max(light - 0.75, 0.0) * 0.55);

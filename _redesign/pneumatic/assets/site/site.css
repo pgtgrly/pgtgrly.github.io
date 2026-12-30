@@ -158,6 +158,13 @@
   margin-right: -0.4rem;
 }
 
+:is(.lit, .developing) .front .horns {
+  margin-bottom: 110svh;
+}
+.horns li {
+  padding-right: 2.7rem;
+}
+
 /* ---- the sorting office ---- */
 .office .picture {
   height: 50svh;
@@ -173,6 +180,9 @@
 /* ---- where the cards are written ---- */
 .desk .words {
   padding-top: 3rem;
+}
+.desk li {
+  padding-right: 2.4rem;
 }
 :is(.lit, .developing) .desk li {
   min-height: 6rem;
@@ -192,6 +202,9 @@ html:not(.lit, .developing) .city {
 }
 .city .picture {
   height: 54svh;
+}
+.city .words {
+  padding-right: var(--side);
 }
 .routes {
   display: flex;

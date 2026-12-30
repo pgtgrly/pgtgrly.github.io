@@ -6,8 +6,9 @@ import { CELLS } from './gold.js';
 import { cross, unit } from './lens.js';
 import { max } from './paintbox.js';
 
-const BONES = 256, // things that move by themselves
+const BONES = 512, // things that move by themselves
   DEEP = 640; // px before the wall that can throw shadows
+export const LIVE = [256, 128];
 const squared = (list) => list.map((v) => (v / 255) ** 2);
 const mixed = (hex, k = 1) =>
   squared([1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))).map((v) => v * k);
@@ -175,6 +176,16 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
     word = { box, count: faces.length };
   }
 
+  // a small sheet for what changes: sand, and the numbers on the gates
+  const live = kit.texture(false, gl.LINEAR);
+  gl.bindTexture(gl.TEXTURE_2D, live);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, ...LIVE);
+  function lively(x, y, w, h, pixels) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, live);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  }
+
   /* ---- a picture ---- */
   const mood = { up: [], down: [], ray: [], holes: [] };
   let light;
@@ -221,17 +232,18 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
         gl.bindVertexArray(b.box);
         gl.drawElements(gl.TRIANGLES, b.count, gl.UNSIGNED_INT, 0);
       }
-      if (some) {
-        kit.use(programs[1], values);
-        bind(programs[1]);
-        gl.bindVertexArray(tube);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, sides * 2 + 2, some);
-      }
       if (view.letters) {
         kit.use(programs[2], values);
         bind(programs[2]);
         gl.bindVertexArray(word.box);
         gl.drawElements(gl.TRIANGLES, word.count, gl.UNSIGNED_SHORT, 0);
+      }
+      // the pipe last: some of it is glass
+      if (some) {
+        kit.use(programs[1], values);
+        bind(programs[1]);
+        gl.bindVertexArray(tube);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, sides * 2 + 2, some);
       }
     };
     const bind = (p) => {
@@ -265,6 +277,7 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
       print: prints,
       blinds,
       relief: sheet,
+      live,
       bones,
       net,
       puff: view.puff,
@@ -272,5 +285,5 @@ export function engine(kit, { sides, shade: [SW, SH], sharp = 1 }) {
       apart,
     });
   }
-  return { lumps, lay, letters, rooms, draw, set, knots, sharp, BONES };
+  return { lumps, lay, letters, rooms, draw, set, lively, knots, sharp, BONES };
 }

@@ -1,12 +1,15 @@
-// The ten letters while they are not in the pipe: on their board, or in the air between the board and the bell. Each is a
-// soft piece of twelve points. In the pipe they are only a number (mail.js).
+// The ten letters wherever they can be seen: on their board, in the air between the board and the bell, behind glass, thrown
+// over the city, and on a roof. Before the bell each is a soft piece of twelve points. In the pipe it is only a number
+// (mail.js).
 import { softname } from './stage/softname.js';
-import { abs, cos, sin, hypot, min, mix, ease } from './paintbox.js';
+import { abs, cos, sin, hypot, max, min, mix, ease, PI, TAU } from './paintbox.js';
 
-const AWAY = 1e5;
+const AWAY = 1e5,
+  THROW = 1.45; // seconds from the horn to a roof
 
-// `places`: where each letter belongs on the wall: x, y, w, h. `mouth`: [x, y, z] of the bell
-export function word({ places, mouth, mail, e }) {
+// `places`: where each letter belongs on the wall: x, y, w, h. `mouth`: [x, y, z] of the bell. `horn`: that of the horn at the
+// other end, `roofs` where each belongs in the end
+export function word({ places, mouth, horn, roofs, way, mail, high, e }) {
   const s = softname({ most: places.length * 12, rounds: 3 });
   const letters = places.map((p, i) => {
     const piece = s.piece({ x: p.x, y: p.y, w: p.w, h: p.h, firm: 0.34, give: 0.45 });
@@ -51,8 +54,16 @@ export function word({ places, mouth, mail, e }) {
       const goals = mail.goals();
       for (const l of letters) {
         const inside = goals[l.i] > 0;
-        mail.out[l.i] = !inside;
-        Object.assign(l, { is: inside ? 'pipe' : 'home', z: l.p.z, vz: 0, lean: 0, tip: 0, t: 9 });
+        const over = goals[l.i] >= way.long && mail.plug === Infinity;
+        mail.out[l.i] = over ? 2 : inside ? 0 : 1;
+        Object.assign(l, {
+          is: over ? 'roof' : inside ? 'pipe' : 'home',
+          z: l.p.z,
+          vz: 0,
+          lean: 0,
+          tip: 0,
+          t: 9,
+        });
         l.piece.wide = l.piece.tall = 1;
         l.piece.goal = null;
         l.piece.place(l.p.x, l.p.y);
@@ -66,9 +77,32 @@ export function word({ places, mouth, mail, e }) {
         l.t += dt;
         if (l.is === 'pipe') {
           if (goals[i] <= 0 && mail.d[i] <= 4) {
-            mail.out[i] = true;
+            mail.out[i] = 1;
             out(l);
-          } else continue;
+          } else {
+            if (goals[i] >= way.long && mail.d[i] > way.long - 6) {
+              mail.out[i] = 2;
+              l.is = 'thrown';
+              l.t = 0;
+              told.push({ what: 'throw', i });
+              moves = true;
+            }
+            continue;
+          }
+        }
+        if (l.is === 'thrown' || l.is === 'roof') {
+          moves ||= l.t < THROW + 1.6;
+          if (l.is === 'thrown' && l.t > THROW) {
+            l.is = 'roof';
+            told.push({ what: 'roof', i });
+          }
+          if (goals[i] < way.long - 2) {
+            l.is = 'pipe';
+            mail.out[i] = 0;
+            mail.d[i] = way.long - 2;
+            mail.v[i] = -300;
+          }
+          continue;
         }
         const next = letters[i + 1];
         const called = goals[i] > 0 && (!next || next.is === 'pipe');
@@ -93,7 +127,7 @@ export function word({ places, mouth, mail, e }) {
           l.lean += (near * 0.9 - l.lean) * min(1, dt * 9);
           if (hypot(piece.x - mouth[0], piece.y - mouth[1]) < 24 * e) {
             l.is = 'pipe';
-            mail.out[i] = false;
+            mail.out[i] = 0;
             mail.d[i] = 1;
             mail.v[i] = 700;
             told.push({ what: 'gulp', i });
@@ -133,24 +167,93 @@ export function word({ places, mouth, mail, e }) {
       told.push({ what: 'poke', i: l.i });
       return true;
     },
-    // for the graphics card: twelve places, and how it looks
-    write(knots) {
+    // for the graphics card: twelve places for each, and how it looks. Says whether there is anything to see
+    write(knots, eye, time, ride) {
+      let any = false;
       for (const l of letters) {
         const at = l.i * 13 * 4,
           { piece } = l;
-        const [c, d] = [cos(l.lean), sin(l.lean)];
-        for (let k = 0; k < 4; k++)
-          for (let i = 0; i < 3; i++) {
-            const q = piece.points[(3 - k) * 3 + i],
-              [x, y] = [s.x[q] - piece.x, s.y[q] - piece.y];
-            const here = l.is !== 'pipe';
-            // it leans back, turned around its own middle
-            knots.set(
-              here ? [piece.x + x, piece.y + y * c, l.z + y * d, 1] : [AWAY + i * 9, AWAY - k * 9, 0, 1],
-              at + (k * 3 + i) * 4,
+        let seen = 1;
+        const put = (i, k, x, y, z) => knots.set([x, y, z, 1], at + (k * 3 + i) * 4);
+        // a stiff one: its middle, its size, and which way is right and up
+        const flat = ([x, y, z], w, h, a, right, up) => {
+          const [c, s] = [cos(a), sin(a)];
+          for (let k = 0; k < 4; k++)
+            for (let i = 0; i < 3; i++) {
+              const [u, v] = [(i / 2 - 0.5) * w, (0.5 - k / 3) * h],
+                [p, q] = [u * c - v * s, u * s + v * c];
+              put(
+                i,
+                k,
+                x + right[0] * p + up[0] * q,
+                y + right[1] * p + up[1] * q,
+                z + right[2] * p + up[2] * q,
+              );
+            }
+        };
+        l.glow = 0;
+        if (l.is === 'pipe') {
+          const d = mail.d[l.i],
+            here = way.at(max(0, d));
+          seen = here.glass && d > 0 ? here.wide / (26 * e) : 0;
+          if (seen) {
+            // it turns towards the visitor, and squeezes past him
+            const h = here.wide * 1.35,
+              w = (h * l.p.w) / l.p.h,
+              [dx, dy, dz] = [0, 1, 2].map((q) => here.p[q] - eye.at[q]),
+              near = ride * ease(1.5 - hypot(dx, dy, dz) / (here.wide * 3.2)),
+              side = l.i % 2 ? 1 : -1;
+            const p = here.p.map((v, q) => v + eye.right[q] * side * near * here.wide * 0.72);
+            flat(
+              p,
+              w * (1 - 0.35 * near),
+              h,
+              0.22 * sin(time * 2.1 + l.i * 2) + side * near * 0.5,
+              eye.right,
+              eye.up,
             );
-          }
-        knots.set([l.is === 'pipe' ? 0 : 1, l.glow, l.red, l.room], at + 48);
+          } else
+            for (let k = 0; k < 4; k++) for (let i = 0; i < 3; i++) put(i, k, AWAY + i * 9, AWAY - k * 9, 0);
+          l.room = here.room;
+        } else if (l.is === 'thrown' || l.is === 'roof') {
+          const r = roofs[l.i],
+            t = min(1, l.t / THROW),
+            u = 1 - t;
+          const top = max(horn[1], r.y) + high;
+          const p = [0, 1, 2].map(
+            (q) =>
+              u * u * horn[q] + 2 * u * t * (q === 1 ? top : mix(horn[q], r.at[q], 0.4)) + t * t * r.at[q],
+          );
+          const land = l.t - THROW,
+            wob = land > 0 ? Math.exp(-land * 5) * cos(land * 21) * 0.34 : -0.2 * sin(t * PI);
+          p[1] -= land > 0 ? (r.h * wob) / 2 : 0;
+          flat(p, r.w * (1 + wob * 0.7) * mix(0.5, 1, ease(t * 3)), r.h * (1 - wob) * mix(0.5, 1, ease(t * 3)), -u * TAU * 1.25, [1, 0, 0], [0, 1, 0]); // prettier-ignore
+          seen = r.w / l.p.w;
+          l.glow = land > 0 ? 0.22 + 0.5 * Math.exp(-land * 2.4) : 0;
+          l.room = 4;
+        } else {
+          const [c, d] = [cos(l.lean), sin(l.lean)];
+          for (let k = 0; k < 4; k++)
+            for (let i = 0; i < 3; i++) {
+              const q = piece.points[(3 - k) * 3 + i],
+                y = s.y[q] - piece.y;
+              // it leans back, turned around its own middle
+              put(i, k, s.x[q], piece.y + y * c, l.z + y * d);
+            }
+          l.room = 0;
+        }
+        any ||= seen > 0;
+        knots.set([seen, l.glow, l.red, l.room], at + 48);
+      }
+      return any;
+    },
+    // all of them back into the pipe, waiting at a place
+    again(d) {
+      for (const l of letters) {
+        l.is = 'pipe';
+        mail.out[l.i] = 0;
+        mail.d[l.i] = d - (letters.length - 1 - l.i) * mail.gap(d) * 0.66;
+        mail.v[l.i] = 0;
       }
     },
   };
