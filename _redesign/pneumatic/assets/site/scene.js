@@ -126,7 +126,7 @@ async function start() {
     k.drop.d = [k.drop.from, k.drop.to].map(pipe.of);
     const mouth = pipe.at(0),
       horn = pipe.at(pipe.long);
-    k.roofs = roofs(k);
+    k.roofs = roofs({ ...k, split: SPLIT });
     name = word({
       places: marks.map((m) => ({ ...m, y: -m.y, z: 17 * k.e })),
       mouth: mouth.p.map((v, i) => v - mouth.t[i] * 22 * k.e),

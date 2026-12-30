@@ -13,10 +13,11 @@ export function horns(k) {
   c.in(1).on(0);
   const all = f.rows.map((row, i) => {
     const y = -(row.y + row.h / 2),
-      r = min(row.h * 0.34, 38 * e),
+      r = k.wide ? min(row.h * 0.4, 62 * e) : min(row.h * 0.34, 38 * e),
       d = pipe.nearestTo([k.at, y + 26 * e, 42 * e]),
       from = pipe.at(d).p;
-    const place = [k.at - 32 * e - r * 0.55, y - 4 * e, 74 * e],
+    // a wide wall has room for long pipes: each horn stands beside its talk
+    const place = [k.wide ? W * (0.7 + 0.045 * (i % 3)) : k.at - 32 * e - r * 0.55, y - 4 * e, 74 * e],
       way = [-0.42, 0.1, 0.92];
     c.on(0).paint(...COPPER);
     c.put(on(pipe.at(d)), () => collar(c, k.R * 1.02, { bolts: 5, long: 12 * e }));

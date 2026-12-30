@@ -35,7 +35,7 @@ export function front(k) {
     for (let i = 1; i < ny; i++) for (const s of [-1, 1]) lamp(s * a, -d + (2 * d * i) / ny);
   });
   marks.forEach((m, i) => {
-    c.paint(TIN, { rough: 0.5, gloss: 0.5 });
+    c.paint('#ffffff', { rough: 0.5, gloss: 0.5 });
     const s = m.size * (64 / 62);
     c.at([m.x - m.dx, -(m.line - m.size * 22 / 62), 11.9 * e], () => c.sheet(s, s, cut('mark', i))); // prettier-ignore
   });
@@ -51,10 +51,12 @@ export function front(k) {
     c.at([x, -L - 52 * e, 34 * e], () => c.box(15 * e, 40 * e, 68 * e, 6 * e));
 
   /* ---- the bellows and its hose ---- */
-  const X = k.wide ? k.at - 250 * e : W * 0.4,
-    Z = 74 * e,
-    wide = 50 * e,
-    tall = 74 * e,
+  // in a wide window all of it is larger
+  const v = k.wide ? max(1, min(1.7, H / 530)) : 1,
+    X = k.wide ? W * 0.6 : W * 0.4,
+    Z = 74 * e * v,
+    wide = 50 * e * v,
+    tall = 74 * e * v,
     folds = 5;
   const [bag, lid] = [bone(), bone()];
   c.at([X, -L + 5 * e, Z], () => c.paint('#6b3a22', { rough: 0.5, gloss: 0.6 }).lathe([[0, 5 * e], [wide * 1.12, 5 * e], [wide * 1.12, 5 * e], [wide * 1.12, -5 * e]], 28)); // prettier-ignore
@@ -86,7 +88,7 @@ export function front(k) {
     place = pipe.at(enter);
   c.paint(...COPPER);
   c.tube(
-    curve([[X + wide, -L + 14 * e, Z], [X + wide + 30 * e, -L + 14 * e, Z], [place.p[0] - 42 * e, place.p[1] - 14 * e, place.p[2]], [place.p[0] - 14 * e, place.p[1], place.p[2]]], 16), // prettier-ignore
+    curve([[X + wide, -L + 14 * e, Z], [X + wide + 30 * e * v, -L + 14 * e, Z], [place.p[0] - 42 * e, place.p[1] - 14 * e, place.p[2]], [place.p[0] - 14 * e, place.p[1], place.p[2]]], 16), // prettier-ignore
     9.5 * e,
     12,
   );
@@ -112,7 +114,7 @@ export function front(k) {
       const p = (t % STROKE) / STROKE;
       // up in the air for the first half, then down with the lid, then slowly up with it
       const air = p < 0.42 ? sin((p / 0.42) * PI) : 0;
-      jump = air * 46 * e;
+      jump = air * 46 * e * v;
       const down =
         p < 0.42 ? ease(p / 0.42) : p < 0.5 ? 1 - ease((p - 0.42) / 0.08) : ease((p - 0.5) / 0.4) * 0.999;
       high = mix(0.42, 1, p < 0.42 ? 1 : down);
@@ -131,6 +133,7 @@ export function front(k) {
         p > 0.42 && p < 0.62 ? sin(((p - 0.42) / 0.2) * PI) : p > 0.88 ? ease((p - 0.88) / 0.12) * 0.7 : 0;
       crew.botch({
         at: [X, y + 8 * e + jump, Z + 4 * e],
+        big: v,
         turn: 0.35,
         crouch,
         lean: air * 0.1,
@@ -146,14 +149,15 @@ export function front(k) {
       const off = post.lead > 0 ? 1 : 0,
         still = away === off;
       away = off ? min(1, away + dt / 1.1) : max(0, away - dt / 1.4);
-      const x = mix(X - 94 * e, W + 110 * e, away ** (off ? 1.6 : 1));
+      const x = mix(X - 94 * e * v, W + 110 * e * v, away ** (off ? 1.6 : 1));
       crew.fetch({
         at: [x, -L + (away > 0.55 ? sin(((away - 0.55) / 0.45) * PI) * 40 * e : 0), Z + 76 * e],
+        big: v,
         sit: 1 - min(1, away * 7),
         howl: (0.35 + 0.1 * sin(s.t * 2)) * (1 - min(1, away * 7)),
         turn: off || still ? 0 : PI,
         pace: still ? 0 : 1,
-        run: x / 70 / e,
+        run: x / 70 / e / v,
         wag: s.t * 13 * min(1, k.awake),
         flap: crouch * 0.6,
         blink: (s.t + 1) % 4.3 < 0.13 ? 1 : 0,

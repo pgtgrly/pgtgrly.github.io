@@ -14,7 +14,7 @@ export function desk(k) {
   c.in(3).on(0);
   const right = W - 60 * e,
     left = f.rows[0] ? f.rows[0].x - 13 * e : 10 * e,
-    wide = min(right - left, 620 * e);
+    wide = min(right - left, k.wide && f.rows[0] ? f.rows[0].w + 26 * e : 620 * e);
   // the loops of a name, from 0 to 1
   const loop = (t) => [
     t + 0.05 * sin(t * TAU * 5),

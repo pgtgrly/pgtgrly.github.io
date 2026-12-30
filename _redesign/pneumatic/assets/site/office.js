@@ -1,7 +1,7 @@
 // The sorting office: a cabinet with a pigeon hole for each app, and under them a window in which the app that is being
 // read about works as a small machine. toys/ has the rules, here are the tin, the wax and the sand.
 import { apps } from './apps.js';
-import { after } from './words.js';
+import { after, before } from './words.js';
 import { toyFor } from './toys/toy.js';
 import { stand } from './clay.js';
 import { BRASS, COPPER, STEEL } from './fittings.js';
@@ -113,7 +113,7 @@ export function office(k) {
   }
 
   machine('fall', (q) => {
-    const letters = [...(after || 'POST')].slice(0, 8);
+    const letters = [...(after || before)].slice(0, 8);
     letters.forEach((l, i) => {
       q.on(own[i]).paint(i % 2 ? '#ffd9a0' : CREAM, { rough: 0.32, gloss: 1 });
       q.box(0.94, 0.94, 0.5, 0.16);

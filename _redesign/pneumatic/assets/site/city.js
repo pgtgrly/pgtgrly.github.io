@@ -6,24 +6,26 @@ import { cut } from './prints.js';
 import { clip, ease, max, min, mix, random, sin, PI } from './paintbox.js';
 
 // where the ten letters stand in the end: seen from the last stop they are written across the window
-export function roofs({ W, H, e, far, frames, last, wide, marks, eyeAtEnd }) {
+export function roofs({ W, H, e, far, frames, last, wide, marks, eyeAtEnd, split }) {
   const f = frames[last],
     pic = f.picture;
-  const rows = wide ? [[0, 10]] : [[0, 6], [6, 10]]; // prettier-ignore
+  const n = marks.length,
+    rows = wide ? [[0, n]] : [[0, split + 1], [split + 1, n]]; // prettier-ignore
   const [cx, cy] = [W / 2 + eyeAtEnd.x, -(f.top + H / 2) + eyeAtEnd.y];
   const out = [];
   rows.forEach(([a, b], r) => {
     const some = marks.slice(a, b),
       gap = 0.2,
       // the shorter word gets letters as large as those of the longer one
-      all = marks.slice(...rows[0]).reduce((n, m) => n + m.w / m.h + gap, 0),
-      room = wide ? min(W * 0.62, 900 * e) : W - 74 * e,
+      all = marks.slice(...rows[0]).reduce((n, m) => n + m.w / m.h + gap, wide ? 0.6 : 0),
+      room = wide ? min(W * 0.72, 1100 * e) : W - 74 * e,
       h = min(room / all, pic.h * (wide ? 0.2 : 0.135)),
       z = r ? -260 * e : -560 * e,
       k = (far - z) / far;
     let x = pic.x + (wide ? W * 0.05 : 17 * e);
     const line = pic.y + pic.h * (wide ? 0.62 : r ? 0.68 : 0.47);
-    some.forEach((m) => {
+    some.forEach((m, i) => {
+      if (wide && i === split + 1) x += h * 0.6;
       const w = (h * m.w) / m.h,
         sx = x + w / 2 + (h * gap) / 2,
         sy = h / 2 - line;

@@ -34,7 +34,11 @@ export function layout({ W, H, frames, name }) {
     row = name.filter((l) => Math.abs(l.y - G.y) < 4);
   const r = (wide ? 50 : 40) * e;
   // the bell stands beside the last letter, over the lower edge of the sign
-  const bell = { x: min(W - r - 5 * e, G.x + G.w / 2 + r + 16 * e), page: row[0].y + (wide ? 6 : 34) * e, r };
+  const bell = {
+    x: min(W - r - (wide ? 34 : 5) * e, G.x + G.w / 2 + r + 16 * e),
+    page: row[0].y + (wide ? 52 : 34) * e,
+    r,
+  };
   go(bell.x - 12 * e, bell.page, 104 * e, 0, R, { room: 0 });
   go(bell.x, bell.page, 42 * e, 40 * e);
   go(bell.x, bell.page + 84 * e, 42 * e, 40 * e);
