@@ -71,10 +71,23 @@ function enter(c) {
   if (c.fresh != null) c.ready = 2;
   if (c.want) grow(c);
   S.dirty = true;
+  carved();
 }
 export function grow(c) {
-  if (c.prepared && !held) c.w.postMessage({ t: 'grow' });
+  if (!c.prepared || held) return;
+  if (window.loading?.on) window.loading.opened.then(() => !closed && c.w.postMessage({ t: 'grow' }));
+  else c.w.postMessage({ t: 'grow' });
 }
+// The page opens once everybody on it is carved, or the first on a weak phone
+let whole;
+const all = new Promise((go) => (whole = go));
+function carved() {
+  const wanted = acts.filter((c) => !c.asleep && (!lowPower || c === acts[0])),
+    there = wanted.filter((c) => c.prepared).length;
+  if (there === wanted.length) whole();
+  else window.loading?.to(there / wanted.length);
+}
+if (!held) window.loading?.wait(all);
 function dress(c, { a, h, done }) {
   c.a.b.skin(a, h);
   // Both bytes have been copied to their permanent attributes.
@@ -159,6 +172,11 @@ export function hire(c) {
 // the others are carved while nothing else is going on
 function next() {
   if (pin != null || lowPower || closed) return;
+  // all at once while the page is held: nobody has to wait for them on the way down
+  if (window.loading?.on) {
+    for (const o of acts) if (!o.asleep && !o.w) hire(o);
+    return;
+  }
   const c = acts.find(
     (o) => !o.asleep && !o.w && o.top < scrollY + S.H * 2.6 && o.top + o.high > scrollY - S.H,
   );

@@ -357,6 +357,19 @@ addEventListener('resize', () => {
   draw();
 });
 
+/* Nobody walks yet: cut every room, and finish the walls of the first, so that no step has to wait for a chisel.
+   A weak phone gets the next room and the rest on the way. */
+async function dig() {
+  const pause = () => new Promise((go_) => requestAnimationFrame(go_));
+  const many = lowPower ? Math.min(2, ROOMS.length) : ROOMS.length;
+  for (let k = 0; k < many && html.classList.contains('js'); k++) {
+    room(k);
+    window.loading.to((k + 0.5) / many);
+    await pause();
+  }
+  await look.warm(scene, cam);
+  while (sharpen(now, true)) await pause();
+}
 async function go() {
   if (!innerWidth || !innerHeight) return addEventListener('resize', go, { once: true });
   const restore = bookmark();
@@ -376,6 +389,7 @@ async function go() {
     for (let k = 0; k < 40; k++) step(0.05);
   }
   draw();
+  if (window.loading?.on && pinned === null && !frozen) window.loading.wait(dig());
   html.classList.add('ready');
   html.classList.remove('developing');
   const resized = new ResizeObserver(measure);

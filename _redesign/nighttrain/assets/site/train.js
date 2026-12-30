@@ -235,22 +235,37 @@ const world = (window.world = {
   },
 });
 window.photograph = (u, warm = 40) => world.go(u, Math.min(warm, 60));
+// The view through a window has a separate camera for each side of the glass.
+const warmed = (p) =>
+  Promise.all(
+    [
+      [p.scene, p.cam],
+      [p.land?.scene, p.land?.camera],
+      [p.room?.scene, p.room?.camera],
+      [p.water?.scene, p.land?.camera],
+      [p.near, p.camera],
+    ]
+      .filter(([s, c]) => s?.isScene && c?.isCamera)
+      .map(([s, c]) => look.warm(s, c)),
+  );
+/* nobody scrolls yet: couple the other carriages. A weak phone gets them one by one, on the way */
+async function couple() {
+  for (let i = 0; i <= LAST; i++) {
+    if (places[i]) continue;
+    await warmed(place(i));
+    window.loading.to((i + 1) / (LAST + 1));
+    await new Promise((next) => requestAnimationFrame(next));
+  }
+}
 async function go() {
   if (!size()) return addEventListener('resize', go, { once: true });
   // Keep the windows and their links in normal reading order while the
   // shaders warm up. A reader may already be in the dining car.
   const nearest = page.stops.findIndex((s) => s.getBoundingClientRect().bottom > innerHeight / 3);
   const startAt = place(clamp(Math.round(pinned ?? nearest), 0, LAST));
-  // The view through the first window has a separate camera for each side of the glass.
-  const views = [
-    [startAt.scene, startAt.cam],
-    [startAt.land?.scene, startAt.land?.camera],
-    [startAt.room?.scene, startAt.room?.camera],
-    [startAt.water?.scene, startAt.land?.camera],
-    [startAt.near, startAt.camera],
-  ];
-  await Promise.all(views.filter(([s, c]) => s?.isScene && c?.isCamera).map(([s, c]) => look.warm(s, c)));
+  await warmed(startAt);
   const restore = bookmark();
+  if (window.loading?.on && pinned === null && !frozen && !lowPower) window.loading.wait(couple());
   html.classList.add('js', 'ready');
   size();
   if (pinned !== null) scrollTo({ top: spot(pinned), behavior: 'instant' });

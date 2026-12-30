@@ -563,7 +563,7 @@ function tick(dt, real = dt) {
   let shot = walk.shot(u, along);
   if (arrive < ARRIVE) {
     // the silk goes in while the camera draws back; a visitor in a hurry gets it all at once
-    arrive += real * (scrollY > H * 0.03 ? 6 : 1);
+    if (!window.loading?.on) arrive += real * (scrollY > H * 0.03 ? 6 : 1); // the lacing begins when the page opens
     const done = arrive >= ARRIVE;
     if (!done) shot = drawnBack(shot, smooth(0.08, 1, arrive / ARRIVE));
     stops[0]?.laced(done ? 1e3 : mix(0.9, stops[0].last + 0.2, Math.min(1, arrive / ARRIVE / 0.97) ** 1.35));
@@ -1006,7 +1006,18 @@ async function hang() {
   if (still) done();
   // Reduced motion and the lower-power gallery make just the stands
   // that are visited. A fast moving camera gets its next one in advance.
-  if (!still && !lightWork) {
+  if (window.loading?.on && !lightWork) {
+    // nobody scrolls yet: make them all, and the page opens after that
+    window.loading.wait(
+      (async () => {
+        for (let i = 0; i < MAKE.length && !signal.aborted; i++) {
+          await make(i);
+          window.loading.to((i + 1) / MAKE.length);
+          await new Promise(requestAnimationFrame);
+        }
+      })(),
+    );
+  } else if (!still && !lightWork) {
     const prepare = (i) =>
       whenIdle(
         async () => {
