@@ -2,7 +2,7 @@
 // The spots of sun and where they want to be. They write the name, blink the initials, stand round an app, run together on
 // the tower, and come back as crescents. A visitor's own ones are carried along to every stop.
 import { swarm } from './stage/swarm.js';
-import { words, lines, exactly, oval } from './writing.js';
+import { words, lines, exactly } from './writing.js';
 import { nameRows } from './words.js';
 import { clip, ease, hypot, cos, sin, min, max } from './paintbox.js';
 import { SPOT } from './wall.js';
@@ -122,8 +122,8 @@ export function spots(level) {
         return [out, g];
       };
       // looser than the first time: a crescent needs some dark round it
-      const endGap = lastGap * (wide ? 1.4 : lone && level === 'full' ? 1.45 : 1.18),
-        ends = text(last, endGap, thick);
+      const endGap = lastGap * (!lone ? 1.85 : wide ? 1.4 : level === 'full' ? 1.45 : 1.18),
+        ends = text(last, endGap, 1);
       // the two initials, large
       const [big, bigGap] = fit(
         (g) => words([initials.join('')], sign, { gap: g, thick: lone ? 2 : 3, slim: 1.7, most: 1 }),
@@ -149,7 +149,7 @@ export function spots(level) {
               a = i * 2.39996;
             return [sun.x + r * cos(a), sun.y + r * sin(a)];
           }),
-          size: (sun.r / sqrt(n + HOLE)) * 0.66,
+          size: (sun.r / sqrt(n + HOLE)) * (level === 'full' ? 0.6 : 0.66),
         },
         close: null,
       };
@@ -170,11 +170,12 @@ export function spots(level) {
     // loosely over the rock, for a camera that comes close to them
     spread(x, y, w, h) {
       const g = sqrt((w * h) / n),
-        // even, and still in no rows
-        places = Array.from({ length: n }, (_, i) => [
-          x + w * (((i * 0.7548777) % 1) - 0.5) + g * 0.4 * s.random(),
-          y + h * (((i * 0.5698403) % 1) - 0.5) + g * 0.4 * s.random(),
-        ]);
+        // even, and still in no rows. The field has no straight edge
+        places = Array.from({ length: n }, (_, i) => {
+          const r = 0.58 * sqrt((i + 0.5) / n),
+            a = i * 2.39996;
+          return [x + w * r * cos(a) + g * 0.3 * s.random(), y + h * r * sin(a) + g * 0.3 * s.random()];
+        });
       plan.close = { places, size: g * 0.34 };
     },
     want(name) {
@@ -335,4 +336,3 @@ export function spots(level) {
   };
   return me;
 }
-export { oval };

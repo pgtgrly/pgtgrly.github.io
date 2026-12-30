@@ -121,8 +121,15 @@ export async function drive(gl, canvas, plan) {
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
     s.sharp = sharp;
   }
+  // The first time in steps, so that a weak phone can answer between them
+  async function begin() {
+    root.classList.add('developing');
+    await breath();
+    for (const _ of measure(true) ?? []) await breath();
+    await breath();
+  }
   function measure(first) {
-    if (lost || document.hidden) return (dirty = true);
+    if (lost || (document.hidden && !first)) return void (dirty = true);
     const W = canvas.clientWidth,
       H = canvas.clientHeight;
     if (!W || !H) return;
@@ -162,8 +169,10 @@ export async function drive(gl, canvas, plan) {
     }
     size();
     if (!held) position(where());
-    plan.size(s);
-    if (!first) paint();
+    const steps = plan.size(s);
+    if (first) return steps;
+    while (!steps.next().done);
+    paint();
   }
   function paint() {
     if (!lost) plan.draw(s);
@@ -230,10 +239,7 @@ export async function drive(gl, canvas, plan) {
   }
 
   // What the page can only show with a scene is laid out before it is measured
-  root.classList.add('developing');
-  await breath();
-  measure(true);
-  await breath();
+  await begin();
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else paint();

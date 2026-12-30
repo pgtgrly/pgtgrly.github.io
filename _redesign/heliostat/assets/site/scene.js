@@ -26,7 +26,8 @@ const OPENING = 3.4, // seconds, until the name burns
   LAST_LIGHT = 6.5, // seconds at the last stop: here it goes dark
   BEAD = 13.5, // here the sun breaks out again
   ROUND = 40; // and after so long the moon is back
-const SUN = [1, 0.83, 0.5];
+const SUN = [1, 0.83, 0.5],
+  BULB = [1, 0.7, 0.3]; // round an app they are only the frame
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 
 const canvas = document.querySelector('canvas.world');
@@ -91,7 +92,7 @@ async function start() {
     if (!a || !b || !c || !d || !e) return { x: 0, y: 20, w: 10, h: 10 };
     return { x: (b[0] + c[0]) / 2, y: (d[1] + e[1]) / 2, w: c[0] - b[0], h: d[1] - e[1] };
   }
-  function layout(s) {
+  function* layout(s) {
     const { W, H } = s,
       bare = flight(way(W, H, []));
     const lower = s.frames.map((f, k) => {
@@ -123,6 +124,7 @@ async function start() {
       sun: { ...SUNDIAL, r: wide ? 6.4 : 5.8 },
     });
     half = sun.size;
+    yield;
     // the apps: a room on the rock with the cradle at its foot
     const f = stops[2],
       foot = f.h * (!wide ? 0.37 : f.h < 480 ? 0.43 : 0.31),
@@ -173,6 +175,7 @@ async function start() {
       ];
     });
     sun.spread(162, 17, 26, 24);
+    yield;
     mirrors.plant(FIELD, (a, b) => {
       for (let u = 0; u <= 4; u += 0.05) {
         const c = path.path(u).at;
@@ -185,6 +188,7 @@ async function start() {
         hypot(TOWER.x - a, TOWER.z - b) < 5
       );
     });
+    yield;
     apps.change(s.app);
     // the frame needs the app, and the app its room
     sun.frame(apps.frame(), dot);
@@ -244,9 +248,11 @@ async function start() {
   }
 
   const plan = {
-    size(s) {
+    // in steps: each `yield` is a place to rest
+    *size(s) {
       canvasCalm = s.calm;
-      layout(s);
+      yield* layout(s);
+      yield;
       look(s, 0);
       if (!dawn && !s.calm && s.u < 0.2) return begin(s);
       dawn = max(dawn, OPENING + 1);
@@ -396,7 +402,7 @@ async function start() {
     const k = Math.round(u);
     sun.carry((a, b) => {
       const p = stops[k].eye.meets(a * s.W, b * s.H);
-      return p && p[1] > 0 ? [p[0], p[1] - (k === s.i && s.u === k ? 0 : 0)] : null;
+      return p && p[1] > 0 ? p : null;
     });
   }
   // the head of the tower, as it is seen before the rock
@@ -435,6 +441,12 @@ async function start() {
     // after the dark: how long ago the first light broke out
     const since = u > 3.9 && !s.calm && end % ROUND >= BEAD ? (end % ROUND) - BEAD : 99;
     const burst = ease(since / 0.14) * (1 - ease((since - 0.5) / 2.4));
+    // the moon's shadow runs over the rock before the dark, and off it again after
+    const late = u > 3.9 && !s.calm ? (end % ROUND) - LAST_LIGHT : -9;
+    const umbra =
+      since < 9
+        ? [mix(-2, 2.2, clip(since / 1.1)), 0.8, -1]
+        : [mix(-2.2, 2, clip(late / 1.9 + 1)), 0.72 * (1 - ease((late - 0.3) / 1.6)), 1];
 
     /* light on the rock */
     rock.clear();
@@ -453,11 +465,11 @@ async function start() {
           let a = seen * dim * (1 + tremble * sin(t * 5 + i * 2.1)) * quiet(rects, i);
           if (i === hub) a *= ease((wiped - 0.86) / 0.12) * 1.3;
           // a thin sun is dim. An eye that has got used to the dark sees it all the same
-          if (sun.now === 'last') a *= 1.45 + 0.9 * clip((0.3 - part) / 0.25) + 1.1 * burst;
+          if (sun.now === 'last') a *= 1.8 + 1.3 * clip((0.3 - part) / 0.25) + 1.1 * burst;
           if (blink && sun.now === 'sign') a *= 0.4 + 0.75 * blink[sun.group[i]];
           return a;
         },
-        SUN,
+        sun.now === 'frame' ? BULB : SUN,
       );
     }
     if (near1(2, 0.62)) {
@@ -524,6 +536,7 @@ async function start() {
       moon: [d * 0.86, d * 0.5, MOON, ease((0.05 - Math.abs(phase)) / 0.03)],
       hour: [day.sunlit * (0.25 + 0.75 * part), mix(60, day.shade, rise), day.stars, day.edge],
       deep: [level.now === 'full' ? 1 : 0, (2 * eye.high) / (s.H * s.sharp), s.calm ? 0 : t, stops[4].lower],
+      umbra,
     });
     kit.fill();
     const rows = eye.rows.flat();
