@@ -37,7 +37,7 @@ function* zone(c, S, { r, high }, y0, y1, f) {
     c.scale((k * S) / half, tall);
     f(c, half, high, back);
     c.restore();
-    yield;
+    if (!back) yield;
   }
 }
 export const wrap = (c, S, room) => ({

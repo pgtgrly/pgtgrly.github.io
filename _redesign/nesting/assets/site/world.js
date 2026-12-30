@@ -447,7 +447,8 @@ export function world(kit, next, held) {
     async ready(s) {
       await kit.ready();
       const done = next.add(first, { at: 0 });
-      for (let i = 1; i < skins.length; i++) next.add(() => later(i), { at: held ? 0 : i });
+      // well before she is there, so that somebody in a hurry meets her with a face
+      for (let i = 1; i < skins.length; i++) next.add(() => later(i), { at: held ? 0 : i - 0.6 });
       if (held) next.now();
       else await next.hurry((job) => job.at === 0);
       await done;
