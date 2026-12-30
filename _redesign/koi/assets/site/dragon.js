@@ -269,7 +269,7 @@ export function* dragon(shop, fish, full) {
         // where on this way the nose is, and where the end
         const nose = time < TIMES[0] ? line.all * 0.985 * (time / TIMES[0]) ** 1.5 : 1e9,
           end = time > TIMES[1] ? line.all * ((time - TIMES[1]) / WHIP) ** 1.4 : 0;
-        if (nose < line.all * 0.83) {
+        if (nose < line.all * 0.9) {
           d.koi = time / TIMES[0];
           d.way = { line, nose };
           return;
@@ -283,7 +283,7 @@ export function* dragon(shop, fish, full) {
           joint(i, n, spot(line, b, spot.i ?? 0), eye.at, (nose > line.all ? d.b : 0) + first - b);
         }
         send(n);
-        d.look = { n, t, koi: nose < 1e8 ? 1 : 0, gold: clip((time - TIMES[0] * 0.8) / 1.2), ember: 0.12 + 0.35 * clip((time - TIMES[0]) / 1.5), whole: d.whole }; // prettier-ignore
+        d.look = { n, t, koi: nose < 1e8 ? 1 : 0, gold: clip((time - TIMES[0] * 0.8) / 1.2), ember: 0.12 + 0.35 * clip((time - TIMES[0]) / 1.5), whole: d.whole, fin: [s.W > s.H ? 28 : 18, 0, 1, 1] }; // prettier-ignore
         return;
       }
       if (time < TIMES[2]) return;
@@ -313,7 +313,7 @@ export function* dragon(shop, fish, full) {
         joint(i, n, q, [q[0], q[1] + 9, q[2] + 3.4], nose - b);
       }
       send(n);
-      d.look = { n, t, koi: 0, gold: 1, ember: 0.36 + 0.06 * sin(t * 1.3), whole: body, fin: [0, 0, 1, 1] };
+      d.look = { n, t, koi: 0, gold: 1, ember: 0.36 + 0.06 * sin(t * 1.3), whole: body, fin: [8, 0, 1, 1] };
       face(t, p);
     },
     // the koi itself, on the first part of that way

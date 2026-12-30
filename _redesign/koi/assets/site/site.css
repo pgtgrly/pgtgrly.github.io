@@ -319,7 +319,7 @@ html:not(.developing, .lit) .front :is(.live, .view) {
     grid-template: 0 minmax(100svh, auto) / minmax(0, 1fr);
     align-items: center;
   }
-  .view {
+  .stop:not(.night) > .view {
     height: 0;
   }
   :is(.lit, .developing) .board,

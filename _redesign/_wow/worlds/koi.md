@@ -17,39 +17,48 @@ A pond from above. The name is made of pink petals, four koi drift between lily 
 
 **Keep:** The coats of the koi and their late, soft fins, the view straight down, the petals, the bamboo pipe, the change to night.
 
+## Three ideas, and one of them
+
+1. **The scroll is the river, and one small fish swims against it.** It is held in the middle of the window all the way down, gets up the last fall, and what comes back is a dragon whose one body is the name.
+2. **A pond as a scroll painting.** The ink is still wet, the fish are strokes that swim off the paper, and every stop is another season of the same pond.
+3. **Under the ice.** One looks up from below: the name is scratched into the ice by somebody who skates over it, the fish follow the blades, and at the end the ice breaks.
+
+The first was chosen. It is the only one in which the visitor's own thumb is a force in the story, it is one shot from beginning to end, everybody can say it in one sentence, and it is an old story that is true to the fish. The second would have looked like the world of ink on water that is already there. The third has no fish as its hero, and little colour.
+
 ## The idea
 
 **Your scroll is the river. One small koi swims against it, held in the middle of the screen, all the way down the page, and at the last fall it leaps up at you and turns into a dragon.**
 
-- **First three seconds:** Still black water from above. Petals drift in and gather as the name. A small white koi with one red spot noses up through the V. Then a gate opens below the screen and lets the river in: water comes up the screen, and the petals begin to stream. The koi turns its head down into the current.
+- **While it loads:** A pond at night. Far down in it something pale moves. It comes up while the page loads: its red spot at a quarter, its fins at half way, its scales at three quarters, and a lotus opens beside it. Hundreds of petals drift about above it, and only in the last tenth do they turn out to be the name.
+- **First three seconds:** Black water, a moon that lies on it whole, and PRANAV GARG in petals. The koi comes up between the two words, its nose makes a ring, and the petals make room and find their way back.
 - **On the way down:**
-  - Stop 1: the still pool, the name in petals.
-  - Between: you scroll, water runs up the screen, stones and petals fly past; the koi beats hard and slips back; the faster you go the harder it fights. Scroll back and it lets itself drift.
-  - Stop 2: a calm place behind the bamboo pipe, where it rests and breathes. Three talks on three flat stones.
-  - Between: a narrow gorge, the sides come close, white water.
-  - Stop 3: the studio: the boat with Botch and Fetch is tied across the river and breaks the current for it.
-  - Between: shallow gravel, its back is out of the water.
-  - Stop 4: paper boats race down past it. Five posts, five boats.
-  - Between: roar, white spray on both sides; the last fall.
-  - Stop 5: night, a still pool above.
-- **A tap:** A drop of food and a ring in the water. The koi darts to it and gains a little ground. The petal that fell where you tapped stays stuck on its side to the end.
-- **Light:** A low sun that sinks as you go upstream; it glitters only on the broken water, so still water is black.
-- **Depth:** River bed, fish and its shadow, floating things, and leaves that brush the glass. At the leap the fish leaves the water plane and comes up past you.
-- **What makes it move:** Water runs as fast as your thumb. The koi has a strength that empties in the current and fills in still water.
-- **The end:** It leaps out of the spray straight up at you, its shadow falling away below. The head passes, and the body does not end: two seconds of scales go by. Above the pool the dragon turns once, and its one long body lies in the strokes of the name, your petals still on it.
+  - Stop 1: the still pool, the name in petals, the moon.
+  - Between: Botch cranks a sluice gate and Fetch howls. Behind the gate it is day. Water comes up the screen, clear, over a bed of painted stones, and the koi turns against it.
+  - Stop 2: the studio on a raft of dark planks. What the apps play with floats beside it, and Botch plays along.
+  - Between: a green gorge with bamboo and white water, and those two hang over a red bridge.
+  - Stop 3: the talks on a slab of slate. A bamboo pipe fills, tips, pours and knocks on its stone.
+  - Between: hundreds of gold and red koi come the other way, and part for the white one.
+  - Stop 4: the writing. Five posts are five folded paper boats at dusk, and little lights drift down with them.
+  - Between: the last fall. The water is only threads now, and then there is an edge.
+  - Stop 5: night again, and the still water above the fall.
+- **A tap:** A petal falls in and makes a ring. The koi darts to it. The petal stays on its back, and lies on the dragon at the end.
+- **Light:** One day from moon to moon: blue, turquoise, green, gold, red, black. The sun glitters only on broken water.
+- **Depth:** Wet leaves close to the glass, petals and boats on the water, the fish and its shadow under it, the bed under that. At the leap the fish leaves all of it and comes past you.
+- **What makes it move:** Water runs as fast as your thumb. The faster it is, the harder the koi beats and the further it slips back.
+- **The end:** It leaps up at you, and its body does not end: two seconds of scales as wide as the window go by, white first and then gold. Then a dragon comes down out of the dark and lies down along the letters, all of them with one body, and lifts its head.
 
 ## The apps
 
-- **fall** (Word Game Pop): Letters fall as seeds on lily pads that sink under the weight. PAD plops; wait for PADDLE and the pads fling everything out of the water.
-- **crowd** (Magnet Mob): Tiny fry stream through gates of reed, +10 and x3, until the river is orange with them. The magnet is a drop of food: all of them boil up at one point.
-- **rim** (AFTERARC): A pearl bounces in a ring of ripples, the paddle is the curved back of the koi, crystals are drops of ice.
-- **grains** (Drizzl): River gravel in four colours pours, heaps and slides, and turns the current aside round the fish.
+- **fall** (Word Game Pop): Wooden blocks with letters fall in with a splash, bob up and spell. PAD goes off; wait for PADDLE and the whole river goes up with it.
+- **crowd** (Magnet Mob): Ducklings paddle through little red shrine gates with +10 and x3 on them, until the river is yellow, and a red magnet lifts them all out of the water.
+- **rim** (AFTERARC): A pearl bounces about in a ring of rope that floats, the paddle is a lily leaf, and lotus buds go to pieces.
+- **grains** (Drizzl): A gourd pours sand into a lacquered frame that stands in the river. It leans, and the sand slides.
 
 ## Levels
 
-- **light**, build this one first: The bed is one long baked picture. Water is two baked streak tiles sliding over each other in one pass, 0.4 million dots. The koi is a strip of 14 pieces with a painted coat, its shadow the same strip in black, the dragon the same strip with 60 pieces. Foam is 150 flakes in one draw. Goes first: glitter, then half the foam. One white fish fighting on black water needs nothing more.
-- **full:** Flowing water with glitter and foam, a koi with a soft body, a dragon of 90 joints.
-- **still:** Bed and name as pictures, the koi as a strip of poses, the last leap as three painted pictures.
+- **light**, built first: the same river in real depth, in one pass of 0.35 million dots. The water is no layer of its own: whatever lies in it says itself how it looks from above, so nothing is painted twice. Fewer petals, fish, blossoms and stones, and a smaller map for shadows.
+- **full:** 2.6 million dots with soft edges, real light with a glow round lamps and glitter, 300 fish in the shoal, 2300 petals, softer shadows.
+- **still:** Every place as one lit picture, with the koi and the dragon where they belong.
 
 ## Speed today, on an M2
 

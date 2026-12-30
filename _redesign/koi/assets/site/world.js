@@ -148,7 +148,7 @@ export function world(kit, held) {
       end = fit(river.box(s.frames.at(-1), s.frames.at(-1).view), 0.6, 1.5);
     flock.size(rows, start, start[0].h * 0.17);
     // words that lie on the water itself have no petals among them
-    flock.quiet = [s.frames[0], s.frames.at(-1)].map((f) => river.box(f, f.words));
+    flock.quiet = [s.frames[0], s.frames.at(-1)].flatMap((f) => [f.words, f.links].filter(Boolean).map((q) => river.box(f, q)));
     big?.size(lettered(rows, end), river.z(s.frames.at(-1).top), end[0].h);
     floats.size(river, s.frames);
     side?.size(river, s.frames, floats.edges, (u) => zOf(s, u));
@@ -214,7 +214,7 @@ export function world(kit, held) {
       mids = clip((mid - top) / 40),
       night = clip(1 - u * 5) + clip((u - 3.52) * 12);
     shop.dim(l.sunDir, [eye.at[0], 0, mix(mid, mid - 8, mids)], reach * mix(1.3, 2.0, mids), () => {
-      const v = { ...shop.rows, rows: eye.rows };
+      const v = { ...shop.rows, rows: eye.rows, shadow: shop.shadow };
       if (small) fish.draw(v, KOI, { ...look, sun: 1 });
       if (others) fish.draw(v, SHOAL, { sun: 1, t: s.t, fin: SWIM });
       big.draw(v, 1);

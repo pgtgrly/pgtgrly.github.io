@@ -71,6 +71,7 @@ export async function drive(gl, canvas, plan) {
         high: at[i].height,
         view: box('[data-view]'),
         words: box('.words'),
+        links: box('.menu'),
         board: box('[data-board]') ?? box('.words'),
         slips: [...e.querySelectorAll('[data-slip]')].map((q) => {
           const r = q.getBoundingClientRect();

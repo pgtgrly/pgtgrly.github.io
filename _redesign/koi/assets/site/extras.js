@@ -227,16 +227,22 @@ export function* extras(shop, fish, full) {
           });
           e.lit.push([x, z, s]);
         };
+        // never against anything with words on it
+        const free = (x, z) => !(e.edges ?? []).some(([x0, x1, z0, z1]) => z > z0 - 0.8 && z < z1 + 0.8 && x > x0 - 0.7 && x < x1 + 0.7); // prettier-ignore
         for (const q of fleet) {
           const z = mid + 12 - ((((mid + 12 - (q.z * length - t * 0.55)) % length) + length) % length);
           if (z > near + 1 || z < far - 1 || z < e.lightFrom || z > e.lightTo) continue;
           const [c, w] = e.river.shape(z);
-          let x = c + q.x * w;
-          for (const [x0, x1, z0, z1] of e.edges ?? [])
-            if (z > z0 - 0.8 && z < z1 + 0.8 && x > x0 - 0.7 && x < x1 + 0.7) x = 99;
-          if (x < 50) show(x, z, q.s, q.i);
+          const x = c + q.x * w;
+          if (free(x, z)) show(x, z, q.s, q.i);
         }
-        for (const q of sent) if (q.z !== null) show(q.x + 0.3 * sin(q.t), q.z - q.t * 0.9, 1.1, q.x * 7);
+        // one that was let go keeps to the open water beside the boats
+        for (const q of sent) {
+          const z = q.z - q.t * 0.9;
+          let x = q.x + 0.3 * sin(q.t);
+          for (const [x0, x1, z0, z1] of e.edges ?? []) if (z > z0 - 2.5 && z < z1 + 1) x = mix(x, x0 + x1 < 0 ? max(x, x1 + 0.75) : min(x, x0 - 0.75), ease(clip((z1 + 1 - z) / 1.4))); // prettier-ignore
+          show(x, z, 1.1, q.x * 7);
+        }
       }
     },
     lit: [],

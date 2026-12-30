@@ -120,6 +120,12 @@ export function workshop(kit, full) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, side, side, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null); // prettier-ignore
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+  // while the sun's picture is being painted nobody can look at it. Programs that would like to get this one instead
+  const none = kit.texture(false, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, 1, 1, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+  let painting = false;
   const room = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, room);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, dark, 0);
@@ -237,7 +243,9 @@ export function workshop(kit, full) {
       gl.polygonOffset(1.8, 4);
       kit.use(dim, rows);
       for (const q of list) if (q.dim) draw(q);
+      painting = true;
       more?.();
+      painting = false;
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.bindVertexArray(null);
     },
@@ -245,7 +253,7 @@ export function workshop(kit, full) {
     shadow({ where }) {
       if (!where.dark) return;
       gl.activeTexture(gl.TEXTURE9);
-      gl.bindTexture(gl.TEXTURE_2D, dark);
+      gl.bindTexture(gl.TEXTURE_2D, painting ? none : dark);
       gl.uniform1i(where.dark.at, 9);
     },
     solid(values) {

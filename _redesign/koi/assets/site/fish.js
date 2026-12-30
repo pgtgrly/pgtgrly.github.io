@@ -16,7 +16,7 @@ export const KOI = 0,
 
 const FORM = `
 uniform vec4 body;    // which row of the picture, how many joints, 0 a koi / 1 a dragon, 1: a shoal
-uniform vec4 fin;     // how far the side fins stand out, how they beat, how much everything ripples, how long the veils are
+uniform vec4 fin;     // how far the side fins stand out (of a dragon: how many scales there are round it), how they beat, how much everything ripples, how long the veils are
 uniform float ember;  // how much it shines by itself
 uniform float whole;  // how long a dragon is, in its own thickness
 uniform vec4 clock;   // seconds, 1: this is the sun's picture, how much of the head is a koi's, how gold it is
@@ -229,7 +229,7 @@ void main() {
       }
       thin = 0.25;
     } else {
-      float round = fin.x > 0.7 ? 18.0 : 8.0;
+      float round = fin.x; // how many of them there are round the body
       // so that no scale is cut in two all scales are counted along the line, in its own thickness
       vec2 lean, id;
       vec2 q = vec2(skin.x * 2.95 * round / 18.0, skin.y / 6.2831853 * round);
@@ -296,7 +296,8 @@ void main() {
     N *= sign(dot(N, v));
   }
   // from one letter to the next it goes through the dark under the surface, where nobody can follow it
-  if (dragon > 0.5 && clock.z < 0.5 && p.y < 0.0 && hash(gl_FragCoord.xy) > smoothstep(-0.42, -0.06, p.y)) discard;
+  float sunk = dragon > 0.5 && clock.z < 0.5 ? clamp(-p.y / 0.42, 0.0, 1.0) : 0.0;
+  if (sunk > 0.98) discard;
   float sun = shade(p + N * 0.04);
   vec3 r = lit(c, p, N, v, sun, gloss, thin, open);
   // the edges of scales catch the light, and what has turned to gold also holds some of its own
@@ -304,7 +305,8 @@ void main() {
   r += (sunCol * sun + horizon * 0.7) * shine * pow(max(0.0, dot(N, h)), 18.0) * mix(vec3(1), vec3(1.0, 0.72, 0.3), dragon * clock.w) * 0.6;
   if (dragon > 0.5) r += c * ember;
   r = wet(r, p, v, sun);
-  o = give(haze(r, p), a);
+  r = mix(r, vec3(0.004, 0.014, 0.040), smoothstep(0.05, 0.8, sunk));
+  o = give(haze(r, p), a * smoothstep(1.0, 0.7, sunk));
 }`;
 
 export function fishes(kit, full) {
