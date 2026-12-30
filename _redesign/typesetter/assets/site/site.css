@@ -394,8 +394,13 @@ html:not(.lit) .live {
 .lit .stop [data-painted] {
   color: transparent;
 }
+/* brass and red paint pass behind the links when the iron lifts */
 .lit[data-dark] .front {
   --exits-ink: #fff1d6;
+  --exits-halo: 0 0 0.15em #081517, 0 0 0.4em #081517, 0 0 0.7em #081517, 0 0 1.1em #081517;
+}
+.lit[data-dark] .proof .top a {
+  text-shadow: var(--exits-halo);
 }
 
 @media (min-width: 38rem) {
