@@ -3,7 +3,7 @@
 // lights behind a curved screen, the joints turn with the hand cranks.
 import { PI, sin, cos, clip, max } from './paintbox.js';
 import { mount, place, stay } from './rig.js';
-import { bronze, shadow, steel, ceramic, flare } from './valley.js';
+import { bronze, shadow, steel, ceramic, flare } from './solids.js';
 const orange = 0xff6214,
   apricot = 0xff9b23,
   teal = 0x065065,
