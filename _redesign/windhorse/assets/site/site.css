@@ -357,6 +357,17 @@ html.flat .panel {
   left: calc(50% - 6.9 * var(--unit));
   bottom: calc(1.6 * var(--unit));
 }
+/* On a wide window his flag hangs alone in the last row, at the left. The words go beside it. */
+@media (min-aspect-ratio: 86/100) {
+  .s-end .aside {
+    left: calc(50% - 2.9 * var(--unit));
+  }
+  /* The foot of his flag is under the border there, so its words go to the top. */
+  .s-end .flags .own a {
+    align-items: start;
+    padding-block: calc(0.3 * var(--unit)) 0;
+  }
+}
 
 @media (max-aspect-ratio: 85/100) {
   :root {
@@ -889,5 +900,11 @@ html.flat .s-end:not(.printed) .flags li a {
   html.flat .s-name:not(.printed) .lede {
     max-width: min(25ch, 49vw);
     bottom: 1.6rem;
+  }
+}
+/* A phone on its side: three full rows of flags, and no room left for a line beside them. */
+@media (min-aspect-ratio: 86/100) and (max-height: 34rem) {
+  .s-end .aside {
+    display: none;
   }
 }
