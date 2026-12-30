@@ -115,7 +115,8 @@ export function jar(tools) {
         turn,
         bend,
         sway: 0.05,
-        close: 5,
+        close: 3,
+        part: x < 0.5 ? -1 : 1,
       });
     for (let i = 0; i < 9; i++)
       stuff.add(
@@ -127,12 +128,20 @@ export function jar(tools) {
         { upright: true, sway: 0.07, flip: r() < 0.5 },
       );
     for (let i = 0; i < 5; i++)
-      stuff.add('banana', W * mix(-0.1, 1.1, r()), top + high * mix(0.1, 0.8, r()), Z - 14 - i * 2, k * 1.3, {
-        turn: r() * 6,
-        bend: (r() - 0.5) * 1,
-        sway: 0.03,
-        close: 7,
-      });
+      stuff.add(
+        'banana',
+        W * mix(-0.1, 1.1, (i + r()) / 5),
+        top + high * mix(0.1, 0.8, r()),
+        Z - 14 - i * 2,
+        k * 1.3,
+        {
+          turn: r() * 6,
+          bend: (r() - 0.5) * 1,
+          sway: 0.03,
+          close: 3,
+          part: i < 2.5 ? -1 : 1,
+        },
+      );
     stuff.add('softheart', W * 1.12, H * (tall ? 0.56 : 0.96), -145, k * 0.9, {
       turn: 3.3,
       sway: 0.08,
@@ -147,7 +156,7 @@ export function jar(tools) {
           -9 + row * 4.6 + r(),
           Z - 26 + row,
           0.05,
-          { haze: 0.34, flip: r() < 0.5, close: 13, tint: [0.46, 0.5, 0.74] },
+          { haze: 0.34, flip: r() < 0.5, close: 5, part: i < 2.5 ? -1 : 1, tint: [0.46, 0.5, 0.74] },
         );
     // the ones that were always free
     const perches = [];

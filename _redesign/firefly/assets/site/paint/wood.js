@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Trunks, moss and a spider's web with dew on it
+// Trunks and a spider's web with dew on it
 import { random, sin, cos, TAU, mix, wash, oval } from '../paintbox.js';
 import { blade, inks } from './leaves.js';
 
@@ -59,33 +59,17 @@ export function trunk(c, w, h, seed) {
     blade(c, mix(24, 38, r()), mix(15, 22, r()), { ink: inks(i % 4), seed: i, veins: 5 });
     c.restore();
   }
-}
-
-export function moss(c, w, h, seed) {
-  const r = random(seed);
-  c.beginPath();
-  for (let x = 0; x <= w; x += 6) {
-    const u = (x / w) * 2 - 1;
-    c.lineTo(x, h * (0.92 - 0.62 * Math.sqrt(Math.max(0, 1 - u * u)) + 0.02 * sin(x * 0.12)));
+  // it has neither a foot nor a top: both ends are lost in the dark
+  c.globalCompositeOperation = 'destination-out';
+  for (const [y, z] of [
+    [0, h * 0.16],
+    [h, h * 0.76],
+  ]) {
+    // prettier-ignore
+    c.fillStyle = wash(c, 0, y, 0, z, '#000', 'rgba(0,0,0,0)');
+    c.fillRect(0, Math.min(y, z), w, Math.abs(y - z));
   }
-  c.lineTo(w, h);
-  c.lineTo(0, h);
-  c.fillStyle = wash(c, 0, h * 0.2, 0, h, '#5c7a3a', '#3b4a3c', '#33283c');
-  c.fill();
-  for (let i = 0; i < 700; i++) {
-    const x = w * r(),
-      u = (x / w) * 2 - 1,
-      top = h * (0.92 - 0.62 * Math.sqrt(Math.max(0, 1 - u * u))),
-      y = mix(top, h * 0.98, r() ** 1.6);
-    c.strokeStyle = inks(i % 3)[1 + (i % 2)];
-    c.globalAlpha = 0.75;
-    c.lineWidth = 1.1;
-    c.beginPath();
-    c.moveTo(x, y);
-    c.lineTo(x + (r() - 0.5) * 5, y - mix(3, 9, r()));
-    c.stroke();
-  }
-  c.globalAlpha = 1;
+  c.globalCompositeOperation = 'source-over';
 }
 
 // each thread hangs a little, and carries a row of drops

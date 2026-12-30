@@ -66,10 +66,10 @@ export function under(tools) {
       if (z < Z + 4 && z > Z - 7) continue;
       // he needs room to swing his net
       const clear = z < -110 && z > -128;
-      if (clear && (ox < 0.6 || Math.abs(oy) < 1.6)) continue;
+      if (clear && (ox < 1.6 || i % 2)) continue;
       const name = KINDS[Math.floor(r() * KINDS.length)],
         inward = Math.atan2(-oy, -ox) + (r() - 0.5) * 1.2;
-      way.stand(name, x + ox * 1.5, y + oy * 1.35, z, mix(0.0085, 0.0145, r()), {
+      way.stand(name, x + ox * (clear ? 3.2 : 1.5), y + oy * 1.35, z, mix(0.0085, 0.0145, r()), {
         turn: inward,
         bend: (r() - 0.5) * 0.9,
         sway: 0.06,
@@ -94,6 +94,14 @@ export function under(tools) {
     }
 
     // the wood behind it all: from no side is there an edge to it
+    for (let row = 0; row < 5; row++)
+      wood.stand('slope', (row % 2) * 9 - 4, -16 + row * 6, -136.2 + row * 0.1, 0.13, {
+        haze: 0.24,
+        close: 8,
+        big: 9,
+        flip: row % 2 > 0,
+        tint: [0.4, 0.5, 0.7],
+      });
     for (let row = 0; row < 7; row++)
       for (let i = 0; i < 7; i++)
         wood.stand(
@@ -105,7 +113,7 @@ export function under(tools) {
           { haze: 0.3 - row * 0.03, flip: r() < 0.5, close: 8, tint: [0.5, 0.58, 0.72] },
         );
     // the ground, and what grows on it at the foot of the hill
-    for (const [z, y] of [[-49, 9.5], [-57, 9], [-66, 8], [-76, 7.6], [-88, 7.4]]) wood.stand('slope', sin(z) * 3, y, z, 0.062, { haze: 0.03, close: 5, flip: z % 2 > 0 }); // prettier-ignore
+    for (const [z, y] of [[-39.5, 11.4], [-42, 10.6], [-45.5, 10], [-49, 9.5], [-57, 9], [-66, 8], [-76, 7.6], [-88, 7.4], [-109, 8.6], [-116, 6.4], [-121, 7.2], [-129, 6.6]]) for (const s of [-1, 1]) wood.stand('slope', sin(z) * 2 + s * 7.6, y + 0.3 * s, z - 0.1 * s, 0.03, { haze: 0.03, close: 5, flip: s > 0 }); // prettier-ignore
     for (let i = 0; i < 26; i++) {
       const z = -52 - i * 1.7,
         [x, y] = path.near(z);
@@ -121,6 +129,13 @@ export function under(tools) {
       );
     }
 
+    // and close by, where one comes down to it
+    for (let i = 0; i < 15; i++) {
+      const [x] = path.near(-40),
+        at = (i + r() * 0.7) / 15;
+      way.stand(['fern', 'grass1', 'heart', 'grass0', 'plum'][i % 5], x + (at - 0.5) * 9, 11 - 0.9 * Math.abs(at - 0.5) + r() * 0.8, -42.5 - (i % 4) * 0.9, mix(0.011, 0.017, r()), i % 5 === 1 || i % 5 === 3 ? { upright: true, sway: 0.07, close: 3 } : { turn: -PI / 2 + (at - 0.5) * 1.8, bend: (at - 0.5) * 1.1, sway: 0.06, close: 3 }); // prettier-ignore
+    }
+
     /* ---- his leaf, and what is around it ---- */
     const k = max(0.8, min(1.5, H / 860)),
       px = tall ? W * 0.5 : W * 0.33,
@@ -130,7 +145,7 @@ export function under(tools) {
       const far = i < 3 ? Z - 24 - i * 5 : Z - 12 - i * 1.6;
       stuff.add(
         'trunk',
-        W * [0.1, 0.62, 0.9, 0.2, 0.78, 0.44][i],
+        W * [0.1, 0.7, 0.94, 0.14, 0.9, tall ? -0.1 : 0.62][i],
         H * 0.35,
         far,
         k * [1, 1.2, 0.9, 1.7, 1.5, 1.2][i],
@@ -231,6 +246,15 @@ export function under(tools) {
         throws: 2.8,
         group: 0,
       });
+    for (let i = 0; i < 9; i++)
+      perches.push({
+        x: mix(-3, 4, (i + r()) / 9),
+        y: 8.4 + 1.8 * r(),
+        z: -42 - r() * 4,
+        r: 0.17,
+        throws: 2.1,
+        group: 0,
+      });
     for (let i = 0; i < 12; i++)
       perches.push({
         x: mix(-2.6, 3.4, r()),
@@ -243,7 +267,7 @@ export function under(tools) {
     host = flies(perches, { seed: 19 });
     const [bx, by] = path.near(-125);
     for (const [i, z] of [[0, -125.6], [1, -124.8]]) wood.stand('dyke', bx - 1 + i * 3, by + 3 + i * 0.7, z, 0.017, { haze: 0.02, close: 2.6, flip: i > 0 }); // prettier-ignore
-    him = { x: bx - 0.9, y: by + 2.7, z: -126, m: 0.0195, how: { haze: 0.02, close: 2.6 } };
+    him = { x: bx - 0.9, y: by + 2.7, z: -126, m: 0.0195, how: { haze: 0.02, close: 2.6, big: 5 } };
     place.px = [px, py, s];
   }
 

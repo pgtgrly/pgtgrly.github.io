@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Puts painted things and lights into the valley: where they are seen from here, how much air is in between, and how the
-// wind and a tap move them. What is right before the eye fades out before it could fill the window.
+// wind and a tap move them. What is right before the eye fades out before it could fill the window: `close` metres before it,
+// or when a px of the painting takes `big` px of the window.
 import { far } from './eye.js';
 import { BODY } from './moods.js';
 import { clip, sin, hypot } from './paintbox.js';
@@ -27,8 +28,11 @@ export function set(S, L) {
         reach = Math.max(q.w, q.h) * size * 1.05;
       if (px + reach < 0 || px - reach > e.W || py + reach < 0 || py - reach > e.H) return;
       Object.assign(o, BARE, how);
-      const near = how?.close ?? 2.2;
-      o.alpha *= T.fade * clip((d - 0.5) / near) * clip((far1 - d) / 20);
+      const near = how?.close ?? 2.2,
+        big = how?.big ?? 2.6 * Math.max(1, e.H / 900);
+      // what comes so near that one would see how it is painted is gone before that
+      o.alpha *=
+        T.fade * clip((d - 0.5) / near) * clip((far1 - d) / 20) * clip((big * 1.3 - size) / (big * 0.5));
       if (o.alpha <= 0.004) return;
       o.z = d;
       o.far = far(d);

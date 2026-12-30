@@ -31,7 +31,16 @@ export function water(tools) {
     open = 0,
     speed = 0,
     last = 0,
-    her = { x: 0, y: 0, z: -170, m: 0.0115, pace: 0, going: 0, flip: true, how: { haze: 0, close: 2 } },
+    her = {
+      x: 0,
+      y: 0,
+      z: -170,
+      m: 0.0115,
+      pace: 0,
+      going: 0,
+      flip: true,
+      how: { haze: 0, close: 2, big: 4 },
+    },
     home = { x: 0, y: 0, z: 0 },
     step = 0.033,
     visit = 0, // how near the moth is
@@ -70,7 +79,7 @@ export function water(tools) {
     // the far shore
     stuff.add('ridge2', W * 0.3, line + 14, -640, 1.5 * max(1, W / 560), { haze: 0.62 });
     stuff.add('ridge', W * 0.7, line + 12, -520, 1.5 * max(1, W / 620), { haze: 0.46 });
-    for (let x = -40 * k, i = 0; x < W + 120 * k; x += mix(76, 120, r()) * k, i++)
+    for (let x = -0.5 * W, i = 0; x < W * 1.5; x += mix(76, 120, r()) * k, i++)
       stuff.add('copse' + (i % 4), x, line + 5 * k + (i % 2) * 3, -300 - (i % 3), k * mix(0.42, 0.66, r()), {
         haze: 0.24,
         flip: r() < 0.5,
@@ -92,6 +101,14 @@ export function water(tools) {
         flip: i % 2 > 0,
       });
     }
+    stuff.add(
+      'dyke',
+      tall ? W * 0.9 : frame.x + frame.w * 0.82,
+      (tall ? frame.y + frame.h * 0.73 : H * 0.72) + 5 * k,
+      Z - 5.2,
+      k * 0.62,
+      { haze: 0.03, close: 2 },
+    );
     // mist that lies on the water
     for (const [x, z, y] of [[-7, -236, 5.4], [-1, -248, 5.6], [-12, -262, 6]]) stuff.stand('wisp', x, y - 2.6, z, 0.026, { haze: 1, alpha: 0.3, close: 16, drift: x }); // prettier-ignore
     // the water goes on below the words

@@ -216,6 +216,11 @@ export function bank(c, w, h, seed) {
     });
     c.restore();
   }
+  // their feet sink into the dark
+  c.globalCompositeOperation = 'source-atop';
+  c.fillStyle = wash(c, 0, h * 0.4, 0, h * 0.72, 'rgba(24,28,48,0)', 'rgba(24,28,48,.96)');
+  c.fillRect(0, h * 0.4, w, h * 0.6);
+  c.globalCompositeOperation = 'source-over';
 }
 
 // a bank of mist: soft lumps. Painted tiny and shown large, so it has no edge at all

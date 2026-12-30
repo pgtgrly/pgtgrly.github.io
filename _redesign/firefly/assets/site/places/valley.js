@@ -3,7 +3,7 @@
 // stands on the slope and in the water. On the next one, only the stars do it. Then nothing, and then one spark, in the
 // wrong place. Everybody who tapped on the way sits here among them, in gold.
 import { nameRows } from '../words.js';
-import { random, mix, sin, clip, max, min, ease } from '../paintbox.js';
+import { random, mix, sin, clip, max, min, ease, PI } from '../paintbox.js';
 import { WATER, specks } from '../paint/hill.js';
 import { botchBack, fetchBack } from '../paint/pair.js';
 import { written } from '../lettering.js';
@@ -59,9 +59,9 @@ export function valley(tools) {
     stuff.from(e);
     const k = tall ? min(frame.h / 370, W / 370) : min(H / 700, W / 1250),
       high = tall ? frame.y + frame.h : H,
-      horizon = high * (tall ? 0.42 : 0.4),
-      foot = high * (tall ? 0.67 : 0.64),
-      near = tall ? high * 0.99 : H * 0.86;
+      horizon = high * (tall ? 0.36 : 0.4),
+      foot = high * (tall ? 0.7 : 0.64),
+      near = tall ? high * 0.93 : H * 0.86;
     place.horizon = (horizon + 8) / H;
     const wide = max(W, 700 * k),
       climb = [];
@@ -80,7 +80,7 @@ export function valley(tools) {
         close: 9,
         tint: [mix(0.8, 0.62, t), 0.8, 1],
       });
-      const many = Math.ceil((tall ? 2.4 : 5) + t * 2);
+      const many = Math.ceil((tall ? 3 : 7) + t * 2);
       for (let j = 0; j < many; j++) {
         const x = W * mix(-0.02, 1.02, (j + r()) / many),
           py = y + mix(2, 22, r()) * k * (0.5 + t);
@@ -93,7 +93,7 @@ export function valley(tools) {
           z: z + 1,
           m: k * mix(0.42, 1.05, t) * stuff.metre(z + 1),
           late: (1 - t) * 0.16 + 0.02 * r(),
-          bright: mix(0.55, 1, t),
+          bright: mix(0.8, 1, t),
           flip: r() < 0.5,
           r: 74 * k * mix(0.4, 1, t) * stuff.metre(z + 1),
         });
@@ -175,6 +175,15 @@ export function valley(tools) {
       );
     }
 
+    // and what grows at its foot, by the water
+    for (let i = 0; i < 18; i++) {
+      const at = (i + r() * 0.8) / 18 - 0.5,
+        upright = i % 3 !== 1;
+      stuff.stand(['grass0', 'fern', 'grass1', 'grass2', 'heart', 'palm'][i % 6], at * 15, 5 + r() * 1.4 - (upright ? 0 : 0.8), -242 - (i % 4) * 1.6, mix(0.012, 0.019, r()), upright ? { upright, sway: 0.07, close: 3, flip: i % 2 > 0 } : { turn: -PI / 2 + at * 2.4, bend: at * 1.4, sway: 0.06, close: 3 }); // prettier-ignore
+      if (i % 2)
+        climb.push({ x: at * 13, y: 3.4 + r() * 2.4, z: -241 - r() * 4, r: 0.17, throws: 2.2, group: 0 });
+    }
+
     /* ---- the ridge under us, with the two of them ---- */
     const sk = max(W * 1.12, 520 * k) / 600;
     const deep = H - near + words.h + H * 0.4;
@@ -193,7 +202,7 @@ export function valley(tools) {
     her = seat(hx + 78 * k, near + 14 * k, k * 0.66);
     for (let i = 0; i < 14; i++) {
       const x = W * mix(-0.03, 1.03, (i + r() * 0.7) / 14);
-      if (Math.abs(x - hx - 36 * k) < 74 * k && i % 2) continue;
+      if (Math.abs(x - hx - 36 * k) < 78 * k) continue;
       stuff.add(
         'grass' + (i % 3),
         x,
@@ -212,10 +221,10 @@ export function valley(tools) {
       });
 
     /* ---- the name on the slope, the same in the lake and in the sky ---- */
-    const box = tall ? { x: W * 0.07, w: W * 0.86 } : { x: W * 0.16, w: W * 0.5 },
+    const box = tall ? { x: W * 0.07, w: W * 0.86 } : { x: W * 0.05, w: W * 0.49 },
       rows = tall ? nameRows : [nameRows.filter(Boolean).join(' ')],
-      tallest = (foot - horizon) * (tall ? 0.98 : 0.72);
-    const text = written(rows, { ...box, y: foot - tallest - 4 * k, h: tallest }, NAME[level()], {
+      tallest = (foot - horizon) * (tall ? 0.94 : 0.72);
+    const text = written(rows, { ...box, y: foot - tallest - 15 * k, h: tallest }, NAME[level()], {
       lead: 0.86,
       seed: 9,
     });
@@ -228,7 +237,7 @@ export function valley(tools) {
         y,
         wx,
         wy,
-        sx: W / 2 + (px - W / 2) * (tall ? 0.82 : 1) + (tall ? 0 : W * 0.06),
+        sx: tall ? W / 2 + (px - W / 2) * 0.82 : px,
         sy: horizon * 0.86 - (foot - py) * sky,
         late: r() * 0.05,
         big: mix(0.9, 1.15, r()),
@@ -304,7 +313,7 @@ export function valley(tools) {
         T.put(q[p.q], p.x, p.y, p.z, p.m, { alpha: b, glow: 1, flip: p.flip, close: 9 });
         T.light(p.x, p.y, p.z, 0.1, BODY, 0, {});
         const k = e.scale(p.z);
-        tools.L.lamp(e.px(p.x, p.z), e.py(p.y, p.z), p.r * k * 1.5, b * 0.34, 1, false);
+        tools.L.lamp(e.px(p.x, p.z), e.py(p.y, p.z), p.r * k * 1.5, b * 0.2, 1, false);
         // and in the water
         if (p.bright > 0.8)
           T.put(
@@ -327,8 +336,8 @@ export function valley(tools) {
 
       if (n === 0 && on > 0.004)
         for (const p of name) {
-          T.light(p.x, p.y, SLOPE + 9, 2.1 * p.big, BODY, on * 1.1, { throws: 3.2, power: 0.34, least: 2.6 });
-          T.light(p.wx + sin(t * 2.3 + p.wy * 1.7) * 0.28, p.wy, LAKE + 1.4, 1.3 * p.big, BODY, on * 0.42, {
+          T.light(p.x, p.y, SLOPE + 9, 2.1 * p.big, BODY, on * 1.1, { throws: 3, power: 0.09, least: 2.6 });
+          T.light(p.wx + sin(t * 2.3 + p.wy * 1.7) * 0.28, p.wy, LAKE + 1.4, 1.3 * p.big, BODY, on * 0.15, {
             least: 2.6,
           });
         }
