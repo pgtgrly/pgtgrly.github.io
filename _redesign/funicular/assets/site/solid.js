@@ -102,3 +102,19 @@ export const rows = (o, x, y, z, k = 1) => [
   z[2] * k,
   o[2],
 ];
+
+// the same thing pressed flat along the light `s` onto the slope through `o` with the normal `n`: its shadow
+export function fallen(r, s, o, n) {
+  const d = s[0] * n[0] + s[1] * n[1] + s[2] * n[2],
+    out = [];
+  for (let i = 0; i < 3; i++)
+    for (let j = 0; j < 4; j++) {
+      const over =
+        r[j] * n[0] +
+        r[4 + j] * n[1] +
+        r[8 + j] * n[2] -
+        (j < 3 ? 0 : o[0] * n[0] + o[1] * n[1] + o[2] * n[2]);
+      out.push(r[4 * i + j] - (s[i] / d) * over);
+    }
+  return out;
+}

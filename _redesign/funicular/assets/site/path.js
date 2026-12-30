@@ -14,12 +14,13 @@ const STOPS = [
   [0.5, 24],
   [1, 42.5],
   [1.32, 55],
-  [1.5, 64],
-  [1.68, 76],
-  [1.86, MIDDLE - 3.4],
+  [1.5, 65],
+  [1.62, 74],
+  [1.74, 84],
+  [1.88, MIDDLE - 3],
   [2, MIDDLE],
-  [2.09, MIDDLE + 1.6],
-  [2.3, 110],
+  [2.1, MIDDLE + 1.4],
+  [2.3, 108],
   [2.6, 124],
   [2.8, 135],
   [3, 142],
@@ -61,11 +62,12 @@ const KEYS = [
   { u: 1.3, eye: [3, 9, 15], aim: AIM, box: [9, 13] },
   { u: 1.46, eye: [0.7, 7.4, 11.5], aim: AIM, box: [9, 13] },
   { u: 1.58, eye: [-0.4, 7.2, 12], aim: AIM, box: [9, 13] },
-  { u: 1.72, eye: [-0.8, 9.4, 14], aim: [0, 5.4, -3], box: [11, 14] },
-  { u: 1.86, eye: [-1.6, 15, 17], aim: [-0.9, 6, -3], box: [14.5, 15] },
-  { u: 2, eye: [-1.1, 18, 20.5], aim: [-1.1, 4.9, 0], box: [14.4, 9.8], room: 2 },
-  { u: 2.14, eye: [-3, 14, 25], aim: [-5, 7, 0], box: [20, 20], room: 'toy' },
-  { u: 2.3, eye: [-4.5, 5, 37], aim: [-9, 8, 0], box: [26, 26], room: 'toy' },
+  { u: 1.72, eye: [-0.8, 7, 12.5], aim: [1.2, 5, -1], box: [10.5, 14] },
+  { u: 1.79, eye: [-1.2, 10, 15.5], aim: [0.4, 5.6, -2], box: [14.5, 14] },
+  { u: 1.88, eye: [-1.2, 15, 20], aim: [-0.8, 6, -1], box: [16.8, 13] },
+  { u: 2, eye: [-1, 17, 22], aim: [-0.8, 4.9, 0], box: [17, 10.4], room: 2 },
+  { u: 2.15, eye: [4, 13, 23], aim: [4, 5, 0], box: [15, 12], room: 'half' },
+  { u: 2.3, eye: [7, 10, 25], aim: [3, 5, 0], box: [15, 14], room: 'gone' },
   { u: 2.56, eye: [-4.6, 9, 14], aim: [0.6, 4.2, 0], box: [10.5, 13] },
   { u: 2.76, eye: [-13, 5, 2], aim: AIM, box: [11, 13] },
   { u: 3, eye: [-15, -4.5, -13], aim: [-1.6, 4, 0], box: [15, 13], room: 3 },
@@ -121,7 +123,8 @@ function whole(W, H, how) {
   return pose(v);
 }
 
-// `rooms`: the free places in the window that the page gives, for 1, 2, 'toy' and 3. `ground`: how high the land is somewhere
+// `rooms`: the free places in the window that the page gives, for 1, 2 and 3, and where the second is when half of its words
+// have gone by, and all. `ground`: how high the land is somewhere
 export function way(W, H, { last, rooms, ground }) {
   const tall = clip((H / W - 0.7) / 0.9),
     ends = tall > 0.5 ? WHOLE.tall : WHOLE.wide,

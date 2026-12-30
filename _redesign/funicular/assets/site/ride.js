@@ -34,6 +34,7 @@ export function ride(cars, crew) {
     bang: 99,
     r: 0,
     back: 0,
+    dusk: 0, // at the end it gets dark, for whoever stays
   };
   function set(v) {
     const roll = clip((clock - BANG) / ROLL);
@@ -64,7 +65,7 @@ export function ride(cars, crew) {
       since = 0;
       tank[0] = v > 3.6 ? 0 : 1;
       tank[1] = back;
-      Object.assign(own, { pull: 1, flow: 0, wake: 1, bang: 99 });
+      Object.assign(own, { pull: 1, flow: 0, wake: 1, bang: 99, dusk: 0 });
       own.wave.high = 0;
       set(v);
       crew.jump(v > 1.99 ? 1 : 0);
@@ -110,6 +111,7 @@ export function ride(cars, crew) {
         crew.cabin[1].v += 4;
         own.bang = 0;
       }
+      own.dusk = v < 3.9 ? max(0, own.dusk - dt) : min(1, own.dusk + (since > 13 ? dt / 14 : 0));
       if (v >= 3.9 && fill > 1.9) back = want ? min(1, back + dt / HOME) : max(0, back - dt / HOME);
 
       const top = want ? 1 : 0;

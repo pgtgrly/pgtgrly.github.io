@@ -8,11 +8,11 @@ import { sheets } from './stage/sheets.js';
 import { surface } from './surface.js';
 import { drive } from './drive.js';
 import { land } from './land.js';
-import { light, WAYS } from './light.js';
+import { light, sunAt, WAYS } from './light.js';
 import { sky } from './sky.js';
 import { trees } from './trees.js';
 import { near, time, way } from './path.js';
-import { solids, rows } from './solid.js';
+import { fallen, solids, rows } from './solid.js';
 import { skins } from './skins.js';
 import { build, stand } from './cars.js';
 import { level as place, spots, works } from './works.js';
@@ -24,6 +24,7 @@ import { ride } from './ride.js';
 import { weather } from './weather.js';
 import { mail } from './mail.js';
 import { mist } from './mist.js';
+import { goods } from './lift.js';
 import { along, LONG, onTrack } from './rail.js';
 import { clip, ease, max, min, mix, sin } from './paintbox.js';
 
@@ -32,6 +33,17 @@ const words = [...document.querySelectorAll('.valley h1 span')]
   .map((e) => e.textContent.trim().toUpperCase())
   .slice(0, 2);
 const held = new URLSearchParams(location.search).has('u');
+// what happens in the crate, and which sound that makes
+const TOLD = {
+  gate: 'hurrah',
+  pull: 'rope',
+  fling: 'jump',
+  bounce: 'land',
+  shatter: 'hop',
+  pop: 'hurrah',
+  pour: 'pour',
+  slide: 'pour',
+};
 const say = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what }));
 
 if (
@@ -55,12 +67,13 @@ async function start() {
     heaven = sky(kit),
     wood = trees(kit, level.now, ground),
     solid = solids(kit),
-    sheet = sheets(kit, { side: 1024, pages: 1, most: 120 }),
+    sheet = sheets(kit, { side: 1024, pages: 1, most: 260 }),
     cord = rope(gl),
     air = loose(gl, 700),
     sky1 = weather(level.now),
     post = mail(gl, sheet),
-    bank = mist(sheet);
+    bank = mist(sheet),
+    crate = goods(gl, kit, sheet, level.now);
   let skin, cars, parts, built, people;
   await Promise.all([kit.ready(), document.fonts.load('880 40px "Big Shoulders"', words.join(''))]);
   const next = ahead();
@@ -82,6 +95,7 @@ async function start() {
     },
     post.build,
     bank.build,
+    crate.build,
   ])
     next.add(work, { at: 0 });
   await next.hurry();
@@ -98,6 +112,11 @@ async function start() {
     home = [0, 0, 0],
     tall = 1;
 
+  // the place that the page keeps for the app, in the window
+  function room(s) {
+    const r = s.frames[2].toy;
+    return r && { ...r, y: r.y - scrollY };
+  }
   function look(s, dt) {
     const f = s.frames[2];
     now = time(s.u, clip(s.inside / max(1, f.end - f.top)));
@@ -133,7 +152,7 @@ async function start() {
       }),
     );
     looks = [0, 1].map((i) => {
-      if (now < 1.6 || now > 2.12) return eye.at;
+      if (now < 1.6 || now > 1.99) return eye.at;
       const o = stands[1 - i][0].o;
       return [o[0], o[1] + 6, o[2] + 2];
     });
@@ -153,7 +172,8 @@ async function start() {
           1: room(one),
           2: room(two),
           3: room(three),
-          toy: two.toy && room({ ...two.toy, y: two.toy.y - two.end }),
+          half: room(two, (two.end - two.top) / 2),
+          gone: room(two, two.end - two.top),
         },
         ground: (x, z) => ground.at(x, z)[0],
       });
@@ -168,6 +188,8 @@ async function start() {
       look(s, 0);
       line.jump(now);
       post.jump(s.i === 3);
+      crate.place(room(s));
+      if (s.calm || held) crate.rest();
       if (s.calm || held) crew.hang(now > 1.9 && now < 2.06 ? 0.5 : 1);
       measure(s);
       for (const r of crew.riders) crew.turn(r, stands, looks, 1);
@@ -181,6 +203,11 @@ async function start() {
         line.load(r.side, r.weight);
         say('land');
       }
+      const at = room(s);
+      crate.place(at);
+      if (at && at.y < s.H * 1.3 && at.y + at.h > -s.H * 0.4)
+        for (const e of crate.step(dt, clip((s.H - at.y) / (s.H + at.h)), s.speed))
+          say(TOLD[e.what] ?? 'land');
       post.step(dt, now > 2.86 && now < 3.2, slots.length);
       measure(s);
     },
@@ -188,6 +215,7 @@ async function start() {
     tap(s, x, y, at) {
       if (at === 4) return line.again();
       if (at === 3) return post.again();
+      if (crate.inside(x, y)) return crate.tap(x, y);
       const both = stands.map(([a], i) => {
         const p = eye.dot([0, 1, 2].map((k) => a.o[k] + a.y[k] * 4 * a.k));
         const dots = (s.W / 2 / eye.across / p[2]) * a.k;
@@ -216,12 +244,14 @@ async function start() {
       if (at === 3) return post.again();
       this.tap(s, s.W * 0.1, s.H * 0.6, at);
     },
-    change() {},
+    change(s) {
+      crate.change(s.app, s.calm);
+    },
   };
 
   function draw(s) {
     const { own } = line,
-      day = light(now, own.wake),
+      day = light(now + own.dusk * clip((now - 3.9) * 10), own.wake),
       t = s.t;
     const all = {
       ...day,
@@ -249,6 +279,26 @@ async function start() {
     }));
     cars.forEach((car, i) => stands[i].forEach((p, j) => solid.draw(car.parts[j], p.rows, how[i])));
     crew.draw(solid, stands, how, { t, calm: s.calm, busy: own.flow, glad: near(now, 2, 0.22) });
+    // in the sun they lie on the snow as shadows
+    const dye = [0, 1, 2].map((i) => day.shade[i] * [0.72, 0.75, 0.8][i]);
+    if (day.sun[1] > 0.05)
+      cars.forEach((car, i) => {
+        const p = along(own.places[i]),
+          q = stands[i][2],
+          n = q.y,
+          s = day.sun,
+          high = s[0] * n[0] + s[1] * n[1] + s[2] * n[2];
+        if (sunAt(day, p.x, p.y) < 0.9 || high < 0.12) return;
+        const o = [0, 1, 2].map((k) => q.o[k] - 0.1 * n[k]);
+        stands[i].forEach((r, j) =>
+          solid.draw(car.parts[j], fallen(r.rows, s, o, n), {
+            near: how[i].near * 0.8 + 0.35,
+            shade: 0,
+            big: big[i],
+            tint: dye,
+          }),
+        );
+      });
     let wet = null;
     if (now < 0.8 || now > 3.2)
       wet = line.draw(
@@ -279,6 +329,7 @@ async function start() {
     air.send();
     solid.draw(air.piece, undefined, { ...how[1], near: how[1].near * 1.1, shade: 0 });
 
+    crate.draw(solid, eye, s.W, s.H, day);
     ground.draw(all);
     heaven.draw(all);
     wood.draw({ ...all, right: eye.right, sway: [t, s.calm ? 0 : 1, 0, 0] });
@@ -300,6 +351,7 @@ async function start() {
       }),
     );
     if (now > 2.8 && now < 3.6) post.letters(slots.map(([x, y]) => [x, y - scrollY]));
+    crate.paint();
     sheet.draw(s.W, s.H);
   }
   function flag(top, t, calm) {
