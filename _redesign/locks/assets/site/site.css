@@ -296,7 +296,7 @@ html:not(.lit, .developing) .front .stop:not(.key) {
   padding-top: clamp(0.8rem, 2.4svh, 2.4rem);
 }
 .column {
-  width: min(100% - 4.6rem, 38rem);
+  width: min(100% - 4.4rem, 38rem);
   margin-inline: auto;
 }
 :is(.lit, .developing) .front .bars .china {
@@ -314,11 +314,12 @@ html:not(.lit, .developing) .front .stop:not(.key) {
 :is(.lit, .developing) .front .bars .entries li a {
   padding: 0.55em 0.4em 0.6em;
 }
-:is(.lit, .developing) .front .bars .aside {
-  width: max-content;
+:is(.lit, .developing) .front .bars .aside.aside.aside {
+  --aside-pad-x: 1.1rem;
+  width: fit-content;
   max-width: 100%;
-  margin-inline: auto;
-  padding-inline: 1.1rem;
+  margin: 0 auto;
+  padding-right: 1.1rem;
 }
 :is(.lit, .developing) .front .bars .view {
   width: 100%;
@@ -404,9 +405,12 @@ html:not(.lit, .developing) .front .stop:not(.key) {
   height: clamp(6rem, 14.5svh, 8.4rem);
   margin-block: 0.7rem 0.5rem;
 }
-:is(.lit, .developing) .front .rings .aside {
-  text-align: center;
-  --aside-side: auto;
+:is(.lit, .developing) .front .rings .aside.aside.aside {
+  --aside-pad-x: 0.9rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding-right: 0.9rem;
 }
 
 /* night: the last door, and the garden */

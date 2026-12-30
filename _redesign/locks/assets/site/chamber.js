@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The window in the middle of the dial, with two steel jaws in front. Behind them runs whatever app is shown, made of what a lock
 // is made of. 0, 0 is its middle.
-import { rgb, mat } from './metal.js';
+import { rgb, mat, GLASS } from './metal.js';
 import { toyFor } from './toys/toy.js';
 import { HAND, GUEST } from './toys/fall.js';
 import { RUNNER, COIN } from './toys/crowd.js';
@@ -12,7 +12,7 @@ import { spelling } from './words.js';
 import { level } from './stage/levels.js';
 import { clip, ease, cos, min, max, abs, TAU, sin } from './art.js';
 import { INK } from './lock.js';
-import { SUNRAY, CAST } from './finish.js';
+import { SUNRAY, RAYS } from './finish.js';
 
 export const ROOM = [304, 214]; // the chamber
 const SHUT = 0.16, // seconds until the jaws meet
@@ -177,23 +177,23 @@ function tile(o, letter) {
         (t) => {
           t.fill(
             'M-17 -21H17Q21 -21 21 -17V17Q21 21 17 21H-17Q-21 21 -21 17V-17Q-21 -21 -17 -21Z',
-            '#e2a24a',
+            '#ffc258',
             0.55,
-            0.92,
+            0.94,
           );
           t.fill(
             'M-15 -18H15Q18 -18 18 -15V15Q18 18 15 18H-15Q-18 18 -18 15V-15Q-18 -18 -15 -18Z',
-            '#2a1226',
-            0.3,
+            '#fff8ea',
+            0.8,
             -0.9,
           );
           for (const c of [t.ink, t.up]) {
             c.font = FACE;
             c.textAlign = 'center';
           }
-          t.ink.fillStyle = '#ffd481';
+          t.ink.fillStyle = '#3a1260';
           t.ink.fillText(letter, 0, 11.5);
-          t.up.fillStyle = 'rgb(245 255 0)';
+          t.up.fillStyle = 'rgb(150 60 0)';
           t.up.fillText(letter, 0, 11.5);
         },
         { fine: o.fine * 1.1, reach: 2, steep: 1.8, hollow: 4 },
@@ -398,14 +398,13 @@ export function chamber(_, gl) {
     draw(b, o, { calm, t, shut = 0 }) {
       const [w, h] = ROOM,
         door = max(st.door, shut);
-      b.plate(0, 0, w + 14, h + 14, { round: 40, bevel: 9, ink: INK.hollow, gloss: -0.6 });
       b.plate(0, 0, w, h, {
-        round: 34,
+        round: 54,
         bevel: 0,
-        grain: toy?.name === 'rim' ? SUNRAY : CAST,
-        deep: 0.4,
-        ink: rgb('#2b2250'),
-        gloss: 0.45,
+        grain: RAYS,
+        deep: 0.5,
+        ink: rgb('#3454c4'),
+        gloss: GLASS(0.5),
       });
       // nothing gets out of the window
       if (toy && door < 0.99) b.cut(w, h, () => TOYS[toy.name]?.(b, o, toy, { t, calm, st, sand }));

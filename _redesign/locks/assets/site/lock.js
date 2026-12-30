@@ -2,7 +2,7 @@
 // The first picture: a lock cut open. In the middle lies the barrel with the key in it. Above and below stands the housing with
 // a spring and a driver for each pin. Everything here is measured in units of the key: its letters are about a hundred high.
 import { rgb, GLASS } from './metal.js';
-import { RAYS, PEARLS, BRUSHED } from './finish.js';
+import { RAYS, BRUSHED } from './finish.js';
 import { letters, pins, tooth, outline, RIB, REACH } from './key.js';
 import { random, max, min } from './paintbox.js';
 
@@ -23,14 +23,14 @@ export const INK = {
 };
 // the same lock in the morning and at night
 export const MORNING = {
-  house: { ink: rgb('#0fa9a4'), grain: RAYS, deep: 0.62, gloss: GLASS(0.8) },
+  house: { ink: rgb('#148f97'), grain: RAYS, deep: 0.62, gloss: GLASS(0.7) },
   room: { ink: rgb('#ffe7b8'), grain: BRUSHED, deep: 0.35, fine: 0.8, gloss: 0.55 },
   rim: { ink: rgb('#ffc258'), grain: BRUSHED, deep: 0.4, fine: 1.2, gloss: 0.85 },
   bore: rgb('#0a4a58'),
   soft: 0.5,
 };
 export const NIGHTLY = {
-  house: { ink: INK.blued, grain: PEARLS, deep: 0.45, fine: 1.5, gloss: 0.52 },
+  house: { ink: rgb('#2a55b8'), grain: RAYS, deep: 0.62, gloss: GLASS(0.8) },
   room: { ink: INK.hollow, grain: BRUSHED, deep: 0.7, fine: 0.8, gloss: 0.3 },
   rim: { ink: INK.brass, grain: BRUSHED, deep: 0.5, fine: 1.2, gloss: 0.75 },
   bore: INK.bore,
@@ -38,6 +38,7 @@ export const NIGHTLY = {
 };
 const LINE = [1, 0.9, 0.66];
 
+const GEMS = ['#e8174c', '#ffab1f', '#12b886', '#2f6fff', '#a040f0'];
 // how long each pin must be, so that it ends at the line when the key is home
 const own = pins.map((p) => SHEAR - tooth(p.row, p.x));
 
@@ -112,7 +113,7 @@ export function make(book, fine) {
     },
     { fine, reach: 3.2, steep: 1.75, hollow: 7, dark: 1.5 },
   );
-  // a pin that stands on the key: copper, with a tip like a pencil and rings for the grease
+  // a pin that stands on the key: glaze in the colours of a jeweller, with a tip like a pencil and rings for the grease
   o.pin = own.map((long, i) =>
     book.make(
       WIDE + 2,
@@ -121,15 +122,21 @@ export function make(book, fine) {
         const h = long / 2,
           w = WIDE / 2,
           tip = min(8, long * 0.4);
-        const rod = t.rod(-w - 1, 0, w + 1, 0, 0, 1, 0.92);
+        const gold = t.rod(-w - 1, 0, w + 1, 0, 0, 1, 0.95);
         t.fill(
-          `M${-w} ${-h}H${w}V${h - tip}L${w * 0.3} ${h}H${-w * 0.3}L${-w} ${h - tip}Z`,
-          ['#f5a07a', '#f7ae86', '#ee9670'][i % 3],
-          rod,
+          `M${-w} ${-h}H${w}V${h - tip}Q${w * 0.8} ${h - 2} ${w * 0.3} ${h}H${-w * 0.3}Q${-w * 0.8} ${h - 2} ${-w} ${h - tip}Z`,
+          '#ffc65e',
+          gold,
         );
-        for (let y = -h + 7 + (i % 3) * 2; y < h - tip - 4; y += 9 + (i % 2) * 5)
-          t.fill(`M${-w} ${y}H${w}V${y + 2.2}H${-w}Z`, '#8c3f36', t.rod(-w, 0, w, 0, 0, 0.8, 0.6));
-        t.fill(`M${-w} ${-h}H${w}V${-h + 1.4}H${-w}Z`, '#ffd9bd');
+        const [y, Y] = [-h + 4, h - tip - 3];
+        if (Y - y > 4)
+          t.fill(
+            `M${-w} ${y}H${w}V${Y}H${-w}Z`,
+            GEMS[(i * 3 + (i > 6)) % 5],
+            t.rod(-w - 1, 0, w + 1, 0, 0, 1, -0.95),
+          );
+        for (let q = y + 9 + (i % 3) * 3; q < Y - 5; q += 12 + (i % 2) * 5)
+          t.fill(`M${-w} ${q}H${w}V${q + 2.6}H${-w}Z`, '#ffd98a', t.rod(-w, 0, w, 0, 0.1, 1, 0.95));
       },
       { fine, reach: 2, steep: 2.4, hollow: 3 },
     ),

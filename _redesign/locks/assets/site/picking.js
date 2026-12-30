@@ -6,14 +6,15 @@ import { pins, REACH } from './key.js';
 import { lift } from './lock.js';
 import { clip, ease, sin, abs, max, min, exp, hypot, random, PI } from './art.js';
 
-const COMES = 0.3, // seconds: the key comes in
-  HOME = 1.5, // and is home
-  SETTLE = 1.56, // the first pin hops onto the line
-  EACH = 0.062, // and the others follow
-  FLASH = SETTLE + EACH * 13 + 0.12,
-  RUN = 0.34, // so long the light needs along the line
+const COMES = 0.05, // seconds: the key comes in
+  HOME = 0.85, // and is home
+  SETTLE = 1.05, // the first pin hops onto the line
+  EACH = 0.05, // and the others follow
+  FLASH = SETTLE + EACH * 13 + 0.05,
+  RUN = 0.3, // so long the light needs along the line
   GIVES = FLASH + RUN + 0.06, // the barrel gives
-  AFTER = GIVES + 1;
+  AFTER = GIVES + 1,
+  AGAIN = 4.6; // so often they all hop once more
 const UP = 13, // how far a picked pin stands above the line
   WILD = 34; // and one that was hit too hard
 const FALL = 2600; // a spring pushes harder than its weight
@@ -22,7 +23,8 @@ export function picking(noise) {
   const dice = random(1313),
     loose = pins.map(() => -20 + dice() * 34), // where they stand before the key comes
     order = pins.map((_, i) => i).sort((a, b) => pins[b].x - pins[a].x); // from the shoulder to the tip
-  const rank = [];
+  const rank = [],
+    floors = []; // where the key held each of them a moment ago
   order.forEach((i, k) => (rank[i] = k));
   const it = {
     since: 0,
@@ -38,6 +40,7 @@ export function picking(noise) {
     nudge: 0,
     shake: 0,
     taps: 0,
+    jump: 0, // how high whoever stands on the lock is thrown
     AFTER,
     begin() {
       it.since = 0;
@@ -59,7 +62,14 @@ export function picking(noise) {
         passed = (at) => before < at && t >= at;
       const k = clip((t - COMES) / (HOME - COMES));
       // it comes in fast, and thirteen springs brake it
-      it.away = t >= HOME ? 0 : (REACH * 2 + 40) * (1 - k) ** 1.7;
+      it.away = t >= HOME ? 0 : (REACH * 2 + 40) * (1 - k) ** 1.5;
+      const fell = t - HOME;
+      it.jump =
+        fell > 0 && fell < 0.42
+          ? sin((fell / 0.42) * PI)
+          : t > GIVES && t < GIVES + 0.3
+            ? sin(((t - GIVES) / 0.3) * PI) * 0.6
+            : 0;
       it.shake = t > HOME && t < HOME + 0.4 ? sin((t - HOME) * 70) * exp((HOME - t) * 13) * 2.2 : 0;
       if (passed(HOME)) noise('insert');
       pins.forEach((p, i) => {
@@ -73,9 +83,13 @@ export function picking(noise) {
           floor = WILD;
         }
         if (passed(hop)) {
-          it.v[i] = 170;
+          it.v[i] = 430;
           noise('tick');
         }
+        // when the light has run through, they all jump for joy, and later now and then
+        const later = GIVES + 0.1 + rank[i] * 0.028,
+          wave = t > AFTER + 1 ? later + Math.floor((t - later) / AGAIN) * AGAIN : later;
+        if (passed(wave)) it.v[i] = wave === later ? 620 : 380;
         // up at once, down as fast as the spring can push
         it.v[i] -= FALL * dt;
         it.up[i] += it.v[i] * dt;
@@ -84,11 +98,18 @@ export function picking(noise) {
           it.up[i] += (floor - it.up[i]) * min(1, dt * 34);
           it.v[i] = 0;
         } else if (it.up[i] < floor) {
-          const hit = it.v[i] < -330;
-          it.up[i] = floor;
-          it.v[i] = hit && t > HOME ? it.v[i] * -0.24 : 0;
-          if (hit && t > AFTER) noise('tick');
+          // a tooth that comes along fast throws it up
+          if (t < HOME) {
+            it.up[i] = floor;
+            it.v[i] = max(it.v[i], min(560, (floor - (floors[i] ?? floor)) / max(dt, 1e-3)) * 0.8);
+          } else {
+            const hit = it.v[i] < -330;
+            it.up[i] = floor;
+            it.v[i] = hit && t > HOME ? it.v[i] * -0.24 : 0;
+            if (hit && t > AFTER && t < AFTER + 1) noise('tick');
+          }
         }
+        floors[i] = floor;
         const born = passed(hop + 0.13) ? 1 : 0;
         it.star[i] = max(born, it.set[i] ? 1 : 0, it.star[i] * exp(-dt * 4.5));
       });
@@ -99,13 +120,13 @@ export function picking(noise) {
       it.reach = [-1, 1].map((row) => {
         let far = front;
         pins.forEach((p, i) => {
-          if (p.row === row && !it.set[i] && abs(it.up[i]) > 2.4) far = min(far, p.x);
+          if (p.row === row && !it.set[i] && it.wrong[i] > 0 && abs(it.up[i]) > 2.4) far = min(far, p.x);
         });
         return far;
       });
       it.flash =
         t > FLASH + RUN * 0.5 ? exp(-(t - FLASH - RUN * 0.5) * 3.2) : t > FLASH ? (t - FLASH) / RUN / 0.5 : 0;
-      it.light = 0.34 + 0.66 * ease((t - FLASH) / 0.5);
+      it.light = 0.42 + 0.58 * ease((t - FLASH) / 0.45);
       // it gives, and swings back into its place
       const g = t - GIVES;
       it.nudge =

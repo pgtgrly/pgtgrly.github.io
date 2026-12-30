@@ -212,6 +212,9 @@ void main() {
   }
   // metal shows the room, and only the room
   vec3 shown = sun * e.r * lamp * 1.7 + (sun * 0.45 * face * face) * lamp + sky * e.g * mood.x + sky * vec3(0.8, 0.95, 1.2) * e.b * mood.z;
+  // the windows of the workshop lie across all metal, and wander
+  float pane = 0.5 + 0.5 * sin(dot(seen, vec2(0.0088, 0.0046)) + view.w * 30.0);
+  shown *= 0.8 + 0.55 * pane * pane;
   vec3 m = b * shown + mix(vec3(0.0), sun, min(1.0, e.r * lamp)) * e.r * e.r * 0.2 * gloss;
   m += b * low * 0.42 * mood.x;
   // glaze, wood and wool take the light, and the glaze shines

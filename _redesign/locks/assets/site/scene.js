@@ -44,9 +44,18 @@ async function start() {
   await Promise.all([kit.ready(), document.fonts.load("900 30px 'Piazzolla'").catch(() => {})]);
   const next = ahead(),
     say = (what) => what && !held && noise(what),
-    pick = picking(say);
+    pick = picking((what) => {
+      say(what);
+      // the key slams into its place, and everything feels it
+      if (what === 'insert' && now) {
+        strike(-now.W * 0.3, now.high, 0.9);
+        now.hit(0.5);
+      }
+      if (what === 'clunk') now?.hit(0.25);
+    });
   const blow = { x: 0, y: 0, far: 0, hard: 0 };
   let own = null,
+    now = null,
     folk = null,
     parts = null,
     made = 0,
@@ -87,6 +96,7 @@ async function start() {
         hint: frames[1].all('.aside')[0],
       });
       frames[2].plate = frames[2].all('.leaf')[0];
+      frames[LAST].line = frames[LAST].all('.nameplate')[0];
       for (const f of frames.slice(1, 4))
         f.texts = f
           .all('h2, h3, p, strong, small')
@@ -227,6 +237,7 @@ async function start() {
       else room.start();
     },
     step(s, dt) {
+      now = s;
       next.go(s.u);
       pick.step(dt);
       if (blow.hard > 0.004) {
@@ -248,7 +259,7 @@ async function start() {
       const { W, H, u } = s,
         l = b.light;
       const sway = s.calm ? 0 : sin(s.t * 0.31) * 0.03 + sin(s.t * 0.83) * 0.008;
-      l.view[3] = sway * 0.6 + s.kick * 0.5 + u * 0.06;
+      l.view[3] = sway * 0.6 + s.kick * 0.5 + sin((u % 1) * PI) * 0.05;
       b.begin(W, H, s.eye);
       l.wave = blow.hard ? [blow.x, blow.y, blow.far, blow.hard] : [0, 0, 0, 0];
       gl.clearColor(0.03, 0.02, 0.06, 1);
@@ -274,22 +285,25 @@ async function start() {
           });
           b.glow(0, 0, max(W, H) * 1.2, max(W, H) * 1.2, { ink: lit, alpha: rise * 0.3 });
         }
-        if (go > 0) crew(s, at, 1);
+        crew(s, at, true);
         b.flush();
       }
       if (u >= LAST) {
-        nightDoor(s, 0, 1);
-        crew(s, at, 0);
+        nightDoor(s, 0);
+        crew(s, at, false);
         return b.flush();
       }
-      lamp(s, d.light, sway, 1);
+      lamp(s, d.light, sway, i ? 1 : pick.light);
+      if (!i) l.mood[0] *= mix(0.45, 1, pick.light);
       l.far_[3] = here;
       if (here < s.eye * 0.86) {
-        d.draw(b, kits[i]?.o ?? { lock: own }, cam);
+        d.draw(b, kits[i]?.o ?? { lock: own, parts }, cam);
         stars(s, i, here);
+        // a lock that falls, falls in front of them
+        if (i === 3) crew(s, at, false);
         b.flush();
         if (kits[i]?.o && d.front) d.front(b, kits[i].o, cam);
-        if (go <= 0) crew(s, at, 0);
+        if (i !== 3) crew(s, at, false);
       }
       b.flush();
     },
@@ -352,7 +366,7 @@ async function start() {
     b.light.far_[3] = z;
     if (d) {
       const cam = { s, w: 0, z, go: 0, k: size(s, z), past: 0, t: s.t };
-      d.draw(b, kits[i]?.o ?? {}, cam);
+      d.draw(b, kits[i]?.o ?? { parts }, cam);
       stars(s, i, z);
       if (kits[i]?.o && d.front) d.front(b, kits[i].o, cam);
       b.m = mat.move(0, 0, z);
@@ -394,55 +408,86 @@ async function start() {
       b.glow(m.x, y, 26 + hot * 70, 26 + hot * 70, { ink: [1, 0.74, 0.38], alpha: 0.12 + hot });
     }
   }
-  // Fetch is always the first through a door, and Botch runs after him
-  function crew(s, at, run) {
+  // Fetch is always the first through a door, and Botch runs after him. `ahead` draws whoever is already on the way
+  function crew(s, at, ahead) {
     if (!folk) return;
     const { i, w, here, gap } = at,
-      { t, calm } = s;
-    const seat = (j) => doors[j]?.seats(s) ?? lastSeats(s);
-    const a = seat(s.u >= LAST ? LAST : i),
-      z = seat(min(LAST, i + 1)),
-      from = doors[i].runs;
+      { t, calm } = s,
+      last = s.u >= LAST,
+      stand = last ? 0 : here,
+      d = last ? null : doors[i];
+    const seat = d?.seats(s, w) ?? lastSeats(s),
+      then = last ? seat : (doors[i + 1]?.seats(s, 0) ?? lastSeats(s)),
+      from = d?.runs ?? 1,
+      start = d?.leave?.(s) ?? d?.seats(s, from) ?? seat;
     const floor = s.H / 2 + 2,
-      shift = past(s, i);
+      shift = d ? past(s, i) : 0;
     for (const who of ['man', 'dog']) {
-      const late = who === 'man' ? 0.07 : 0,
-        q = run ? ease(clip((w - from - late) / (0.96 - from - late * 0.4))) : 0;
-      const [x0, y0, k0, f0] = a[who],
-        [x1, y1, k1, f1] = z[who];
-      // down onto the floor, along it, and up again
-      const down = q < 0.5 ? clip(q / 0.22) : clip((1 - q) / 0.2),
-        hop = sin(clip(q < 0.5 ? q / 0.22 : (1 - q) / 0.2) * PI) * 46,
-        running = q > 0 && q < 1 ? 1 : 0;
+      const late = who === 'man' ? 0.06 : 0,
+        q = last ? 0 : ease(clip((w - from - late) / (0.96 - from - late * 0.4)));
+      if (q > 0 !== ahead) continue;
+      const wag = calm ? 0.3 : sin(t * 9),
+        shut = !calm && t % 4.1 < 0.12 ? 1 : 0;
+      if (!q) {
+        const [x, y, k, flip] = seat[who];
+        b.m = mat.mul(
+          mat.move(0, i || last ? 0 : -pick.jump * 26 * (who === 'dog' ? 1.3 : 1), stand),
+          d?.ride?.(s, w) ?? mat.flat(),
+        );
+        if (who === 'dog')
+          fetch(b, folk.fetch, x, y - shift, k, {
+            flip,
+            nose: -0.35,
+            wag,
+            look: [0, -0.6],
+            scratch: !calm && t % 5 < 1.1 ? t * 24 : 0,
+          });
+        else
+          botch(b, folk.botch, x, y - shift, k, {
+            lean: 0.02 * sin(t * 1.3),
+            left: [-24, -30],
+            right: [30, -58 + 3 * sin(t * 2)],
+            look: [0.5, -0.6],
+            shut,
+          });
+        continue;
+      }
+      const [x0, y0] = start[who],
+        [x1, y1, k1, flip] = then[who],
+        k0 = seat[who][2],
+        rise = clip((1 - q) / 0.2),
+        there = q === 1;
       const x = mix(x0, x1, q),
-        y = mix(q < 0.5 ? y0 - shift : y1, floor, down) - hop * running,
-        k = mix(k0, k1, q);
+        y = mix(q < 0.5 ? y0 - shift : y1, floor, q < 0.5 ? clip(q / 0.12) : rise) - sin(rise * PI) * 46,
+        k = mix(k0, k1, q),
+        run = there ? 0 : 1;
       b.m = mat.move(0, 0, here - gap * q);
       if (who === 'dog')
         fetch(b, folk.fetch, x, y, k, {
-          flip: running ? (x1 > x0 ? 1 : -1) : q < 0.5 ? f0 : f1,
-          walk: running ? q * 60 : 0,
-          stride: running,
-          nose: running ? 0.1 : -0.35,
-          wag: calm ? 0.3 : sin(t * 9),
-          look: running ? [0, 0] : [0, -0.6],
-          scratch: !running && !calm && t % 5 < 1.1 ? t * 24 : 0,
+          flip: there ? flip : x1 > x0 ? 1 : -1,
+          walk: q * 60,
+          stride: run,
+          nose: there ? -0.35 : 0.1,
+          wag,
+          look: there ? [0, -0.6] : [0, 0],
         });
       else
         botch(b, folk.botch, x, y, k, {
-          lean: running ? 0.12 : 0.02 * sin(t * 1.3),
-          step: running ? sin(q * 50) * 7 : 0,
-          left: running ? [-22, -44 + 14 * sin(q * 50)] : [-24, -30],
-          right: running ? [24, -44 - 14 * sin(q * 50)] : [30, -58 + 3 * sin(t * 2)],
+          lean: run * 0.12,
+          step: run * sin(q * 50) * 7,
+          left: there ? [-24, -30] : [-22, -44 + 14 * sin(q * 50)],
+          right: there ? [30, -58] : [24, -44 - 14 * sin(q * 50)],
           look: [0.5, -0.6],
-          shut: !calm && t % 4.1 < 0.12 ? 1 : 0,
+          shut,
         });
     }
   }
   const lastSeats = (s) => {
-    const k = min(0.86, s.H / 950),
-      y = s.H / 2 - s.H * 0.13;
-    return { dog: [0, y, k, 1], man: [-min(s.W * 0.33, 260), y, k, 1] };
+    const f = s.frames[LAST].line,
+      k = min(1, s.H / 960),
+      y = f.y - s.H / 2 - 2,
+      x = min(s.W / 2 - 60 * k, 190);
+    return { dog: [x, y, k, -1], man: [-x, y, k, 1] };
   };
   // the last way: the two halves swing open, and the eye goes through
   function outside(s) {

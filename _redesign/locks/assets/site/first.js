@@ -19,7 +19,7 @@ export const moves = (w) => ({
 export function first(pick) {
   const it = {
     goes: 0.38,
-    runs: 0.22,
+    runs: 0.38,
     light: {
       sun: [1, 0.95, 0.82],
       sky: [0.82, 0.95, 1.12],
@@ -102,12 +102,18 @@ export function first(pick) {
       return w < 0.25;
     },
     // Fetch and Botch sit on the lower plate and look up
-    seats(s) {
+    seats(s, w = 0) {
       const f = s.frames[0].plate,
         y = f.y - s.H / 2 - 4,
-        size = mix(0.62, 0.9, clip((s.H - 640) / 400)),
-        x = f.w / 2 - 44 * size;
-      return { dog: [x, y, size, -1], man: [-x - 6, y, size * 0.9, 1] };
+        size = mix(0.62, 0.95, clip((s.H - 640) / 400)),
+        mid = f.x + f.w / 2 - s.W / 2,
+        x = f.w / 2 - 54 * size;
+      // when the housing opens they jump up onto its edge
+      const down = it.gap(s, w),
+        lip = s.high + SHEAR * s.unit + down + 2,
+        leap = ease(clip((w - 0.27) / 0.09)),
+        up = mix(y + down, lip, leap) - Math.sin(leap * PI) * 40;
+      return { dog: [mid + x - leap * 30, up, size, -1], man: [mid - x - 14 + leap * 30, up, size * 0.9, 1] };
     },
   };
   return it;

@@ -1,11 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The third door, in the afternoon: a safe whose door is a flower of enamel. The dial in its middle has a window, and the apps run
 // behind it. Scrolling turns the dial right, left, right. Then it pops out like a cork, and the petals swing open.
-import { mat, rgb } from './metal.js';
+import { mat, rgb, GLASS, CHINA } from './metal.js';
 import { chamber, makeChamber, ROOM } from './chamber.js';
 import { china, ruby, GOLD, PALE, WHITE } from './trim.js';
-import { CHINA } from './metal.js';
-import { BRUSHED } from './finish.js';
+import { BRUSHED, RAYS } from './finish.js';
 import { clip, ease, mix, sin, cos, max, min, TAU, PI } from './art.js';
 
 const N = 9, // petals
@@ -115,9 +114,9 @@ export function dial(gl) {
   const it = {
     room,
     goes: 0.44,
-    runs: 0.17,
+    runs: 0.4,
     light: {
-      sun: [1, 0.92, 0.68],
+      sun: [1, 0.95, 0.8],
       sky: [0.86, 1, 0.92],
       low: [0.8, 0.85, 0.4],
       mood: [1.2, 1.05, 0.8, 0.0001],
@@ -125,7 +124,7 @@ export function dial(gl) {
       beam: 0.35,
     },
     // how far the dial has come out, and how far the petals are open
-    out: (w) => clip((w - 0.16) / 0.2) ** 1.8,
+    out: (w) => clip((w - 0.16) / 0.24) ** 1.6,
     open: (w) => ease(clip((w - 0.22) / 0.5)),
     middle(s, past) {
       const f = s.frames[2];
@@ -139,7 +138,7 @@ export function dial(gl) {
     },
     tap(s, x, y) {
       const [mx, my] = it.middle(s, s.inside),
-        g = it.size(s) * 0.9;
+        g = it.size(s) * 0.87;
       if (room.tap((x - mx) / g, (y - my) / g)) return '';
       speed += 6;
       return 'ratchet';
@@ -165,6 +164,17 @@ export function dial(gl) {
         );
         b.sheet(o.petal, 0, 0, { cut });
       };
+      // from far away there is more to be seen than the petals cover
+      if (z < 0) {
+        b.m = mat.move(mx, my, z);
+        b.plate(0, 0, W * 3, H * 3, {
+          bevel: 0,
+          ink: rgb('#0f7a50'),
+          grain: RAYS,
+          deep: 0.6,
+          gloss: GLASS(0.7),
+        });
+      }
       for (let i = 0; i < N; i++) petal(i);
       petal(0, [0, 0.52]);
     },
@@ -193,7 +203,7 @@ export function dial(gl) {
         bevel: 3,
         ink: WHITE,
         gloss: CHINA(0.6),
-        glow: 0.3,
+        glow: 0.55,
       });
       for (let i = 0; i < 100; i++) {
         const a = (i / 100) * TAU + turn;
@@ -210,10 +220,12 @@ export function dial(gl) {
           text = `${i}`;
         [...text].forEach((c, j) => {
           const q = a + (j - (text.length - 1) / 2) * 0.072;
-          b.sheet(o.digit[c], sin(q) * R * 1.06, -cos(q) * R * 1.06, { turn: q, size: 0.72 });
+          b.sheet(o.digit[c], sin(q) * R * 1.06, -cos(q) * R * 1.06, { turn: q, size: 0.64 });
         });
       }
-      b.within(mat.size(0.9), () => room.draw(b, o, { calm: s.calm, t, shut: ease(clip((w - 0.1) / 0.06)) }));
+      b.within(mat.size(0.87), () =>
+        room.draw(b, o, { calm: s.calm, t, shut: ease(clip((w - 0.1) / 0.06)) }),
+      );
       b.sheet(o.frame, 0, 0, { size: 0.93, shade: { far: 5, soft: 2, alpha: 0.5 } });
       // the mark that the numbers run past
       b.plate(0, -RING - 1, 17, 17, { turn: PI / 4, round: 3, bevel: 4, ink: GOLD, gloss: 0.95, shade: 4 });
@@ -226,12 +238,18 @@ export function dial(gl) {
       china(b, x, y, p.w, p.h, { round: 18 });
       for (const q of [-1, 1]) ruby(b, x + q * (p.w / 2 - 12), y - p.h / 2 + 12, 6);
     },
-    // out like a cork, turning
+    // they hold on to the plate, and come back at a run
+    ride: (s, w) => {
+      const how = it.flies(s, it.out(w));
+      return mat.mul(mat.move(how.x, how.y, how.z), mat.turn(how.turn));
+    },
+    leave: (s) => ({ dog: [s.W / 2 + 70, s.H / 2], man: [s.W / 2 + 120, s.H / 2] }),
+    // out like a cork, and away over your shoulder
     flies: (s, out) => ({
-      x: out * s.W * 0.12,
-      y: -out * s.H * 0.06,
-      z: out * s.eye * 0.93,
-      turn: out * -0.9,
+      x: out * max(s.W, s.H * 0.7) * 1.5,
+      y: -out * s.H * 0.34,
+      z: out * s.eye * 0.45,
+      turn: out * 1.7,
     }),
     words(s, { w, k, z, past }, show) {
       const f = s.frames[2],
@@ -245,7 +263,7 @@ export function dial(gl) {
           turn: how.turn,
           box: q,
           past,
-          faint: 1 - clip((it.out(w) - 0.2) / 0.3),
+          faint: 1 - clip((it.out(w) - 0.5) / 0.3),
         });
       void k;
       return w < 0.17;
@@ -254,10 +272,10 @@ export function dial(gl) {
       const f = s.frames[2],
         p = f.plate,
         y = p.y - s.H / 2 - 5,
-        size = min(0.8, 0.62 * it.size(s) + 0.1);
+        size = min(1, 0.62 * it.size(s) + 0.1);
       return {
-        dog: [p.x + p.w - s.W / 2 - 44 * size, y, size, -1],
-        man: [p.x - s.W / 2 + 30 * size, y, size, 1],
+        dog: [p.x + p.w - s.W / 2 - 56 * size, y, size, -1],
+        man: [p.x - s.W / 2 + 34 * size, y, size, 1],
       };
     },
   };

@@ -2,9 +2,9 @@
 // The second door, at noon: a portcullis behind bars as thick as a leg, one for each talk, with the talk on it. They shoot out to
 // the left and to the right, and the door goes up.
 import { mat, rgb, GLASS, CHINA } from './metal.js';
-import { RAYS, BRUSHED } from './finish.js';
+import { RAYS } from './finish.js';
 import { china, ruby, bar, post, under, GOLD, PALE, STEEL, WHITE } from './trim.js';
-import { clip, ease, sin, exp, max, min } from './art.js';
+import { clip, ease, max, min } from './art.js';
 
 const CORAL = rgb('#dd3f58'),
   DEEP = rgb('#a3122e');
@@ -86,6 +86,8 @@ export function bars() {
         for (let i = -n; i <= n; i++) post(b, i * 58, foot + 22, 24, 52, { ink: PALE, round: 6, shade: 6 });
       }
       bar(b, 0, foot - 14, wide, 30, { ink: GOLD, shade: 6 });
+      if (o.parts)
+        works(b, o.parts, s, { top: (f.hint ? Y(f.hint) + f.hint.h / 2 : 0) + 6, foot: foot - 32, w, up });
       const g = min(1.25, max(0.9, H / 820)),
         edge = W / 2 - 13 * g;
       // straps that hold the bars
@@ -129,7 +131,7 @@ export function bars() {
           bevel: 1.6,
           ink: WHITE,
           gloss: CHINA(0.4),
-          glow: 0.35,
+          glow: 0.6,
         });
       });
       b.m = mat.move(0, -up, z);
@@ -145,10 +147,6 @@ export function bars() {
           for (const j of [-1, 1]) ruby(b, k * edge, Y(q) + j * (room[i] / 2 + 9 * g), 6.5 * g);
         }
       });
-      void o;
-      void BRUSHED;
-      void sin;
-      void exp;
     },
     words(s, { w, k, past }, show) {
       const f = s.frames[1],
@@ -161,10 +159,34 @@ export function bars() {
     seats(s) {
       const f = s.frames[1],
         y = f.y + f.h - s.H / 2,
-        size = min(0.86, (f.h - 6) / 122),
-        x = min(f.w / 2, 210) - 52 * size;
+        size = min(1.15, (f.h - 6) / 122, s.W / 380),
+        x = min(f.w / 2 - 6, 250) - 54 * size;
       return { dog: [x, y, size, -1], man: [-x, y, size, 1] };
     },
   };
   return it;
+}
+
+// The wheels that lift the door: they lean against each other, and turn when a bar is rattled and while the door goes up
+function works(b, parts, s, { top, foot, w, up }) {
+  const high = foot - top;
+  if (high < 50) return;
+  const R = min(high * 0.62, s.W * 0.3),
+    y = foot - high * 0.42,
+    turn = (s.calm ? 0 : s.t * 0.12) + w * 5 + up / R,
+    small = R * 0.42,
+    far = R + small - R * 0.075;
+  for (const [x, dy, r, sheet, a, tint] of [
+    [far * 0.9, -far * 0.42, small, parts.pinion, -turn * 2.4 + 0.1, undefined],
+    [-far * 0.9, -far * 0.42, small, parts.pinion, -turn * 2.4 + 0.28, undefined],
+    [0, 0, R, parts.wheel, turn, [1.3, 1.22, 1.05]],
+  ]) {
+    b.sheet(sheet, x, y + dy, {
+      size: (r * 2) / sheet.w,
+      turn: a,
+      tint,
+      shade: { far: r * 0.12, soft: 2.2, alpha: 0.5 },
+    });
+    ruby(b, x, y + dy, r * 0.13);
+  }
 }

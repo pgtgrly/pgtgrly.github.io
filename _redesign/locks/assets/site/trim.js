@@ -6,7 +6,7 @@ import { PI, TAU, min } from './art.js';
 
 export const GOLD = rgb('#ffc258'),
   PALE = rgb('#ffe3a0'),
-  WHITE = rgb('#fffaf0'),
+  WHITE = rgb('#f8f4ee'),
   STEEL = rgb('#dbe7f2');
 const LINES = rgb('#5a3a66');
 const RUBY = rgb('#e8174c');
@@ -18,7 +18,7 @@ export function china(
   y,
   w,
   h,
-  { rim = 5, round = 12, shade = 8, z = 0, ink = WHITE, glow = 0.35 } = {},
+  { rim = 5, round = 12, shade = 8, z = 0, ink = WHITE, glow = 0.6 } = {},
 ) {
   b.plate(x, y, w + rim * 2, h + rim * 2, {
     z,
