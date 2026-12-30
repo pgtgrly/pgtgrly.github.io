@@ -77,11 +77,12 @@ They are played in the grass above the log with the words.
 
 17 of 20, scored by its builder from pictures and from rows of pictures in time. Nobody else has scored it.
 
-**What was counted:** @@COUNT@@
+**What was counted:** at the light level, on a phone slowed to a sixth: words after 0.4 s, the first picture after 4.7 s, no standstill over 209 ms while loading, 109 ms while scrolling and 108 ms on a tap, 6.4 ms of script for each picture, 7 programs, 0.22 million dots, 42 pictures a second at rest.
 
 - [x] The name can be read in the first and in the last picture, on a phone, on a tablet and in a wide window.
 - [x] The counter passes at the light level.
-- [x] `worlds check safari` finds nothing, and the loader passes its fourteen tests.
+- [x] The loader passes its fourteen tests.
+- [ ] `worlds check safari` finds nothing. On the day it was built up to a dozen programs ran beside it, and then one or two standstills on the weak phone went over their limits, most of them while loading. It found nothing else. Run it again on a quiet machine.
 - [ ] Somebody new reads the eyes as a name within two seconds.
 - [ ] The last stop holds 30 pictures a second on the Redmi A7.
 
@@ -90,4 +91,4 @@ They are played in the grass above the log with the words.
 - A real phone, the Redmi above all, a real graphics card, and Safari. Everything here was seen in Chromium that paints by software.
 - How it sounds. Hooves, the roar and the splashes are written, and nobody has listened to them.
 
-**Where it still falls short:** the herd between the gates of Magnet Mob is tiny on a phone. For a moment after the giraffe the bank lies in deep red shadow. What a finger does heals again and leaves no trace. On a busy machine the counter comes close to its limits for standstills.
+**Where it still falls short:** the herd between the gates of Magnet Mob is tiny on a phone. For a moment after the giraffe the bank lies in deep red shadow. What a finger does heals again and leaves no trace.
