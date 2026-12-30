@@ -19,6 +19,7 @@ import { Waking, birds, beasts, studio } from './alive.js';
 import { guide } from './guide.js';
 import { kindle, kindled, shown } from './kindle.js';
 import { know } from './font.js';
+import { pace } from './pace.js';
 import words from './words.js';
 
 const $ = (s) => document.querySelector(s),
@@ -51,13 +52,13 @@ const wide = [
   [0.45, [0, 3.0, 218], [0, 5.5, 150], 40, 0.1, 1.05, 60],
   [0.72, [0, 3, 186], [-1, 6.5, 120], 42, 0.1, 1.05, 50],
   [1, [2.4, 3.6, 171], [-8, 7.4, 130], 42, 0.03, 1.05, 48],
-  [2, [10.5, 5, 119], [-30, 9.6, 121], 46, 0.02, 1.12, 40],
+  [2, [11.5, 5, 119], [-30, 7.8, 113], 46, 0.02, 1.12, 40],
   [3, [25, 3.6, 97], [46, 7.6, 91], 48, 0.02, 1.12, 34],
-  [4, [-22, 4.4, 58.5], [-48, 6.4, 59], 48, 0.02, 1.1, 34],
+  [4, [-22, 4.4, 58.5], [-48, 6.4, 53.5], 48, 0.02, 1.1, 34],
   [4.5, [-9, 9, 74], [0, 18, 0], 42, 0.08, 1.05, 60],
   [5, [0, 4, 78], [-14, 17, 0], 44, 0.02, 1.05, 60],
   [5.4, [40, 30, 40], [-4, 21, 0], 44, 0.03, 1, 80],
-  [6, [-14, 74, -150], [-34, 22, 60], 40, 0.02, 1.02, 150],
+  [6, [-14, 74, -150], [34, 24, 60], 40, 0.02, 1.02, 150],
 ];
 // The words stand on the page and scroll with it. Turning the phone only changes how the picture is framed.
 function reframe(w) {
@@ -69,11 +70,6 @@ function reframe(w) {
 }
 // Between which heights the name fills, in metres. The picture of the gate has the same two: see --from and --to in site.css.
 const NAME = [10.4, 33.2];
-
-// How far down each stretch of the page you set off and arrive. The words of a place slide up and away while the
-// city goes past, and the next ones come in from below as you get there: see .words in site.css.
-const LEG = [0.24, 0.76];
-const LEGS = { 0: [0.01, 0.6], 5: [0.24, 0.94] };
 
 // Somebody stands here and breathes, so the view is never quite at rest. It turns about the place it looks at.
 // In radians, to the side and up.
@@ -474,10 +470,7 @@ const plan = {
   // The shared drift turns about whatever the view looks at. See breathe().
   sway: 0,
   camera: breathe,
-  at(u) {
-    const i = Math.min(5, Math.floor(u));
-    return i + smooth(...(LEGS[i] ?? LEG), u - i);
-  },
+  at: (u) => pace(u),
   sunFar: 420,
   routes: [
     { from: -9, to: tall ? 99 : -9, keys: portrait },
