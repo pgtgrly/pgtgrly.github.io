@@ -19,6 +19,8 @@ A cotton cloth lit from behind by an oil lamp, with pierced leather puppets on i
 
 **What was lost since 26 December, and what to give back:** Acts change in 0.46 seconds instead of 1.5, so puppets jump in and out instead of being carried off, and acts are shorter. Gained: a pierced shield for every app. Give back the slow change (0c1b145d, shadow/assets/site/play.js, CHANGE). The phone is better than on Dec 26, when some stops had no puppets.
 
+**Given back on 30 December, on the branch `claude/give-back`:** The slow change of acts (`play.js`), about a second and a half. The company is lifted off the cloth, so its shadows grow, go soft and slide out to the side; the next one comes in from the other side and gets sharp as it touches. Every act remembers how far on it is, so turning back or scrolling fast takes over from where everybody stands: acts in between never come on, and there is no queue. On low power it takes 0.6 seconds. **Left out:** the longer acts, because the change fits into today's length. **Not tested:** a real phone, speed. **For the new idea:** `company()` is the one place where size, blur and side follow from how far an act is on.
+
 ## The idea
 
 **A demon as tall as the cloth rises and roars. You keep scrolling, the view slips round the edge of the cloth, and he is a scrap of leather no bigger than a leaf, held up to a little flame by Botch.**
