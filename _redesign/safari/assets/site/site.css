@@ -127,29 +127,41 @@
   width: 1px;
   overflow: hidden;
 }
-/* words stand on a dark bank of grass that is nearer than anything else */
+/* what the words are written on: painted by panel.js, and until then only its colour */
 .caption {
+  --over: 2.6rem;
+  --under: 1rem;
+  --aside: 1rem;
   position: relative;
   width: min(100%, 33em);
 }
-.caption::before {
-  content: '';
+.caption::before,
+.caption .panel {
   position: absolute;
   z-index: -1;
-  inset: -5.6rem -50vw -7rem;
-  background: var(--bank);
+  top: calc(-1 * var(--over));
+  left: calc(-1 * var(--aside));
+  width: calc(100% + 2 * var(--aside));
+  height: calc(100% + var(--over) + var(--under));
+  max-width: none;
   pointer-events: none;
-  --blades: url('/assets/site/bank.svg') 50% 0 / 30rem 4.4rem repeat-x;
-  --body-of-it: linear-gradient(#000 calc(100% - 6.5rem), #0000) 0 4.3rem / 100% calc(100% - 4.3rem) no-repeat;
-  -webkit-mask: var(--blades), var(--body-of-it);
-  mask: var(--blades), var(--body-of-it);
+}
+.caption::before {
+  content: '';
+  top: calc(1rem - var(--over));
+  height: calc(100% + var(--over) + var(--under) - 1.4rem);
+  background: var(--bank);
+}
+:is(.opening, .last) .caption::before {
+  border-radius: 1.4rem;
 }
 .introduction {
   align-self: end;
-  width: 100%;
+  justify-self: center;
+  width: min(100% - 1.4rem, 37rem);
   box-sizing: border-box;
   text-align: center;
-  padding: 0 5vw max(0.7rem, env(safe-area-inset-bottom));
+  padding: 0 1rem max(0.7rem, env(safe-area-inset-bottom));
 }
 .front .introduction p:first-child {
   margin: 0 auto;
@@ -358,16 +370,10 @@
   :is(.developing, .lit) :is(.club, .last) .caption {
     grid-area: 1/1;
   }
-  /* here they stand beside the picture, in the dark at its edge */
-  .chapter .caption::before {
-    inset: -30vh -30vw -30vh -11vw;
-    background: linear-gradient(90deg, #0000, var(--bank) 13vw);
-    -webkit-mask: linear-gradient(#0000, #000 24vh, #000 calc(100% - 24vh), #0000);
-    mask: linear-gradient(#0000, #000 24vh, #000 calc(100% - 24vh), #0000);
-  }
-  .chapter:is(.club, .last) .caption::before {
-    inset: -30vh -11vw -30vh -30vw;
-    background: linear-gradient(270deg, #0000, var(--bank) 13vw);
+  .caption {
+    --over: 3.2rem;
+    --under: 1.8rem;
+    --aside: 1.9rem;
   }
 }
 @media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
@@ -428,9 +434,6 @@
   }
   .introduction {
     padding: 0 max(2vw, 0.5rem) 0.3rem;
-  }
-  .caption::before {
-    inset-block: -3rem;
   }
   .front .introduction p:first-child {
     font-size: 1.03rem;

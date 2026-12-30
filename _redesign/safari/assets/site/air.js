@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What hangs, flies or falls between the animals: dust, splashes, moths, and the birds that leave when something large goes by.
-import { FIELD, AIRY, BURNS, FLIES } from './cards.js';
-import { random, sin, cos, max, min, ease, TAU, hypot } from './paintbox.js';
+import { FIELD, AIRY, FLIES } from './cards.js';
+import { random, sin, cos, min, ease, TAU, hypot } from './paintbox.js';
 
 const RED = [0.62, 0.3, 0.16],
   WHITE = [0.95, 0.85, 0.72];
@@ -17,7 +17,7 @@ export function air(most) {
     },
     bit(o) {
       if (bits.length >= most) bits.shift();
-      bits.push({ vx: 0, vy: 0, vz: 0, age: 0, life: 2, size: 0.5, grow: 0.5, ink: RED, alpha: 0.4, fall: 0, field: FIELD.dust, kind: AIRY, turn: dice() * 6, spin: (dice() - 0.5) * 0.6, own: 0, ...o }); // prettier-ignore
+      bits.push({ vx: 0, vy: 0, vz: 0, slip: 0, age: 0, life: 2, size: 0.5, grow: 0.5, ink: RED, alpha: 0.4, fall: 0, field: FIELD.dust, kind: AIRY, turn: dice() * 6, spin: (dice() - 0.5) * 0.6, own: 0, ...o }); // prettier-ignore
     },
     // dust that something heavy kicks up
     puff(x, y, z, { n = 5, wide = 0.5, size = 0.6, ink = RED, alpha = 0.35, up = 0.5, life = 2.4 } = {}) {
@@ -67,7 +67,7 @@ export function air(most) {
         b.vx *= drag;
         b.vz *= drag;
         b.vy *= b.fall ? 1 : Math.exp(-dt * 1.1);
-        b.x += b.vx * dt;
+        b.x += (b.vx + b.slip) * dt;
         b.y += b.vy * dt;
         b.z += b.vz * dt;
         b.size += b.grow * dt;
@@ -98,20 +98,6 @@ export function air(most) {
         const beat = sin(time * (9 + (b.seed % 2)) + b.seed * 5),
           high = b.size * (0.25 + 0.75 * Math.abs(beat));
         cards.put(beat > 0 ? FIELD.up : FIELD.down, FLIES, b.x, b.y, b.z, b.size, high, b.ink, { seed: b.v[0] < 0 ? -1 : 1, turn: 0.12 * sin(b.seed + time) }); // prettier-ignore
-      }
-    },
-    // moths and dust in the light of the lamps
-    moths(cards, lamp, n, t) {
-      for (let i = 0; i < n; i++) {
-        const k = (i * 0.618) % 1,
-          d = 1.2 + k * 7,
-          a = t * (1.1 + k) + i * 2.4;
-        const p = [0, 1, 2].map((j) => lamp.at[j] + lamp.to[j] * d);
-        const x = p[0] + sin(a) * d * 0.24 + 0.2 * sin(a * 3.1),
-          y = max(0.3, p[1] + cos(a * 1.3) * 0.12 * d + 0.12 * sin(a * 4.3)),
-          s = 0.05 + 0.05 * ((i * 0.37) % 1);
-        const wing = 0.35 + 0.65 * Math.abs(sin(t * 21 + i));
-        cards.put(i % 3 ? FIELD.glow : FIELD.moth, BURNS, x, y, p[2] + cos(a) * 0.4, s * (i % 3 ? 1 : 2.2 * wing), s * (i % 3 ? 1 : 2.2), [0.9, 0.62, 0.3, lamp.power * (i % 3 ? 0.35 : 0.8)], { turn: a }); // prettier-ignore
       }
     },
   };

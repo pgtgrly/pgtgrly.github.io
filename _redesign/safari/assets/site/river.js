@@ -56,9 +56,12 @@ export function river({ yard, land, air, tall, noise, rings }) {
     mirror: false,
     more: { open: 0 },
   });
-  // they come up when somebody drives by, and have seen enough very soon
-  const hippos = (tall ? [[18.7, -36.4, 0.5], [21.4, -34.6, 0.9]] : [[18, -39, 0.4], [21.6, -34, 1], [16.4, -36.4, 0.2]]).map(([x, z, yaw], i) =>
-    yard.add('hippo', { x, z, yaw: yaw - PI / 2, up: WATER - 0.8, mirror: true, size: 1 - 0.12 * i, more: { shake: 0 }, from: 1.2 + 0.05 * i, till: 1.44 + 0.07 * i })); // prettier-ignore
+  // five stones to drive over, right where one needs them. Only when the jeep is on them do they turn out to have opinions
+  const RIDE = [1.3, 1.36, 1.42, 1.48, 1.54];
+  const hippos = RIDE.map(
+    (when, i) =>
+    yard.add('hippo', { up: WATER - 1, mirror: true, size: 1.12, tint: [1.15, 1.05, 1.05], when, side: i % 2 ? 1 : -1, more: { shake: 0, open: 0 } }), // prettier-ignore
+  );
   let bite = 0,
     splashed = 0,
     horn = 99, // seconds since
@@ -174,9 +177,19 @@ export function river({ yard, land, air, tall, noise, rings }) {
           deep = WATER - 0.62;
         const s = sin(jeep.yaw),
           c = cos(jeep.yaw),
-          front = max(deep, land.height(x + s * 1.02, z + c * 1.02)),
-          rear = max(deep, land.height(x - s, z - c));
-        jeep.y = soft(jeep.y, (max(ground, deep) + front + rear) / 3, dt, 9);
+          // a back under a wheel lifts it
+          back = (px, pz) => {
+            let y = deep;
+            for (const h of hippos) {
+              if (!h.on || !h.put) continue;
+              const d = hypot(px - along(h.when)[0], pz - along(h.when)[1]) / 1.25;
+              if (d < 1) y = max(y, h.up + 0.4 * h.size * Math.sqrt(1 - d * d));
+            }
+            return y;
+          },
+          front = max(back(x + s * 1.02, z + c * 1.02), land.height(x + s * 1.02, z + c * 1.02)),
+          rear = max(back(x - s, z - c), land.height(x - s, z - c));
+        jeep.y = soft(jeep.y, (max(ground, back(x, z)) + front + rear) / 3, dt, 11);
         jeep.nod = soft(jeep.nod, atan2(rear - front, 2.02), dt, 7);
         jeep.speed = soft(jeep.speed, dt ? min(9, moved / dt) : 0, dt, 5);
         jeep.roll += moved / 0.4;
@@ -202,19 +215,41 @@ export function river({ yard, land, air, tall, noise, rings }) {
       }
 
       for (const h of hippos) {
-        h.on = u > 1.08 && u < 1.72;
-        const up = u > h.from && u < h.till,
-          y = WATER + (up ? 0.015 * sin(t * 1.4 + h.seed * 9) : -0.62);
+        h.on = u > 1.12 && u < 1.76;
+        if (!h.on) {
+          h.up = WATER - 1;
+          continue;
+        }
+        if (!h.put) {
+          const [x, z] = along(h.when),
+            [x2, z2] = along(h.when + 0.02);
+          // across the way, so that his back is what one drives on
+          h.yaw = atan2(x2 - x, z2 - z) + h.side * 1.25;
+          h.x = x + sin(h.yaw) * 1.35;
+          h.z = z + cos(h.yaw) * 1.35;
+          h.put = true;
+        }
+        const k = u - h.when, // before zero he waits, under the wheels he sinks, and then he says what he thinks of it
+          up = k > -0.13 && k < 0.2,
+          under = Math.exp(-((k / 0.022) ** 2)),
+          y = up ? WATER + 0.02 * sin(t * 1.4 + h.seed * 9) - 0.12 * under : WATER - 1;
         if (up !== h.is) {
           h.is = up;
           h.since = 0;
-          if (h.on) rings.add(h.x + sin(h.yaw) * 0.6, h.z + cos(h.yaw) * 0.6, 1);
-          if (up && h.on)
-            air.splash(h.x + sin(h.yaw) * 0.7, WATER + 0.1, h.z + cos(h.yaw) * 0.7, { n: 9, power: 0.55 });
+          rings.add(h.x, h.z, 1);
+          if (up) air.splash(h.x, WATER + 0.1, h.z, { n: 9, power: 0.6 });
         }
         h.since = (h.since ?? 9) + dt;
         h.more.shake = up ? ease((h.since - 0.3) / 0.1) * (1 - ease((h.since - 0.9) / 0.3)) : 0;
-        h.up = soft(h.up, y, dt, up ? 5 : 2.5);
+        const cross = k > 0.028 && k < 0.17;
+        if (cross && !h.cross) {
+          air.splash(h.x, WATER + 0.2, h.z, { n: 12, power: 1 });
+          rings.add(h.x, h.z, 1.3);
+          noise('hippo');
+        }
+        h.cross = cross;
+        h.more.open = soft(h.more.open, cross ? 0.85 + 0.15 * sin(t * 2 + h.seed * 6) : 0, dt, cross ? 5 : 3);
+        h.up = soft(h.up, y, dt, up ? 6 : 2.5);
       }
 
       /* ---- the log ---- */

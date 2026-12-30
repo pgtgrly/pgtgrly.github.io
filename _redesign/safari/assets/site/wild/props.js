@@ -1,8 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Small things that the games on the far bank are played with. All of them a metre large, round their own middle.
 import { clay } from '../sculpt.js';
-import { BARK, EARTH, HARD } from '../stuffs.js';
-import { random, sin, cos, TAU } from '../paintbox.js';
+import { BARK, EARTH, FUR, GLOW, HARD } from '../stuffs.js';
+import { random, sin, cos, PI, TAU } from '../paintbox.js';
 import { curve } from './walk.js';
 
 // a tree that fell over long ago, five metres of it, along x. Its top is at y = 0
@@ -101,3 +101,71 @@ export function* tower() {
   yield* m.skin(0.1, { shade: 0.6 });
   return m.done();
 }
+// what the basket hangs on: two strands laid round each other
+export function* rope() {
+  const m = clay();
+  for (const s of [0, PI]) {
+    const line = Array.from({ length: 34 }, (_, i) => [0.013 * cos(i * 1.1 + s), i * 0.1, 0.013 * sin(i * 1.1 + s)]); // prettier-ignore
+    m.tube(line, [0.021], { ink: '#8a6a48', kind: FUR, round: 5 });
+  }
+  yield;
+  return m.done();
+}
+// the searchlight: a kettle with a window, on a fork
+export function* searchlight() {
+  const m = clay(),
+    tin = { ink: '#54606a', kind: HARD, round: 16 };
+  m.tube([[0, 0, -0.21], [0, 0, -0.2], [0, 0, -0.1], [0, 0, 0.12], [0, 0, 0.13], [0, 0, 0.17], [0, 0, 0.175]], [0.03, 0.1, 0.16, 0.17, 0.195, 0.195, 0.165], tin); // prettier-ignore
+  m.tube([[0, 0, 0.165], [0, 0, 0.172], [0, 0, 0.18]], [0.16, 0.15, 0.001], { ink: '#ffe9b8', kind: GLOW, round: 16 }); // prettier-ignore
+  m.pair(() => m.tube([[0.2, 0.02, 0], [0.22, -0.1, 0], [0.12, -0.25, 0], [0, -0.28, 0]], [0.018], { ink: '#2b2320', kind: HARD, round: 6 })); // prettier-ignore
+  m.tube(
+    [
+      [0, -0.27, 0],
+      [0, -0.55, 0],
+    ],
+    [0.03],
+    { ink: '#2b2320', kind: HARD, round: 7 },
+  );
+  yield;
+  return m.done();
+}
+// a branch as thick as a thigh, from a trunk on the right over the track to the left, two and a half metres up
+export function* bough() {
+  const m = clay(),
+    b = { ink: '#7a5644', kind: BARK };
+  m.limb([3.1, -0.3, 0.1], 0.5, [2.9, 1.5, 0], 0.36, { ...b, melt: 0.2 });
+  m.limb([2.9, 1.5, 0], 0.36, [2.5, 2.4, 0], 0.3, { ...b, melt: 0.2 });
+  m.limb([2.5, 2.4, 0], 0.27, [0.9, 2.5, 0.05], 0.17, { ...b, melt: 0.2 });
+  m.limb([0.9, 2.5, 0.05], 0.17, [-0.9, 2.42, 0], 0.145, { ...b, melt: 0.12 });
+  m.limb([-0.9, 2.42, 0], 0.145, [-2.6, 2.95, -0.1], 0.08, { ...b, melt: 0.12 });
+  m.limb([2.6, 2.3, 0], 0.27, [3.4, 4.2, -0.2], 0.17, { ...b, melt: 0.2 });
+  yield* m.skin(0.085, { floor: -0.2, shade: 0.5 });
+  for (const [a, c, d] of [
+    [
+      [-1.3, 2.55, 0],
+      [-1.5, 3.2, -0.2],
+      [-1.2, 3.9, -0.3],
+    ],
+    [
+      [1.6, 2.6, 0],
+      [1.4, 3.3, 0.1],
+      [1.9, 4.0, 0.2],
+    ],
+    [
+      [-2.5, 2.9, -0.1],
+      [-3.2, 3.2, 0],
+      [-3.6, 3.8, 0],
+    ],
+    [
+      [0.2, 2.5, 0],
+      [0.0, 3.0, 0.3],
+      [0.3, 3.7, 0.5],
+    ],
+  ])
+    m.tube(curve([a, c, d], 6), [0.07, 0.055, 0.045, 0.035, 0.025, 0.012], { ...b, round: 6 });
+  return m.done();
+}
+// its leaves: x y z, how large, which way
+export const sprays = [
+  [-1.2, 3.9, -0.3], [1.9, 4.1, 0.2], [-3.6, 3.8, 0], [0.3, 3.8, 0.5], [3.4, 4.3, -0.2], [2.6, 4.4, 0.3], [-2.4, 3.9, 0.2], [1.0, 4.3, -0.2], [-0.4, 4.2, 0], [-1.9, 4.3, -0.3], [4.2, 4.2, 0],
+].map(([x, y, z], i) => [x, y, z, 1.9 + 0.7 * sin(i * 3), sin(i * 5) * 0.5]); // prettier-ignore

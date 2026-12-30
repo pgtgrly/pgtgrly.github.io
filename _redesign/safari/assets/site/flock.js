@@ -1,0 +1,298 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// The herd that is the name. From the air four hundred animals run across the plain in the shape of the letters, and the plain
+// slides away under them. Each knows its place, keeps to it as well as an animal does, and goes round whatever is in the way.
+// By night they stand there, and what is left of them is their eyes.
+import { GLYPH } from './kit/strokes.js';
+import { FAR } from './wild/far.js';
+import { NUMBERS } from './solid.js';
+import { sin, cos, atan2, max, min, hypot, ease, random, PI } from './paintbox.js';
+
+export const FAST = 9; // metres in a second
+const RUNS = 20, // pictures of one leap
+  STANDS = 8, // ways to stand about
+  GAP = 0.3, // between two letters, in heights
+  SPACE = 0.55;
+const { floor, round } = Math;
+
+const SHAPES = {
+  ...GLYPH,
+  A: [0.74, [[[0, 0], [0.37, 1], [0.74, 0]], [[0.15, 0.34], [0.59, 0.34]]]],
+}; // prettier-ignore
+const wideOf = (c) => (SHAPES[c] ?? SHAPES[' '])[0];
+const across = (text) =>
+  [...text].reduce(
+    (n, c, i) => n + (c === ' ' ? SPACE : wideOf(c) + (i && text[i - 1] !== ' ' ? GAP : 0)),
+    0,
+  );
+
+// Places in the window for one line of text in the rectangle [x, y, w, h], in px. `long` is an animal seen from the side.
+// They stand head to tail where a stroke runs across, and closer than that where it runs down
+function placesFor(text, [x, y, w, h], long, thick, dice, squash = 0.56) {
+  const all = across(text),
+    k = (w - thick) / all,
+    H = h - thick * 0.8,
+    out = [];
+  let at = x + thick / 2,
+    letter = 0;
+  for (const [i, c] of [...text].entries()) {
+    if (c === ' ') {
+      at += SPACE * k;
+      continue;
+    }
+    if (i && text[i - 1] !== ' ') at += GAP * k;
+    const mine = [];
+    for (const s of SHAPES[c]?.[1] ?? [])
+      for (let j = 1; j < s.length; j++) {
+        const [a, b] = [s[j - 1], s[j]].map(([p, q]) => [at + p * k, y + thick * 0.4 + (1 - q) * H]),
+          far = hypot(b[0] - a[0], b[1] - a[1]),
+          t = [(b[0] - a[0]) / far, (b[1] - a[1]) / far],
+          step = 1 / hypot(t[0] / long, t[1] / (long * squash)),
+          aside = 1 / hypot(t[1] / long, t[0] / (long * squash)),
+          rows = max(1, round(thick / aside)),
+          n = max(1, round(far / step));
+        for (let r = 0; r < rows; r++)
+          for (let q = 0; q <= n; q++) {
+            const f = min(1, max(0, (q + (r % 2 ? 0.5 : 0)) / n)),
+              o = (r - (rows - 1) / 2) * aside;
+            const p = [a[0] + t[0] * far * f - t[1] * o, a[1] + t[1] * far * f + t[0] * o];
+            if (!mine.some((m) => hypot((m[0] - p[0]) / long, (m[1] - p[1]) / (long * squash)) < 0.62)) mine.push(p); // prettier-ignore
+          }
+      }
+    // nobody stands in line
+    for (const p of mine) out.push([p[0] + (dice() - 0.5) * long * 0.3, p[1] + (dice() - 0.5) * long * 0.2, letter]); // prettier-ignore
+    letter++;
+    at += wideOf(c) * k;
+  }
+  return out;
+}
+
+export function flock({ st, air, tall, full, next, noise }) {
+  const { bones, solids } = st,
+    dice = random(77),
+    turns = new Float32Array(48),
+    kinds = {};
+  let free = 0;
+  // the rows of bones that everybody shares, worked out once
+  for (const [name, k] of Object.entries(FAR)) {
+    const kind = (kinds[name] = {
+      ...k,
+      name,
+      run: st.rows + free,
+      runs: RUNS,
+      mesh: null,
+      list: [],
+      count: 0,
+    });
+    kind.stand = kind.run + RUNS;
+    free += RUNS + STANDS;
+    for (let i = 0; i < RUNS; i++)
+      bones.set(kind.run + i, k.bones, k.pose(turns, { t: i / RUNS, go: 1, run: 1 }), {});
+    kind.turns = [];
+    for (let i = 0; i < STANDS; i++) {
+      const aside = (i - 3.5) * 0.24;
+      kind.turns.push(aside * 1.1);
+      bones.set(kind.stand + i, k.bones, k.pose(turns, { t: 0, go: 0, see: [aside, 0], time: i }), {});
+    }
+    next.add(k.model, { at: 0 }).then((m) => (kind.mesh = solids.model(m)));
+  }
+  st.rows += free;
+
+  let all = [],
+    W = 1,
+    slide = 0,
+    time = 0;
+  const pokes = []; // where a finger was
+  const jeep = { x: 0, z: 0, vx: 0, vz: 0, yaw: PI / 2, to: null, left: 0, home: [0, 0] };
+
+  return {
+    kinds,
+    jeep,
+    get slide() {
+      return slide;
+    },
+    get W() {
+      return W;
+    },
+    // where everybody runs: letters that read well from `eye`, whatever the ground does to them
+    fit(eye, rows, home, { width, night = false } = {}) {
+      W = width;
+      const ground = (x, y, up = 0) => {
+        const d = eye.ray(x, y),
+          k = (up - eye.at[1]) / d[1];
+        return [eye.at[0] + d[0] * k, eye.at[2] + d[2] * k, k];
+      };
+      // by night they stand where they like, but so that their eyes are where the letters are
+      const sleep = (a) => {
+        const k = kinds[a.name],
+          i = floor(a.seed * STANDS),
+          [b, l, r] = k.eyes,
+          p = [bones.point(k.stand + i, b, l), bones.point(k.stand + i, b, r)],
+          m = [0, 1, 2].map((d) => ((p[0][d] + p[1][d]) / 2) * a.size),
+          [x, z] = ground(a.px, a.py, m[1]);
+        // the head is turned aside already, the body by as much the other way
+        a.yaw = atan2(eye.at[0] - x, eye.at[2] - z) - k.turns[i] + (a.t - 0.5) * 0.5;
+        const c = cos(a.yaw),
+          s = sin(a.yaw),
+          near = 0.4 * a.size;
+        a.x = x - (m[0] * c + m[2] * s);
+        a.z = z - (m[2] * c - m[0] * s);
+        const to = [eye.at[0] - x, eye.at[1] - m[1], eye.at[2] - z],
+          n = hypot(...to);
+        Object.assign(a, { ex: x + (to[0] / n) * near, ey: m[1] + (to[1] / n) * near, ez: z + (to[2] / n) * near }); // prettier-ignore
+      };
+      const old = night ? [] : all;
+      all = [];
+      for (const { text, box, long, thick } of rows)
+        for (const [x, y, letter] of placesFor(text, box, long, thick, dice, night ? 0.74 : 0.56)) {
+          const [gx, gz] = ground(x, y, 0.7),
+            [qx] = ground(x + 10, y, 0.7),
+            size = ((long * (qx - gx)) / 10 / 2.25) * (0.94 + 0.14 * dice()),
+            r = dice(),
+            name = r < 0.76 ? 'gnu' : r < 0.93 ? 'zebra' : 'impala';
+          const was = old[all.length];
+          all.push({
+            name,
+            letter,
+            gx: gx - 0.15 * size,
+            gz,
+            size: name === 'impala' ? size * 1.15 : size,
+            x: was?.x ?? gx + (dice() - 0.6) * 16,
+            z: was?.z ?? gz + (dice() - 0.5) * 9,
+            vx: 0,
+            vz: 0,
+            up: 0,
+            hop: 9,
+            px: x,
+            py: y,
+            wide: night ? (long * 0.72 * (qx - gx)) / 10 : 0,
+            seed: dice(),
+            t: dice(),
+            tone: 0.8 + 0.5 * dice(),
+          });
+          if (night) sleep(all.at(-1));
+        }
+      for (const k of Object.values(kinds)) {
+        k.list = all.filter((a) => a.name === k.name);
+        k.data = new Float32Array(max(1, k.list.length) * NUMBERS);
+      }
+      jeep.home = ground(...home).slice(0, 2);
+      if (!old.length) [jeep.x, jeep.z] = [jeep.home[0] - 14, jeep.home[1]];
+    },
+    // a finger on the plain: they part there, and the jeep has a look
+    poke([x, , z]) {
+      pokes.push({ x, z, t: 0 });
+      if (pokes.length > 4) pokes.shift();
+      jeep.to = [x, z];
+      jeep.left = 2.4;
+      noise('herd');
+    },
+    // `loose` lets the letters go
+    step(dt, { loose = 0, still = false } = {}) {
+      time += dt;
+      if (!still) slide += FAST * dt;
+      for (const p of pokes) {
+        p.t += dt;
+        // the ground takes it along
+        if (p.t > 0.35) p.x -= FAST * min(1, (p.t - 0.35) * 1.4) * dt;
+      }
+      while (pokes.length && pokes[0].t > 3.2) pokes.shift();
+
+      /* ---- Botch drives where you point, otherwise under the last line ---- */
+      jeep.left -= dt;
+      const to = jeep.left > 0 && jeep.to ? jeep.to : [jeep.home[0] + 5 * sin(time * 0.37), jeep.home[1] + 1.1 * sin(time * 0.61 + 1)]; // prettier-ignore
+      const ax = to[0] - jeep.x,
+        az = to[1] - jeep.z,
+        l = hypot(ax, az) || 1,
+        v = min(jeep.left > 0 ? 13 : 5, l * 1.6);
+      jeep.vx += ((ax / l) * v - jeep.vx) * min(1, dt * 2.6);
+      jeep.vz += ((az / l) * v - jeep.vz) * min(1, dt * 2.6);
+      jeep.x += jeep.vx * dt;
+      jeep.z += jeep.vz * dt;
+      jeep.yaw = atan2(FAST + jeep.vx, jeep.vz);
+
+      const stiff = 7 * (1 - 0.75 * loose);
+      for (const a of all) {
+        const q = a.seed * 40;
+        let gx = a.gx + (0.34 * sin(time * 0.7 + q) + 0.2 * sin(time * 1.7 + q * 2)) * a.size,
+          gz = a.gz + 0.14 * sin(time * 0.9 + q * 3) * a.size;
+        if (loose > 0) {
+          gx += loose * 9 * sin(time * 0.33 + q);
+          gz += loose * 7 * sin(q * 7 + time * 0.2);
+        }
+        let fx = (gx - a.x) * stiff - a.vx * 4.2,
+          fz = (gz - a.z) * stiff - a.vz * 4.2;
+        const flee = (x, z, wide, hard, hop) => {
+          const dx = a.x - x,
+            dz = (a.z - z) * 1.15,
+            d2 = dx * dx + dz * dz;
+          if (d2 > wide * wide) return;
+          const d = Math.sqrt(d2) + 0.01,
+            k = (1 - d / wide) * hard;
+          // rather to the side than back
+          fx += (dx / d) * k * 0.7;
+          fz += (dz / d) * k * 1.3 + (dz > 0 ? 0.3 : -0.3) * k;
+          if (hop && a.hop > 1.2 && a.seed < 0.5) a.hop = 0;
+        };
+        for (const p of pokes) flee(p.x, p.z, 8 * ease(p.t / 0.18), 150 * (1 - ease((p.t - 1.2) / 2)), p.t < 0.3); // prettier-ignore
+        if (jeep.on !== false) flee(jeep.x, jeep.z, 4.6, 130, false);
+        const most = 95;
+        fx = max(-most, min(most, fx));
+        fz = max(-most, min(most, fz));
+        a.vx += fx * dt;
+        a.vz += fz * dt;
+        a.x += a.vx * dt;
+        a.z += a.vz * dt;
+        a.hop += dt;
+        const go = still ? 0 : FAST + a.vx;
+        a.t += (go * dt) / (3.7 * a.size);
+      }
+    },
+    // `fine`: the large models, for whoever is near `eye`
+    draw({ still = false, eye = null, fine = null } = {}) {
+      for (const k of Object.values(kinds)) {
+        if (!k.mesh || !k.list.length) continue;
+        let i = 0,
+          rest = 0;
+        const good = eye && fine?.[k.name]?.mesh;
+        if (good) {
+          // those that are near stand at the front of the list, the nearest first
+          const [x, y, z] = eye;
+          for (const a of k.list) a.off = hypot(a.x - x, y, a.z - z);
+          k.list.sort((a, b) => a.off - b.off);
+          let q = 0;
+          while (q < 9 && k.list[q]?.off < 12) q++;
+          rest = q;
+        }
+        for (const a of k.list) {
+          const p = a.t - floor(a.t),
+            h = a.hop / 0.6;
+          k.data[i] = still ? k.stand + floor(a.seed * STANDS) : k.run + floor((h < 1 ? 0.62 : p) * RUNS);
+          k.data[i + 1] = a.seed;
+          k.data[i + 2] = 0;
+          k.data[i + 3] = a.size - 1;
+          k.data[i + 4] = k.data[i + 5] = k.data[i + 6] = a.tone;
+          k.data[i + 7] = 1;
+          k.data[i + 8] = a.x;
+          k.data[i + 9] = h < 1 && !still ? 4.6 * h * (1 - h) * a.size : 0;
+          k.data[i + 10] = a.z;
+          k.data[i + 11] = still ? a.yaw : atan2(FAST + a.vx, a.vz);
+          i += NUMBERS;
+        }
+        if (rest) solids.crowd(good, k.data, rest);
+        solids.crowd(k.mesh, k.data.subarray(rest * NUMBERS), k.list.length - rest);
+      }
+    },
+    // dust, from behind whoever runs
+    dust(dt) {
+      if (!all.length) return;
+      for (let n = dt * (full ? 60 : 26); n > dice(); n--) {
+        const a = all[floor(dice() * all.length)];
+        air.bit({ x: a.x - 1.2 * a.size, y: 0.25, z: a.z + 0.2, slip: -FAST * 0.8, vx: 0, vy: 0.5 + dice() * 0.5, vz: 0, size: 0.6 * a.size, grow: 1.1, alpha: 0.2, life: 1.5 + dice(), ink: [0.95, 0.62, 0.34] }); // prettier-ignore
+      }
+    },
+    // by night: where everybody's eyes are, once they stand still
+    eyes() {
+      return all;
+    },
+  };
+}

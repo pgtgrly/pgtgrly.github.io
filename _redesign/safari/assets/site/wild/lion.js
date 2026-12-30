@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The lion, and the lioness: the same body, she without the mane and a little lighter on her feet. He can yawn.
 import { clay } from '../sculpt.js';
-import { HARD, FUR, GLOW } from '../stuffs.js';
+import { HARD, FUR, GLOW, ROSES } from '../stuffs.js';
 import { random, sin, cos, min, TAU } from '../paintbox.js';
 import { skeleton, walker, curve } from './walk.js';
 
@@ -25,9 +25,9 @@ export const bones = skeleton({
 export const eyes = [3, [0.061, 1.149, 1.09], [-0.061, 1.149, 1.09]];
 export const { gait, pace, head, long } = { gait: 1.7, pace: 1.0, head: 1.1, long: 2.6 };
 
-function* beast(cell, male) {
+function* beast(cell, male, spots = false) {
   const m = clay(),
-    a = { ink: tan, kind: FUR };
+    a = { ink: tan, kind: spots ? ROSES : FUR };
   m.egg([0, 0.82, 0.06], [0.215, 0.24, 0.6], { ...a, melt: 0.16, lean: 0.04 });
   m.egg([0, 0.72, 0.1], [0.16, 0.18, 0.46], { ...a, ink: pale, melt: 0.08 });
   m.egg([0, 0.86, 0.46], [0.21, 0.29, 0.26], { ...a, melt: 0.14 });
@@ -45,7 +45,7 @@ function* beast(cell, male) {
   m.limb([0, 0.96, 0.5], 0.2, [0, 1.08, 0.86], 0.14, { ...a, bone: 1, melt: 0.14 });
   yield* m.skin(cell, { floor: 0, shade: 0.7 });
   // head: broad between the ears, a long flat nose, heavy muzzle
-  const h = { kind: FUR, ink: tan, bone: 3 };
+  const h = { kind: a.kind, ink: tan, bone: 3 };
   m.egg([0, 1.145, 0.94], [0.146, 0.14, 0.15], { ...h, melt: 0.05 });
   m.limb([0, 1.19, 1.02], 0.07, [0, 1.1, 1.21], 0.056, { ...h, melt: 0.05 });
   m.egg([0, 1.055, 1.14], [0.098, 0.074, 0.104], { ...h, ink: pale, melt: 0.045 });
@@ -144,10 +144,27 @@ function* beast(cell, male) {
 }
 export const model = (cell = 0.05) => beast(cell, true);
 export const lioness = (cell = 0.05) => beast(cell, false);
+export const leopard = (cell = 0.05) => beast(cell, false, true);
 const walk = walker({ stride: 0.42, bend: [0.5, 0.3, 0.1], nod: 0.05 });
 // the jaw rests a little higher than it was built
 export const pose = (turns, how) => {
   walk(turns, { ...how, open: (how.open ?? 0) - 0.13 });
+  if (how.lies) {
+    // on a branch: legs hang down on both sides of it, the tail as well
+    for (const [b, x, z] of [
+      [8, 0.5, 0.3],
+      [9, -0.25, 0],
+      [10, 0.15, -0.34],
+      [11, 0.1, 0],
+      [12, -0.35, 0.3],
+      [13, 0.5, 0],
+      [14, 0.2, -0.3],
+      [15, 0.2, 0],
+    ])
+      // prettier-ignore
+      turns.set([x + 0.05 * sin(how.time * 0.8 + b), 0, z], b * 3);
+    turns.set([-0.35, 0, 0.5 * sin(how.time * 1.3) * (0.4 + 0.6 * Math.abs(sin(how.time * 0.31)))], 21);
+  }
   turns[9] -= 0.34 * (how.lift ?? 0);
   return turns;
 };

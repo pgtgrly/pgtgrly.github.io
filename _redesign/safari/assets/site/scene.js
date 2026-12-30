@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// A drive into the night. An elephant walks past your face, and behind him the sun goes down with the name in front of it.
-// When it is as dark as it gets, the lamps of the jeep go on, and everybody who was there by day looks back.
+// A drive into the night. It begins in the air: four hundred animals run across the plain, and from up here they are the name.
+// You come down among them, cross the river, and after dark you are in the air again. When the lamp goes on, they look back.
 import { surface } from './surface.js';
 import { level } from './stage/levels.js';
 import { ahead } from './stage/ahead.js';
@@ -8,16 +8,21 @@ import { seenFrom } from './stage/flight.js';
 import { drive } from './drive.js';
 import { stage as stageOn } from './stage.js';
 import { terrain, WATER } from './land.js';
-import { letters, mound } from './mounds.js';
 import { meadow } from './meadow.js';
 import { yard as yardOn } from './yard.js';
 import { air as airOn } from './air.js';
 import { herd as herdOn } from './herd.js';
 import { river as riverOn } from './river.js';
 import { night as nightOn } from './night.js';
+import { flock as flockOn } from './flock.js';
+import { plain as plainOn } from './plain.js';
+import { balloon as balloonOn } from './balloon.js';
+import { panels } from './panel.js';
+import { stream as streamOn } from './stream.js';
 import { studio as studioOn } from './studio.js';
+import { nameRows } from './words.js';
 import { hour } from './hours.js';
-import { way, BACK } from './way.js';
+import { way, LAND, BACK } from './way.js';
 import { FIELD, FLIES } from './cards.js';
 import * as elephant from './wild/elephant.js';
 import * as giraffe from './wild/giraffe.js';
@@ -31,13 +36,13 @@ import * as hippo from './wild/hippo.js';
 import * as jeep from './wild/jeep.js';
 import * as tree from './wild/tree.js';
 import { botch, fetch, fizz } from './wild/crew.js';
-import { sin, ease, max, min, random, PI, hypot } from './paintbox.js';
+import { bough, sprays } from './wild/props.js';
+import { sin, ease, max, min, random, hypot } from './paintbox.js';
 
 const canvas = document.querySelector('canvas.world');
 const query = new URLSearchParams(location.search),
   held = query.has('u');
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
-const RISE = 2.2; // seconds until he has gone by
 
 if (
   await surface(canvas, {
@@ -64,28 +69,31 @@ async function start() {
   next.add(() => st.glass.grit(), { at: 0 });
   next.add(() => st.cards.paint(), { at: 0 });
 
-  // what is needed first is made first: the letters, the elephant, and whoever stands in the grass
+  // what is needed first is made first: the herd, and the ground under it
+  const flock = flockOn({ st, air, full, next, noise });
   const fine = full ? 0.72 : 1;
   const KINDS = [
-    ['elephant', { ...elephant, head: 2.6, long: 5.8 }, () => elephant.model(0.125 * fine), 0],
+    ['elephant', { ...elephant, head: 2.6, long: 5.8 }, () => elephant.model(0.125 * fine), 0.3],
     ['tree', tree, () => tree.model(0.27 * fine), 0],
-    ['zebra', zebra, () => zebra.model(0.068 * fine), 0],
-    ['impala', impala, () => impala.model(0.05 * fine), 0],
-    ['giraffe', giraffe, () => giraffe.model(0.105 * fine), 0.7],
-    ['gnu', gnu, () => gnu.model(0.07 * fine), 0.8],
+    ['zebra', zebra, () => zebra.model(0.068 * fine), 0.2],
+    ['impala', impala, () => impala.model(0.05 * fine), 0.9],
+    ['giraffe', giraffe, () => giraffe.model(0.105 * fine), 0.4],
+    ['gnu', gnu, () => gnu.model(0.07 * fine), 0.1],
     ['hippo', hippo, () => hippo.model(0.055 * fine), 1.1],
     ['croc', croc, () => croc.model(0.08 * fine), 1.4],
     ['jeep', jeep, () => jeep.model(), 1.3],
-    ['botch', botch, () => botch.model(), 1.35],
-    ['fetch', fetch, () => fetch.model(), 1.35],
+    ['botch', botch, () => botch.model(), 0.02],
+    ['fetch', fetch, () => fetch.model(), 0.02],
     ['egret', egret, () => egret.model(), 1.7],
     ['fizz', fizz, () => fizz.model(), 1.8],
+    ['leopard', lion, () => lion.leopard(0.06 * fine), 2.35],
+    ['bough', { bones: [[-1, 0, 0, 0]], pose: (a) => a.fill(0), long: 5, head: 0, gait: 1, pace: 0 }, bough, 2.35], // prettier-ignore
     ['lioness', lion, () => lion.lioness(0.062 * fine), 1.9],
     ['lion', lion, () => lion.model(0.055 * fine), 2.6],
   ];
-  const meshes = {},
-    made = {};
-  let land, name, grass, yard, path, eye, pose, herd, river, night, studio, wood, first, stand;
+  const meshes = {};
+  const boards = panels(next, full);
+  let land, grass, open, basket, run, yard, path, eye, pose, herd, river, night, studio, wood, stand;
   for (const [kind, , make, at] of KINDS)
     next.add(make, { at }).then((mesh) => {
       meshes[kind] = st.solids.model(mesh);
@@ -105,41 +113,24 @@ async function start() {
   function build(s) {
     const tall = s.W < s.H * 1.05;
     land = terrain(tall);
-    name = letters(land);
-    grass = meadow(land, name);
-    yard = yardOn(st, land, 0);
+    grass = meadow(land);
+    yard = yardOn(st, land, st.rows);
     for (const [kind, is] of KINDS) yard.kind(kind, is, meshes[kind] ?? null);
-    next.add(() => st.ground.make(land), { at: 0 });
-    next.add(() => grass.grow(), { at: 0 });
-    for (const l of name) {
-      l.bone = yard.row();
-      if (!made[l.c]) {
-        made[l.c] = {};
-        next
-          .add(() => mound(l.c, full ? 0.13 : 0.19), { at: 0 })
-          .then((m) => (made[l.c].mesh = st.solids.model(m)));
-      }
-    }
-    path = way(land, name, s.W, s.H);
+    next.add(() => st.ground.make(land), { at: 0.3 });
+    next.add(() => grass.grow(), { at: 0.3 });
+    open = plainOn({ yard, tall, full });
+    basket = balloonOn({ st, yard, next, noise });
+    path = way(land, s.W, s.H);
     herd = herdOn({ yard, land, air, tall, dice, noise, full });
     river = riverOn({ yard, land, air, tall, noise, rings });
-    night = nightOn({ yard, land, name, tall, full, noise, path, river });
+    night = nightOn({ yard, land, tall, full, noise, path, flock });
+    run = streamOn({ st, yard, land, air, rings, tall, full, flock, noise });
     studio = studioOn({ st, yard, land, air, next, noise, full, tall });
-    // the one who goes by at the very start
-    first = yard.add('elephant', {
-      x: 0.6,
-      z: 28.2,
-      yaw: -PI / 2,
-      want: 1,
-      go: 1,
-      speed: 0.95,
-      shades: false,
-    });
     wood = (
       tall
         ? [[-14.6, -3.5, 1.1, 0], [15.4, -9, 1.2, 2], [-7.4, -26, 0.8, 1], [18.4, -26.2, 0.9, 4], [31, -29.6, 0.9, 1], [47.5, -80, 1.1, 0.4], [40, -72, 0.9, 3], [66, -93, 1.2, 2], [51, -47, 1, 1]]
         : [[-25, 3, 1.25, 0], [27, -4, 1.3, 2], [-10, -25.6, 0.9, 1], [17, -29, 1, 4], [33, -28.6, 0.9, 1], [47, -82, 1.1, 0.4], [40, -74, 0.9, 3], [72, -92, 1.2, 2], [53, -46, 1, 1], [-37, 12, 1.1, 5], [40, 6, 1, 3]]
-    ).map(([x, z, size, yaw]) => yard.add('tree', { x, z, size, yaw, mirror: z < -24 && z > -50 })); // prettier-ignore
+    ).map(([x, z, size, yaw]) => yard.add('tree', { x, z, size, yaw, mirror: z < -24 && z > -50, from: LAND })); // prettier-ignore
     stand = { W: s.W, H: s.H, tall };
   }
 
@@ -160,14 +151,33 @@ async function start() {
     return { p: eye.at.map((v, i) => v + d[i] * k), d, far: k, ground: false };
   }
 
-  let shown = 0; // seconds since the first picture
-  const none = new Float32Array(3),
-    still = [[-1, 0, 0, 0]];
+  // the herd takes its places: big letters when the day begins, smaller ones above the last words
+  function gather(s, which) {
+    stand.fit = which;
+    const { W, H } = s,
+      tall = stand.tall,
+      night = which === 'night',
+      from = seenFrom(night ? path.last : path.front, W, H),
+      [first, second] = nameRows,
+      words = s.frames[night ? 4 : 0].words,
+      low = words.y - s.frames[night ? 4 : 0].top;
+    const line = (text, top, bottom, long, thick) => ({ text, box: [W * 0.045, top, W * 0.91, bottom - top], long, thick }); // prettier-ignore
+    let rows;
+    if (tall && !night)
+      rows = [line(first, H * 0.215, H * 0.4, W * 0.034, W * 0.042), line(second, H * 0.45, H * 0.66, W * 0.046, W * 0.066)]; // prettier-ignore
+    else if (tall) {
+      const high = low - 172; // for both, above the heads of the two in the basket
+      rows = [line(first, 70, 60 + high * 0.47, W * 0.041, W * 0.02), line(second, 60 + high * 0.56, 60 + high, W * 0.05, W * 0.03)]; // prettier-ignore
+    } else rows = [line([first, second].filter(Boolean).join(' '), H * 0.36, H * 0.6, W * 0.0165, W * 0.022)];
+    flock.fit(from, rows.filter((r) => r.text), [W * 0.5, H * 0.74], { width: W, night }); // prettier-ignore
+  }
 
   const plan = {
     size(s) {
       if (!stand || stand.tall !== s.W < s.H * 1.05) build(s);
-      path = way(land, name, s.W, s.H);
+      path = way(land, s.W, s.H);
+      stand.fit = null;
+      boards.fit();
       // the apps play over the log, between the small menu and the words
       const f = s.frames[2],
         at2 = seenFrom(path.path(2), s.W, s.H),
@@ -185,31 +195,18 @@ async function start() {
     },
     step(s, dt) {
       const { u } = s;
-      shown += dt;
       pose = path.at(u, s.calm ? 0 : dt);
+      const up = u < LAND ? 'day' : u >= BACK ? 'night' : null;
+      if (up && stand.fit !== up) gather(s, up);
+      open.step(up === 'night' ? 0 : flock.slide, Boolean(up));
+      for (const w of wood) w.on = !up;
+      if (up) flock.step(dt, { loose: up === 'day' ? ease((u - 0.1) / 0.2) : 0, still: up === 'night' });
+      if (up === 'day' && !s.calm) flock.dust(dt);
+      if (up) basket.step(dt, { night: up === 'night', end: night.end });
+      run.step(dt, u, pose.at);
       herd.step(dt, u, pose.at);
       river.step(dt, u, s.t);
-      if (u > 2.9) night.gather(herd.called);
       night.step(dt, u, s.t, pose);
-      first.on = shown < 7 && u < 0.6;
-      if (first.on && shown > 0.9 && shown < 4 && Math.random() < dt * 9)
-        air.puff(first.x + 1.6, land.height(first.x, first.z), first.z + 0.4, {
-          n: 2,
-          wide: 0.6,
-          size: 0.5,
-          alpha: 0.3,
-        });
-      if (first.on && shown > RISE - 0.4 && !first.sent) {
-        first.sent = true;
-        const l = name[Math.floor(name.length / 3)];
-        air.flock(l.x, l.y + 5.4, l.z, {
-          n: full ? 26 : 16,
-          far: stand.tall ? 6 : 13,
-          size: 0.95,
-          to: [0.5, 0.75, 0.1],
-          late: 1.2,
-        });
-      }
       if (u > 1.5 && u < 2.5) {
         const f = s.frames[2],
           part = f.end > f.top ? s.inside / (f.end - f.top) : 0;
@@ -233,7 +230,6 @@ async function start() {
     jump(s) {
       pose = path.at(s.u);
       if (!query.has('begin')) {
-        shown = 9;
         if (s.u > 3.9) night.rest();
         if (s.u > 1.5 && s.u < 2.5) {
           studio.change(s.app);
@@ -257,26 +253,30 @@ async function start() {
         const seen = d > -r * 0.6 && side < max(d, 0) + (r * 1.05) / eye.across + r;
         return seen ? 3 : hypot(x - eye.at[0], z - eye.at[2]) < 26 ? 2 : 0;
       };
-      if (u < 0.95 || u >= BACK)
-        for (const l of name) {
-          st.bones.set(l.bone, still, none, { x: l.x, y: l.y, z: l.z, size: l.size });
-          st.solids.put(made[l.c].mesh, l.bone, { seen: sees(l.x, l.y + 2, l.z, 3) & 1 });
-        }
       yard.show(sees);
       river.show(st, yard.kinds, turns, t);
       studio.draw(u);
+      const up = u < LAND || u >= BACK;
+      run.draw(u, eye);
+      if (up) {
+        flock.draw({ still: u >= BACK, eye: u > 0.14 && u < LAND ? eye.at : null, fine: yard.kinds });
+        // the basket's rim is where the words begin
+        const w = s.frames[u < LAND ? 0 : 4].words;
+        basket.draw(eye, { x: w.x - 12, y: w.y - scrollY - 40, w: w.w + 24 }, yard.kinds, { W: s.W, wide: !tall, lamp: u < LAND ? null : lamp ?? night.lamp }); // prettier-ignore
+        for (let i = 0; i < 3; i++) now.above[i] += basket.fire * [0.5, 0.24, 0.08][i] * (u < LAND ? 0.4 : 1);
+      }
+      open.draw(st.cards, eye, u < LAND ? flock.slide : 0, up);
       const many = (full ? 1.5 : 0.62) * (u > 3.05 && u < BACK ? 0.4 : 1);
-      grass.draw(st.cards, eye, many);
-      for (const w of wood) {
-        if (!(w.seen & 1) || !w.kind.mesh) continue;
+      if (!up) grass.draw(st.cards, eye, many);
+      for (const w of [...wood, ...open.trees, night.bough]) {
+        if (!w.on || !(w.seen & 1) || !w.kind.mesh) continue;
         const c = Math.cos(w.yaw) * w.size,
           q = sin(w.yaw) * w.size;
-        for (const [x, y, z, big, turn] of tree.sprays)
+        for (const [x, y, z, big, turn] of w === night.bough ? sprays : tree.sprays)
           st.cards.put(FIELD.spray, FLIES, w.x + x * c + z * q, w.y + y * w.size, w.z - x * q + z * c, big * w.size * 1.15, big * 0.55 * w.size, [0.2, 0.23, 0.07, 1], { turn, seed: turn }); // prettier-ignore
       }
       air.draw(st.cards);
       night.draw(st, u, t, eye);
-      if (lamp && u >= BACK) air.moths(st.cards, lamp, full ? 26 : 12, t);
 
       const n = st.scene;
       for (let i = 0; i < 6; i++) {
@@ -284,14 +284,16 @@ async function start() {
         n['ring' + i] = r ? [r.x, r.z, r.t, r.power * (1 - r.t / 7)] : [0, 0, 0, 0];
       }
       const d = u < BACK ? 13 : 20;
-      const ahead2 =
-        u < 0.35
-          ? [0, 3, tall ? -2 : 0]
-          : [eye.at[0] + eye.front[0] * d, eye.at[1] + 1, eye.at[2] + eye.front[2] * d];
+      const [ahead2, wide, high] = up
+        ? u < 0.2
+          ? [[0, 0, -38], tall ? 40 : 66, 28]
+          : [[eye.at[0] + eye.front[0] * d, 1, eye.at[2] + eye.front[2] * d], 22, 13]
+        : [[eye.at[0] + eye.front[0] * d, eye.at[1] + 1, eye.at[2] + eye.front[2] * d], tall ? 22 : 34, 15];
       st.light(now, eye, {
         t,
         radius: tall ? 0.262 : 0.2,
-        reach: { at: ahead2, wide: u < 0.35 ? (tall ? 25 : 66) : tall ? 22 : 34, high: 15 },
+        reach: { at: ahead2, wide, high },
+        plain: up ? [u < LAND ? flock.slide : 0, 0, 1] : null,
         W: canvas.width,
         H: canvas.height,
         moon: [0.592, 0.228, -0.758],
@@ -307,7 +309,10 @@ async function start() {
     // a finger on the picture
     tap(s, x, y) {
       const { p, d, far, ground } = touch(s, x, y);
-      if (s.u < 0.8) {
+      if (s.u < 0.3) {
+        flock.poke(p);
+        basket.look(p);
+      } else if (s.u < 0.8) {
         herd.look(p);
         herd.call(ground ? p : [eye.at[0] + d[0] * 14, 0, eye.at[2] + d[2] * 14], eye.at);
       } else if (s.u < 1.75) {
@@ -325,7 +330,7 @@ async function start() {
           herd.look(p);
           herd.call(p, eye.at);
         }
-      } else night.point(p, s.u);
+      } else night.point(p, s.u, x, y);
       void far;
     },
     // the line of words that is a button does the same somewhere in the middle
@@ -340,11 +345,8 @@ async function start() {
   const size = { W: canvas.clientWidth, H: canvas.clientHeight };
   build(size);
   if (!held) await next.hurry((j) => j.at === 0);
-  shown = 0;
   const s = await drive(gl, canvas, plan);
   if (!held && !s.calm) {
     s.t = 0;
-    shown = 0;
-    Object.assign(first, { x: 0.6, t: 0.2 });
   }
 }

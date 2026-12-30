@@ -3,10 +3,23 @@
 // model is drawn once for all its copies, and every copy hangs on its own row of bones (rig.js).
 import { SCENE, LIGHT } from './glsl.js';
 import { STRIDE } from './sculpt.js';
-import { HIDE, PATCHES, STRIPES, FUR, HARD, SCREEN, EARTH, GLOW, SCALES, LEAVES, BARK } from './stuffs.js';
+import {
+  HIDE,
+  PATCHES,
+  STRIPES,
+  FUR,
+  HARD,
+  SCREEN,
+  EARTH,
+  GLOW,
+  SCALES,
+  LEAVES,
+  BARK,
+  ROSES,
+} from './stuffs.js';
 
-const PLACES = ['at', 'look', 'ink', 'hang', 'who', 'tint'];
-const NUMBERS = 8; // for each copy
+const PLACES = ['at', 'look', 'ink', 'hang', 'who', 'tint', 'stand'];
+export const NUMBERS = 12; // for each copy: row, seed, glow, size - 1, colour and alpha, and where it stands on its own: x y z yaw
 
 const vertex = (shadow) => `#version 300 es
 ${SCENE}
@@ -14,7 +27,7 @@ precision highp sampler2D;
 uniform highp sampler2D bones;
 uniform vec4 flip; // under water everything stands on its head: -1, twice the height of the water, how much it trembles
 in vec3 at;
-in vec4 look, ink, hang, who, tint;
+in vec4 look, ink, hang, who, tint, stand;
 ${
   shadow
     ? ''
@@ -32,6 +45,10 @@ void main() {
     a = a * hang.z + b * (1.0 - hang.z);
   }
   vec3 p = vec4(at, 1.0) * a;
+  // one of many that share a row of bones: it is somewhere else, and turned
+  vec2 q2 = vec2(sin(stand.w), cos(stand.w));
+  p *= 1.0 + who.w;
+  p = vec3(p.x * q2.y + p.z * q2.x, p.y, p.z * q2.y - p.x * q2.x) + stand.xyz;
   // hair moves in the wind, more at its end: hang.w grows along it
   if (int(ink.w * 255.0 + 0.5) == ${FUR} && hang.w > 0.02) p += vec3(1.0, 0.25, 0.5) * hang.w * 0.05 * (sin(eye.w * 1.9 + at.x * 3.0 + at.y * 4.0) + 0.6 * sin(eye.w * 4.3 + at.y * 9.0 + at.z * 6.0));
 ${
@@ -40,6 +57,7 @@ ${
   vec4 s = vec4(dot(dark0, q), dot(dark1, q), dot(dark2, q), dot(dark3, q));
   gl_Position = vec4(s.xyz * 2.0 - s.w, s.w);`
     : `  vec3 n = normalize(vec4(look.xyz, 0.0) * a);
+  n = vec3(n.x * q2.y + n.z * q2.x, n.y, n.z * q2.y - n.x * q2.x);
   if (flip.x < 0.0) {
     p.y = flip.y - p.y;
     n.y = -n.y;
@@ -65,7 +83,7 @@ uniform vec4 flip;
 uniform vec4 wet; // the colour of the water that a mirrored thing is seen in
 in vec3 P, N, R, S;
 in vec4 C;
-flat in vec4 W; // row, a number of its own, how much it glows, how far it has faded into the dark
+flat in vec4 W; // row, a number of its own, how much it glows
 flat in float kind;
 in vec2 T;
 out vec4 o;
@@ -111,6 +129,17 @@ void main() {
     vec3 brown = mix(vec3(0.24, 0.075, 0.018), vec3(0.4, 0.15, 0.04), a.r) * mix(1.3, 0.75, smoothstep(0.1, 0.5, a.g));
     ink = mix(ink, brown, m);
     if (near < 9.0) n = dented(n, a.b * 0.006);
+  } else if (k == ${ROSES}) {
+    // rings with a hole in them, small and full on the legs and the head
+    vec4 a = wrap(vec2(1.15, 1.35)), b = wrap(vec2(2.6, 2.6) + 0.02);
+    float limbs = smoothstep(0.72, 0.6, R.y) + smoothstep(0.86, 0.98, R.z);
+    float ring = smoothstep(0.05, 0.1, a.g) * (1.0 - smoothstep(0.2, 0.27, a.g)) * smoothstep(0.3, 0.42, b.r + 0.1);
+    float dot1 = smoothstep(0.11, 0.17, b.g);
+    float m = mix(ring, dot1, clamp(limbs, 0.0, 1.0)) * smoothstep(0.58, 0.68, C.w + 0.2);
+    ink = mix(ink, ink * vec3(0.72, 0.5, 0.36), smoothstep(0.16, 0.24, a.g) * (1.0 - clamp(limbs, 0.0, 1.0)));
+    ink = mix(ink, vec3(0.018, 0.01, 0.008), m * 0.94);
+    if (near < 9.0) n = dented(n, b.b * 0.005);
+    wool = 1.4;
   } else if (k == ${STRIPES}) {
     float y = R.y, z = R.z, x = z * 21.0 + sin(y * 5.0) * 1.2;
     float legs = y * 46.0, rump = (y * 0.8 + z * 0.75) * 27.0;
@@ -171,7 +200,7 @@ export function solids(glass, bones) {
   const paint = glass.program(FRAGMENT, vertex(false), PLACES),
     shade = glass.program('#version 300 es\nprecision mediump float;\nvoid main() {}', vertex(true), PLACES);
   const models = [],
-    room = 1400,
+    room = 1900,
     numbers = new Float32Array(room * NUMBERS),
     copies = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, copies);
@@ -190,7 +219,7 @@ export function solids(glass, bones) {
       gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(i, size, type, one, STRIDE, at);
     });
-    for (const i of [4, 5]) {
+    for (const i of [4, 5, 6]) {
       gl.enableVertexAttribArray(i);
       gl.vertexAttribDivisor(i, 1);
     }
@@ -206,9 +235,9 @@ export function solids(glass, bones) {
       while (i < list.length) {
         while (i < list.length && !what(list[i])) i++;
         const from = i;
-        while (i < list.length && what(list[i])) i++;
-        if (i === from) continue;
-        make(m, list[from].at, i - from);
+        let count = 0;
+        while (i < list.length && what(list[i])) count += list[i++].n;
+        if (count) make(m, list[from].at, count);
       }
     }
   }
@@ -217,6 +246,7 @@ export function solids(glass, bones) {
     gl.bindBuffer(gl.ARRAY_BUFFER, copies);
     gl.vertexAttribPointer(4, 4, gl.FLOAT, false, NUMBERS * 4, first * NUMBERS * 4);
     gl.vertexAttribPointer(5, 4, gl.FLOAT, false, NUMBERS * 4, first * NUMBERS * 4 + 16);
+    gl.vertexAttribPointer(6, 4, gl.FLOAT, false, NUMBERS * 4, first * NUMBERS * 4 + 32);
     gl.drawElementsInstanced(gl.TRIANGLES, m.count, m.type, 0, count);
   }
   const NONE = [1, 0, 0, 0];
@@ -251,16 +281,25 @@ export function solids(glass, bones) {
     // one copy on row `row`. `shades`: throws a shadow. `seen`: is drawn. `mirror`: also in the water
     put(m, row, { tint, seed = 0, glow = 0, alpha = 1, shades = true, seen = true, mirror = false } = {}) {
       if (!m) return;
-      m.puts.push({ row, tint, seed, glow, alpha, shades, seen, mirror, at: 0 });
+      m.puts.push({ row, tint, seed, glow, alpha, shades, seen, mirror, at: 0, n: 1 });
+    },
+    // `n` copies at once, their numbers already in a row
+    crowd(m, data, n, { shades = true, seen = true, mirror = false } = {}) {
+      if (m && n) m.puts.push({ data, n, shades, seen, mirror, at: 0 });
     },
     // everything that was put goes over at once
     send() {
       for (const m of models)
         for (const p of m.puts) {
-          if (n >= room) break;
+          if (n + p.n > room) break;
           const k = n * NUMBERS,
             t = p.tint;
-          p.at = n++;
+          p.at = n;
+          n += p.n;
+          if (p.data) {
+            numbers.set(p.n * NUMBERS < p.data.length ? p.data.subarray(0, p.n * NUMBERS) : p.data, k);
+            continue;
+          }
           numbers[k] = p.row;
           numbers[k + 1] = p.seed;
           numbers[k + 2] = p.glow;
@@ -269,6 +308,7 @@ export function solids(glass, bones) {
           numbers[k + 5] = t ? t[1] : 1;
           numbers[k + 6] = t ? t[2] : 1;
           numbers[k + 7] = p.alpha;
+          numbers.fill(0, k + 8, k + 12);
         }
       gl.bindBuffer(gl.ARRAY_BUFFER, copies);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, numbers, 0, n * NUMBERS);

@@ -25,13 +25,13 @@ const row = (a, k, at, plus) => [a[0] * k, a[1] * k, a[2] * k, plus - dot(a, at)
 export async function stage(gl, level) {
   const full = level === 'full',
     glass = glassOn(gl);
-  const bones = rows(gl, full ? 560 : 330),
+  const bones = rows(gl, full ? 560 : 400),
     solids = solidsOn(glass, bones.texture),
     heaven = heavenOn(glass),
     ground = groundOn(glass, level),
     water = waterOn(glass),
     cards = cardsOn(glass, full ? 3200 : 1500);
-  const dark = full ? glass.depths(2048, 768) : glass.depths(768, 256);
+  const dark = full ? glass.depths(2048, 768) : glass.depths(768, 384);
   await glass.ready();
   gl.enable(gl.CULL_FACE);
   gl.depthFunc(gl.LEQUAL);
@@ -44,16 +44,18 @@ export async function stage(gl, level) {
     cards,
     ground,
     level,
+    rows: 0, // of bones that are spoken for
     get scene() {
       return glass.scene;
     },
     // `now` has the light of the hour (hours.js), `eye` where it is seen from (stage/flight.js)
-    light(now, eye, { t, radius, turn = 0, reach, lamp = null, torch = null, W, H, moon }) {
+    light(now, eye, { t, radius, turn = 0, reach, lamp = null, torch = null, W, H, moon, plain = null }) {
       const n = glass.scene,
         high = now.sun[0] * radius,
         put = (name, a, w) => (n[name] = [a[0], a[1], a[2], w ?? a[3] ?? 0]);
       const way = (up) => [sin(turn) * cos(up), sin(up), -cos(turn) * cos(up)],
-        sun = way(max(0.028, high));
+        // where it is seen is lower than where its light comes from, as long as the shadows are to be read
+        sun = way(max(0.028, high, now.cast));
       eye.rows.forEach((r, i) => put(`cam${i}`, r));
       put('eye', eye.at, t);
       put('sun', sun, now.sun[1]);
@@ -67,6 +69,7 @@ export async function stage(gl, level) {
       put('sky1', now.sky1);
       put('sky2', now.sky2);
       put('moon', unit(moon), now.moon);
+      n.plain = [...(plain ?? [0, 0, 0]), lamp?.weak ?? 0.004];
       n.size = [W, H, 2.2 / H, full ? 14 : 6];
       if (lamp?.power > 0) {
         const to = unit(lamp.to),
@@ -75,7 +78,7 @@ export async function stage(gl, level) {
           a = 1 / tan(lamp.wide / 2),
           b = 1 / tan(lamp.high / 2),
           near = 0.4,
-          far = 70;
+          far = lamp.far ?? 70;
         const w = row(to, 1, lamp.at, 0);
         const half = (r) => r.map((v, i) => v * 0.5 + w[i] * 0.5);
         const z = row(to, (far + near) / (far - near), lamp.at, (-2 * far * near) / (far - near));
@@ -122,7 +125,7 @@ export async function stage(gl, level) {
       gl.stencilMask(255);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       solids.draw(dark.t);
-      ground.draw(dark.t);
+      ground.draw(dark.t, glass.scene.plain[2] > 0);
       if (wet) {
         const n = glass.scene,
           own = [0, 1, 2].map((i) => DEEP[i] + n.above[i] * 0.05 + n.sky2[i] * 0.12);

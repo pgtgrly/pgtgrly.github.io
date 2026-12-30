@@ -1,48 +1,41 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The way through the land: from the grass in front of the name, through an A, over the ridge to the water, across the river,
-// into the dark. In the middle of the night you are back where you began, and nobody has seen it happen.
+// The way through the land. It begins in the air above a running herd, comes down among them, and when one of them has gone by
+// you are on the ridge over the river. From there across the water into the dark, and in the middle of the night you are in the
+// air again, over the same plain.
 import { flight } from './stage/flight.js';
 import { WATER } from './land.js';
-import { nearest } from './mounds.js';
 
-export const BACK = 3.42; // from here on it is the first place again
+export const LAND = 0.42; // up to here it is the plain, from here on the land with the river
+export const BACK = 3.6; // and from here on the plain again
 
-export function way(land, name, W, H) {
+// From the air: the horizon at `sky` of the window's height, `across` is half of what is seen from side to side at one metre
+function above(W, H, { sky, across, at }) {
+  const dip = Math.atan((1 - 2 * sky) * across * (H / W)),
+    far = 60;
+  return {
+    at,
+    look: [at[0], at[1] - Math.sin(dip) * far, at[2] - Math.cos(dip) * far],
+    wide: 2 * across * far,
+  };
+}
+
+export function way(land, W, H) {
   const tall = W < H * 1.05,
     k = tall ? 1 : Math.min(1.25, Math.max(0.8, W / H / 1.6));
   const over = (x, z, up) => [x, land.height(x, z) + up, z];
-  const front = tall
-    ? { at: [0, 2.3, 31], look: [0, 5.3, -5], wide: 25 }
-    : { at: [0, 1.6, 31], look: [0, 4.6, -5], wide: 50 * k };
-  // an A to go through, in the row that stands nearer
-  const last = Math.max(...name.map((l) => l.row)),
-    gate = nearest(
-      name.filter((l) => l.c === 'A' && l.row === last),
-      0,
-    ) ?? { x: 0, z: 0 },
-    door = nearest(
-      name.filter((l) => l.c === 'A' && l.row === 0),
-      0,
-    ) ?? { x: 0, z: -5 };
-  const day = [front];
-  if (tall)
-    day.push(
-      { u: 0.3, at: over(gate.x, gate.z + 5.5, 1.15), look: over(gate.x, gate.z - 9, 3.2), wide: 9 },
-      { u: 0.4, at: over(gate.x, gate.z - 1, 1.2), look: [door.x, land.top + 2.6, door.z - 3], wide: 8 },
-      {
-        u: 0.475,
-        at: over((gate.x + door.x) / 2, 0.6, 2.7),
-        look: [door.x, land.top + 1.6, door.z - 6],
-        wide: 9,
-      },
-    );
+  const front = above(W, H, tall ? { sky: 0.12, across: 0.364, at: [0, 26, 50] } : { sky: 0.2, across: 0.6 * k, at: [0, 26, 50] }); // prettier-ignore
+  const last = above(W, H, tall ? { sky: 0.03, across: 0.364, at: [0, 26, 50] } : { sky: 0.17, across: 0.6 * k, at: [0, 26, 50] }); // prettier-ignore
+  const down = [
+    { ...front, u: 0 },
+    { u: 0.16, at: [0.5, 13, 42], look: [0.5, 0.5, 6], wide: tall ? 22 : 44 },
+    { u: 0.29, at: [1, 2.6, 27], look: [1, 1.3, 4], wide: tall ? 13 : 28 },
+    { u: LAND, at: [1.5, 1.25, 17], look: [2, 1.7, -8], wide: tall ? 12 : 30 },
+  ];
+  const day = [
+    { u: LAND, at: over(-0.6, -1.2, 1.3), look: over(0.6, -14, 3.2), wide: tall ? 9 : 24 },
+    { u: 0.55, at: over(0.2, -6.4, 1.35), look: over(1.4, -19, 2.9), wide: tall ? 7.4 : 22 },
+  ];
   day.push(
-    {
-      u: tall ? 0.56 : 0.4,
-      at: over(door.x, door.z + 1.2, 1.35),
-      look: [door.x, land.top + 1.4, door.z - 16],
-      wide: tall ? 9 : 22,
-    },
     // under the giraffe, between her legs
     ...(tall
       ? [
@@ -85,24 +78,31 @@ export function way(land, name, W, H) {
     { u: 2.5, at: over(46, -64, 1.6), look: over(50, -86, 2.6), wide: tall ? 13 : 27 },
     { u: 2.7, at: over(56.5, -72.7, 1.3), look: over(65, -80, tall ? -0.6 : 1.7), wide: tall ? 6.4 : 14 },
     { u: 3, at: over(58, -74, 1.2), look: over(66, -81, tall ? -1.7 : 1.45), wide: tall ? 5.6 : 12 * k },
-    { u: 3.4, at: over(59, -75, 1.4), look: over(68, -83, 2.4), wide: tall ? 8 : 18 },
+    // he goes by very near
+    { u: 3.3, at: over(58.6, -74.6, 1.5), look: over(66, -81, 2.5), wide: tall ? 7.4 : 17 },
+    { u: 3.42, at: over(58.8, -74.8, 1.7), look: over(66, -81, 2.7), wide: tall ? 7 : 16 },
+    { u: BACK, at: over(59, -75, 1.7), look: over(66, -81.2, 2.7), wide: tall ? 7 : 16 },
   );
-  const last4 = tall
-    ? { u: 4, at: [0, 3.0, 33], look: [0, -6.0, -5], wide: 25.4 }
-    : { u: 4, at: [-11.6 * k, 2.9, 33], look: [-11.6 * k, 3.2, -5], wide: 62 * k };
-  const night = [
-    { ...last4, u: BACK, at: [last4.at[0], last4.at[1] + 0.5, last4.at[2] + 3.4] },
-    { ...last4, u: 3.7, at: [last4.at[0], last4.at[1] + 0.2, last4.at[2] + 1.6] },
-    last4,
-  ];
-  const a = flight(day),
-    b = flight(night);
+  const a = flight(down, { breath: 0.004 }),
+    b = flight(day),
+    // it looks out over the plain, and down to it as the basket comes up from below
+    c = flight(
+      [
+        { ...above(W, H, { sky: tall ? 0.36 : 0.3, across: last.wide / 120, at: last.at }), u: BACK },
+        { ...above(W, H, { sky: tall ? 0.3 : 0.26, across: last.wide / 120, at: last.at }), u: 3.72 },
+        { ...last, u: 4 },
+      ],
+      { breath: 0.004 },
+    );
+  const of = (u) => (u < LAND ? a : u < BACK ? b : c);
   let was = null;
   return {
     tall,
-    path: (u) => (u < BACK ? a : b).path(u),
+    front,
+    last,
+    path: (u) => of(u).path(u),
     at(u, dt) {
-      const f = u < BACK ? a : b,
+      const f = of(u),
         same = f === was;
       was = f;
       return f.at(u, same ? dt : 0);

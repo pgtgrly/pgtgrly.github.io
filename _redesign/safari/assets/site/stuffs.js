@@ -11,4 +11,5 @@ export const PLAIN = 0,
   GLOW = 8, // burns by itself, as strongly as the instance says
   SCALES = 9, // the log
   LEAVES = 10,
-  BARK = 11;
+  BARK = 11,
+  ROSES = 12; // a leopard

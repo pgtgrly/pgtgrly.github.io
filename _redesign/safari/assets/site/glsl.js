@@ -23,6 +23,7 @@ export const PLACES = [
   'size', // the window in dots, one dot, looks along a ray
   'ring0 ring1 ring2 ring3 ring4 ring5', // on the water: x, z, age, strength
   'torch', // the lamp that a finger holds: where it points, and how bright
+  'plain', // how far the ground has slid by under a running herd: x, z, whether this is the plain, and how soon a lamp grows weak
 ];
 export const NAMES = PLACES.flatMap((line) => line.split(' '));
 
@@ -50,7 +51,7 @@ float beam(vec3 p) {
   vec3 d = p - lampAt.xyz;
   float l = length(d), c = dot(d / l, lampTo.xyz);
   float f = smoothstep(lampTo.w, mix(lampTo.w, 1.0, 0.75), c);
-  return f * lampAt.w / (1.0 + l * l * 0.004);
+  return f * lampAt.w / (1.0 + l * l * plain.w);
 }
 float torchOn(vec3 p) {
   if (torch.w <= 0.0) return 0.0;

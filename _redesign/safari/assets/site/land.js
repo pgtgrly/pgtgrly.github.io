@@ -87,11 +87,15 @@ out vec4 o;
 void main() {
   vec3 d = eye.xyz - P, v = normalize(d);
   float far = length(d), near = 1.0 / (1.0 + far * 0.05);
-  vec4 a = texture(grain, P.xz * 0.043), b = texture(grain, P.xz * 0.19), e = texture(grain, P.xz * vec2(0.83, 2.6));
-  float bare = smoothstep(0.32, 0.68, W.x + (b.r - 0.5) * 0.7);
+  vec2 g = P.xz + plain.xy;
+  vec4 a = texture(grain, g * 0.043), b = texture(grain, g * 0.19), e = texture(grain, g * vec2(0.83, 2.6));
+  float bare = W.x;
+  // the plain: old tracks, all of them the same way
+  if (plain.z > 0.0) bare = 0.1 + 0.55 * texture(grain, g * vec2(0.004, 0.045)).r + 0.25 * texture(grain, g * vec2(0.013, 0.31)).r;
+  bare = smoothstep(0.32, 0.68, bare + (b.r - 0.5) * 0.7);
   vec3 straw = mix(vec3(0.42, 0.22, 0.05), vec3(0.62, 0.40, 0.12), a.r) * (0.55 + 0.8 * e.b * b.r);
   vec3 soil = mix(vec3(0.30, 0.095, 0.036), vec3(0.42, 0.17, 0.07), b.r) * (0.75 + 0.4 * e.a);
-  soil *= mix(1.0, smoothstep(0.0, 0.12, b.g) * 0.5 + 0.5, near * bare);
+  soil *= mix(1.0, smoothstep(0.0, 0.12, b.g) * 0.5 + 0.5, plain.z > 0.0 ? 0.0 : near * bare);
   vec3 ink = mix(straw, soil, bare) * mix(1.0, 0.42, W.y);
   vec3 n = normalize(N + vec3((b.r - 0.5) * 0.7, 0.0, (a.r - 0.5) * 0.8) * (0.35 + 0.65 * near) + vec3(e.a - 0.5, 0.0, e.r - 0.5) * 0.5 * near);
   // grass stands up: with the sun behind it every blade is a small lamp
@@ -113,6 +117,27 @@ export function ground(glass, level) {
     program = glass.program(FRAGMENT, VERTEX, PLACES);
   const [vao, vb, ib] = [gl.createVertexArray(), gl.createBuffer(), gl.createBuffer()];
   let count = 0;
+  // the plain is flat, and goes on for ever
+  const flat = gl.createVertexArray();
+  gl.bindVertexArray(flat);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  const net = [];
+  for (let j = 0; j < 12; j++)
+    for (let i = 0; i < 8; i++)
+      for (const [p, q] of [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]]) net.push(-400 + (i + p) * 100, 0, 60 - (j + q) * 45, 0, 1, 0, 0, 0); // prettier-ignore
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(net), gl.STATIC_DRAW);
+  layout();
+  gl.bindVertexArray(null);
+  function layout() {
+    [
+      [3, 0],
+      [3, 12],
+      [2, 24],
+    ].forEach(([size, at], i) => {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, size, gl.FLOAT, false, 32, at);
+    });
+  }
   return {
     *make(land) {
       const [nx, nz] = level === 'full' ? [92, 210] : [70, 160];
@@ -153,21 +178,20 @@ export function ground(glass, level) {
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, vb);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-      [
-        [3, 0],
-        [3, 12],
-        [2, 24],
-      ].forEach(([size, at], i) => {
-        gl.enableVertexAttribArray(i);
-        gl.vertexAttribPointer(i, size, gl.FLOAT, false, 32, at);
-      });
+      layout();
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index.subarray(0, k), gl.STATIC_DRAW);
       gl.bindVertexArray(null);
     },
-    draw(dark) {
-      if (!count) return;
+    draw(dark, plain) {
+      if (!count && !plain) return;
       glass.use(program, { dark });
+      if (plain) {
+        gl.bindVertexArray(flat);
+        gl.drawArrays(gl.TRIANGLES, 0, net.length / 8);
+        gl.bindVertexArray(null);
+        return;
+      }
       gl.bindVertexArray(vao);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
       gl.bindVertexArray(null);

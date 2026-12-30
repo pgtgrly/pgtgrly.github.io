@@ -1,9 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// After dark. First two eyes that turn out to have a lion round them. Then one pair, two, nine, forty. Then the lamps: eyes
-// don't glow, they send your own light back, so whoever looks at you shines. Everybody small has gone up on the letters to
-// sleep, out of the reach of the lion, and that is how the name comes to be written in eyes.
-import { FIELD, BURNS, FLIES } from './cards.js';
-import { seats } from './mounds.js';
+// After dark. First whoever stands at the track, then two eyes that turn out to have a lion round them. Then you are in the air
+// again, over a plain on which nothing is seen, until Botch finds the switch: eyes don't glow, they send your own light back,
+// and the herd stands where it ran.
+import { FIELD, BURNS } from './cards.js';
 import { sin, cos, atan2, max, min, hypot, ease, clip, random, PI } from './paintbox.js';
 import { soft, turnTo } from './yard.js';
 import { BACK } from './way.js';
@@ -19,13 +18,15 @@ const SHINE = {
   giraffe: GOLD,
   gnu: GREEN,
   lioness: GOLD,
+  leopard: GOLD,
   lion: GOLD,
   elephant: ROSE,
   croc: ROSE,
 };
+const { floor } = Math;
 const LAMPS_ON = 0.95; // seconds at the last stop
 
-export function night({ yard, land, name, tall, full, noise, path, river }) {
+export function night({ yard, land, tall, full, noise, path, flock }) {
   const dice = random(4040);
   /* ---- the lion ---- */
   const c = path.path(3).at,
@@ -60,6 +61,28 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
     const a = yard.add(kind, { x, z, yaw: atan2(p.at[0] - x, p.at[2] - z) + (i % 2 ? 0.75 : -0.8), more: { down: 1 } });
     return Object.assign(a, { when, home: [x, z, a.yaw], out: atan2(-e[1] * side, e[0] * side) + (side > 0 ? -0.5 : 0.5) });
   }); // prettier-ignore
+  /* ---- somebody lies on the branch that the track goes under ---- */
+  const under = path.path(2.5),
+    dx5 = path.path(2.6).at[0] - under.at[0],
+    dz5 = path.path(2.6).at[2] - under.at[2],
+    n5 = hypot(dx5, dz5),
+    d5 = [dx5 / n5, dz5 / n5],
+    far5 = tall ? 4.6 : 5.4;
+  const beam5 = { x: under.at[0] + d5[0] * far5, z: under.at[2] + d5[1] * far5 };
+  beam5.y = land.height(beam5.x, beam5.z);
+  // its x runs from the left side of the track to the right
+  const turn5 = atan2(d5[0], d5[1]) + PI,
+    bough = yard.add('bough', { ...beam5, up: beam5.y, yaw: turn5, tint: [1.2, 1.05, 0.95] });
+  const inBough = ([x, y, z]) => [beam5.x + x * cos(turn5) + z * sin(turn5), beam5.y + y, beam5.z - x * sin(turn5) + z * cos(turn5)]; // prettier-ignore
+  const [lx, ly, lz] = inBough([tall ? 0.15 : 0.3, 2.05, 0.02]);
+  const leopard = yard.add('leopard', { x: lx, z: lz, up: ly, yaw: turn5 + PI / 2 + PI, size: 1.02, tint: [1.25, 1.1, 0.9], more: { lies: 1 } }); // prettier-ignore
+
+  /* ---- and somebody very large crosses it, before you are in the air again ---- */
+  const door = path.path(3.42),
+    e6 = [door.look[0] - door.at[0], door.look[2] - door.at[2]],
+    n6 = hypot(...e6),
+    d6 = [e6[0] / n6, e6[1] / n6];
+  const giant = yard.add('elephant', { x: 0, z: 0, size: 1.04, yaw: atan2(-d6[1], d6[0]), more: { ears: 0 }, tint: [1.25, 1.2, 1.2] }); // prettier-ignore
   const HUSH = 2.735; // then they all look away at once, and only two are left
   const others2 = Array.from({ length: full ? 34 : 22 }, (_, i) => {
     const when = 2.47 + 0.2 * (i / 22) ** 1.1,
@@ -85,23 +108,6 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
     torch = 0,
     at = null; // where the finger holds the lamp
 
-  /* ---- the small ones on the letters ---- */
-  const small = [];
-  const gap = full ? 0.46 : 0.5;
-  for (const [i, l] of name.entries())
-    for (const [x, y, z] of seats(l, gap))
-      small.push({
-        x: x + (dice() - 0.5) * 0.12,
-        y: y + (dice() - 0.5) * 0.1,
-        z: z + 0.1,
-        i,
-        owl: dice() < 0.3,
-        ink: INKS[Math.floor(dice() * INKS.length)],
-        size: 0.92 + 0.22 * dice(),
-        seed: dice(),
-        seen: 0,
-      });
-  const early = [...small].sort((a, b) => a.seed - b.seed).slice(0, 34);
   // pairs in the grass around the lion, before you are back
   const others = Array.from({ length: 14 }, () => {
     const a = (dice() - 0.5) * (tall ? 0.7 : 1.5),
@@ -116,13 +122,12 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
       ink: INKS[Math.floor(dice() * 8)],
     };
   });
-  const lamp = { at: [0, 3, 25], to: [0, 0.06, -1], wide: tall ? 1.2 : 1.75, high: 0.62, power: 0, ink: [1.25, 0.86, 0.46], air: 0.005 }; // prettier-ignore
-  const spot = tall ? { x: 0.95, z: 27.1, yaw: PI - 0.1 } : { x: 4.4, z: 22.5, yaw: PI + 0.2 };
+  // the searchlight on the basket
+  const lamp = { at: [0, 26, 50], to: [0, -0.4, -1], wide: tall ? 1.15 : 1.5, high: 1.0, power: 0, ink: [1.2, 0.92, 0.6], air: 0.0012, far: 170, weak: 0.00022 }; // prettier-ignore
   let end = 0, // seconds at the last stop
     clicked = false,
     song = 0, // of the crickets
-    waves = [], // from a finger: { x, y, z, t }
-    front = [];
+    waves = []; // from a finger, in px: { x, y, t }
 
   const pair = (cards, x, y, z, w, ink, k, open = 1) =>
     cards.put(FIELD.pair, BURNS, x, y, z, w, w * max(0.06, open), [ink[0] * k, ink[1] * k, ink[2] * k, 1]);
@@ -152,35 +157,19 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
 
   const me = {
     lion,
+    bough,
     lamp,
     beam,
     get end() {
       return end;
     },
-    // those who were called by day stand in front
-    gather(called) {
-      front = called;
-      called.forEach((a, i) => {
-        if (a.night) return;
-        const n = tall ? 4 : 8,
-          k = ((i % n) + 0.5) / n - 0.5,
-          big = a.name === 'giraffe' || a.name === 'elephant';
-        a.night = true;
-        a.does = null;
-        a.up = null;
-        a.lean = 0;
-        a.want = 0;
-        a.more = {};
-        a.x = tall ? k * 13 - 1.4 + (i >= 4 ? 1.4 : 0) : -30 + k * 34;
-        a.z = (big ? 11.5 : 15.5) - (i >= 4 ? 2.4 : 0) + (tall ? 0 : 4);
-        a.yaw = atan2(path.path(4).at[0] - a.x, path.path(4).at[2] - a.z) + (i % 2 ? 0.5 : -0.5);
-      });
-    },
-    point(p, u) {
+    point(p, u, x, y) {
       at = p;
       torch = 1;
-      if (u > 3.6) waves.push({ x: p[0], y: p[1], z: p[2], t: 0 });
-      else if (u > 2.6) {
+      if (u > BACK) {
+        waves.push({ x, y, t: 0 });
+        noise('herd');
+      } else if (u > 2.6) {
         roar = 0;
         noise('roar');
       }
@@ -196,7 +185,7 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
           n = hypot(...d) || 1,
           v = d.map((q) => q / n),
           cut = 1 - ease((roar - 0.22) / 0.07) + ease((roar - 1.6) / 0.7);
-        beam.power = ease((u - 2.4) / 0.07) * (1 - ease((u - 3.27) / 0.1)) * cut;
+        beam.power = ease((u - 2.4) / 0.07) * (1 - ease((u - 3.545) / 0.03)) * cut;
         beam.at = [
           pose.at[0] - v[2] * 1.15 - v[0] * 0.4,
           pose.at[1] - 0.42,
@@ -220,6 +209,20 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
           a.more.run = soft(a.more.run ?? 0, 1, dt, 6);
           a.yaw += turnTo(a.yaw, a.out) * min(1, dt * 7);
         } else a.more.run = 0;
+      }
+      bough.on = leopard.on = u > 2.36 && u < 2.72;
+      leopard.look = pose.at;
+      giant.on = u > 3.16 && u < BACK;
+      if (giant.on) {
+        const k = (u - 3.42) / 0.16,
+          side = 9.2 * k - 2.0, // his eye is where you look when k is 0
+          far = tall ? 2.9 : 3.6,
+          x = door.at[0] + d6[0] * far - d6[1] * side,
+          z = door.at[2] + d6[1] * far + d6[0] * side,
+          moved = hypot(x - giant.x, z - giant.z);
+        Object.assign(giant, { x, z, go: 0.8, look: null });
+        giant.t += min(0.06, moved / 4);
+        giant.more.ears = 0.35 + 0.35 * sin(t * 1.3);
       }
       /* ---- he comes when you come ---- */
       lion.on = u > 2.5 && u < 3.38;
@@ -256,59 +259,31 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
       }
 
       /* ---- the lamps ---- */
-      const there = u > 3.93;
-      if (u < 3.8) {
+      if (u < 3.86) {
         end = 0;
         clicked = false;
-      } else if (there || end > 0) end += dt;
-      const { jeep, crew } = river;
+      } else if (u > 3.93 || end > 0) end += dt;
+      const e = end - LAMPS_ON;
+      lamp.power =
+        u < BACK || e < 0 ? 0 : 1.25 * (e < 0.09 ? 0.8 : e < 0.24 ? 0.12 : min(1, 0.55 + (e - 0.24) * 1.4));
+      if (u >= BACK && e >= 0 && !clicked) {
+        clicked = true;
+        noise('lamps');
+      }
       if (u >= BACK) {
-        Object.assign(jeep, {
-          ...spot,
-          y: land.height(spot.x, spot.z),
-          on: true,
-          nod: -0.03,
-          steer: 0,
-          rock: 0,
-          speed: 0,
-          roll: 0,
-        });
-        const e = end - LAMPS_ON;
-        lamp.power = e < 0 ? 0 : e < 0.09 ? 0.8 : e < 0.24 ? 0.12 : min(1, 0.55 + (e - 0.24) * 1.4);
-        if (e >= 0 && !clicked) {
-          clicked = true;
-          noise('lamps');
-        }
-        jeep.lamps = lamp.power * 1.2;
-        lamp.at = [jeep.x - 0.7, jeep.y + 2.7, jeep.z - 1.4];
-        const aim = at && torch > 0 ? at : null;
-        const goal = aim ? [aim[0], aim[1], aim[2]] : [tall ? 0 : -1, tall ? 6 : 4.4, 0];
-        const w = [goal[0] - lamp.at[0], goal[1] - lamp.at[1], goal[2] - lamp.at[2]],
+        lamp.at = [pose.at[0] + 0.5, pose.at[1] - 0.6, pose.at[2] - 0.5];
+        // it follows a finger a little, and comes back
+        const goal = at && torch > 0 ? [at[0] * 0.6, 0, at[2] * 0.6 - 8] : [0, 0, tall ? -8 : -20],
+          w = goal.map((v, i) => v - lamp.at[i]),
           n = hypot(...w);
-        for (let i = 0; i < 3; i++) lamp.to[i] = soft(lamp.to[i], (w[i] / n) * (aim ? 0.35 : 1) + (aim ? [0, 0.06, -1][i] * 0.65 : 0), dt, 2.6); // prettier-ignore
-        // he reaches for the switch, and afterwards both turn round to you
-        const you = [path.path(4).at[0], path.path(4).at[1], path.path(4).at[2]];
-        crew.botch.fore =
-          end < LAMPS_ON ? 1.1 + 0.9 * ease(end / 0.6) : 1.1 + 0.9 * (1 - ease((end - LAMPS_ON) / 0.4));
-        crew.botch.look = end > 2.6 && end % 13 > 2.6 && end % 13 < 7 ? you : null;
-        crew.fetch.look = end > 1.9 ? you : null;
-        crew.fetch.ear = soft(crew.fetch.ear, end > 1.6 ? 1 : 0, dt, 6);
-        crew.fetch.wag = end > 2 ? 1 : 0;
-        // his are the last to blink
-        const turn = end % 14;
-        crew.fetch.blink = end > 5 && turn > 8.35 && turn < 8.55 ? 1 : 0;
-      } else {
-        lamp.power = 0;
-        jeep.lamps = u > 1.7 ? 0.25 * ease((u - 2.0) / 0.3) : 0;
-        Object.assign(crew.botch, { look: null, fore: 1.1 });
-        Object.assign(crew.fetch, { look: null, ear: 0, wag: u > 1.9 ? 0.5 : 0 });
+        for (let i = 0; i < 3; i++) lamp.to[i] = soft(lamp.to[i], w[i] / n, dt, 2.6);
       }
       for (const w of waves) w.t += dt;
       waves = waves.filter((w) => w.t < 2.4);
     },
     torch: (eye) => (torch > 0 && at ? { to: [at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]], power: ease(torch * 3) * 1.3 } : null), // prettier-ignore
 
-    draw(st, u, t, eye, dark) {
+    draw(st, u, t, eye) {
       const { cards } = st;
       /* ---- before the lamps ---- */
       if (lion.on && lion.kind.mesh) {
@@ -328,6 +303,7 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
             cards.put(FIELD.eye, BURNS, p[0] + (to[0] / n) * 0.03, p[1], p[2] + (to[2] / n) * 0.03, r * 2.4, r * 2.4, [GOLD[0] * k, GOLD[1] * k, GOLD[2] * k, 1]); // prettier-ignore
         }
       }
+      if (leopard.on && leopard.seen & 1) shine(cards, leopard, eye, 0.25 + beam.power * 1.1, t);
       if (u > 2.42 && u < 2.9) {
         const hush = 1 - ease((u - HUSH) / 0.012);
         for (const o of others2) {
@@ -347,50 +323,36 @@ export function night({ yard, land, name, tall, full, noise, path, river }) {
         });
       if (u < BACK) return;
 
-      /* ---- and with them ---- */
+      /* ---- the herd again, and what the light finds of it ---- */
       const power = lamp.power,
         e = end - LAMPS_ON;
-      if (power <= 0.02) {
-        const n = u < 3.56 ? 2 : u < 3.66 ? 9 : 34,
-          k = 0.4 * ease((u - 3.46) / 0.05);
-        early
-          .slice(0, n)
-          .forEach((s) =>
-            pair(cards, s.x, s.y + 0.1, s.z, 0.5, s.ink, k * (0.6 + 0.4 * s.seed), lids(s.seed, t)),
-          );
-      }
       const sweep = end > 5 ? (end % 14) - 6 : -1; // a blink that goes through the name from left to right
-      const [x0, x1] = [name[0].x, name.at(-1).x];
-      for (const s of small) {
+      for (const a of flock.eyes()) {
         let k = 0,
-          open = lids(s.seed, t),
+          open = lids(a.seed, t),
           size = 1;
-        if (power > 0.02) {
+        if (power <= 0.02) {
+          // the moon alone finds a few
+          k = a.seed < 0.07 ? 0.35 * ease((u - 3.66) / 0.05) : 0;
+        } else {
           // whoever looks away is dark
-          const away2 = sin(t * (0.21 + 0.2 * s.seed) + s.seed * 50) > 0.955 ? 0.08 : 1,
-            wait = clip((e - 0.1 - 0.5 * s.seed) * 4);
+          const away2 = sin(t * (0.21 + 0.2 * a.seed) + a.seed * 50) > 0.965 ? 0.08 : 1,
+            wait = clip((e - 0.1 - 0.5 * a.seed) * 4);
           k = power * away2 * wait;
           if (sweep >= 0 && sweep < 2.4) {
-            const q = sweep / 2.1 - (s.x - x0) / (x1 - x0 || 1) - 0.06;
+            const q = sweep / 2.1 - a.px / flock.W - 0.06;
             open *= q > 0 && q < 0.09 ? 0.05 : 1;
           }
           for (const w of waves) {
-            const q = hypot(s.x - w.x, s.y - w.y) - w.t * 13;
-            const hit = Math.exp(-q * q * 0.5) * (1 - w.t / 2.4);
+            const q = (hypot(a.px - w.x, a.py - w.y) - w.t * 260) / 26,
+              hit = Math.exp(-q * q * 0.5) * (1 - w.t / 2.4);
             k = max(k, power * (away2 + hit));
             size += hit * 0.55;
-            if (hit > 0.3) s.ink2 = INKS[Math.floor((s.seed * 97 + w.x) % 8 + 8) % 8]; // prettier-ignore
           }
         }
-        if (power > 0.02) {
-          cards.put(s.owl ? FIELD.owl : FIELD.fluff, FLIES, s.x, s.y, s.z, 0.6 * s.size, 0.62 * s.size, dark ? [0.02, 0.02, 0.03, 1] : s.owl ? [0.5, 0.36, 0.24, 1] : [0.62, 0.44, 0.3, 1], { turn: 0.12 * sin(t * 0.4 + s.seed * 30), seed: s.seed < 0.5 ? -1 : 1 }); // prettier-ignore
-          if (k > 0.02)
-            pair(cards, s.x, s.y + 0.085 * s.size, s.z + 0.12, 0.56 * s.size * size, s.ink, k * 1.9, open);
-        }
+        if (k > 0.02)
+          pair(cards, a.ex, a.ey, a.ez, a.wide * size, INKS[floor(a.seed * 97) % 8], k * 1.15, open);
       }
-      // the large ones, and those you called
-      for (const a of front)
-        if (a.on && power > 0.02) shine(cards, a, eye, power * clip((e - 0.5) * 3) * 1.5, t);
     },
   };
   return me;

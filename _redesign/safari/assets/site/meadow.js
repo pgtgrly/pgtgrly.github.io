@@ -14,7 +14,7 @@ const SIDE = 6,
   NZ = 28,
   EACH = 58;
 
-export function meadow(land, letters) {
+export function meadow(land) {
   const squares = [],
     dice = random(303);
   return {
@@ -32,8 +32,6 @@ export function meadow(land, letters) {
             const wet = y < WATER + 0.5,
               bare = land.bare(x, z);
             if (wet ? r > 0.3 : r < bare * 1.15) continue;
-            // nobody grows in the walls of the letters
-            if (letters.some((l) => Math.abs(l.z - z) < 0.5 && Math.abs(l.x - x) < l.w / 2 + 0.3)) continue;
             const field = wet ? FIELD.reed : q < 0.45 ? FIELD.grass : q < 0.8 ? FIELD.seeds : FIELD.tuft;
             const h = (wet ? 1.1 : field === FIELD.tuft ? 0.5 : 0.8) * (0.7 + 0.6 * dice()),
               c = dice();

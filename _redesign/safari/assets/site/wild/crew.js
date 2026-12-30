@@ -37,6 +37,10 @@ export const botch = {
     m.box([0, 0.74, 0.01], [0.72, 0.54, 0.5], { ...a, bone: 1, edge: 0.12 });
     m.box([0, 0.74, 0.255], [0.6, 0.42, 0.03], { ink: pale, kind: HARD, bone: 1, edge: 0.014 });
     m.box([0, 0.74, 0.266], [0.55, 0.37, 0.03], { ink: glass, kind: HARD, bone: 1, edge: 0.014 });
+    // seen from behind: a lid that has been open often, and where his warm air comes out
+    m.box([0.04, 0.74, -0.245], [0.46, 0.34, 0.03], { ink: rust, kind: HARD, bone: 1, edge: 0.014 });
+    for (let i = 0; i < 4; i++) m.box([0.04, 0.64 + i * 0.065, -0.262], [0.3, 0.026, 0.02], { ink: glass, kind: HARD, bone: 1, edge: 0.006 }); // prettier-ignore
+    m.box([-0.24, 0.55, -0.25], [0.1, 0.05, 0.03], { ink: mint, kind: GLOW, bone: 1, edge: 0.01 });
     m.pair(() => {
       m.box([0.118, 0.74, 0.286], [0.062, 0.17, 0.02], { ink: mint, kind: GLOW, bone: 1, edge: 0.01 });
       m.egg([0.37, 0.73, 0], [0.055, 0.105, 0.105], { ink: rust, kind: HARD, bone: 1, melt: 0.01 });
@@ -112,6 +116,10 @@ export const fetch = {
     m.tube([[0, 0.545, 0.09], [0, 0.55, 0.09], [0, 0.6, 0.09], [0, 0.605, 0.09]], [0.11, 0.143, 0.143, 0.11], { ink: orange, kind: HARD, round: 14 }); // prettier-ignore
     m.box([0, 0.8, 0.1], [0.4, 0.33, 0.36], { ...a, bone: 1, edge: 0.07 });
     m.box([0, 0.812, 0.274], [0.31, 0.2, 0.024], { ink: glass, kind: HARD, bone: 1, edge: 0.01 });
+    m.box([0, 0.8, -0.085], [0.24, 0.17, 0.02], { ink: teal, kind: HARD, bone: 1, edge: 0.01 });
+    m.pair(() =>
+      m.box([0.06, 0.8, -0.1], [0.05, 0.05, 0.02], { ink: '#7ffff0', kind: GLOW, bone: 1, edge: 0.01 }),
+    );
     m.box([0, 0.69, 0.32], [0.17, 0.1, 0.18], { ink: cream, kind: HARD, bone: 1, edge: 0.035 });
     m.egg([0, 0.725, 0.415], [0.04, 0.03, 0.03], { ink: '#20343a', kind: HARD, bone: 1, melt: 0.004 });
     m.tube(

@@ -103,6 +103,15 @@ export const plan = {
     drop(b, t) {
       b.tap(t, { what: 'wood', size: 0.9, hard: 0.5, gain: 0.13 });
     },
+    // somebody large has been driven over
+    hippo(b, t) {
+      for (const [at, hz] of [[0, 92], [0.3, 78], [0.52, 70]]) b.horn(t + at, { hz, len: 0.24, gain: 0.12, bright: 3.2, attack: 0.03 }); // prettier-ignore
+    },
+    // the burner over the basket
+    burner(b, t) {
+      b.whoosh(t, { from: 160, to: 420, len: 1.7, gain: 0.16 });
+      b.brush(t + 0.05, { hz: 900, len: 1.5, gain: 0.07 });
+    },
     // the switch, the relay under the bonnet, and the light
     lamps(b, t) {
       b.tap(t, { what: 'wood', size: 0.5, hard: 1, gain: 0.3 });
