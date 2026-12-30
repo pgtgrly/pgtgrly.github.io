@@ -1,1 +1,1 @@
-{"names":["loom","channels","origami","cola"],"machines":2,"film":true}
+{"mode": "dry", "atOnce": 3, "most": 60, "film": true, "names": ["loom", "channels", "origami", "cola", "comic"], "slot": "-dry"}
