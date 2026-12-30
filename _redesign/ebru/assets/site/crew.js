@@ -60,9 +60,14 @@ function botch(d, beam, { x, turn, wave, look, nod, hold, glad }, t) {
       low = [s * 0.36, 0.05 + 0.02 * sin(t * 1.3), 0.14],
       up = [s * 0.46, 0.74 + 0.07 * sin(t * 7), 0.08 + 0.1 * cos(t * 7)],
       rope = [s * 0.12, 0.98 + 0.12 * sin(turn + (s > 0 ? PI : 0)), 0.2];
-    let to = s < 0 ? [crank[0], crank[1] - 0.34 - bob, crank[2]] : low.map((v, i) => mix(v, up[i], ease(wave)));
+    let to =
+      s < 0 ? [crank[0], crank[1] - 0.34 - bob, crank[2]] : low.map((v, i) => mix(v, up[i], ease(wave)));
     if (hold > 0) to = to.map((v, i) => mix(v, rope[i], ease(hold)));
-    const elbow = [(from[0] + to[0]) / 2 + s * 0.09, (from[1] + to[1]) / 2 - 0.07, (from[2] + to[2]) / 2 - 0.02];
+    const elbow = [
+      (from[0] + to[0]) / 2 + s * 0.09,
+      (from[1] + to[1]) / 2 - 0.07,
+      (from[2] + to[2]) / 2 - 0.02,
+    ];
     place(d.ball, chest, DEEP, ...from, 0.13, 0.13, 0.13, 0, 0, 0, 8);
     stay(d.hub, chest, STEEL, ...from, ...elbow, 0.062, 3);
     place(d.ball, chest, RUST, ...elbow, 0.085, 0.085, 0.085, 0, 0, 0, 8);
@@ -122,7 +127,21 @@ export function carriage(d, s, t, half) {
   // the wheels on the edge of the tray
   for (const k of [-1, 1]) {
     stay(d.hub, beam, DARK, k * (half + 0.17), 0, 0, k * (half + 0.17), -s.high + 0.11, 0, 0.06, 7);
-    place(d.hub, beam, BRASS, k * (half + 0.17), -s.high + 0.1, 0, 0.17, 0.17, 0.05, 0, PI / 2 + 0.001, s.z * 11, 3);
+    place(
+      d.hub,
+      beam,
+      BRASS,
+      k * (half + 0.17),
+      -s.high + 0.1,
+      0,
+      0.17,
+      0.17,
+      0.05,
+      0,
+      PI / 2 + 0.001,
+      s.z * 11,
+      3,
+    );
   }
   // a pot of ink, and a lamp for the evening
   const pots = [0xc3241b, 0x173f96, 0xf4a51c];

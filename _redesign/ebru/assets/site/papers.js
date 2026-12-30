@@ -105,10 +105,20 @@ function hung() {
   for (let z = -1.7, i = 0; z > -24; z -= 0.86, i++)
     for (const s of [-1, 1]) {
       const near = i % 3 === 0 ? 0.98 : 1.5 + 0.25 * rnd();
-      all.push([s * near, 2.02 + 0.22 * rnd(), z - 0.3 * rnd(), s * (0.5 + 0.35 * rnd()), 0.62 + 0.12 * rnd(), 0.84 + 0.12 * rnd(), rnd(), Math.floor(rnd() * 4) + 4 * (z > -5 ? 0 : z > -9 ? 1 : 2) * (rnd() < 0.75 ? 1 : 0)]);
+      all.push([
+        s * near,
+        2.02 + 0.22 * rnd(),
+        z - 0.3 * rnd(),
+        s * (0.5 + 0.35 * rnd()),
+        0.62 + 0.12 * rnd(),
+        0.84 + 0.12 * rnd(),
+        rnd(),
+        Math.floor(rnd() * 4) + 4 * (z > -5 ? 0 : z > -9 ? 1 : 2) * (rnd() < 0.75 ? 1 : 0),
+      ]);
       if (i % 3 === 1 && s > 0) {
         const x = (i % 2 ? 1 : -1) * (0.2 + 0.25 * rnd());
-        if (stops.every((v) => Math.abs(v - z) > 0.7)) all.push([x, 2.5, z, 0.25 * (rnd() - 0.5), 0.66, 0.8, rnd(), Math.floor(rnd() * 12)]);
+        if (stops.every((v) => Math.abs(v - z) > 0.7))
+          all.push([x, 2.5, z, 0.25 * (rnd() - 0.5), 0.66, 0.8, rnd(), Math.floor(rnd() * 12)]);
       }
     }
   return all;
@@ -150,7 +160,20 @@ export function papers(kit, { fine }) {
     rows = make(
       list
         .sort((a, b) => b[2] - a[2])
-        .map(([x, y, z, turn, w, h, sway, how], i) => [x, y, z, turn, w, h, sway, 0, i * 0.37, i * 0.71, how, 0]),
+        .map(([x, y, z, turn, w, h, sway, how], i) => [
+          x,
+          y,
+          z,
+          turn,
+          w,
+          h,
+          sway,
+          0,
+          i * 0.37,
+          i * 0.71,
+          how,
+          0,
+        ]),
     ),
     zs = list.map((l) => l[2]);
   let wide = 0,

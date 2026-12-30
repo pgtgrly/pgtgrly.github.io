@@ -100,7 +100,11 @@ export const comb = (u) => through(COMB, u, (w) => w[1]);
 export const beam = (u) =>
   u < 3.56
     ? { z: comb(u), high: 0.26, lift: 0 }
-    : { z: through(BEAM, u, (w) => w[1]), high: through(BEAM, u, (w) => w[2]), lift: ease((u - 3.55) / 0.04) };
+    : {
+        z: through(BEAM, u, (w) => w[1]),
+        high: through(BEAM, u, (w) => w[2]),
+        lift: ease((u - 3.55) / 0.04),
+      };
 
 /* the light: [u, sun: height and turn in degrees, sun, zenith, horizon, bars of the roof, night, lamp] */
 const HOURS = [
@@ -123,5 +127,13 @@ export function hour(u) {
   const [, high, turn, sunCol, zenith, horizon, bars, night, lamp] = HOURS[i].map((v, n) => between(v, HOURS[i + 1][n], k)); // prettier-ignore
   const a = (high * Math.PI) / 180,
     b = (turn * Math.PI) / 180;
-  return { sunDir: [Math.sin(b) * Math.cos(a), Math.sin(a), -Math.cos(b) * Math.cos(a)], sunCol, zenith, horizon, bars, night, lamp };
+  return {
+    sunDir: [Math.sin(b) * Math.cos(a), Math.sin(a), -Math.cos(b) * Math.cos(a)],
+    sunCol,
+    zenith,
+    horizon,
+    bars,
+    night,
+    lamp,
+  };
 }

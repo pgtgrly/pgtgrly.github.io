@@ -30,7 +30,11 @@ export function undo(x, z, comb) {
       a = x - mx,
       b = z - mz,
       k = Math.max(0, 1 - hypot(a, b) / R);
-    const turn = 13 * step(comb + 0.2, comb + 2.2, mz) * (1 - step(-11.4, -10.9, mz)) * (hash1(i + 5, j + 5) < 0.5 ? -1 : 1),
+    const turn =
+        13 *
+        step(comb + 0.2, comb + 2.2, mz) *
+        (1 - step(-11.4, -10.9, mz)) *
+        (hash1(i + 5, j + 5) < 0.5 ? -1 : 1),
       t = turn * k * k * (1 - 0.35 * k);
     x = mx + cos(t) * a - sin(t) * b;
     z = mz + sin(t) * a + cos(t) * b;

@@ -24,6 +24,12 @@ import { plays } from './plays.js';
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 const canvas = document.querySelector('.world'),
   LONG = 1.38, // the last sheet, from edge to edge
+  HEARD = [
+    [0.14, 'comb'],
+    [1.22, 'comb'],
+    [2.22, 'comb'],
+    [3.85, 'sheet'],
+  ], // passing these on the way down can be heard
   NEAR = 90; // px: so far outside the window a pool still pushes the ink that is seen
 
 if (await surface(canvas, { colour: null, depth: true })) await start();
@@ -59,6 +65,7 @@ async function start() {
     pools = [...document.querySelectorAll('[data-pool]')].map((e) => ({ e })),
     stage = { e: document.querySelector('[data-show]') };
   let since = 0, // seconds since the first drop
+    was = 0, // where the page was one step ago
     colour = 0,
     printed = -1, // which state of the ink is on the paper
     sheet = null,
@@ -91,7 +98,9 @@ async function start() {
       // how far to the side the letters lie on the water
       aim(eye0, 0, s.W / s.H);
       const [x, y, w, h] = parts.name.box;
-      half = Math.max(...[y, y + h].map((v) => Math.abs(eye0.water(((x + w) / s.W) * 2 - 1, 1 - (v / s.H) * 2)?.[0] ?? 0)));
+      half = Math.max(
+        ...[y, y + h].map((v) => Math.abs(eye0.water(((x + w) / s.W) * 2 - 1, 1 - (v / s.H) * 2)?.[0] ?? 0)),
+      );
       for (const p of pools) Object.assign(p, box(p.e));
       if (stage.e) {
         Object.assign(stage, box(stage.e));
@@ -118,6 +127,8 @@ async function start() {
       // the first drop waits behind the loader until somebody can see it
       if (!window.loading?.on) since += dt;
       if (s.u > 0.03) since = Math.max(since, Math.min(6, since + dt * 5));
+      for (const [at, name] of HEARD) if (was < at && s.u >= at && s.u < at + 0.3) noise(name);
+      was = s.u;
       if (s.calm) drops.settle();
       drops.step(dt, comb(s.u));
       two.step(dt, s, (x, z, size, n) => {
@@ -156,7 +167,14 @@ async function start() {
     const p = eye.water(x, y);
     if (!p || p[3] > 9 || Math.abs(p[0]) > EDGE) return two.hello();
     colour = (colour + 3) % 8;
-    drops.drop(p[0], p[2], 0.1 * Math.sqrt(p[3] / 1.9) * (0.85 + 0.3 * sin(colour * 7)), colour === 7 ? 3 : colour, true, comb(s.u));
+    drops.drop(
+      p[0],
+      p[2],
+      0.1 * Math.sqrt(p[3] / 1.9) * (0.85 + 0.3 * sin(colour * 7)),
+      colour === 7 ? 3 : colour,
+      true,
+      comb(s.u),
+    );
     two.see(p[0], p[2]);
     noise('drop');
   }
@@ -234,7 +252,12 @@ async function start() {
       plate: [0, 0, 0, 0],
       play: show.t,
       stage: on ? [stage.x, on.y, stage.w, stage.h] : [0, 0, 1, 1],
-      stir: on ? [ease(stirred < 0.3 ? stirred / 0.3 : 1 - (stirred - 0.3) / 0.55), stirred < 0.3 ? 1 - ease((stirred - 0.15) / 0.15) : ease((stirred - 0.3) / 0.25)] : [0, 0],
+      stir: on
+        ? [
+            ease(stirred < 0.3 ? stirred / 0.3 : 1 - (stirred - 0.3) / 0.55),
+            stirred < 0.3 ? 1 - ease((stirred - 0.15) / 0.15) : ease((stirred - 0.3) / 0.25),
+          ]
+        : [0, 0],
       lamp,
       time,
     };

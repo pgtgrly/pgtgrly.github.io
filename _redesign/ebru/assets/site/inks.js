@@ -22,7 +22,7 @@ Object.keys(INKS).forEach((k) => (INKS[k] = INKS[k].map(pour)));
 
 function rain(seed, groups) {
   let s = seed;
-  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647),
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647,
     drops = [];
   const all = groups.reduce((n, g) => n + g[0], 0);
   for (const [many, small, large, colours] of groups)
@@ -39,7 +39,12 @@ function rain(seed, groups) {
       }
       const n = drops.length / all;
       // slow at first, then it pours
-      drops.push([...at, small + (large - small) * rnd() ** 1.6, colours[Math.floor(rnd() * colours.length)], FALLS * n ** 0.62]);
+      drops.push([
+        ...at,
+        small + (large - small) * rnd() ** 1.6,
+        colours[Math.floor(rnd() * colours.length)],
+        FALLS * n ** 0.62,
+      ]);
     }
   return drops;
 }
@@ -127,7 +132,8 @@ export function inks(kit, { dots }) {
     bake = kit.program(BAKE),
     any = gl.getExtension('EXT_texture_filter_anisotropic');
   const sheets = {};
-  for (const name in SHEETS) sheets[name] = { drops: kit.texture(false, gl.NEAREST), inks: INKS[name].flat(), t: kit.texture(true) };
+  for (const name in SHEETS)
+    sheets[name] = { drops: kit.texture(false, gl.NEAREST), inks: INKS[name].flat(), t: kit.texture(true) };
   return {
     ...sheets,
     // the lists of one sheet, and its picture in strips

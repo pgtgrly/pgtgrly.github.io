@@ -13,7 +13,7 @@ const DT = 1 / 30,
   DOTS = { full: 2100000, light: 400000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000, // ms: a card that says nothing for so long is asked again
-  HELD = [0, 0.42, 1, 1.66, 2, 2.5, 3, 3.6, 4]; // without movement the camera stands at these, and between two it is dark
+  HELD = [0, 0.4, 1, 1.5, 2, 2.55, 3, 3.55, 4]; // without movement the camera stands at these, and between two it is dark
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
 

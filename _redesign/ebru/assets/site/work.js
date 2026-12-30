@@ -42,7 +42,12 @@ export function crew(d) {
       // in the middle of a shake the drops come off
       if (before > 0.55 && shake <= 0.55 && s.u < 3.5) {
         for (let i = 0; i < 2; i++)
-          drop(tip[0] - 0.12 * i + 0.1 * sin(s.t * 7 + i), tip[2] - 0.16 - 0.17 * i, 0.055 + 0.025 * sin(s.t * 5 + i * 2), NUMBER[pot]);
+          drop(
+            tip[0] - 0.12 * i + 0.1 * sin(s.t * 7 + i),
+            tip[2] - 0.16 - 0.17 * i,
+            0.055 + 0.025 * sin(s.t * 5 + i * 2),
+            NUMBER[pot],
+          );
         pot = (pot + 1) % POTS.length;
       }
     },
@@ -55,7 +60,13 @@ export function crew(d) {
       const to = (x, high) => {
         // a glance: they never turn their backs on whoever is looking
         const part = 0.45 * look,
-          goal = seen ? [mix(eye[0], seen[0], part), mix(eye[1], 0, part), Math.max(b.z + 0.25, mix(eye[2], seen[1], part))] : eye;
+          goal = seen
+            ? [
+                mix(eye[0], seen[0], part),
+                mix(eye[1], 0, part),
+                Math.max(b.z + 0.25, mix(eye[2], seen[1], part)),
+              ]
+            : eye;
         const a = goal[0] - x,
           c = goal[2] - b.z,
           e = goal[1] - (b.high + high);
@@ -66,7 +77,11 @@ export function crew(d) {
         // now and then to each other
         aside = u > 0.1 && u < 3.5 ? ease((sin(t * 0.55) - 0.55) / 0.2) : 0;
       const glad = clip(hello),
-        wave = Math.max(ease(hello), u < 0.1 ? ease((sin(t * 0.8 + 1.2) - 0.3) / 0.3) : 0, ease((u - 3.97) / 0.02));
+        wave = Math.max(
+          ease(hello),
+          u < 0.1 ? ease((sin(t * 0.8 + 1.2) - 0.3) / 0.3) : 0,
+          ease((u - 3.97) / 0.02),
+        );
       const car = carriage(
         d,
         {

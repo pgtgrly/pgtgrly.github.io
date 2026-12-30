@@ -50,7 +50,14 @@ export function letters(kit) {
         range.setStart(n, i);
         range.setEnd(n, i + 1);
         const r = range.getBoundingClientRect();
-        if (as.trim() && r.width) all.push([font.textTransform === 'uppercase' ? as.toUpperCase() : as, r.left, r.top + scrollY, r.width - spaced, r.height]);
+        if (as.trim() && r.width)
+          all.push([
+            font.textTransform === 'uppercase' ? as.toUpperCase() : as,
+            r.left,
+            r.top + scrollY,
+            r.width - spaced,
+            r.height,
+          ]);
       });
     if (!all.length) return;
     const edge = FAR + 4,
@@ -68,7 +75,11 @@ export function letters(kit) {
     c.font = `${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
     for (const [as, x, y, , high] of all) {
       const m = c.measureText(as);
-      c.fillText(as, x, y + (high - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent);
+      c.fillText(
+        as,
+        x,
+        y + (high - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent,
+      );
     }
     const a = c.getImageData(0, 0, w, h).data,
       inner = new Float64Array(w * h),
@@ -90,8 +101,14 @@ export function letters(kit) {
       for (let x = 0; x < w; x++) {
         const i = y * w + x,
           j = i * 4;
-        let u = at(x - s, y) - at(x + s, y) + 0.5 * (at(x - s, y - s) - at(x + s, y - s) + at(x - s, y + s) - at(x + s, y + s)),
-          v = at(x, y - s) - at(x, y + s) + 0.5 * (at(x - s, y - s) - at(x - s, y + s) + at(x + s, y - s) - at(x + s, y + s));
+        let u =
+            at(x - s, y) -
+            at(x + s, y) +
+            0.5 * (at(x - s, y - s) - at(x + s, y - s) + at(x - s, y + s) - at(x + s, y + s)),
+          v =
+            at(x, y - s) -
+            at(x, y + s) +
+            0.5 * (at(x - s, y - s) - at(x - s, y + s) + at(x + s, y - s) - at(x + s, y + s));
         const l = Math.max(1e-3, (4 * s) / k, Math.hypot(u, v));
         u /= l;
         v /= l;
