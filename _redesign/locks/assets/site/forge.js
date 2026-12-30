@@ -328,10 +328,11 @@ export function forge(kit) {
       *air() {
         if (!wet) return;
         wet = false;
-        for (const [i, t] of [inks, lifts].entries()) {
-          if (i) yield;
+        for (const relief of [false, true]) {
+          if (relief) yield;
           gl.activeTexture(gl.TEXTURE0);
-          gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
+          // asked for now: the book may have got another page meanwhile
+          gl.bindTexture(gl.TEXTURE_2D_ARRAY, relief ? lifts : inks);
           gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
         }
       },

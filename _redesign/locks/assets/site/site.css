@@ -454,6 +454,10 @@ html:not(.lit, .developing) .front .stop:not(.key) {
   border-top: 1px solid var(--rule);
 }
 
+/* without the scene the entries of a list keep apart by themselves */
+html:not(.lit, .developing) .front .entries li + li {
+  margin-top: 0.7rem;
+}
 /* in a wide window the first words stand beside the key */
 @media (min-aspect-ratio: 6/5) {
   :is(.lit, .developing) .front .key .nameplate {

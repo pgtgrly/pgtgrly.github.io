@@ -7,7 +7,7 @@ import { level } from './stage/levels.js';
 import { surface } from './surface.js';
 import { apps } from './apps.js';
 import { clip, ease, min, max, abs, sin, exp, mix, PI } from './art.js';
-import { drive } from './drive.js';
+import { drive, breath } from './drive.js';
 import { metal, mat, rgb, NIGHT, GLASS } from './metal.js';
 import { forge } from './forge.js';
 import { finishes, PEARLS } from './finish.js';
@@ -39,8 +39,9 @@ if (await surface(canvas, { colour: false, preserveDrawingBuffer: held }))
 async function start() {
   const gl = canvas.getContext('webgl2'),
     kit = card(gl),
-    b = metal(kit),
-    fire = forge(kit);
+    b = metal(kit);
+  await breath();
+  const fire = forge(kit);
   await Promise.all([kit.ready(), document.fonts.load("900 30px 'Piazzolla'").catch(() => {})]);
   const next = ahead(),
     say = (what) => what && !held && noise(what),
@@ -331,7 +332,7 @@ async function start() {
         l = b.light;
       const sway = s.calm ? 0 : sin(s.t * 0.31) * 0.03 + sin(s.t * 0.83) * 0.008;
       l.view[3] = sway * 0.6 + s.kick * 0.5 + sin((u % 1) * PI) * 0.05;
-      b.begin(W, H, s.eye);
+      b.begin(W, H, s.eye, book);
       l.wave = blow.hard ? [blow.x, blow.y, blow.far, blow.hard] : [0, 0, 0, 0];
       gl.clearColor(0.03, 0.02, 0.06, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);

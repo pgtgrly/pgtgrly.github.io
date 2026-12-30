@@ -631,7 +631,9 @@ export function metal(kit) {
       ]);
     },
     flush,
-    begin(W, H, D) {
+    // `first` is a book that is there for good: the last one may have been dropped since
+    begin(W, H, D, first) {
+      book = first;
       light.view = [W, H, D, light.view[3]];
       n = 0;
       m = FLAT;

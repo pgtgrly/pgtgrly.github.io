@@ -16,7 +16,7 @@ const DT = 1 / 30,
   LATE = 1000; // ms: a card that says nothing for so long is asked again
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
-const breath = () => new Promise((go) => setTimeout(go));
+export const breath = () => new Promise((go) => setTimeout(go));
 
 export async function drive(gl, canvas, plan) {
   const root = document.documentElement,
