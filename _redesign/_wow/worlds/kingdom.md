@@ -19,6 +19,8 @@ A bare rock in the sea builds itself into a town while you watch, and the town w
 
 **What was lost since 26 December, and what to give back:** The buttons for the storm and the dragon are gone, and nothing in the page starts them now. A tap on the land used to build a house. Give the dragon back as the main character instead of a button (0c1b145d, index.html and scene.js; dragon.js is unchanged).
 
+**Given back on 30 December, on the branch `claude/give-back`:** The dragon (`kingdom/dragon.js`, `scene.js`). The first time you travel to another island he comes by himself for six seconds, turns, breathes fire and goes by so close that he fills a phone; he keeps up while you scroll. A tap on the sea, a wall or a tower calls him: he is there within a second, burns the place, also the name, circles and leaves; the soot fades by itself. A tap on open ground builds a house, more taps a tower, never in front of a word (`kingdom/mine.js`). The app blocks fly 0.8 seconds again. **Left out:** storm, buttons, islands raised from the sea. **Not tested:** a real phone, speed, sound.
+
 ## The idea
 
 **All day a huge winged shadow glides over the islands under you, and everybody runs from it. At night it is pitch dark, and the dragon it belongs to lands on the wall, breathes once, and every lamp in the kingdom is lit.**
