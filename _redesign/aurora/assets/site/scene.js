@@ -218,7 +218,7 @@ async function start() {
       with_ =
         ease((dawn - OPENING.over + 0.8) / 0.5) * ease((0.57 - s.u) / 0.05) +
         beside(1.2, 1.8) +
-        beside(3.08, 3.84),
+        beside(3.08, 3.8),
       along = 0.92 * wait * with_,
       higher = crest(pose.look[0] + along) - crest(pose.look[0]);
     // where words come up the picture goes up with them, until what it shows has left the window
@@ -235,7 +235,8 @@ async function start() {
   const open = () =>
     dawn > OPENING.over ? 1.4 : 1.28 * clip((dawn - OPENING.from - 0.22) / (OPENING.run - 0.25)) ** 1.15;
   function move(s, dt) {
-    team.step(s, dt, path.path(s.u).look, tall(s), dawn);
+    const here = path.path(s.u);
+    team.step(s, dt, here.look, tall(s), dawn, here.wide);
     act.fjord.step(s, dt);
     act.workshop.step(s, dt);
     act.den.step(s, dt);
@@ -262,7 +263,19 @@ async function start() {
         reach: 0.9 + 1.6 * more,
       };
     } else lamps.near = dark;
-    lamps.set({ u, t: s.t, dt, W: s.W, H: s.H, eye, pose, open: open(), burn, catches: team.catches });
+    lamps.set({
+      u,
+      t: s.t,
+      dt,
+      W: s.W,
+      H: s.H,
+      eye,
+      pose,
+      open: open(),
+      burn,
+      catches: team.catches,
+      begins: !held && !s.calm && u < 0.3 ? dawn : 9,
+    });
   }
 
   /* ---- the picture ---- */
@@ -393,12 +406,13 @@ async function start() {
       if (team.catches > 0.05)
         curtains.draw(
           eye,
-          { ...lamps.wide((tall(s) ? 0.75 : 0.5) * ease(team.catches * 1.5), true), ...all },
+          { ...lamps.wide((tall(s) ? 0.62 : 0.5) * ease(team.catches * 1.5), true), ...all },
           w.speck,
           {
             line: false,
           },
         );
+      if (lamps.loose.state[3]) curtains.draw(eye, { ...lamps.loose, ...all }, w.speck);
       curtains.draw(eye, { ...lamps.now, ...all }, w.speck);
     }
     // what lies on the snow
@@ -465,7 +479,7 @@ async function start() {
     const warm = lamps.near.hue.map((v, c) => white[c] + v * 0.3);
     many.air(eye, all, how.flakes, t, { size: 0.024, wind: [-0.7, -0.62, 0.25], box: 12, hues: [warm] });
     if (team.catches > 0.02)
-      many.air(eye, all, how.many * 0.5 * team.catches, t, { size: 0.03, wind: [0.25, 1.9, 0], box: 17, hues: [[1, 0.42, 0.08], [0.1, 0.95, 0.85]], add: 1, tall: 1.6 }); // prettier-ignore
+      many.air(eye, all, how.many * 0.6 * team.catches, t, { size: 0.036, wind: [0.25, 1.9, 0], box: 13, hues: [[1, 0.42, 0.08], [0.1, 0.95, 0.85]], add: 1, tall: 1.6 }); // prettier-ignore
   }
 
   const NIGHT = { high: [0.007, 0.01, 0.04], low: [0.02, 0.046, 0.105] };
@@ -556,7 +570,8 @@ async function start() {
         act.workshop.settle();
       }
       look(s, 0);
-      team.jump(s, path.path(s.u).look, tall(s), dawn);
+      const here = path.path(s.u);
+      team.jump(s, here.look, tall(s), dawn, here.wide);
       act.fjord.jump(s.u);
       SLIPS.forEach((at, i) => Math.abs(s.u - at) < 0.03 && rays.held(team.dog.end(), i));
       move(s, 0);

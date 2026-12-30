@@ -13,7 +13,8 @@ import { clip, ease, mix } from './paintbox.js';
 
 const { exp, sin, abs, max, min, floor } = Math;
 export const OPENING = { from: 0.15, run: 2.45, over: 3.4 }; // seconds after the first picture
-const CAUGHT = 3.9; // here his tail catches
+const CAUGHT = 3.87, // here his tail catches
+  RUN = 1.9; // seconds for the run that does it
 export const SLIPS = [3.24, 3.44, 3.62, 3.76];
 
 const under = (x) => (x > 116 && x < 176 ? FLOE.top : crest(x));
@@ -48,11 +49,13 @@ export function pack(w) {
     return LAST + (tall ? -1.2 : -3.1);
   }
   const slip = (u) => SLIPS.reduce((sum, at) => sum + 1.7 * exp(-(((u - at) / 0.02) ** 2)), 0);
-  function dogGoal(u, look, tall) {
-    const end = LAST + (tall ? 0.26 : 0.3);
-    if (u >= CAUGHT) return end;
-    // he waits a little way up until somebody comes by
-    return max(DEN + 9, min(look[0] + 0.05, LAST - 9)) - slip(u);
+  const out = (wide) => wide / 2 + 1.7; // so far from the middle nobody sees him
+  function dogGoal(u, look, tall, wide) {
+    if (u >= CAUGHT) return LAST + (tall ? 0.26 : 0.3);
+    // he waits a little way up until somebody comes by, and after his last try he stays behind
+    return (
+      max(DEN + 9, look[0] + (tall ? 0.5 : 0.3)) - slip(u) - (out(wide) + 0.4) * ease((u - 3.785) / 0.05)
+    );
   }
   function trail(who, hits, u) {
     for (const hit of hits) {
@@ -78,7 +81,11 @@ export function pack(w) {
     }
     return u;
   }
-  me.jump = (s, look, tall, dawn) => {
+  // whoever is far behind comes in from the edge of the picture
+  const closer = (who, goal, most) => {
+    if (abs(goal - who.x) > most) who.x = goal - most * Math.sign(goal - who.x);
+  };
+  me.jump = (s, look, tall, dawn, wide) => {
     const { u, t } = s;
     was = u;
     me.catches = u >= CAUGHT ? 1 : 0;
@@ -87,7 +94,7 @@ export function pack(w) {
     const how = { still: true, clock: t, depth: u > 2.4 ? -0.95 : u > 1.08 ? FLOE.z : 0 };
     if (dawn < 0.2 && u < 0.2) fox.x = tall ? -12.3 : -16.2;
     else fox.step(0, foxGoal(u, look, tall), how);
-    dog.step(0, dogGoal(u, look, tall), { still: true, clock: t });
+    dog.step(0, dogGoal(u, look, tall, wide), { still: true, clock: t });
     // a picture from the way shows somebody who runs, not somebody who waits
     const on = (u > 0.05 && u < LEAP[0]) || (u > 1.2 && u < 1.9);
     if (on) Object.assign(fox, { v: 11, going: 1, x: fox.x - 1.1 });
@@ -100,7 +107,7 @@ export function pack(w) {
         if (u < 1 || u > 3) me.prints.push([x, ground(x, z) + 0.012, z, who === fox ? 0.06 : 0.075]);
       }
   };
-  me.step = (s, dt, look, tall, dawn) => {
+  me.step = (s, dt, look, tall, dawn, wide) => {
     const { u, t } = s;
     // the fox
     const k = (u - LEAP[0]) / (LEAP[1] - LEAP[0]);
@@ -116,9 +123,11 @@ export function pack(w) {
         how.led = mix(tall ? -12.3 : -16.2, home(tall), 1 - (1 - a) ** 1.35);
       }
       const goal = foxGoal(u, look, tall);
+      if (u < LEAP[0] && dawn > OPENING.over) closer(fox, goal, 9);
       me.late = fox.x - goal;
       // where nobody sees it he takes a short cut
-      if (abs(goal - fox.x) > 24 || (u > 0.74 && u < 1.12)) fox.step(dt, goal, { ...how, still: true });
+      if (abs(goal - fox.x) > 24 || (u > 0.74 && u < 1.12) || (u > 2.5 && u < 3.7))
+        fox.step(dt, goal, { ...how, still: true });
       else fox.step(dt, goal, how);
     }
     // he is in the water a little before the leap is over
@@ -149,26 +158,30 @@ export function pack(w) {
         if (me.catches === 0) {
           ran = 0;
           noise('catch');
+          w.tries.go(4);
         }
-        me.catches = min(1, me.catches + dt / 2.1);
+        me.catches = min(1, max(me.catches, 0.001, ran / 2.1));
       } else {
         ran = 9;
-        if (u < 3.8) me.catches = max(0, me.catches - dt / 0.5);
+        if (u < 3.84) me.catches = max(0, me.catches - dt / 0.5);
       }
       dog.limp += ((me.catches > 0.02 ? 0 : 1) - dog.limp) * (1 - exp(-dt * 5));
-      dog.lift = 0.95 * ease((me.catches - 0.4) / 0.4) * (1 - dog.going) + 0.18 * dog.limp;
+      dog.lift = 1.7 * ease((me.catches - 0.4) / 0.4) * (1 - dog.going) + 0.18 * dog.limp;
       dog.sway = me.catches > 0.5 ? 1.6 * sin(t * 9) * (1 - dog.going) : 0.5 * sin(t * 2.2);
       const how = { clock: t, look: 1 },
-        end = dogGoal(u, look, tall);
-      if (u < 3.84) me.late = 0.8 * (dog.x - end - slip(u));
+        end = dogGoal(u, look, tall, wide);
+      if (u < CAUGHT) closer(dog, end, out(wide) + 1.4);
+      if (u < 3.79) me.late = 0.8 * (dog.x - end - slip(u));
+      // the run of the fox, once more, and this time it is his
+      if (u >= CAUGHT && ran < RUN)
+        how.led = mix(look[0] - out(wide), end, 1 - (1 - min(1, (ran + 0.02) / RUN)) ** 1.35);
       if (me.lap > 0) {
         // once more round: out to the right, and in again from the left
         me.lap = max(0, me.lap - dt);
         const a = 1 - me.lap / 2.6;
         how.led = a < 0.36 ? end + 9 * (a / 0.36) ** 1.6 : end - 11 * (1 - ((a - 0.36) / 0.64) ** 0.8);
       }
-      if (abs(end - dog.x) > 30) dog.step(dt, end, { ...how, still: true });
-      else dog.step(dt, end, how);
+      dog.step(dt, end, how);
       if (me.catches > 0.01) {
         due += dt * (dog.going > 0.4 ? 46 : 20);
         for (; due > 1; due--) loose.fire(dog.end(), 0.75, 1, floor(due * 7 + t * 31) % 2);

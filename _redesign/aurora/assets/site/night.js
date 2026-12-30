@@ -34,8 +34,8 @@ const HANGS = [
   [2.96, 0, 0, 0.13, 0.8],
   [3.3, 0, 0, 0.075, 0.7],
   [3.6, 1, 0, 0.0, 0.8],
-  [3.86, 1, 0, 0.0, 0.8],
-  [3.87, 1, 0, 1.0, 0.8],
+  [3.84, 1, 0, 0.0, 0.8],
+  [3.85, 1, 0, 1.0, 0.8],
   [4, 1, 0, 1.0, 0.8],
 ];
 export function hangs(u) {
@@ -79,13 +79,14 @@ export function lights() {
     glow,
     glowHue,
     night: NIGHT.slice(),
+    loose: { state: [0, 0, 1, 0] }, // the cloth that hangs there before he comes and pulls it into a name
     near: { at: [0, 0, 0], hue: [0, 0, 0], reach: 1 }, // one small lamp down here: a lantern, or the end of a wire tail
     over: 0, // how much light there is just now, 0 to about 1
     tap(s) {
       taps.set([0.02 + 0.96 * clip(s), 0, 1, 1], (tapped++ % TAPS) * 4);
     },
     // `open`: how far the curtain has been torn open, `burn`: how white it is from running, `catches`: the dog's own
-    set({ u, t, dt, W, H, eye, pose, open, burn, catches }) {
+    set({ u, t, dt, W, H, eye, pose, open, burn, catches, begins }) {
       const tall = H > W * 1.05,
         [letters, alley, light, high] = hangs(u),
         his = u > 3.4; // whose lights they are
@@ -119,6 +120,22 @@ export function lights() {
       now.low = (his ? ORANGE : PINK).map((v) => mix(v, 0.98, w * 0.8));
       now.top = his ? EMBER : RED;
       me.over = 0;
+      // it burns once when the page opens, and then it is there for him to take
+      const hung = begins > 4 ? 0 : 0.42 + 0.9 * exp(-begins * 2.6),
+        seen = (pose.wide / hypot(...[0, 1, 2].map((k) => pose.look[k] - eye.at[k]))) * (eye.at[2] + 330);
+      if (hung)
+        me.loose = {
+          ...now,
+          state: [0, 0, 1.1, hung],
+          span: [pose.look[0], -330, seen * 1.5, 120],
+          front: [0.85 - 0.66 * open + 0.3 * (1 - min(1, open * 5)), 0.1, -1, 0],
+          weave: [3.4, 1, 0.034, 0.2],
+          pen: [0.004, now.pen[1], 0.4, 0],
+          high: tall ? 62 : 46,
+          clock: begins,
+          race: [0.2, 0.8, 0.4, 0.4],
+        };
+      else me.loose.state = [0, 0, 1, 0];
       const lamps = LAMPS - 1,
         below = clip(-eye.at[1] / 3);
       for (let i = 0; i < lamps; i++) {
@@ -127,7 +144,7 @@ export function lights() {
         const on = clip((front - k) * 6),
           fresh = clip(1 - (front - k) * 2.6) * on;
         const run = 1.1 * exp(-(((k - p1) * 4) ** 2)) + 0.8 * exp(-(((k - p2) * 5) ** 2));
-        const l = on * light * (0.55 + 0.6 * run + 0.8 * fresh) * (1 + burn * 0.9);
+        const l = on * light * (0.55 + 0.6 * run + 0.8 * fresh) * (1 + burn * 0.9) + (1 - on) * hung * 0.5;
         me.over += l / lamps;
         // three hang behind what is looked at, one in front of it, so that nobody has only a rim
         const before = i === 1,
@@ -151,7 +168,7 @@ export function lights() {
             l *
             mix(hue(c), PALE[c], his ? 0.12 : 0.34) *
             (before
-              ? 0.75 +
+              ? (his ? 1.5 : 0.75) +
                 0.9 * below +
                 (tall ? 1.3 : 0.25) * ease(1 - Math.abs(u - 2) * 2.6) +
                 2.4 * jumps +
@@ -182,9 +199,9 @@ export function lights() {
         ...now,
         state: [0, 0, 1.2, more],
         high: 40,
-        mid: his ? TEAL : now.mid,
-        other: his ? ORANGE : now.other,
-        top: his ? DEEP : now.top,
+        mid: his ? AMBER : now.mid,
+        other: his ? TEAL : now.other,
+        top: his ? TEAL.map((v) => 0.8 * v) : now.top,
         weave: [3, 1, 0.05, 0.16],
         pen: [0.005, now.pen[1], 0.4, 0],
         front: [now.front[0], 0.3, 1, 0],
