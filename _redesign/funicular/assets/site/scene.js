@@ -183,6 +183,17 @@ async function start() {
     say('bell');
   }
   const plan = {
+    // The first picture is drawn once as small as a stamp, before anybody sees it. Then the card knows everything it needs, and
+    // the page has not stood still for it
+    async warm(s, breath) {
+      draw(s, [36, 80]);
+      const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
+        from = performance.now();
+      gl.flush();
+      while (performance.now() - from < 2500 && gl.clientWaitSync(done, 0, 0) === gl.TIMEOUT_EXPIRED)
+        await breath();
+      gl.deleteSync(done);
+    },
     size(s) {
       tall = clip((s.H / s.W - 0.7) / 0.9);
       const [, one, two, three] = s.frames,
@@ -274,7 +285,7 @@ async function start() {
     },
   };
 
-  function draw(s) {
+  function draw(s, dots = []) {
     const { own } = line,
       day = light(now + own.dusk * clip((now - 3.9) * 10), own.wake),
       t = s.t;
@@ -291,7 +302,7 @@ async function start() {
       seen: ground.pictures.seen,
       layer: [...day.layer.slice(0, 3), t],
     };
-    kit.onto(null);
+    kit.onto(null, ...dots);
     gl.disable(gl.BLEND);
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);

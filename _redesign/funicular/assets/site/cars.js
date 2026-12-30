@@ -83,6 +83,11 @@ const wide = (word) => [...word].reduce((s, c, i) => s + glyph(c).wide + (i ? GA
 
 export function* build(gl, words, now) {
   const full = now === 'full';
+  // each letter is looked up once and then known. One at a time, so that the page can answer in between
+  for (const c of new Set(words.join(''))) {
+    glyph(c);
+    yield;
+  }
   // PRANAV and GARG have the same size of letter, as large as the longer one allows
   const size = Math.min(LETTER, 6.55 / Math.max(...words.map(wide)));
   const cars = [];

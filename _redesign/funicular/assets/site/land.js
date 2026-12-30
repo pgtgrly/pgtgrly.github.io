@@ -12,7 +12,9 @@ const WIDE = 230, // metres to either side of the line
   CLOSE = 12; // the net is finest within so many metres of the line
 export const REACH = Math.asinh(WIDE / CLOSE);
 const SIZES = { full: [896, 1152, 176, 380], light: [448, 640, 96, 200], still: [448, 640, 96, 200] }; // dots, then squares of the net
-const TILE = 256;
+const TILE = 256,
+  STRIPS = 12,
+  ORDER = [...Array(STRIPS).keys()];
 
 // [x, z, height] from … to …: the crest, the spurs that come down from it, and what stands further back
 const RIDGES = [
@@ -209,9 +211,22 @@ export function land(kit, now, ways, spots) {
     const map = picture(W, H, gl.RGBA16F, gl.HALF_FLOAT);
     yield* strips(map, make, { tile: 0 }, 10);
     yield;
-    const all = new Float32Array(W * H * 4);
+    // the heights come back when the card has them. The page doesn't stand still for that
+    const all = new Float32Array(W * H * 4),
+      tray = gl.createBuffer();
     kit.onto(map);
-    gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, all);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, tray);
+    gl.bufferData(gl.PIXEL_PACK_BUFFER, all.byteLength, gl.STREAM_READ);
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, 0);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    const there = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    for (let i = 0; i < 700 && gl.clientWaitSync(there, 0, 0) === gl.TIMEOUT_EXPIRED; i++) yield;
+    gl.deleteSync(there);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, tray);
+    gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, all);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    gl.deleteBuffer(tray);
     heights = all;
     yield;
     const seen = picture(W, H, gl.RGBA8, gl.UNSIGNED_BYTE);
@@ -223,7 +238,7 @@ export function land(kit, now, ways, spots) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     Object.assign(own, { land: map, seen, grain: tile });
     yield;
-    // the net, from the front to the back so that what is hidden isn't painted
+    // the net, row by row from the front to the back
     const points = new Float32Array((across + 1) * (down + 1) * 2),
       order = new Uint32Array(across * down * 6);
     let n = 0;
@@ -274,7 +289,14 @@ export function land(kit, now, ways, spots) {
     draw(values) {
       kit.use(paint, { ...own, ...values });
       gl.bindVertexArray(net);
-      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+      // strips across the line, the nearest first, whichever way the eye looks: so what is hidden isn't painted
+      const here = ((FRONT - values.eye[2]) / (FRONT - REAR)) * STRIPS - 0.5,
+        row = count / down;
+      for (const c of [...ORDER].sort((a, b) => Math.abs(a - here) - Math.abs(b - here))) {
+        const from = Math.floor((down * c) / STRIPS),
+          to = Math.floor((down * (c + 1)) / STRIPS);
+        gl.drawElements(gl.TRIANGLES, (to - from) * row, gl.UNSIGNED_INT, from * row * 4);
+      }
       gl.bindVertexArray(null);
     },
   };

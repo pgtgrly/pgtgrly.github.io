@@ -238,6 +238,7 @@ export async function drive(gl, canvas, plan) {
   await breath();
   measure(true);
   await breath();
+  if (!lost) await plan.warm(s, breath);
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else paint();
