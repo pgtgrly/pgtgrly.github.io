@@ -684,7 +684,9 @@ export async function start(plan) {
       return;
     }
     const held = window.loading?.on; // nobody scrolls yet, so there is more time for it
-    const r = slice(held ? 24 : look.low ? (!ready || waiting(u) ? 8 : 4) : !ready ? 14 : waiting(u) ? 16 : 7);
+    const r = slice(
+      held ? 24 : look.low ? (!ready || waiting(u) ? 8 : 4) : !ready ? 14 : waiting(u) ? 16 : 7,
+    );
     // A painter can wait for a readback without blocking input, animation
     // or the browser. Its next step still observes visibility and time limits.
     if (r?.then) {
