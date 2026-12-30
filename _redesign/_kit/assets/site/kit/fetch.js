@@ -3,7 +3,7 @@
 // do the programs for its shadow and for whatever cuts through it. Behind the loader everything in a scene goes there, also
 // what nobody can see yet. A few things at a time, each one drawn on a handful of dots.
 // main: the target that the scene is drawn into, or null for the canvas itself. seen: what has been there already
-import { software } from '../surface.js';
+import { caughtUp, software } from '../surface.js';
 import { Vector4 } from './three.min.js';
 const drawn = (o) => o.isMesh || o.isPoints || o.isLine || o.isSprite;
 
@@ -21,7 +21,7 @@ export async function fetched(r, scene, cam, { main = null, seen = new WeakSet()
       const few = new Set(list.splice(0, 24));
       for (const o of few) seen.add(o);
       once(r, scene, cam, few, small);
-      await new Promise((go) => setTimeout(go));
+      await caughtUp(r.getContext());
     }
   } catch (e) {
     console.info('Some things are fetched when they are first seen.', e);

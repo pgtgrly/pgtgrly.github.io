@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The book is opened here: the plates are found on the page, put on the press, and drawn whenever something about them has changed.
 import { whenIdle, whileVisible } from './visible.js';
-import { lowPower } from './surface.js';
+import { caughtUp, lowPower } from './surface.js';
 import { open } from './folio/gl.js';
 import { Press } from './folio/press.js';
 import { Sheet } from './folio/sheet.js';
@@ -237,7 +237,7 @@ else {
     for (let s; window.loading.on && (s = sheets.find((one) => one.due));) {
       s.ready();
       window.loading.to(1 - left() / jobs);
-      await new Promise((go) => setTimeout(go));
+      await caughtUp(gl);
     }
   };
   const jobs = Math.max(1, left());

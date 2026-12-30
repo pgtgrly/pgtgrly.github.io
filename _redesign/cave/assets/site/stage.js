@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What every page of the cave needs to be seen: the rock, the lamp, the camera, and the way from paint to picture.
 import { compileScene, early } from './linking.js';
+import { caughtUp } from './surface.js';
 import * as T from './kit/three.min.js';
 import { calm, canvas, pinned, root, still } from './page.js';
 import { skin } from './stone/bake.js';
@@ -20,6 +21,7 @@ gl.autoClear = false;
 export const small = Math.min(innerWidth, innerHeight) < 600;
 const context = gl.getContext(),
   detail = context.getExtension('WEBGL_debug_renderer_info');
+export const rested = () => caughtUp(context);
 const cpu = /llvmpipe|swiftshader|software|basic render/i.test(
   context.getParameter(detail ? detail.UNMASKED_RENDERER_WEBGL : context.RENDERER),
 );

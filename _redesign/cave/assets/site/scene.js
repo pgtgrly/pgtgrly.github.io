@@ -17,6 +17,7 @@ import {
   paints,
   resize,
   u,
+  rested,
 } from './stage.js';
 import { columns } from './stone/columns.js';
 import { flicker } from './lamp.js';
@@ -184,7 +185,7 @@ if (window.loading?.on)
       for (let left; (left = todo.flat().length) && window.loading.on;) {
         todo.find((jobs) => jobs.length).shift()();
         window.loading.to(1 - left / many);
-        await new Promise((go) => setTimeout(go, 0));
+        await rested();
       }
     })(),
   );

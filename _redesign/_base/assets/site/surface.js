@@ -82,6 +82,17 @@ export function software(gl) {
     gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   );
 }
+// Settles when the card has drawn all that it was asked for. Behind the loader nothing else holds back the one who asks: a phone
+// takes the picture away from a page that gives its card too much at once.
+export async function caughtUp(gl) {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
+    since = performance.now();
+  if (!fence) return;
+  gl.flush();
+  do await new Promise((go) => setTimeout(go));
+  while (performance.now() - since < 3000 && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED);
+  gl.deleteSync(fence);
+}
 // Keep at most one moving frame ahead of the reader. A zero timeout
 // checks the previous frame without waiting for it. While it is in flight
 // the browser can handle taps and scrolling. The next draw reads the
