@@ -1,0 +1,14 @@
+ok   a finger, a wheel and the keys do nothing before it is ready, and scroll after it
+ok   opening changes nothing in the width of the page
+ok   the menu works while it waits
+ok   a script that never comes: it can be skipped
+FAIL a script that never comes: it opens after the longest wait: page.evaluate: TypeError: Cannot read properties of undefined (reading 'startTime')     at eval (eval at evaluate (:377:30), <anonymous>:1:48)     at UtilityScript.evaluate (<anonymous>:379:16)
+ok   a script that is missing opens it at once
+ok   without 3D nothing is locked
+FAIL a card that gives no 3D opens it: page.waitForFunction: Timeout 12000ms exceeded.
+ok   without scripts nothing is locked
+ok   with less movement it waits as well, and opens
+ok   a page that is held still is not locked
+ok   a link to a place in the page arrives there
+ok   the way back finds the place again
+ok   Tab reaches the menu, and the page opens for whoever goes on
