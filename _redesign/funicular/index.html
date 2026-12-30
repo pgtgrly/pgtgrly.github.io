@@ -54,7 +54,7 @@ layout: null
     </div>
     {% if game %}
     <div class="room live" data-toy></div>
-    <div class="caption load tag">
+    <div class="caption load tied">
       {% include apps-start.html %}
       {% for game in apps %}{% include app.html %}
       <div class="app">
@@ -79,7 +79,7 @@ layout: null
 </main>
 <footer class="stop summit" data-stop="summit">
   <div class="picture" data-view></div>
-  <div class="caption last post">
+  <div class="caption last signpost">
     <h2>Find me</h2>
     <ul class="places contact-rows">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
     <p class="live aside"><button type="button" data-tap>The rope is level now. Tap and somebody gets on.</button></p>

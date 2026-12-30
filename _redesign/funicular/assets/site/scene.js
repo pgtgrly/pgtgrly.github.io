@@ -336,7 +336,8 @@ async function start() {
           n = q.y,
           s = day.sun,
           high = s[0] * n[0] + s[1] * n[1] + s[2] * n[2];
-        if (sunAt(day, p.x, p.y) < 0.9 || high < 0.12) return;
+        // from far away, where they are larger than life, it would fall into the sky
+        if (big[i] > 2 || sunAt(day, p.x, p.y) < 0.9 || high < 0.12) return;
         const o = [0, 1, 2].map((k) => q.o[k] - 0.1 * n[k]);
         stands[i].forEach((r, j) =>
           solid.draw(car.parts[j], fallen(r.rows, s, o, n), {

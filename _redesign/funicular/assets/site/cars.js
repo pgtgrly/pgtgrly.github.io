@@ -405,7 +405,7 @@ export function stand(car, d, k, { y: dip = 0, tilt = 0, eye = null, toward = 0 
     const x = eye[0] - here.x,
       z = eye[2] - here.z,
       aside = atan2(x * here.r[0] + z * here.r[2], (-x * here.f[0] - z * here.f[2]) / flat),
-      w = Math.sign(aside) * max(0, abs(aside) - 0.42) * toward,
+      w = Math.sign(aside) * max(0, abs(aside) - 0.2) * toward,
       turn = ([a, b, c]) => [a * cos(w) + c * sin(w), b, c * cos(w) - a * sin(w)];
     here.f = turn(here.f);
     here.r = turn(here.r);

@@ -107,6 +107,16 @@
 .lit .valley h1 {
   color: transparent;
 }
+/* the sky is dark behind the menu, whatever clouds pass there */
+.lit .valley::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 6.5rem;
+  background: linear-gradient(#0a3049d9, #0a304999 45%, transparent);
+  pointer-events: none;
+}
 .caption {
   position: relative;
   box-sizing: border-box;
@@ -227,7 +237,7 @@
     #fff1cd;
 }
 /* the label that is tied to the crate */
-.tag {
+.tied {
   --ink: #12314a;
   --link: #9d281b;
   --focus: #9d281b;
@@ -240,7 +250,7 @@
     inset 0 0 0 2px #12314a22,
     0 9px 0 #061c2c99;
 }
-.front .tag .app .imprint {
+.front .tied .app .imprint {
   fill: #c33a22;
 }
 /* the signpost: one arrow for each way */
@@ -248,17 +258,17 @@
 .summit {
   overflow: clip;
 }
-.post::before {
+.signpost::before {
   content: '';
   position: absolute;
   inset: 0 auto -20svh calc(50% - 7px);
   width: 14px;
   background: linear-gradient(90deg, #6b7c86 0 34%, #38495a 34.5%);
 }
-.post > * {
+.signpost > * {
   position: relative;
 }
-.front .post h2 {
+.front .signpost h2 {
   width: fit-content;
   margin: 0 auto 0.35rem;
   padding: 0.12em 0.5em 0.1em;
@@ -268,13 +278,13 @@
   border: 3px solid #fff1cd;
   border-radius: 8px;
 }
-.front .post .places {
+.front .signpost .places {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 5px 0;
   border: 0;
 }
-.front .post .places a {
+.front .signpost .places a {
   --tip: 17px;
   box-sizing: border-box;
   width: 100%;
@@ -283,25 +293,25 @@
   background: linear-gradient(#ffd257 0 52%, #f7bb35 52.5%);
   text-decoration: none;
 }
-.front .post .places a:hover {
+.front .signpost .places a:hover {
   text-decoration: underline 2px;
 }
-.front .post .places :is(li:nth-child(odd) a, a:nth-of-type(odd):not(li a)) {
+.front .signpost .places :is(li:nth-child(odd) a, a:nth-of-type(odd):not(li a)) {
   clip-path: polygon(var(--tip) 0, 100% 0, 100% 100%, var(--tip) 100%, 0 50%);
 }
-.front .post .places :is(li:nth-child(even) a, a:nth-of-type(even):not(li a)) {
+.front .signpost .places :is(li:nth-child(even) a, a:nth-of-type(even):not(li a)) {
   clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
 }
-.front .post .places > li:last-child:nth-child(odd) {
+.front .signpost .places > li:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
-.front .post .return-rows {
+.front .signpost .return-rows {
   margin: 5px 0 0;
 }
-.front .post .return-rows a {
+.front .signpost .return-rows a {
   background: linear-gradient(#fff6e0 0 52%, #f3e2bb 52.5%);
 }
-.front .post .aside {
+.front .signpost .aside {
   margin: 5px auto 0;
   padding: 0 0.9rem 0 2.5rem;
   background: #0f2f45;
@@ -316,11 +326,11 @@
 .ticket {
   padding: 1.8rem 1.2rem 1.6rem;
 }
-.tag {
+.tied {
   margin-top: 1.4rem;
   padding: 1.15rem 1.1rem 0.8rem;
 }
-.front .post .places > li:last-child:nth-child(odd) a {
+.front .signpost .places > li:last-child:nth-child(odd) a {
   clip-path: polygon(
     var(--tip) 0,
     calc(100% - var(--tip)) 0,
@@ -598,11 +608,11 @@
     margin: 0 4vw 1.5rem;
     padding: 1.8rem 1.2rem 1.5rem;
   }
-  :is(.lit, .developing) .front .stop:not(.valley) .caption.tag {
+  :is(.lit, .developing) .front .stop:not(.valley) .caption.tied {
     margin: 0 4vw;
     padding: 1.15rem 1.1rem 0.5rem;
   }
-  :is(.lit, .developing) .front .stop:not(.valley) .caption.post {
+  :is(.lit, .developing) .front .stop:not(.valley) .caption.signpost {
     padding: 0 4vw 0.7rem;
   }
 }
