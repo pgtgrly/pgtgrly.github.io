@@ -1,0 +1,16 @@
+Fetching Jekyll. This happens once.
+Building platformer ...
+Building platformer with other words and long lists ...
+Building platformer with one of everything ...
+Building platformer without any app ...
+    platformer: opened after 11.6 s on a phone, with its scripts held back for 4
+    platformer: phone  took 35 s
+    platformer: plain without a script took 6 s
+    platformer: plain without a script on a phone took 4 s
+    platformer: plain without 3D took 4 s
+    platformer: still  took 4 s
+    platformer: keyboard  took 30 s
+✓ platformer (83 s)
+    warning, words: no whole line at samples 1 and 2 of 12  [phone]
+
+1 world in 2.0 minutes: no faults.

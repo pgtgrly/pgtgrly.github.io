@@ -1,0 +1,23 @@
+Fetching Jekyll. This happens once.
+Building cave, stepwell ...
+Building cave, stepwell with other words and long lists ...
+Building cave, stepwell with one of everything ...
+Building cave, stepwell without any app ...
+    stepwell: opened after 13.7 s on a phone, with its scripts held back for 4
+    cave: opened after 18.3 s on a phone, with its scripts held back for 4
+    stepwell: phone  took 42 s
+    cave: phone  took 49 s
+    cave: plain without a script took 6 s
+    stepwell: plain without a script took 15 s
+    cave: plain without a script on a phone took 4 s
+    stepwell: plain without a script on a phone took 5 s
+    cave: plain without 3D took 4 s
+    stepwell: plain without 3D took 10 s
+    stepwell: still  took 2 s
+    cave: still  took 12 s
+    cave: keyboard  took 29 s
+✓ cave (104 s)
+    stepwell: keyboard  took 31 s
+✓ stepwell (104 s)
+
+2 worlds in 2.2 minutes: no faults.

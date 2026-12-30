@@ -1,0 +1,15 @@
+Fetching Jekyll. This happens once.
+Building outbreak ...
+Building outbreak with other words and long lists ...
+Building outbreak with one of everything ...
+Building outbreak without any app ...
+    outbreak: opened after 7.5 s on a phone, with its scripts held back for 4
+    outbreak: phone  took 23 s
+    outbreak: plain without a script took 4 s
+    outbreak: plain without a script on a phone took 3 s
+    outbreak: plain without 3D took 4 s
+    outbreak: still  took 1 s
+    outbreak: keyboard  took 19 s
+✓ outbreak (54 s)
+
+1 world in 1.3 minutes: no faults.

@@ -1,0 +1,23 @@
+Fetching Jekyll. This happens once.
+Building everygame, workshop ...
+Building everygame, workshop with other words and long lists ...
+Building everygame, workshop with one of everything ...
+Building everygame, workshop without any app ...
+    workshop: opened after 5.4 s on a phone, with its scripts held back for 4
+    everygame: opened after 7.5 s on a phone, with its scripts held back for 4
+    workshop: phone  took 17 s
+    everygame: phone  took 19 s
+    workshop: plain without a script took 5 s
+    everygame: plain without a script took 3 s
+    workshop: plain without a script on a phone took 3 s
+    everygame: plain without a script on a phone took 3 s
+    workshop: plain without 3D took 13 s
+    workshop: still  took 1 s
+    workshop: keyboard  took 12 s
+✓ workshop (50 s)
+    everygame: plain without 3D took 88 s
+    everygame: still  took 3 s
+    everygame: keyboard  took 15 s
+✓ everygame (131 s)
+
+2 worlds in 2.5 minutes: no faults.

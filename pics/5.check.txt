@@ -1,0 +1,23 @@
+Fetching Jekyll. This happens once.
+Building crontab, town ...
+Building crontab, town with other words and long lists ...
+Building crontab, town with one of everything ...
+Building crontab, town without any app ...
+    town: opened after 11.1 s on a phone, with its scripts held back for 4
+    crontab: opened after 16.2 s on a phone, with its scripts held back for 4
+    town: phone  took 33 s
+    crontab: phone  took 34 s
+    town: plain without a script took 6 s
+    crontab: plain without a script took 7 s
+    town: plain without a script on a phone took 4 s
+    town: plain without 3D took 4 s
+    crontab: plain without a script on a phone took 7 s
+    town: still  took 1 s
+    crontab: plain without 3D took 8 s
+    crontab: still  took 8 s
+    town: keyboard  took 29 s
+✓ town (77 s)
+    crontab: keyboard  took 24 s
+✓ crontab (89 s)
+
+2 worlds in 1.9 minutes: no faults.

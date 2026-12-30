@@ -1,0 +1,23 @@
+Fetching Jekyll. This happens once.
+Building clay, tide ...
+Building clay, tide with other words and long lists ...
+Building clay, tide with one of everything ...
+Building clay, tide without any app ...
+    tide: opened after 12.8 s on a phone, with its scripts held back for 4
+    clay: opened after 16.5 s on a phone, with its scripts held back for 4
+    clay: phone  took 28 s
+    clay: plain without a script took 6 s
+    clay: plain without a script on a phone took 4 s
+    tide: phone  took 39 s
+    clay: plain without 3D took 5 s
+    tide: plain without a script took 10 s
+    tide: plain without a script on a phone took 4 s
+    clay: still  took 14 s
+    tide: plain without 3D took 5 s
+    tide: still  took 2 s
+    tide: keyboard  took 22 s
+✓ tide (82 s)
+    clay: keyboard  took 48 s
+✓ clay (105 s)
+
+2 worlds in 2.2 minutes: no faults.

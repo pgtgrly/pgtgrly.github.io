@@ -1,0 +1,15 @@
+Fetching Jekyll. This happens once.
+Building globes ...
+Building globes with other words and long lists ...
+Building globes with one of everything ...
+Building globes without any app ...
+    globes: opened after 12.7 s on a phone, with its scripts held back for 4
+    globes: phone  took 23 s
+    globes: plain without a script took 5 s
+    globes: plain without a script on a phone took 3 s
+    globes: plain without 3D took 4 s
+    globes: still  took 1 s
+    globes: keyboard  took 21 s
+✓ globes (57 s)
+
+1 world in 1.6 minutes: no faults.

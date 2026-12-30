@@ -1,0 +1,15 @@
+Fetching Jekyll. This happens once.
+Building piano ...
+Building piano with other words and long lists ...
+Building piano with one of everything ...
+Building piano without any app ...
+    piano: opened after 6.7 s on a phone, with its scripts held back for 4
+    piano: phone  took 19 s
+    piano: plain without a script took 7 s
+    piano: plain without a script on a phone took 5 s
+    piano: plain without 3D took 7 s
+    piano: still  took 1 s
+    piano: keyboard  took 15 s
+✓ piano (54 s)
+
+1 world in 1.4 minutes: no faults.

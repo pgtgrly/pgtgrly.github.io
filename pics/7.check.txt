@@ -1,0 +1,27 @@
+Fetching Jekyll. This happens once.
+Building garden, ruins ...
+Building garden, ruins with other words and long lists ...
+Building garden, ruins with one of everything ...
+Building garden, ruins without any app ...
+    garden: opened after 11.9 s on a phone, with its scripts held back for 4
+    ruins: opened after 15.7 s on a phone, with its scripts held back for 4
+    ruins: phone  took 31 s
+    garden: phone  took 36 s
+    garden: plain without a script took 8 s
+    garden: plain without a script on a phone took 4 s
+    garden: plain without 3D took 5 s
+    garden: still  took 4 s
+    garden: keyboard  took 34 s
+✓ garden (91 s)
+    ruins: plain without a script took 169 s
+    ruins: plain without a script on a phone took 17 s
+    ruins: plain without 3D took 156 s
+    ruins: still  took 9 s
+    ruins: keyboard  took 25 s
+✗ ruins: 4 faults (407 s)
+    files: assets/site/baked/street.bin is not code
+    files: assets/site/baked/gate.bin is not code
+    files: assets/site/prints/wide.bin is not code
+    files: assets/site/prints/up.bin is not code
+
+2 worlds in 7.3 minutes: faults in 1 (ruins).

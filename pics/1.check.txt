@@ -1,0 +1,23 @@
+Fetching Jekyll. This happens once.
+Building bricks, powder ...
+Building bricks, powder with other words and long lists ...
+Building bricks, powder with one of everything ...
+Building bricks, powder without any app ...
+    powder: opened after 9.2 s on a phone, with its scripts held back for 4
+    bricks: opened after 14.5 s on a phone, with its scripts held back for 4
+    powder: phone  took 49 s
+    powder: plain without a script took 6 s
+    powder: plain without a script on a phone took 3 s
+    bricks: phone  took 62 s
+    powder: plain without 3D took 4 s
+    powder: still  took 1 s
+    powder: keyboard  took 19 s
+✓ powder (82 s)
+    bricks: plain without a script took 33 s
+    bricks: plain without a script on a phone took 7 s
+    bricks: plain without 3D took 10 s
+    bricks: still  took 2 s
+    bricks: keyboard  took 27 s
+✓ bricks (141 s)
+
+2 worlds in 2.8 minutes: no faults.

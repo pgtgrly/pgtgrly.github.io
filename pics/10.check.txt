@@ -1,0 +1,15 @@
+Fetching Jekyll. This happens once.
+Building nighttrain ...
+Building nighttrain with other words and long lists ...
+Building nighttrain with one of everything ...
+Building nighttrain without any app ...
+    nighttrain: opened after 22.3 s on a phone, with its scripts held back for 4
+    nighttrain: phone  took 50 s
+    nighttrain: plain without a script took 23 s
+    nighttrain: plain without a script on a phone took 7 s
+    nighttrain: plain without 3D took 13 s
+    nighttrain: still  took 3 s
+    nighttrain: keyboard  took 36 s
+✓ nighttrain (133 s)
+
+1 world in 2.7 minutes: no faults.

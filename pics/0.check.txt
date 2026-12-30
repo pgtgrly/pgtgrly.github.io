@@ -1,0 +1,23 @@
+Fetching Jekyll. This happens once.
+Building blink, popup ...
+Building blink, popup with other words and long lists ...
+Building blink, popup with one of everything ...
+Building blink, popup without any app ...
+    blink: opened after 9.1 s on a phone, with its scripts held back for 4
+    popup: opened after 13.6 s on a phone, with its scripts held back for 4
+    blink: phone  took 22 s
+    popup: phone  took 31 s
+    blink: plain without a script took 9 s
+    popup: plain without a script took 4 s
+    blink: plain without a script on a phone took 5 s
+    popup: plain without a script on a phone took 4 s
+    blink: plain without 3D took 6 s
+    popup: plain without 3D took 6 s
+    blink: still  took 3 s
+    popup: still  took 2 s
+    blink: keyboard  took 29 s
+✓ blink (74 s)
+    popup: keyboard  took 29 s
+✓ popup (75 s)
+
+2 worlds in 1.7 minutes: no faults.

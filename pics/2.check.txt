@@ -1,0 +1,23 @@
+Fetching Jekyll. This happens once.
+Building casino, scope ...
+Building casino, scope with other words and long lists ...
+Building casino, scope with one of everything ...
+Building casino, scope without any app ...
+    casino: opened after 16.3 s on a phone, with its scripts held back for 4
+    scope: opened after 16.4 s on a phone, with its scripts held back for 4
+    casino: phone  took 24 s
+    casino: plain without a script took 15 s
+    casino: plain without a script on a phone took 8 s
+    scope: phone  took 56 s
+    casino: plain without 3D took 13 s
+    casino: still  took 2 s
+    casino: keyboard  took 33 s
+✓ casino (95 s)
+    scope: plain without a script took 42 s
+    scope: plain without a script on a phone took 9 s
+    scope: plain without 3D took 29 s
+    scope: still  took 10 s
+    scope: keyboard  took 28 s
+✓ scope (174 s)
+
+2 worlds in 3.4 minutes: no faults.
