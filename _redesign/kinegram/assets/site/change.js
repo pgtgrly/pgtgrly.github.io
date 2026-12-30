@@ -2,15 +2,14 @@
 // From one of the studio's apps to the next. The disc is spun until it is a blur; when it slows down again something else is standing on it.
 // Meanwhile the board above it turns over, and the words go round the table's edge the same way.
 import { apps } from './apps.js';
-import { calm } from './page.js';
+import { calm, spare } from './page.js';
 import { round } from './edge.js';
 import { AppSign } from './signs.js';
 import { fired, plaster } from './plaster.js';
 
 const FAST = 3.4, // steps a flash while it blurs
-  SWAP = 0.135, // seconds until nobody could say what is on it
-  HASTE = 13, // how quickly it speeds up, and how quickly it settles
-  SETTLE = 8;
+  // seconds until nobody could say what is on it, how quickly it speeds up, and how quickly it settles
+  [SWAP, HASTE, SETTLE] = spare ? [0.135, 13, 8] : [0.4, 8, 3];
 
 export class Change {
   constructor(disc, edge, { fresh, sound }) {
@@ -74,7 +73,10 @@ export class Change {
     this.t += dt;
     this.disc.haste = this.t < SWAP ? HASTE : SETTLE;
     if (before < SWAP && this.t >= SWAP) this.#wear(this.app);
-    if (this.t > SWAP * 2.3) this.t = -1;
+    if (this.t > SWAP * 2.3) {
+      this.t = -1;
+      if (!spare) this.disc.release(SETTLE); // still a blur until it is in step
+    }
     return true;
   }
 }

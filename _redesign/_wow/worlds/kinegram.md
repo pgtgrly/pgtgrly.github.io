@@ -19,6 +19,8 @@ Bright paper colours, a big round table and six turning discs with plaster figur
 
 **What was lost since 26 December, and what to give back:** The reveal is gone. The disc used to spin as a grey blur for a second, then the light came on in step and the figures began to run. Scrolling no longer spins the disc, and the way from app to app is a half turn in 0.38 seconds instead of three turns in 1.5. Give back all three (0c1b145d, scene.js, HELLO and PUSH, and signs.js). Keep the words as they are now laid out.
 
+**Given back on 30 December, on the branch `claude/give-back`:** All three. The first disc opens as a blur, and after 1.1 seconds the name stands there sharp and hops (`scene.js`, HELLO). Scrolling spins the disc in front: it falls apart, and the next one arrives as a blur and is in step about a second after you stop (PUSH, `disc.js`). From app to app the sign makes three half turns in 1.5 seconds and the disc is a blur meanwhile; the words still change at once (`signs.js`, `change.js`). Out of step the light is steady, so nothing flickers. A tap brings a blurred disc into step. **Left out:** all of it on weak devices, because a blur is drawn in every frame, and throwing the figures off by speed. **Not tested:** a browser, a real phone, the frame rate.
+
 ## The idea
 
 **Dead white plaster starts to turn, faster, until it is only a grey ring. One soft flash, and out of the blur the name stands there sharp and hops. At the end the view rises, and the whole table does the same with everything you have seen.**
