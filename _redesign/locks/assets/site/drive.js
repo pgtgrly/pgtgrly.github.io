@@ -1,37 +1,26 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The page is a barrel with four sides. Scrolling moves the words on a side, and at its end turns the barrel a quarter, words
-// and all. `u` counts the stops: 1.5 is half way through the turn from the second to the third. The words are held in their
-// place by the page itself while the barrel turns (site.css), so they never tremble behind the picture.
+// The page is a row of doors, one behind the other. Scrolling moves the words on a door, and at their end opens it. `u` counts
+// the stops: 1.5 is half way from the second door to the third. The words are held in their place by the page itself while a door
+// opens (site.css), so they never tremble behind the picture, and the plan says how they move with it.
 import { apps } from './apps.js';
 import { level, watch } from './stage/levels.js';
 import { afterTurn, bookmark } from './reader.js';
 import { whileVisible } from './visible.js';
 import { sceneRatio } from './surface.js';
-import { clip, ease, max, min, abs, mix } from './paintbox.js';
+import { clip, max, min, abs } from './paintbox.js';
 
 const DT = 1 / 30,
   DOTS = { full: 2600000, light: 450000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
-  LATE = 1000, // ms: a card that says nothing for so long is asked again
-  EDGE = 0.17, // of the window's height: how deep the edges of the barrel are cut off
-  AGAIN = 4; // the stop at which the lock stands there as at the beginning
+  LATE = 1000; // ms: a card that says nothing for so long is asked again
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
 const breath = () => new Promise((go) => setTimeout(go));
-
-// A quarter turn does not run evenly: it gives, sticks half way with an edge to the front, so that the line on it can be read,
-// gives again, and falls into its place
-const turning = (w) => {
-  const k = clip((w - 0.04) / 0.92),
-    stuck = k < 0.5 ? ease(k * 2) / 2 : 0.5 + ease(k * 2 - 1) / 2;
-  return mix(k, stuck, 0.88);
-};
 
 export async function drive(gl, canvas, plan) {
   const root = document.documentElement,
     stops = [...document.querySelectorAll('[data-stop]')],
     faces = stops.map((e) => e.querySelector('.face')),
-    edges = stops.map((e) => e.querySelector('.edge')),
     held = query.has('u'),
     restore = bookmark('[data-stop]');
   const s = {
@@ -41,8 +30,8 @@ export async function drive(gl, canvas, plan) {
     u: 0,
     i: 0,
     inside: 0, // how far the page has moved on a side that is taller than the window, in px
-    turned: 0, // quarter turns of the barrel
-    kick: 0, // how far it still swings after falling into place
+    kick: 0, // how far everything still trembles after a door has fallen into its place
+    hit: (hard) => (swing += hard),
     speed: 0,
     frames: [],
     W: 0,
@@ -88,17 +77,15 @@ export async function drive(gl, canvas, plan) {
       const face = faces[i],
         view = on(face, face.querySelector('[data-view]') ?? face);
       return {
-        e,
         tall: tall[i],
         top: min(bottom, top),
         end: min(bottom, top + tall[i] - s.H),
         ...view,
-        at: (q) => {
-          const it = face.querySelector(q);
-          return it && on(face, it);
-        },
+        e: face,
+        all: (q) => [...face.querySelectorAll(q)].map((it) => ({ e: it, ...on(face, it) })),
       };
     });
+    plan.parts(s.frames);
   }
   // the page's place as a number of stops, and the other way round
   function where(y = scrollY) {
@@ -117,20 +104,11 @@ export async function drive(gl, canvas, plan) {
   }
   function position(u) {
     reading = scrollY;
-    // without movement the barrel only ever stands still: at its sides, and with an edge to the front
+    // without movement there are only doors that are shut, and doors that stand half open
     s.u = s.calm && !held ? Math.round(u * 2) / 2 : u;
     s.i = Math.round(s.u);
-    const i = Math.floor(s.u),
-      f = s.frames[i];
+    const f = s.frames[Math.floor(s.u)];
     s.inside = min(f.end - f.top, max(0, scrollY - f.top));
-    const before = s.turned;
-    s.turned = i >= AGAIN ? AGAIN : i + turning(s.u - i) + (plan.nudge ?? 0);
-    if (!s.calm && !held && abs(s.turned - before) < 0.4) {
-      // it falls into place with a clunk
-      const k = Math.round(s.turned);
-      if ((before - k) * (s.turned - k) < 0 || (abs(before - k) > 0.012 && abs(s.turned - k) <= 0.012))
-        swing += (s.turned > before ? 1 : -1) * min(0.5, abs(s.turned - before) * 14 + 0.16);
-    }
   }
   function size() {
     const sharp = sceneRatio(s.W, s.H, devicePixelRatio || 1, 1, DOTS[level.now], 4096);
@@ -139,55 +117,32 @@ export async function drive(gl, canvas, plan) {
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
     s.sharp = sharp;
     s.eye = max(1.15 * s.H, 0.95 * s.W);
-    s.edge = EDGE * s.H;
-    s.radius = s.H / 2 + s.edge;
   }
-  // the words turn with the barrel
+  // `show` moves an element with the thing that it lies on. `x`, `y` say how far, `k` how much bigger, `turn` how it is tipped,
+  // round the point `about` in the window
+  const seen = new WeakMap();
+  function show(e, it) {
+    const there = it ? (it.faint === undefined || it.faint > 0.995 ? '' : it.faint.toFixed(2)) : '0',
+      n = (v) => v.toFixed(2);
+    let how = '';
+    if (it && (it.x || it.y || it.turn || (it.k ?? 1) !== 1)) {
+      const { x = 0, y = 0, k = 1, turn = 0, about = [0, 0], box } = it,
+        ox = s.W / 2 + about[0] - box.x,
+        oy = s.H / 2 + about[1] + (it.past ?? 0) - box.y;
+      how = `translate(${n(ox + x)}px,${n(oy + y)}px) rotate(${turn.toFixed(4)}rad) scale(${k.toFixed(4)}) translate(${n(-ox)}px,${n(-oy)}px)`;
+    }
+    const key = there + how;
+    if (seen.get(e) === key) return;
+    seen.set(e, key);
+    e.style.opacity = there;
+    e.style.transform = how;
+    e.style.transformOrigin = '0 0';
+  }
   function words() {
-    const { H, eye, radius } = s,
-      place = plan.camera(s);
-    const show = (e, seen, transform, origin, faint) => {
-      if (!e) return;
-      const on = seen ? '' : 'none',
-        there = !seen ? '0' : faint === undefined || faint > 0.995 ? '' : faint.toFixed(2);
-      if (e.style.pointerEvents !== on) {
-        e.style.pointerEvents = on;
-        e.classList.toggle('away', !seen);
-      }
-      if (e.style.opacity !== there) e.style.opacity = there;
-      if (e.dataset.turn === transform) return;
-      e.dataset.turn = transform;
-      e.style.transform = transform;
-      if (origin) e.style.transformOrigin = origin;
-    };
-    const n = (v) => v.toFixed(3);
     faces.forEach((e, i) => {
-      const own = plan.words?.(s, i);
-      if (own && !own.turns) return show(e, own.seen, own.transform, own.origin, own.faint);
-      const a = (s.turned + s.kick - i) * 90,
-        seen = abs(a) < 78 && s.u < AGAIN;
-      const mid = `50% ${n(s.u >= i ? s.frames[i].tall - H / 2 : H / 2)}px`;
-      const rest = abs(a) < 0.002 && (own ? own.rest : !place.z);
-      show(
-        e,
-        seen,
-        !seen || rest
-          ? ''
-          : `perspective(${n(eye)}px) translate3d(0,${n(place.y)}px,${n(place.z - radius)}px) rotateX(${n(a)}deg) translateZ(${n(radius)}px) ${own?.after ?? ''}`,
-        mid,
-      );
-    });
-    edges.forEach((e, i) => {
-      if (!e) return;
-      const a = (s.turned + s.kick - i - 0.5) * 90,
-        seen = abs(a) < 40 && s.u > i && s.u < i + 1;
-      show(
-        e,
-        seen,
-        seen
-          ? `translate(-50%,-50%) perspective(${n(eye)}px) translate3d(0,${n(place.y)}px,${n(place.z - radius)}px) rotateX(${n(a)}deg) translateZ(${n(s.flat)}px)`
-          : '',
-      );
+      const on = plan.words(s, i, show);
+      if (e.classList.contains('away') === !on) return;
+      e.classList.toggle('away', !on);
     });
   }
   function measure(first) {
@@ -230,7 +185,6 @@ export async function drive(gl, canvas, plan) {
       scrollTo({ top: afterTurn(top, stops[s.i], now), behavior: 'instant' });
     }
     size();
-    s.flat = (H / 2 + s.radius) * Math.SQRT1_2;
     if (!held) position(where());
     plan.size(s);
     if (!first) paint();
@@ -242,7 +196,7 @@ export async function drive(gl, canvas, plan) {
   }
   function step(dt) {
     s.t += dt;
-    // the swing after the clunk dies away in a quarter of a second
+    // the trembling dies away in a quarter of a second
     swing += (-s.kick * 1500 - swing * 26) * dt;
     s.kick += swing * dt;
     if (abs(s.kick) < 1e-5 && abs(swing) < 1e-4) s.kick = swing = 0;
@@ -340,9 +294,10 @@ export async function drive(gl, canvas, plan) {
     stop?.();
     look.disconnect();
     root.classList.remove('lit');
-    for (const e of [...faces, ...edges]) {
-      e?.removeAttribute('style');
-      e?.classList.remove('away');
+    for (const f of faces) {
+      f.classList.remove('away');
+      for (const e of [f, ...f.querySelectorAll('[style]')])
+        for (const what of ['transform', 'transformOrigin', 'opacity']) e.style[what] = '';
     }
   });
 
@@ -368,7 +323,7 @@ export async function drive(gl, canvas, plan) {
       return;
     act(() => plan.tap(s, e.clientX, e.clientY));
   });
-  // Whatever gets the keyboard is brought to the front with its side of the barrel. The browser can't know where that is
+  // Whatever gets the keyboard is brought to the front with its door. The browser can't know where that is
   const bring = (e) => {
     const i = faces.findIndex((f) => f?.contains(e));
     if (i < 0 || held || lost) return;

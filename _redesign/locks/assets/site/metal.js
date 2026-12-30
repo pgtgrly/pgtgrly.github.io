@@ -52,6 +52,7 @@ uniform vec4 beam;    // where the bright keyhole is seen in the window, how big
 uniform vec4 mood;    // how light the room is, how strong the lamp outside the beam, the cold side light, and the far haze
 uniform vec4 wave;    // a blow to the metal: where, how far its ring has run, how strong it still is
 uniform vec4 far_;    // the colour of what is far away, and how far off the thing is that the picture is about
+uniform vec3 sun, sky, low; // the colour of the lamp, of the air, and of what comes up from below
 in vec2 uv, q;
 in vec3 p;
 in vec4 ink;
@@ -60,7 +61,7 @@ flat in vec3 along, across, out_;
 flat in vec2 big;
 flat in int kind;
 out vec4 o;
-const vec3 WARM = vec3(1.0, 0.86, 0.62), COLD = vec3(0.5, 0.6, 0.92), DEEP = vec3(0.2, 0.09, 0.3);
+const float RAYS = 128.0;
 float speck(vec2 a) { return fract(sin(dot(a, vec2(12.9898, 78.233))) * 43758.5453); }
 // a round eye over a skirt that gets wider: below 0 inside
 float keyhole(vec2 a) {
@@ -90,8 +91,11 @@ void main() {
     return;
   }
   vec4 base = vec4(ink.rgb, 1.0);
-  vec2 lean = vec2(0.0);
-  float gloss = how.w, metal = 1.0, open = 1.0, solid;
+  vec2 lean = vec2(0.0), cut = vec2(0.0);
+  float gloss = how.w, metal = 1.0, open = 1.0, glass = 0.0, solid;
+  // from 2 on it is glass over cut metal, from 4 on white enamel
+  if (gloss > 3.5) { gloss -= 4.0; metal = 0.0; }
+  else if (gloss > 1.5) { gloss -= 2.0; glass = 1.0; }
   if (kind == ${PLATE}) {
     float d = box(q, big, bend.z), w = max(fwidth(d), 1e-3);
     solid = clamp(0.5 - d / w, 0.0, 1.0);
@@ -106,7 +110,17 @@ void main() {
     lean = sign(q) * t * (gloss < 0.0 ? -0.94 : 0.94); // below 0 it is a groove
     gloss = abs(gloss);
     int layer = int(how.x + 0.5);
-    if (layer == 9) {
+    if (layer == 8) {
+      // rays that sway on their way out, as an engine cuts them. Where they stand too close for the picture they fade
+      vec2 g = uv * 256.0;
+      float r = max(1.0, length(g)), a = atan(g.y, g.x), px = length(fwidth(g));
+      float ph = a * RAYS + 3.2 * sin(r * 0.042), dense = 1.0 - smoothstep(0.7, 2.4, px * RAYS / r);
+      float ring = r / 26.0, rim = fract(ring);
+      vec2 out2 = g / r;
+      cut = vec2(-out2.y, out2.x) * cos(ph) * how.y * dense;
+      cut += out2 * (smoothstep(0.12, 0.0, rim) - smoothstep(0.88, 1.0, rim)) * how.y * 0.7 * (1.0 - smoothstep(0.02, 0.1, px / 26.0));
+      base.rgb *= 1.0 - 0.16 * how.y * (0.5 - 0.5 * sin(ph)) * dense;
+    } else if (layer == 9) {
       // brushed from the middle outwards, as the face of a watch: light lies on it like a bow tie
       float a = atan(q.y, q.x);
       float s = speck(vec2(floor(a * 90.0), 1.0)) * 0.5 + speck(vec2(floor(a * 37.0), 4.0)) * 0.5;
@@ -115,7 +129,7 @@ void main() {
     } else if (layer > 0) {
       vec4 g = texture(grain, vec3(uv, float(layer - 1)));
       float calm = 1.0 - max(t.x, t.y);
-      lean += (g.xy * 2.0 - 1.00392) * how.y * calm;
+      cut = (g.xy * 2.0 - 1.00392) * how.y * calm;
       base.rgb *= mix(1.0, g.z * 2.0, min(1.0, how.y * 1.2) * calm);
     }
   } else {
@@ -139,8 +153,12 @@ void main() {
   if (wave.w > 0.0) {
     vec2 a = seen - wave.xy;
     float d = length(a), ring = d - wave.z;
-    lean += a / max(d, 1.0) * sin(ring * 0.06) * exp(-ring * ring * 0.00022) * wave.w;
+    vec2 push = a / max(d, 1.0) * sin(ring * 0.06) * exp(-ring * ring * 0.00022) * wave.w;
+    lean += push * (1.0 - 0.6 * glass);
+    cut += push * glass;
   }
+  // the glass is smooth, and what is cut lies under it
+  if (glass < 0.5) lean += cut;
   lean *= 0.98 / max(0.98, length(lean));
   vec3 v = normalize(vec3(0.0, 0.0, view.z) - p);
   // a sheet may be put down mirrored
@@ -157,14 +175,33 @@ void main() {
   float lamp = mood.y + beam.w * lit;
   float face = max(0.0, dot(n, l));
   vec3 b = base.rgb;
+  if (glass > 0.5) {
+    cut *= 0.9 / max(0.9, length(cut));
+    vec3 u = normalize(cut.x * along + cut.y * across + sqrt(1.0 - dot(cut, cut)) * out_ * sign(dot(out_, v)) + n * 0.4);
+    vec3 h2 = normalize(l + v);
+    float hit = max(0.0, dot(u, h2)), flash = pow(hit, 10.0), wide_ = hit * hit;
+    // thicker towards the edge, so deeper in colour
+    vec3 c = b * (sky * mood.x * 0.3 + sun * lamp * (0.3 + 0.75 * wide_));
+    c *= mix(vec3(1.0), b, 0.5 * (1.0 - wide_));
+    c += mix(b, sqrt(b), 0.45) * sun * flash * lamp * gloss * 0.8;
+    c += b * low * (0.5 - 0.5 * n.y) * mood.x * 0.5;
+    float rim2 = pow(1.0 - max(0.0, dot(n, v)), 3.0);
+    vec3 e2 = textureLod(room, at, 0.6).rgb;
+    c += (sun * e2.r * lamp * 0.34 + sky * e2.g * 0.16 * mood.x + sky * e2.b * 0.3 * mood.z) * (0.5 + rim2);
+    c = mix(c, b * 1.3, clamp(how.z, 0.0, 1.0));
+    c = mix(c, far_.rgb, clamp(-deep * mood.w, 0.0, 0.9));
+    c = c * (1.0 + c * 0.16) / (1.0 + c * 0.52);
+    o = vec4(max(c + (speck(gl_FragCoord.xy) - 0.5) / 160.0, 0.0), 1.0) * solid;
+    return;
+  }
   // metal shows the room, and only the room
-  vec3 shown = WARM * e.r * lamp * 1.7 + (WARM * 0.45 * face * face) * lamp + COLD * e.g * mood.x + COLD * vec3(0.8, 0.95, 1.2) * e.b * mood.z;
-  vec3 m = b * shown + mix(vec3(0.0), WARM, min(1.0, e.r * lamp)) * e.r * e.r * 0.2 * gloss;
-  m += b * DEEP * 0.42 * mood.x;
+  vec3 shown = sun * e.r * lamp * 1.7 + (sun * 0.45 * face * face) * lamp + sky * e.g * mood.x + sky * vec3(0.8, 0.95, 1.2) * e.b * mood.z;
+  vec3 m = b * shown + mix(vec3(0.0), sun, min(1.0, e.r * lamp)) * e.r * e.r * 0.2 * gloss;
+  m += b * low * 0.42 * mood.x;
   // glaze, wood and wool take the light, and the glaze shines
   float edge = pow(1.0 - max(0.0, dot(n, v)), 3.0);
-  vec3 w = b * (WARM * (face * 1.15 + 0.1) * lamp + (COLD * (0.42 - 0.3 * n.y) + DEEP) * mood.x * 0.62);
-  w += (WARM * e.r * lamp + COLD * (e.g * 0.35 + e.b) * mood.x) * gloss * (0.16 + 0.8 * edge);
+  vec3 w = b * (sun * (face * 1.15 + 0.1) * lamp + (sky * (0.42 - 0.3 * n.y) + low) * mood.x * 0.62);
+  w += (sun * e.r * lamp + sky * (e.g * 0.35 + e.b) * mood.x) * gloss * (0.16 + 0.8 * edge);
   vec3 c = mix(w, m, metal);
   c *= mix(vec3(0.22, 0.1, 0.26), vec3(1.0), open);
   // light of its own
@@ -258,6 +295,10 @@ export const mat = {
 };
 export const rgb = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 1.6);
 
+export const NIGHT = { sun: [1, 0.86, 0.62], sky: [0.5, 0.6, 0.92], low: [0.2, 0.09, 0.3] };
+// what a plate can be made of: `gloss` for glass over cut metal, and for white enamel
+export const GLASS = (shine) => 2 + shine,
+  CHINA = (shine) => 4 + shine;
 export function metal(kit) {
   const { gl } = kit,
     program = kit.program(FRAGMENT, VERTEX, PLACES),
@@ -288,6 +329,7 @@ export function metal(kit) {
     mood: [1, 0.3, 0.5, 0.0004],
     wave: [0, 0, 0, 0],
     far_: [0.05, 0.05, 0.09, 0],
+    ...NIGHT,
   };
   function flush() {
     if (!n) return;

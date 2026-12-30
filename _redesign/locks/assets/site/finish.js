@@ -195,3 +195,4 @@ export const finishes = [
 ];
 export const [PEARLS, WAVES, BRUSHED, BARLEY, CAST, LEAVES] = [1, 2, 3, 4, 5, 6];
 export const SUNRAY = 9;
+export const RAYS = 8;

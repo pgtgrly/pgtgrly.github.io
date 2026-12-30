@@ -1,7 +1,8 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The first picture: a lock cut open. In the middle lies the barrel with the key in it. Above and below stands the housing with
 // a spring and a driver for each pin. Everything here is measured in units of the key: its letters are about a hundred high.
-import { rgb } from './metal.js';
+import { rgb, GLASS } from './metal.js';
+import { RAYS, PEARLS, BRUSHED } from './finish.js';
 import { letters, pins, tooth, outline, RIB, REACH } from './key.js';
 import { random, max, min } from './paintbox.js';
 
@@ -19,6 +20,21 @@ export const INK = {
   bore: rgb('#1b1228'),
   plum: rgb('#5b3350'),
   gold: rgb('#ffc862'),
+};
+// the same lock in the morning and at night
+export const MORNING = {
+  house: { ink: rgb('#0fa9a4'), grain: RAYS, deep: 0.62, gloss: GLASS(0.8) },
+  room: { ink: rgb('#ffe7b8'), grain: BRUSHED, deep: 0.35, fine: 0.8, gloss: 0.55 },
+  rim: { ink: rgb('#ffc258'), grain: BRUSHED, deep: 0.4, fine: 1.2, gloss: 0.85 },
+  bore: rgb('#0a4a58'),
+  soft: 0.5,
+};
+export const NIGHTLY = {
+  house: { ink: INK.blued, grain: PEARLS, deep: 0.45, fine: 1.5, gloss: 0.52 },
+  room: { ink: INK.hollow, grain: BRUSHED, deep: 0.7, fine: 0.8, gloss: 0.3 },
+  rim: { ink: INK.brass, grain: BRUSHED, deep: 0.5, fine: 1.2, gloss: 0.75 },
+  bore: INK.bore,
+  soft: 0.7,
 };
 const LINE = [1, 0.9, 0.66];
 
@@ -172,26 +188,19 @@ const mine = (half, x) => !half || x * half > 0;
 
 // The barrel with the key. `half` is -1 for the left half of the lock, 1 for the right, 0 for all of it; `wide` how far it
 // goes to each side; `away` how far the key still has to come in
-export function barrel(b, o, { half = 0, wide, away, up }) {
+export function barrel(b, o, { half = 0, wide, away, up, skin = NIGHTLY }) {
   const [cx, w] = halves(half, wide),
     cut = half ? (half < 0 ? [0, 0.5] : [0.5, 1]) : undefined;
-  b.plate(cx, 0, w, SHEAR * 2, { bevel: 0, grain: 3, deep: 0.7, fine: 0.8, ink: INK.hollow, gloss: 0.3 });
+  b.plate(cx, 0, w, SHEAR * 2, { bevel: 0, ...skin.room });
   for (const k of [-1, 1]) {
-    b.fog(cx, k * (SHEAR - WALL), w + 40, 40, { soft: 20, alpha: 0.7 });
-    b.plate(cx, k * (SHEAR - WALL / 2), w, WALL, {
-      bevel: [0, 3],
-      grain: 3,
-      deep: 0.5,
-      fine: 1.2,
-      ink: INK.brass,
-      gloss: 0.75,
-    });
+    b.fog(cx, k * (SHEAR - WALL), w + 40, 40, { soft: 20, alpha: skin.soft });
+    b.plate(cx, k * (SHEAR - WALL / 2), w, WALL, { bevel: [0, 3], ...skin.rim });
   }
   pins.forEach((p) => {
     if (mine(half, p.x))
       b.plate(p.x, p.row * (SHEAR - WALL / 2), WIDE + 3, WALL, {
         bevel: [WIDE / 2, 0],
-        ink: INK.bore,
+        ink: skin.bore,
         gloss: -0.4,
       });
   });
@@ -215,21 +224,15 @@ export function barrel(b, o, { half = 0, wide, away, up }) {
 }
 
 // The housing: `rise` is how high it stands to both sides of the barrel, `light` how far it runs along the gap
-export function housing(b, o, { half = 0, wide, rise, up, ...light }) {
+export function housing(b, o, { half = 0, only = 0, wide, rise, up, skin = NIGHTLY, ...light }) {
   const [cx, w] = halves(half, wide);
   for (const k of [-1, 1]) {
+    if (only && k !== only) continue;
     const y = k * (SHEAR + rise / 2 + 1);
-    b.plate(cx, y, w, rise, {
-      bevel: [0, 3.4],
-      grain: 1,
-      deep: 0.45,
-      fine: 1.5,
-      ink: INK.blued,
-      gloss: 0.52,
-    });
+    b.plate(cx, y, w, rise, { bevel: [0, 3.4], ...skin.house, slide: [-cx / 256, y / 256] });
   }
   pins.forEach((p, i) => {
-    if (!mine(half, p.x)) return;
+    if (!mine(half, p.x) || (only && p.row !== only)) return;
     const k = p.row,
       head = SHEAR + 1,
       top = head + BORE;
@@ -241,7 +244,7 @@ export function housing(b, o, { half = 0, wide, rise, up, ...light }) {
     });
     b.plate(p.x, k * (head + BORE / 2 - 1), WIDE + 3, BORE, {
       bevel: [WIDE / 2, 0],
-      ink: INK.bore,
+      ink: skin.bore,
       gloss: -0.5,
     });
     const foot = SHEAR + up[i],
@@ -256,14 +259,15 @@ export function housing(b, o, { half = 0, wide, rise, up, ...light }) {
     });
     b.plate(p.x, k * (top + 1), WIDE + 11, 9, { bevel: 3, round: 3, ink: INK.brass, gloss: 0.95, shade: 3 });
   });
-  thread(b, { half, wide, up, ...light });
+  thread(b, { half, only, wide, up, ...light });
 }
 
 // One hair of light, as far as no pin is in its way, and a star wherever one has been picked
-function thread(b, { half, wide, up, reach, bright, flash, star }) {
+function thread(b, { half, only, wide, up, reach, bright, flash, star }) {
   const from = half > 0 ? 0 : -wide,
     end = half < 0 ? 0 : wide;
   [-1, 1].forEach((k, row) => {
+    if (only && k !== only) return;
     const to = min(end, reach[row]);
     if (to <= from + 1) return;
     const at = [(from + to) / 2, k * (SHEAR + 0.6)],

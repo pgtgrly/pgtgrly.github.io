@@ -1,24 +1,30 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The name is a key. It slides into a lock that is cut open, thirteen pins ride over its letters until they all part at one line,
-// and then the page itself, which is the barrel, can turn.
+// The dog wants out. Behind each door is another one, with another lock and another light, from morning to night: you scroll,
+// the lock works, the door opens, and Fetch is through it before you are. Behind the last one is a garden.
 import { card } from './stage/card.js';
 import { ahead } from './stage/ahead.js';
 import { level } from './stage/levels.js';
 import { surface } from './surface.js';
 import { apps } from './apps.js';
-import { clip, ease, min, max, abs, sin, exp, mix } from './art.js';
+import { clip, ease, min, max, abs, sin, exp, mix, PI } from './art.js';
 import { drive } from './drive.js';
-import { metal, mat } from './metal.js';
+import { metal, mat, rgb, NIGHT, GLASS } from './metal.js';
 import { forge } from './forge.js';
-import { finishes } from './finish.js';
+import { finishes, PEARLS } from './finish.js';
 import * as lock from './lock.js';
 import { picking } from './picking.js';
-import { sides } from './sides.js';
+import { first } from './first.js';
+import { bars } from './bars.js';
+import { dial, makeDial } from './dial.js';
+import { rings, makeRings } from './rings.js';
+import { rays } from './trim.js';
 import { door, opening } from './door.js';
 import { garden, makeGarden } from './garden.js';
 import { makeParts } from './parts.js';
-import { makeBotch, makeFetch, makeCord } from './folk.js';
+import { makeBotch, makeFetch, botch, fetch } from './folk.js';
 
+const LAST = 4, // the door to the garden
+  APART = 0.9; // of the way to the eye: how far one door stands behind the other
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 const query = new URLSearchParams(location.search);
 const canvas = document.querySelector('canvas.world');
@@ -36,52 +42,77 @@ async function start() {
     fire = forge(kit);
   await Promise.all([kit.ready(), document.fonts.load("900 30px 'Piazzolla'").catch(() => {})]);
   const next = ahead(),
-    pick = picking((what) => !held && noise(what));
-  const count = ['[data-stop="chime"] li', '[data-stop="writing"] li'].map(
-    (q) => document.querySelectorAll(q).length,
-  );
+    say = (what) => what && !held && noise(what),
+    pick = picking(say);
   const blow = { x: 0, y: 0, far: 0, hard: 0 };
   let own = null,
     folk = null,
     parts = null,
     made = 0,
     book = null,
-    round = null,
     near = -1,
     grown = null; // the garden, once it is painted
   const night = garden();
+  const doors = [first(pick), bars(), dial(gl), rings()];
+  // what has to be painted for a door, and where it is kept
+  const kits = [null, null, { make: makeDial }, { make: makeRings }].map(
+    (k) => k && { ...k, book: null, o: null, fine: 0 },
+  );
+  const marks = []; // where a finger has struck: a star is punched there, and stays
   const strike = (x, y, hard) => Object.assign(blow, { x, y, far: 0, hard });
 
+  const past = (s, i) => {
+    const f = s.frames[i];
+    return i === Math.floor(s.u) ? s.inside : s.u > i ? f.end - f.top : 0;
+  };
+  // where the eye is between door `i` and the one behind it
+  function between(s) {
+    const i = min(LAST - 1, Math.floor(s.u)),
+      w = min(1, s.u - i),
+      from = doors[i].goes,
+      go = ease(clip((w - from) / (1 - from))),
+      gap = APART * s.eye;
+    return { i, w, go, gap, here: gap * go, there: gap * (go - 1) };
+  }
+  const size = (s, z) => s.eye / max(1, s.eye - z);
+
   const plan = {
-    nudge: 0,
+    // where the words and their plates are
+    parts(frames) {
+      Object.assign(frames[0], { menu: frames[0].all('.menu')[0], plate: frames[0].all('.nameplate')[0] });
+      Object.assign(frames[1], {
+        plate: frames[1].all('.china')[0],
+        bolts: frames[1].all('.entries li'),
+        hint: frames[1].all('.aside')[0],
+      });
+      frames[2].plate = frames[2].all('.leaf')[0];
+      Object.assign(frames[3], {
+        body: frames[3].all('.lock')[0],
+        plate: frames[3].all('.china')[0],
+        hint: frames[3].all('.aside')[0],
+        floor: frames[3].all('.floor')[0],
+      });
+    },
     size(s) {
-      const { W, H } = s;
-      // how many px of the window one unit of the key takes at the first stop, and where its middle is
-      const low = H < 520 && W > H;
+      const { W, H, frames } = s;
+      // how many px of the window one unit of the key takes, and where its middle is
+      const { menu, plate } = frames[0],
+        low = H < 520 && W > H;
       s.wide = W > H * 1.2;
-      s.unit = low
-        ? min((H * 0.56) / 292, (W * 0.5) / 344)
-        : s.wide
-          ? min((W * 0.93) / 344, (H * 0.6) / 292)
-          : // the springs end below the menu
-            min((W * 0.93) / 344, (H * 0.42) / 292, (H * 0.445 - 102) / 268);
-      s.high = low ? H * 0.02 : s.wide ? -H * 0.035 : -H * 0.055;
-      s.near = H / 2 / lock.SHEAR; // the same, when the barrel fills the window
+      const free = low || s.wide ? [menu.y + menu.h, H] : [menu.y + menu.h, plate.y];
+      s.unit = min((W * (s.wide ? 0.5 : 0.93)) / 344, (free[1] - free[0] - 16) / 524);
+      if (low) s.unit = (H * 0.62) / 292;
+      s.high = (free[0] + free[1]) / 2 - H / 2;
       const full = level.now === 'full',
         page = full ? 2048 : 1024;
       const fine = min(3, max(s.unit * s.sharp * 1.25, s.sharp * min(W / 360, H / 700)));
       if (!own || fine > made * 1.2 || fine < made * 0.55) {
         const fresh = fire.book(page, 2),
           set = [lock.make(fresh, fine), fresh.waiting, makeParts(fresh, fine)],
-          crew = {
-            botch: makeBotch(fresh, fine),
-            fetch: makeFetch(fresh, fine),
-            cord: makeCord(fresh, fine),
-          };
+          crew = { botch: makeBotch(fresh, fine), fetch: makeFetch(fresh, fine) };
         const use = () => {
           book?.drop();
           [book, own, parts, folk] = [fresh, set[0], set[2], crew];
-          round?.crew(parts, folk);
         };
         made = fine;
         if (!own) {
@@ -101,9 +132,22 @@ async function start() {
           { at: 0 },
         );
       }
-      round ??= sides(b, fire, next, [0, count[0], 0, count[1]], gl);
-      round.crew(parts, folk);
-      round.size(s, page, full ? 2 : 1);
+      kits.forEach((k, i) => {
+        if (!k) return;
+        const sharp = min(3, doors[i].size(s) * s.sharp * 1.1);
+        if (k.book && sharp < k.fine * 1.25 && sharp > k.fine * 0.5) return;
+        next.add(
+          function* () {
+            const old = k.book,
+              fresh = fire.book(page, full ? 2 : 3),
+              o = k.make(fresh, sharp);
+            yield* fresh.work();
+            old?.drop();
+            Object.assign(k, { book: fresh, o, fine: sharp });
+          },
+          { at: i },
+        );
+      });
       // the garden is painted for this window
       const f = s.frames[5],
         g = min(H / 820, W / 300),
@@ -134,42 +178,37 @@ async function start() {
     level(now, s) {
       plan.size(s);
     },
-    // Where the barrel is: far away at the first stop and at the last, and between them it fills the window
-    camera(s) {
-      const out = s.u < 1 ? s.u : s.u > 3 ? min(1, max(0, 4 - s.u)) : 1,
-        dive = ease(clip((out - 0.02) / 0.46)),
-        k = Math.pow(s.unit / s.near, 1 - dive);
-      return { k, dive, y: (s.high * (1 - dive)) / k, z: s.eye * (1 - 1 / k) };
-    },
-    // the words of the first side stand on the housing, which stays where it is while the barrel turns
-    words(s, i) {
-      if (i === 4)
-        return {
-          seen: s.u > 3.8 && s.u < 4.2,
-          transform: '',
-          faint: min(clip((s.u - 3.84) / 0.1), clip((4.16 - s.u) / 0.1)),
-        };
-      if (i === 5) return { seen: s.u > 4.6, transform: '', faint: clip((s.u - 4.66) / 0.24) };
-      if (i) return null;
-      const c = plan.camera(s),
-        r = c.k / (s.unit / s.near);
-      // in a wide window they stand beside the key, and go with it
-      if (s.wide)
-        return {
-          turns: true,
-          rest: !c.dive,
-          after: `translate(0,${((-s.high * s.near) / s.unit).toFixed(2)}px) scale(${(s.near / s.unit).toFixed(4)})`,
-        };
-      return {
-        seen: s.u < 0.5,
-        transform: c.dive
-          ? `translate(0,${(c.y * c.k - s.high * r).toFixed(2)}px) scale(${r.toFixed(4)})`
-          : '',
-        origin: `50% ${s.H / 2}px`,
-      };
+    // The words lie on the doors, and go where these go
+    words(s, i, show) {
+      const { u } = s;
+      if (i === LAST) {
+        const on = u > 3.86 && u < 4.2;
+        show(s.frames[i].e, on ? { faint: min(clip((u - 3.86) / 0.1), clip((4.16 - u) / 0.1)) } : null);
+        return on;
+      }
+      if (i > LAST) {
+        const on = u > 4.6;
+        show(s.frames[i].e, on ? { faint: clip((u - 4.66) / 0.24) } : null);
+        return on;
+      }
+      const at = between(s);
+      if (u < LAST && at.i === i) {
+        show(s.frames[i].e, {});
+        const z = at.here;
+        if (z > s.eye * 0.8) return void show(s.frames[i].e, null);
+        return doors[i].words(s, { w: at.w, z, go: at.go, k: size(s, z), past: past(s, i) }, show);
+      }
+      if (u < LAST && at.i === i - 1 && at.go > 0.3) {
+        const z = at.there;
+        show(s.frames[i].e, { faint: clip((at.go - 0.34) / 0.3) });
+        doors[i].words(s, { w: 0, z, go: 0, k: size(s, z), past: 0 }, show);
+        return at.go > 0.9;
+      }
+      show(s.frames[i].e, null);
+      return false;
     },
     jump(s) {
-      next.now((job) => !job.at || abs(job.at - s.u) < 1 || s.u > 4);
+      next.now((job) => !job.at || abs(job.at - s.u) < 1.1 || s.u > 4);
       if (s.calm) night.still(pick.set);
       else night.begin(pick.set);
       if (s.calm || !query.has('since') || s.u > 0.5) pick.rest();
@@ -177,24 +216,23 @@ async function start() {
         pick.begin();
         for (let t = +query.get('since'); t > 0; t -= 1 / 60) pick.step(1 / 60);
       }
-      round.set.forEach((k) => (s.calm ? k?.scene?.done() : k?.scene?.start()));
+      const { room } = doors[2];
+      if (s.calm) room.done();
+      else room.start();
     },
     step(s, dt) {
       next.go(s.u);
       pick.step(dt);
-      round.step(dt);
-      plan.nudge = s.u < 0.03 ? pick.nudge : 0;
       if (blow.hard > 0.004) {
         blow.far += dt * 900;
         blow.hard *= exp(-dt * 3.2);
       } else blow.hard = 0;
+      for (const m of marks) m.t += dt;
       const i = Math.round(s.u);
-      round.set.forEach((k, j) => {
-        if (!k?.scene || abs(s.u - j) > 0.62) return;
-        if (near !== i && i === j && !s.held && !s.calm) k.scene.start();
-        k.scene.step(dt, () => !held && noise(j === 1 ? 'toll' : 'pluck'), s);
+      doors.forEach((d, j) => {
+        if (d.step && abs(s.u - j) < 1) d.step(dt, s, near === j && abs(s.u - j) < 0.05, say);
       });
-      if (s.u > 4) {
+      if (s.u > LAST) {
         if (near < 5 && i === 5 && !s.held && !s.calm) night.begin(pick.set);
         if (s.u > 4.5) night.step(dt);
       }
@@ -202,57 +240,68 @@ async function start() {
     },
     draw(s) {
       const { W, H, u } = s,
-        c = plan.camera(s),
-        l = b.light,
-        first = 1 - clip(c.dive * 1.5),
-        wide = min(W, H * 1.25);
+        l = b.light;
       const sway = s.calm ? 0 : sin(s.t * 0.31) * 0.03 + sin(s.t * 0.83) * 0.008;
-      l.view[3] = sway * 0.6 + s.kick * 0.5 + (s.turned % 1) * 0.02;
+      l.view[3] = sway * 0.6 + s.kick * 0.5 + u * 0.06;
       b.begin(W, H, s.eye);
-      // the bright keyhole: on the name at first, later beside the words
-      const view = round.eye(s);
-      const [bx, by, big] =
-        first > 0
-          ? [mix(view[0], 0, first), mix(view[1], s.high, first), mix(view[2], wide * 0.84, first)]
-          : view;
-      const lit = first > 0 ? mix(1, pick.light, first) : 1;
-      l.beam = [bx + sway * wide * 1.4, by, big * (0.55 + 0.45 * lit), 0.95 * (0.7 + 0.3 * lit)];
-      l.mood = [0.95, mix(0.3, 0.6, first) * lit, 0.75, 0.0005];
-      l.far_[3] = c.z;
-      const ring = round.shiver(s);
-      l.wave = blow.hard ? [blow.x, blow.y, blow.far, blow.hard] : (ring ?? [0, 0, 0, 0]);
+      l.wave = blow.hard ? [blow.x, blow.y, blow.far, blow.hard] : [0, 0, 0, 0];
       gl.clearColor(0.03, 0.02, 0.06, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      if (u > 4) return outside(s, c);
-      round.draw(s, c, () => barrel(s));
-      if (c.dive < 0.985) {
-        // the housing stands a little in front, and passes the eye first
-        b.m = mat.mul(mat.move(0, c.y, c.z + s.eye * 0.5 * c.dive * c.dive), mat.size(s.near));
-        lock.housing(b, own, {
-          wide: (W / 2 / s.unit) * 1.04,
-          rise: (H / s.unit) * 0.62,
-          up: pick.up,
-          reach: pick.reach,
-          bright: (pick.lit ?? 1) * clip(1 - c.dive * 5),
-          flash: pick.flash,
-          star: pick.star,
-        });
+      if (u > LAST) return outside(s);
+      const at = between(s),
+        { i, w, go, here, there } = at,
+        d = doors[i];
+      const cam = { s, w, z: here, go, k: size(s, here), past: past(s, i), t: s.t };
+      const open = u < LAST && w > 0.1;
+      if (open) {
+        behind(s, i + 1, there, go, w);
+        b.flush();
+        // light falls through the gap before anything can be seen
+        const lit = (doors[i + 1]?.light ?? DUSK).sun,
+          rise = clip((w - 0.12) / 0.3) * (1 - clip((go - 0.3) / 0.5));
+        b.m = mat.flat();
+        if (rise > 0.01) {
+          rays(b, 0, 0, max(W, H) * 1.1, {
+            turn: s.calm ? 0.2 : s.t * 0.1 + w * 2,
+            ink: lit,
+            alpha: rise * 0.34,
+          });
+          b.glow(0, 0, max(W, H) * 1.2, max(W, H) * 1.2, { ink: lit, alpha: rise * 0.5 });
+        }
+        if (go > 0) crew(s, at, 1);
+        b.flush();
+      }
+      if (u >= LAST) {
+        nightDoor(s, 0, 1);
+        crew(s, at, 0);
+        return b.flush();
+      }
+      lamp(s, d.light, sway, 1);
+      l.far_[3] = here;
+      if (here < s.eye * 0.86) {
+        d.draw(b, kits[i]?.o ?? { lock: own }, cam);
+        stars(s, i, here);
+        b.flush();
+        if (kits[i]?.o && d.front) d.front(b, kits[i].o, cam);
+        if (go <= 0) crew(s, at, 0);
       }
       b.flush();
     },
-    // a finger: on the first side it picks the lock. Everywhere the blow runs through the metal
+    // a finger: on the first door it picks the lock. Everywhere the blow runs through the metal
     tap(s, x, y) {
       const X = x - s.W / 2,
         Y = y - s.H / 2;
       strike(X, Y, 0.5);
       if (s.u > 4.4) return void night.tap();
-      if (s.u < 0.3 || abs(s.u - 4) < 0.3) return void pick.pick(X / s.unit, (Y - s.high) / s.unit);
+      if (s.u < 0.2 || abs(s.u - 4) < 0.3) return void pick.pick(X / s.unit, (Y - s.high) / s.unit);
       const i = Math.round(s.u);
-      const k = round.set[i];
-      if (k?.scene && !k.scene.tap(...round.inside(s, i, x, y))) {
-        round.mark(s, i, x, y);
-        noise('star');
-      }
+      if (abs(s.u - i) > 0.2) return;
+      const heard = doors[i].tap(s, X, Y, say);
+      say(heard);
+      if (heard === '') return;
+      if (marks.length > 23) marks.shift();
+      marks.push({ i, x: X, y: Y + past(s, i), t: 0, turn: ((x * 7 + y * 3) % 10) / 12 });
+      say('star');
     },
     press(s, i) {
       if (i === 0) {
@@ -263,24 +312,140 @@ async function start() {
         noise('cat');
         return night.tap();
       }
-      const k = round.set[i];
-      if (k?.scene) {
-        k.scene.tap(0, 40);
-        const [x, y] = round.middle(s, i);
-        strike(x, y, 0.4);
-      }
+      const d = doors[i];
+      if (!d) return;
+      const [x, y] = d.middle?.(s, s.inside) ?? [0, 0];
+      say(d.tap(s, x, y, say));
+      strike(x, y, 0.4);
     },
     change() {
-      round.set[2].scene.app(apps.app);
+      doors[2].room.app(apps.app);
     },
   };
+
+  const DUSK = {
+    ...NIGHT,
+    mood: [0.95, 0.6, 0.75, 0.0002],
+    far_: [0.05, 0.05, 0.12, 0],
+    beam: 0.95,
+  };
+  // one light for everything that stands at the same door
+  function lamp(s, k, sway, more) {
+    const l = b.light,
+      wide = min(s.W, s.H * 1.25);
+    for (const c of ['sun', 'sky', 'low']) l[c] = k[c];
+    l.mood = [k.mood[0], k.mood[1] * more, k.mood[2], k.mood[3]];
+    l.far_ = [...k.far_];
+    l.beam = [sway * wide * 2.4, s.u < 0.5 || s.u > 3.5 ? s.high : 0, wide * 0.84, k.beam];
+  }
+  // the door that comes next, and the floor on the way to it
+  function behind(s, i, z, go, w) {
+    const d = doors[i],
+      k = d?.light ?? DUSK;
+    lamp(s, k, 0, 1 + 0.35 * (1 - go));
+    b.light.far_[3] = z;
+    if (d) {
+      const cam = { s, w: 0, z, go: 0, k: size(s, z), past: 0, t: s.t };
+      d.draw(b, kits[i]?.o ?? {}, cam);
+      stars(s, i, z);
+      if (kits[i]?.o && d.front) d.front(b, kits[i].o, cam);
+    } else nightDoor(s, z, 1);
+    const y = s.H / 2 + 6,
+      deep = APART * s.eye * 1.6;
+    b.m = mat.mul(mat.move(0, y, z + deep / 2), mat.roll(PI / 2));
+    b.plate(0, 0, s.W * 3, deep, {
+      bevel: 0,
+      ink: FLOOR[i],
+      grain: PEARLS,
+      deep: 0.5,
+      fine: 0.7,
+      gloss: GLASS(0.6),
+    });
+    void w;
+  }
+  const FLOOR = ['#ffffff', '#ff7a52', '#5fc46a', '#8a5cf0', '#27406e'].map(rgb);
+  function nightDoor(s, z) {
+    lamp(s, DUSK, 0, 1);
+    b.light.far_[3] = z;
+    b.m = mat.mul(mat.move(0, s.high, z), mat.size(s.unit));
+    const how = {
+      wide: (s.W / 2 / s.unit) * (z ? 2.4 : 1.04),
+      rise: (s.H / s.unit) * (z ? 1.3 : 0.7),
+      up: pick.up,
+    };
+    lock.barrel(b, own, { ...how, away: 0 });
+    lock.housing(b, own, { ...how, reach: pick.reach, bright: 1, flash: pick.flash, star: pick.star });
+  }
+  function stars(s, i, z) {
+    if (!parts) return;
+    b.m = mat.move(0, 0, z);
+    for (const m of marks) {
+      if (m.i !== i) continue;
+      const hot = exp(-m.t * 2.4),
+        y = m.y - past(s, i);
+      b.sheet(parts.star, m.x, y, { size: 0.9 + hot * 0.5, turn: m.turn });
+      b.glow(m.x, y, 26 + hot * 70, 26 + hot * 70, { ink: [1, 0.74, 0.38], alpha: 0.12 + hot });
+    }
+  }
+  // Fetch is always the first through a door, and Botch runs after him
+  function crew(s, at, run) {
+    if (!folk) return;
+    const { i, w, here, gap } = at,
+      { t, calm } = s;
+    const seat = (j) => doors[j]?.seats(s) ?? lastSeats(s);
+    const a = seat(s.u >= LAST ? LAST : i),
+      z = seat(min(LAST, i + 1)),
+      from = doors[i].goes;
+    const floor = s.H / 2 + 2,
+      shift = past(s, i);
+    for (const who of ['man', 'dog']) {
+      const late = who === 'man' ? 0.07 : 0,
+        q = run ? ease(clip((w - from - late) / (0.96 - from - late * 0.4))) : 0;
+      const [x0, y0, k0, f0] = a[who],
+        [x1, y1, k1, f1] = z[who];
+      // down onto the floor, along it, and up again
+      const down = q < 0.5 ? clip(q / 0.22) : clip((1 - q) / 0.2),
+        hop = sin(clip(q < 0.5 ? q / 0.22 : (1 - q) / 0.2) * PI) * 46,
+        running = q > 0 && q < 1 ? 1 : 0;
+      const x = mix(x0, x1, q),
+        y = mix(q < 0.5 ? y0 - shift : y1, floor, down) - hop * running,
+        k = mix(k0, k1, q);
+      b.m = mat.move(0, 0, here - gap * q);
+      if (who === 'dog')
+        fetch(b, folk.fetch, x, y, k, {
+          flip: running ? (x1 > x0 ? 1 : -1) : q < 0.5 ? f0 : f1,
+          walk: running ? q * 60 : 0,
+          stride: running,
+          nose: running ? 0.1 : -0.35,
+          wag: calm ? 0.3 : sin(t * 9),
+          look: running ? [0, 0] : [0, -0.6],
+          scratch: !running && !calm && t % 5 < 1.1 ? t * 24 : 0,
+        });
+      else
+        botch(b, folk.botch, x, y, k, {
+          lean: running ? 0.12 : 0.02 * sin(t * 1.3),
+          step: running ? sin(q * 50) * 7 : 0,
+          left: running ? [-22, -44 + 14 * sin(q * 50)] : [-24, -30],
+          right: running ? [24, -44 - 14 * sin(q * 50)] : [30, -58 + 3 * sin(t * 2)],
+          look: [0.5, -0.6],
+          shut: !calm && t % 4.1 < 0.12 ? 1 : 0,
+        });
+    }
+  }
+  const lastSeats = (s) => {
+    const k = min(0.86, s.H / 950),
+      y = s.H / 2 - s.H * 0.13;
+    return { dog: [0, y, k, 1], man: [-min(s.W * 0.33, 260), y, k, 1] };
+  };
   // the last way: the two halves swing open, and the eye goes through
-  function outside(s, c) {
+  function outside(s) {
     const { W, H, u } = s,
-      w = u - 4,
-      o = opening(w, s.eye / c.k),
+      w = u - LAST,
+      o = opening(w, s.eye),
       l = b.light;
     if (o.swing > 0 && grown?.o) {
+      Object.assign(l, NIGHT);
+      l.far_ = [0.05, 0.05, 0.09, 0];
       l.beam = [-W * 0.1, H * 0.02, min(W, H) * 0.9, 0.35];
       l.mood = [1.15, 0.62, 1.5, 0.00004];
       l.wave = [0, 0, 0, 0];
@@ -291,49 +456,34 @@ async function start() {
         light: mix(0.72, 1, clip(w * 1.6)),
         calm: s.calm,
         t: s.t,
-        marks: round.marks.length,
+        marks: marks.length,
       });
     }
     if (o.at < 40) return b.flush();
     b.flush();
-    l.beam = [0, s.high, min(W, H * 1.25) * 0.74, 0.95 * (1 - ease(w * 1.6))];
-    l.mood = [mix(0.95, 0.8, w), mix(0.5, 0.2, clip(w * 1.5)), mix(0.75, 1.15, clip(w * 3)), 0.0003];
+    lamp(s, DUSK, 0, 1);
+    l.beam = [0, s.high, min(W, H * 1.25) * 0.84, 0.95 * (1 - ease(w * 1.6))];
+    l.mood = [mix(0.95, 0.8, w), mix(0.6, 0.2, clip(w * 1.5)), mix(0.75, 1.15, clip(w * 3)), 0.0003];
     l.far_[3] = s.eye - o.at;
     door(b, own, parts, s, {
       swing: o.swing,
       at: o.at,
-      y: c.y,
-      size: s.near,
+      y: s.high,
+      size: s.unit,
       wide: (W / 2 / s.unit) * 1.04,
-      rise: (H / s.unit) * 0.62,
+      rise: (H / s.unit) * 0.7,
       pick,
     });
     // before it gives, moonlight stands in the crack
     if (o.crack > 0 && o.swing < 0.16) {
       b.m = mat.flat();
-      b.glow(0, 0, H * 1.5, 34 * o.crack, {
-        turn: Math.PI / 2,
-        thread: 1,
-        ink: [0.6, 0.8, 1],
-        alpha: 0.7 * o.crack,
-      });
-      b.glow(0, 0, H * 1.5, 5 * o.crack, {
-        turn: Math.PI / 2,
-        thread: 1,
-        ink: [0.9, 0.97, 1],
-        alpha: 1.6 * o.crack,
-      });
+      for (const [wide, ink, alpha] of [
+        [34, [0.6, 0.8, 1], 0.7],
+        [5, [0.9, 0.97, 1], 1.6],
+      ])
+        b.glow(0, 0, H * 1.5, wide * o.crack, { turn: PI / 2, thread: 1, ink, alpha: alpha * o.crack });
     }
     b.flush();
-  }
-  function barrel(s) {
-    b.within(mat.size(s.near), () =>
-      lock.barrel(b, own, {
-        wide: (s.W / 2 / min(s.unit, s.near)) * 1.3,
-        away: pick.away + pick.shake,
-        up: pick.up,
-      }),
-    );
   }
   if (!held) pick.begin();
   await drive(gl, canvas, plan);

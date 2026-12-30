@@ -1,8 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The second side: a chamber of the lock with two steel jaws in front. Behind them runs whatever app is shown, made of what a lock
-// is made of. Botch stands on top and oils the jaws.
+// The window in the middle of the dial, with two steel jaws in front. Behind them runs whatever app is shown, made of what a lock
+// is made of. 0, 0 is its middle.
 import { rgb, mat } from './metal.js';
-import { botch } from './folk.js';
 import { toyFor } from './toys/toy.js';
 import { HAND, GUEST } from './toys/fall.js';
 import { RUNNER, COIN } from './toys/crowd.js';
@@ -11,13 +10,12 @@ import { WALL } from './toys/grains.js';
 import { apps } from './apps.js';
 import { spelling } from './words.js';
 import { level } from './stage/levels.js';
-import { clip, ease, sin, cos, min, max, abs, random, TAU } from './art.js';
+import { clip, ease, cos, min, max, abs, TAU, sin } from './art.js';
 import { INK } from './lock.js';
-import { SUNRAY, BRUSHED, CAST } from './finish.js';
+import { SUNRAY, CAST } from './finish.js';
 
-const ROOM = [304, 214], // the chamber
-  AT = [0, 74], // its middle
-  SHUT = 0.16, // seconds until the jaws meet
+export const ROOM = [304, 214]; // the chamber
+const SHUT = 0.16, // seconds until the jaws meet
   OPEN = 0.42; // and until they are apart again
 const FACE = "900 34px 'Piazzolla', Georgia, serif";
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
@@ -47,28 +45,6 @@ export function makeChamber(book, fine) {
   };
   o.left = book.make(ROOM[0] / 2 + 34, ROOM[1] + 10, jaw(1), { fine, reach: 2.4, steep: 1.8, hollow: 4 });
   o.right = book.make(ROOM[0] / 2 + 34, ROOM[1] + 10, jaw(-1), { fine, reach: 2.4, steep: 1.8, hollow: 4 });
-  o.can = book.make(
-    46,
-    44,
-    (t) => {
-      t.line('M4 -4L-20 -17', 3, '#f3cf92', 0.8, 0.95);
-      t.fill('M-6 -6H16L20 18H-10Z', '#cf7c3a', t.rod(-10, 0, 20, 0, 0.1, 1, 0.94));
-      t.fill('M-2 -12H12V-5H-2Z', '#f0b060', t.rod(-2, 0, 12, 0, 0.1, 1, 0.94));
-      t.line('M17 -2C26 -2 25 12 19 13', 2.6, '#e39a4c', 0.7, 0.95);
-      t.line('M-10 15H20M-7.6 2H17.8', 1.6, '#ffd79a', 0.98, 0.95);
-    },
-    { fine, reach: 1.8, steep: 1.7 },
-  );
-  o.drop = book.make(
-    10,
-    14,
-    (t) =>
-      t.fill('M0 -6C3 -1 4 1 4 3A4 4 0 1 1 -4 3C-4 1 -3 -1 0 -6Z', '#ffc04a', t.dome(0, 2, 5, 1, 0.4, -1)),
-    {
-      fine: fine * 1.3,
-      reach: 1.4,
-    },
-  );
   // clockwork men, in two steps, with a key in the back
   o.man = [0, 1].map((k) =>
     book.make(
@@ -331,12 +307,11 @@ function heap(gl) {
 }
 
 export function chamber(_, gl) {
-  const sand = heap(gl),
-    dice = random(41);
+  const sand = heap(gl);
   let toy = null,
     shown = null,
     seed = 3;
-  const st = { door: 0, going: null, next: null, blink: 0, drop: -1, oil: 0, bump: 0, latch: 0, spring: 0 };
+  const st = { door: 0, going: null, next: null, bump: 0, latch: 0, spring: 0 };
   const load = (app) => {
     const { before, after } = spelling(app);
     toy = toyFor(app, {
@@ -374,8 +349,8 @@ export function chamber(_, gl) {
       st.door = 0;
     },
     tap(x, y) {
-      const X = (x - AT[0]) / ROOM[0] + 0.5,
-        Y = (y - AT[1]) / ROOM[1] + 0.5;
+      const X = x / ROOM[0] + 0.5,
+        Y = y / ROOM[1] + 0.5;
       const into = X > 0 && X < 1 && Y > 0 && Y < 1;
       toy?.tap(into ? X : 0.5, into ? Y : 0.35);
       return into;
@@ -415,96 +390,35 @@ export function chamber(_, gl) {
       st.latch += ((stands ? 1 : 0) - st.latch) * min(1, dt * 14);
       st.spring *= Math.exp(-dt * 3);
       st.bump *= Math.exp(-dt * 6);
-      // a drop of oil every few seconds
-      st.oil += dt;
-      if (st.oil > 3.2) st.oil = 0;
-      st.drop = st.oil > 1 ? (st.oil - 1) / 0.42 : -1;
-      st.blink = max(0, st.blink - dt * 6);
-      if (dice() < dt * 0.28) st.blink = 1;
     },
-    draw(b, o, p, folk, { calm, t }) {
+    get bump() {
+      return st.bump;
+    },
+    // `shut` closes the jaws for good
+    draw(b, o, { calm, t, shut = 0 }) {
       const [w, h] = ROOM,
-        [x, y] = AT;
-      // wheels that show behind the plate, up on the right
-      b.plate(96, -92, 150, 92, { round: 46, bevel: 5, ink: INK.brass, gloss: 0.95, shade: 5 });
-      b.plate(96, -92, 134, 76, { round: 38, bevel: 6, ink: INK.hollow, gloss: -0.5 });
-      const spin = calm ? 0.3 : t * 0.3;
-      b.sheet(p.pinion, 66, -92, { turn: spin, size: 0.78, shade: { far: 5, soft: 2 } });
-      b.sheet(p.pinion, 122, -98, {
-        turn: -spin + 0.1,
-        size: 0.62,
-        tint: [1, 0.75, 0.5],
-        shade: { far: 5, soft: 2 },
-      });
-      b.sheet(p.ruby, 66, -92, { size: 0.5 });
-      b.sheet(p.ruby, 122, -98, { size: 0.4 });
-      // the room
-      b.plate(x, y, w + 34, h + 34, {
-        round: 22,
-        bevel: 8,
-        ink: INK.brass,
-        grain: BRUSHED,
-        deep: 0.3,
-        gloss: 0.95,
-        shade: 9,
-      });
-      b.plate(x, y, w + 14, h + 14, { round: 14, bevel: 9, ink: INK.hollow, gloss: -0.6 });
-      b.plate(x, y, w, h, {
-        round: 8,
+        door = max(st.door, shut);
+      b.plate(0, 0, w + 14, h + 14, { round: 40, bevel: 9, ink: INK.hollow, gloss: -0.6 });
+      b.plate(0, 0, w, h, {
+        round: 34,
         bevel: 0,
         grain: toy?.name === 'rim' ? SUNRAY : CAST,
-        deep: 0.5,
-        ink: rgb('#3b2036'),
-        gloss: 0.4,
+        deep: 0.4,
+        ink: rgb('#2b2250'),
+        gloss: 0.45,
       });
-      b.within(mat.move(x, y, 0), () => toy && TOYS[toy.name]?.(b, o, toy, { t, calm, st, sand }));
-      b.fog(x, y - h / 2 + 8, w + 6, 40, { soft: 22, round: 10, alpha: 0.7 });
-      // the jaws
-      if (st.door > 0.002)
+      if (toy) TOYS[toy.name]?.(b, o, toy, { t, calm, st, sand });
+      b.fog(0, -h / 2 + 6, w + 6, 34, { soft: 20, round: 10, alpha: 0.6 });
+      if (door > 0.002)
         for (const k of [-1, 1]) {
           const s = k < 0 ? o.left : o.right,
-            run = (1 - st.door) * (w / 2 + 16),
+            run = (1 - door) * (w / 2 + 16),
             hide = clip((run - 8) / s.w);
-          b.sheet(s, x + k * (w / 4 + run), y, {
+          b.sheet(s, k * (w / 4 + run), 0, {
             cut: k < 0 ? [hide, 1] : [0, 1 - hide],
             shade: { far: 5, soft: 2 },
           });
         }
-      for (const [sx, sy] of [
-        [-1, -1],
-        [1, -1],
-        [-1, 1],
-        [1, 1],
-      ])
-        b.sheet(p.screw, x + sx * (w / 2 + 6), y + sy * (h / 2 + 6), {
-          size: 0.56,
-          turn: sx + sy * 2,
-          shade: { far: 2, soft: 1 },
-        });
-      // Botch has the can, and the jaws have the oil
-      const tip = st.oil < 1 ? ease(st.oil / 0.6) : 1 - ease((st.oil - 1.3) / 0.6),
-        bx = -96,
-        foot = y - h / 2 - 17;
-      const can = [bx + 40, foot - 62 - tip * 8];
-      if (st.drop >= 0 && st.drop < 1)
-        b.sheet(o.drop, can[0] + 31, can[1] + 6 + st.drop ** 2 * (foot - can[1] - 4), { size: 1 });
-      if (st.drop >= 1 && st.drop < 2)
-        b.sheet(o.drop, can[0] + 31, foot + 1, {
-          wide: 1 + (st.drop - 1) * 2,
-          high: 0.3,
-          alpha: 2 - st.drop,
-        });
-      botch(b, folk.botch, bx, foot + 2 - st.bump * 5, 0.94, {
-        lean: 0.03 + tip * 0.07,
-        tilt: 0.04 + tip * 0.08,
-        left: [-24, -30 - st.bump * 16],
-        right: [(can[0] - bx) / 0.94 - 2, -62 - tip * 8],
-        look: st.door > 0.1 ? [0.4, 1] : [0.8, 0.5],
-        shut: st.blink,
-        glad: st.spring > 0.3,
-        wag: st.bump * 0.4,
-      });
-      b.sheet(o.can, can[0] + 12, can[1], { wide: -1, turn: tip * 0.62, shade: { far: 3, soft: 1.4 } });
     },
   };
   return it;
