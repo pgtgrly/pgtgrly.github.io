@@ -25,7 +25,8 @@ export function cog(
   // the ring is made of straight pieces that are cut off sharp, so many that it looks round
   const wide = (TAU * r) / teeth,
     plain = simple(paint, { r: 0.4, wear: 0 }),
-    many = near ? (level.now === 'full' ? 60 : 36) : teeth;
+    fine = level.now === 'full',
+    many = near ? (fine ? 60 : 32) : teeth;
   for (let i = 0; i < many; i++) {
     b.save();
     b.turn('z', ((i + 0.5) / many) * TAU);
@@ -35,7 +36,7 @@ export function cog(
   for (let i = 0; i < teeth; i++) {
     b.save();
     b.turn('z', (i / teeth) * TAU);
-    if (near) b.rod(0, -r, 0, 0, -r, -deep * 0.62, wide * 0.09, { ...BRASS, butt: true });
+    if (near && fine) b.rod(0, -r, 0, 0, -r, -deep * 0.62, wide * 0.09, { ...BRASS, butt: true });
     b.block(0, -r * (1 + ring * 0.75), 0, wide * 0.46, r * ring * 0.8, deep * 0.86, simple(STEEL));
     b.restore();
   }

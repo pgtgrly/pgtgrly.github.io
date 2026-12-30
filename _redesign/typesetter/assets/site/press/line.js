@@ -17,6 +17,7 @@ const PLANKS = [
   [0.235, 0.135, 0.09],
   [0.29, 0.185, 0.12],
 ];
+const PAWS = 15; // prints on the floor
 const EYE = 900,
   ROWS = [0, 330, 700, 1150, 1700, 2400, 3300, 4400],
   WOOD = { tint: [0.4, 0.22, 0.11], gloss: 0.3, wear: 0, r: 4 },
@@ -39,6 +40,7 @@ export function line({ s, noise }) {
     life = 0,
     pegs = [];
 
+  const crewSize = (e) => clamp(sheet.ticket * (s.phone ? 0.2 : 0.26), 84 * e, 150 * e);
   // four pages, two by two
   function fit(pages, ticket) {
     const { W, H, phone } = s,
@@ -129,7 +131,7 @@ export function line({ s, noise }) {
       );
     },
     tick(dt) {
-      life = s.u > 3.75 ? life + dt : s.still ? 9 : 0;
+      life = s.u > 3.75 ? (s.still ? 9 : life + dt) : 0;
       const since = s.time - gust.at;
       draught +=
         (Math.min(1, Math.abs(s.speed) * 0.5) + (since < 0.5 ? gust.power : 0) - draught) *
@@ -222,6 +224,35 @@ export function line({ s, noise }) {
             { tint: [0.5, 0.98 - k * 0.05, 1.12 - k * 0.03], r: 4, glow: 1, free: true, simple: true },
           );
       stores(B, W, floor, unit, rich, s.phone ? 0.66 : 1);
+      // the dog comes along between the sheets, from far behind
+      const gone = clamp((k - 0.1) / 0.65),
+        [px, pz] = trail(PAWS * (1 - gone), W, unit);
+      own.dog = [px + dx, floor + dy, pz + dz];
+      paws(B, W, floor, unit, PAWS * (1 - gone));
+      const here = !life && gone > 0;
+      const comes = () =>
+        fetch(B, {
+          x: px,
+          y: floor,
+          z: pz,
+          size: crewSize(unit) * 0.84,
+          face: 0.36 * Math.cos(gone * 5.6),
+          step: gone < 1 ? gone * PAWS * 0.5 : null,
+          look: [0.25 * Math.sin(time * 1.3), 0.22],
+          wag: Math.sin(time * 13) * 0.8,
+          blink: blink(time, 1),
+          paws: INKS[3][2],
+        });
+      if (here) {
+        const r = crewSize(unit) * 0.27;
+        B.rod(px, floor - 1.6 * unit, pz, px, floor - unit, pz, r, {
+          tint: [0.09, 0.04, 0.03],
+          r: 1,
+          butt: true,
+          free: true,
+        });
+        if (pz > 0) comes();
+      }
       for (const [n, z] of ROWS.entries()) {
         if (level.now !== 'full' && n > 4) break;
         B.rod(-W * 3, y - 3 * unit, z, W * 4, y - 3 * unit, z, 1.9 * unit, ROPE);
@@ -278,13 +309,20 @@ export function line({ s, noise }) {
         B.save();
         B.move(x + four.x * f + dx, y + (four.y + pad) * f + dy, dz);
         B.zoom(f);
-        there.put(B, falls, four.page);
+        there.put(B, falls, four.page, here); // the dog has gone ahead
         B.restore();
       }
       B.save();
       B.move(dx, dy, dz);
       clip(pegs[0], w, unit);
       B.restore();
+      // he is on this side of it now
+      if (here && pz <= 0) {
+        B.save();
+        B.move(dx, dy, dz);
+        comes();
+        B.restore();
+      }
       own.crew(B, act, unit);
       // the lamp stands by the window, and what is in the window can be a long way in front of it
       const lamp = [
@@ -332,7 +370,7 @@ export function line({ s, noise }) {
       const { W, time, phone } = s,
         top = from + 2;
       if (top > s.H + 40) return;
-      const size = clamp(sheet.ticket * (phone ? 0.2 : 0.26), 84 * unit, 150 * unit),
+      const size = crewSize(unit),
         since = time - gust.at,
         drop = (wait) =>
           s.still ? 0 : -s.H * 0.9 * (1 - clamp((life - wait) / 0.42)) - jump(life - wait - 0.42, size * 0.1),
@@ -352,13 +390,17 @@ export function line({ s, noise }) {
         ],
         hold: peg,
       });
+      // the dog jumps up from the floor
+      const t = s.still ? 1 : clamp(life / 0.55),
+        [fx, fy, fz] = own.dog ?? [right, top, 0];
       fetch(b, {
-        x: right,
-        y: top + drop(0.25),
+        x: mix(fx, right, t),
+        y: mix(fy, top, t) - Math.sin(t * Math.PI) * s.H * 0.16 + jump(life - 0.55, -size * 0.1),
+        z: mix(fz, 0, t),
         up: jump(since - 0.1, size * 0.24),
         size: size * 0.84,
         face: -0.85,
-        sit: 1,
+        sit: clamp((life - 0.7) * 4),
         look: [-0.2 + 0.25 * Math.sin(time * 0.8), 0.34],
         wag: Math.sin(time * 11) * 0.8,
         blink: blink(time, 1),
@@ -438,23 +480,35 @@ function stores(b, W, floor, e, rich, near) {
     reams(W * 0.5 - 900 * e, 1100, 8, 0.1);
     reams(W * 0.5 + 1000 * e, 500, 4, -0.2);
   }
-  // he has been here with his red feet as well
-  for (let i = 0; i < 15; i++) {
-    const z = 60 + i * 74,
-      x = W * 0.5 + (120 * Math.sin(i * 0.42) - 60 + (i % 2 ? 13 : -13)) * e;
+}
+// where the dog walks on the floor, the first print nearest to you
+const trail = (i, W, e) => [W * 0.5 + (120 * Math.sin(i * 0.42) - 60) * e, (i * 92 - 400) * e];
+function paws(b, W, floor, e, from) {
+  for (let i = Math.ceil(from); i < PAWS; i++) {
+    const [x, z] = trail(i, W, e),
+      side = (i % 2 ? 13 : -13) * e;
     for (const [px, pz, r] of [
       [0, 0, 9],
-      [-8, 13, 4],
-      [0, 17, 4],
-      [8, 13, 4],
+      [-8, -13, 4],
+      [0, -17, 4],
+      [8, -13, 4],
     ])
-      b.rod(x + px * e, floor - 1 * e, z + pz * e, x + px * e, floor + 1 * e, z + pz * e, r * e, {
-        tint: INKS[3][2],
-        gloss: 0.7,
-        wear: 0,
-        butt: true,
-        free: true,
-      });
+      b.rod(
+        x + side + px * e,
+        floor - 1 * e,
+        z + pz * e,
+        x + side + px * e,
+        floor + 1 * e,
+        z + pz * e,
+        r * e,
+        {
+          tint: INKS[3][2],
+          gloss: 0.7,
+          wear: 0,
+          butt: true,
+          free: true,
+        },
+      );
   }
 }
 function peg(b) {

@@ -128,16 +128,17 @@ export function solids(kit, { most = 900 } = {}) {
   let m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0],
     size = 1;
   const kept = [];
-  const about = {
-    x: (c, s) => [1, 0, 0, 0, c, -s, 0, s, c],
-    y: (c, s) => [c, 0, s, 0, 1, 0, -s, 0, c],
-    z: (c, s) => [c, -s, 0, s, c, 0, 0, 0, 1],
-  };
-  function times(t) {
-    const o = m.slice();
-    for (let i = 0; i < 3; i++)
-      for (let j = 0; j < 3; j++)
-        o[i * 4 + j] = m[i * 4] * t[j] + m[i * 4 + 1] * t[3 + j] + m[i * 4 + 2] * t[6 + j];
+  // turned about an axis: only two of the three columns change, and this is asked for a few hundred times in every picture
+  const COLUMNS = { x: [1, 2], y: [2, 0], z: [0, 1] };
+  function turned(axis, a) {
+    const [p, q] = COLUMNS[axis],
+      c = Math.cos(a),
+      s = Math.sin(a),
+      o = m.slice();
+    for (let i = 0; i < 12; i += 4) {
+      o[i + p] = m[i + p] * c + m[i + q] * s;
+      o[i + q] = m[i + q] * c - m[i + p] * s;
+    }
     m = o;
   }
   const place = (x, y, z) => [0, 4, 8].map((i) => m[i] * x + m[i + 1] * y + m[i + 2] * z + m[i + 3]);
@@ -149,15 +150,15 @@ export function solids(kit, { most = 900 } = {}) {
       k = set.n++ * SIZE,
       // the edge of a drum is cut a little, and that of a block as much as it likes
       r = Math.min((o.butt ? 0.1 : 1) * (o.r ?? 2) * size, (w * size) / 2, (h * size) / 2, (d * size) / 2),
-      [X, Y, Z] = place(x, y, z);
+      row = (i) => m[i] * x + m[i + 1] * y + m[i + 2] * z + m[i + 3];
     for (let i = 0; i < 3; i++) {
       a[k + i * 4] = turn[i * 4];
       a[k + i * 4 + 1] = turn[i * 4 + 1];
       a[k + i * 4 + 2] = turn[i * 4 + 2];
     }
-    a[k + 3] = X;
-    a[k + 7] = Y;
-    a[k + 11] = Z;
+    a[k + 3] = row(0);
+    a[k + 7] = row(4);
+    a[k + 11] = row(8);
     a[k + 12] = (w * size) / 2 - r;
     a[k + 13] = (h * size) / 2 - r;
     a[k + 14] = (d * size) / 2 - r;
@@ -187,11 +188,11 @@ export function solids(kit, { most = 900 } = {}) {
       m[7] = b;
       m[11] = c;
     },
-    turn: (axis, a) => a && times(about[axis](Math.cos(a), Math.sin(a))),
+    turn: (axis, a) => a && turned(axis, a),
     // everything after this so many times as big
     zoom(k) {
       size *= k;
-      times([k, 0, 0, 0, k, 0, 0, 0, k]);
+      m = m.map((q, i) => (i % 4 < 3 ? q * k : q));
     },
     where: place,
     block(x, y, z, w, h, d, o = NONE) {

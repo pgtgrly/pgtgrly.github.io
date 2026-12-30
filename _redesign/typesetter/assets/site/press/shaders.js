@@ -141,7 +141,7 @@ void main() {
   // its shade is violet and not grey, and light goes through the sheet a little
   vec3 c = sheet * tone * (cool * mix(vec3(1.0), vec3(1.06, 0.9, 1.05), shut) + warm * light);
   // ink: a little thin where the paper is low
-  float salt = smoothstep(0.1, 0.3, t.z + wet * 0.08), ink = clamp(r.b * 1.12 - 0.04, 0.0, 1.0) * mix(0.8, 1.0, salt);
+  float salt = smoothstep(0.1, 0.3, t.z + wet * 0.08), ink = clamp(r.b * 1.12 - 0.04, 0.0, 1.0) * mix(mix(0.8, 0.95, rest.x), 1.0, salt);
   ink *= mix(1.0, smoothstep(over.x + 5.0, over.x - 5.0, g.x + (t.z - 0.5) * 14.0), smoothstep(0.72, 0.8, r.a) * smoothstep(0.985, 0.955, r.a));
   float left = step(0.985, r.a) * step(0.02, r.b); // a thumb was here
   text *= 1.0 - left;

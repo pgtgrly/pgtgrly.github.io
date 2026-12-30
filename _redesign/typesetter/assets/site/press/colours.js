@@ -28,7 +28,7 @@ export const TINTS = [
   [1, 1, 1],
 ];
 // everything on the page is printed: see PAPER in shaders.js
-export const ALL = { front: [0, 0, -1], words: [1, 1, 0, 0], rest: [0, 1e6] };
+export const ALL = { front: [0, 0, -1e3], words: [1, 1, 0, 0], rest: [0, 1e6] };
 // what the machine is painted with
 export const PAINT = {
   steel: [0.78, 0.83, 0.86],

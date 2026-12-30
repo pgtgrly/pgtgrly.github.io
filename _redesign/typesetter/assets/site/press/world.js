@@ -49,6 +49,16 @@ export async function world(canvas, s) {
   if (!gl) return null;
   // in small steps, so that the page can go on in between
   const breath = () => new Promise((go) => setTimeout(go));
+  // until the card has done all that it was given, so that no picture has to wait for it
+  async function caught() {
+    const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    for (let i = 0; i < 80; i++) {
+      await breath();
+      if (gl.getSyncParameter(done, gl.SYNC_STATUS) === gl.SIGNALED || gl.isContextLost()) break;
+    }
+    gl.deleteSync(done);
+  }
   const kit = card(gl),
     R = relief(kit);
   await breath();
@@ -73,6 +83,15 @@ export async function world(canvas, s) {
     ran = 0;
   await breath();
   await kit.ready();
+  const dot = kit.target(4, 4),
+    first_ = R.warm(blank);
+  kit.onto(dot);
+  while (!first_.next().done) await caught();
+  B.block(0, 0, 0, 1, 1, 1);
+  B.shade(dot, 4, 4, [2, 2], [0, 0, 100, 1]);
+  B.draw({ view: [4, 4, 2, 2], lamp: [0, 0, 100, 1], grain: blank });
+  await caught();
+  kit.drop(dot);
   const root = document.documentElement;
   const noise = (name) => !s.still && document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 
@@ -253,8 +272,8 @@ export async function world(canvas, s) {
       else {
         await next.hurry((job) => job.at === 0);
         await next.hurry((job) => job.at <= u + 0.01);
+        await caught();
       }
-      await Promise.resolve();
     },
     // before the picture takes over from the page
     before() {

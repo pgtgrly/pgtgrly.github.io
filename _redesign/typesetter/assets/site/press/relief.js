@@ -106,6 +106,7 @@ export function relief(kit) {
         kit.use(bake, { mask, one: [1 / w, 1 / h] });
         kit.fill();
         gl.disable(gl.SCISSOR_TEST);
+        gl.flush();
         if (i < STRIPS - 1) yield;
       }
       finer(page);
@@ -129,6 +130,16 @@ export function relief(kit) {
       }
       finer(sheet);
       return sheet;
+    },
+    // each program draws one dot. A card gets a program ready when it is used for the first time, and that isn't to happen in a hit
+    *warm(blank) {
+      for (const program of [bake, metal, paper, small, hang, touch]) {
+        kit.use(program, { relief: blank, grain: blank, veil: blank, mask: blank, small: blank, was: blank });
+        gl.bindVertexArray(all);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.bindVertexArray(null);
+        yield;
+      }
     },
     // a page is going to be looked at from further away
     finer: (page) => finer(page),

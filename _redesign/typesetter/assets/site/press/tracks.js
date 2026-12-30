@@ -148,7 +148,8 @@ export function tracks({ s, pages, touch, noise }) {
       ]);
       walk.quick = clamp(d / 170, 1, 3.4);
     },
-    put(b, down, its) {
+    // `left`: the dog isn't here any more
+    put(b, down, its, left) {
       page = its;
       if (!walk) return;
       const { e, time, W } = s,
@@ -159,7 +160,7 @@ export function tracks({ s, pages, touch, noise }) {
       rest = [x, y];
       pen.put(b, down);
       const size = clamp(play.h * 0.34, 84 * e, 128 * e);
-      if (walk.gone > 0) {
+      if (walk.gone > 0 && !left) {
         // seen from above, and leaning back a little so that his face is seen
         b.save();
         b.move(x, y + down, -2);
