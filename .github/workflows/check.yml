@@ -13,12 +13,13 @@ jobs:
       parts: ${{ steps.job.outputs.parts }}
       rounds: ${{ steps.job.outputs.rounds }}
       slot: ${{ steps.job.outputs.slot }}
+      ref: ${{ steps.job.outputs.ref }}
     steps:
       - uses: actions/checkout@v6
       - id: job
         run: python3 -c "
           import json; j=json.load(open('look/check.json')); n=j['machines'];
-          print('parts='+json.dumps([' '.join(j['names'][i::n]) for i in range(n)])); print('rounds='+j.get('rounds','')); print('slot='+j.get('slot','-check'))" >> "$GITHUB_OUTPUT"
+          print('parts='+json.dumps([' '.join(j['names'][i::n]) for i in range(n)])); print('rounds='+j.get('rounds','')); print('slot='+j.get('slot','-check')); print('ref='+j.get('ref','claude/world-loaders'))" >> "$GITHUB_OUTPUT"
   check:
     needs: split
     runs-on: ubuntu-latest
@@ -29,7 +30,7 @@ jobs:
         part: ${{ fromJSON(needs.split.outputs.parts) }}
     steps:
       - uses: actions/checkout@v6
-        with: { ref: claude/world-loaders, persist-credentials: false }
+        with: { ref: '${{ needs.split.outputs.ref }}', persist-credentials: false }
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - uses: ruby/setup-ruby@v1
