@@ -317,22 +317,27 @@ export class Edge {
       pinwheel(c, q.x, q.y, q.r * (1 + q.awake * 0.22), q.i, t * (1 + q.awake * 3), TONES[q.i % 3]);
     }
   }
+  // where the thread `i` is, `u` of the way along: x, y, and which way it goes there
+  along({ a, b }, i, u) {
+    const lean = between(i, -0.16, 0.16),
+      [dx, dy] = [b.x - a.x, b.y - a.y],
+      arc = Math.sin(u * Math.PI) * lean,
+      slope = Math.cos(u * Math.PI) * Math.PI * lean;
+    return [a.x + dx * u - dy * arc, a.y + dy * u + dx * arc, Math.atan2(dy + dx * slope, dx - dy * slope)];
+  }
   strands(c, s, seen) {
-    for (const [i, { a, b }] of this.threads.entries()) {
-      const far = Math.hypot(b.x - a.x, b.y - a.y),
-        n = Math.round(far / (9 * s.e)),
-        wake = Math.max(a.awake, b.awake),
-        lean = between(i, -0.16, 0.16) * far;
+    for (const [i, h] of this.threads.entries()) {
+      const { a, b } = h,
+        n = Math.round(Math.hypot(b.x - a.x, b.y - a.y) / (9 * s.e)),
+        wake = Math.max(a.awake, b.awake);
       c.fillStyle = thin(K.web[i % 3], (0.34 + 0.6 * wake) * seen);
       c.beginPath();
       for (let k = 1; k < n; k++) {
-        const u = k / n,
-          arc = Math.sin(u * Math.PI) * lean,
-          x = mix(a.x, b.x, u) - ((b.y - a.y) / far) * arc + between(k + i * 31, -5, 5) * s.e,
-          y = mix(a.y, b.y, u) + ((b.x - a.x) / far) * arc + between(k * 3 + i * 17, -5, 5) * s.e,
+        const [x, y] = this.along(h, i, k / n),
+          [px, py] = [x + between(k + i * 31, -5, 5) * s.e, y + between(k * 3 + i * 17, -5, 5) * s.e],
           r = between(k * 7 + i, 0.9, 2.5) * s.e * (1 + wake * 0.5);
-        c.moveTo(x + r, y);
-        c.arc(x, y, r, 0, TAU);
+        c.moveTo(px + r, py);
+        c.arc(px, py, r, 0, TAU);
       }
       c.fill();
     }

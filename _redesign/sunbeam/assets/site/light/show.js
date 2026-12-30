@@ -18,6 +18,7 @@ import { leaf } from './leaf.js';
 import { mind } from './mind.js';
 import { edge } from './edge.js';
 import { PAGE } from '../colours.js';
+import { forget } from '../finish.js';
 
 const DOTS = 470000; // of the canvas: a weak phone paints them about once and a half in a thirtieth of a second
 const VIEWS = { sun, space, leaf, mind, edge };
@@ -38,7 +39,8 @@ export async function show(canvas, s, { places }) {
   s.light = true;
   s.near = s.fire = null;
   let views = {},
-    pen = null;
+    pen = null,
+    tidy = false; // everything is on the card, and what it was painted on is gone
   await kit.ready();
   const own = {
     size() {
@@ -51,6 +53,7 @@ export async function show(canvas, s, { places }) {
     sized() {
       for (const v of Object.values(views)) v.putAway?.();
       next.clear();
+      tidy = false;
       S.empty();
       pen = penOn(S, kit, next, s.sharp);
       pen.paint();
@@ -70,6 +73,10 @@ export async function show(canvas, s, { places }) {
     },
     show(i, k) {
       next.go(i + k);
+      if (!tidy && !next.left) {
+        tidy = true;
+        forget();
+      }
       s.mood = LIT.plain;
       s.lamp = s.hearth = s.flash = null;
       pen.at(i);
@@ -84,6 +91,7 @@ export async function show(canvas, s, { places }) {
     putAway() {
       next.clear();
       for (const v of Object.values(views)) v?.putAway?.();
+      forget();
       S.putAway();
       kit.putAway();
       canvas.width = canvas.height = 1;

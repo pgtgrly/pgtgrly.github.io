@@ -20,7 +20,7 @@ import {
   thin,
 } from './draw.js';
 import { BOTCH, MIND as K } from './colours.js';
-import { bank, bar, halo, linear, mist, orb, plate, radial } from './finish.js';
+import { bank, bar, blurred, halo, linear, mist, orb, plate, radial } from './finish.js';
 import { botch } from './botch.js';
 import { fetch } from './fetch.js';
 import { light } from './light.js';
@@ -277,16 +277,16 @@ export class Mind {
         },
       );
     // the ones that are too far off to be sharp: first the blurred, then the smaller and clearer
-    for (const [blur, k] of [
-      [9, 0.55],
-      [4, 0.8],
+    for (const [few, k] of [
+      [9, 0.6],
+      [4, 0.85],
     ]) {
-      c.save();
-      c.filter = `blur(${blur * e}px)`;
       c.globalAlpha = k;
-      this.far.forEach((q, i) => (i % 2 === (blur > 5 ? 0 : 1) ? this.cell(c, q, 0, true) : 0));
-      c.restore();
+      blurred(c, `far ${few}`, s.W, tall, few / Math.min(1, s.e), (q) =>
+        this.far.forEach((p, i) => i % 2 === (few > 5 ? 0 : 1) && this.cell(q, p, 0, true)),
+      );
     }
+    c.globalAlpha = 1;
     for (let i = 0; i < 90; i++) {
       const r = between(i * 3, 0.8, 3) * e;
       disc(

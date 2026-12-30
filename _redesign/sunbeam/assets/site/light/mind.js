@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The head: every cell sleeps on one plate, and those that are awake are drawn over themselves.
 import { half } from '../stage/sheets.js';
-import { down, glow } from '../draw.js';
+import { glow } from '../draw.js';
 import { MIND } from '../colours.js';
 
 export function mind(place, { s, S, pen, next }) {
@@ -12,9 +12,7 @@ export function mind(place, { s, S, pen, next }) {
         s.W,
         place.tall,
         (c) => {
-          c.fillStyle = down(c, 0, s.H, ...MIND.sky);
-          c.fillRect(0, 0, s.W, place.tall);
-          place.behind(c, s, 0);
+          place.behind(c, s);
           place.posts(c, s, 'still');
           half(c, c.canvas.width, c.canvas.height);
           for (const q of place.cells) place.cell(c, { ...q, hot: 0 }, 1);

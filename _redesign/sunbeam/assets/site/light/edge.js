@@ -1,5 +1,5 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The far end of everything. The night is one plate and the threads another, and every galaxy is a cut-out.
+// The far end of everything. The night is one plate, the threads are short pieces of dotted line, and every galaxy is a cut-out.
 import { TONES } from '../edge.js';
 import { between, disc, glow } from '../draw.js';
 import { night, pinwheel } from '../space.js';
@@ -7,6 +7,7 @@ import { light, trail } from '../light.js';
 import { EDGE } from '../colours.js';
 
 const KINDS = 12; // no two beside each other are alike
+const PIECE = 54; // px of a thread
 
 export function edge(place, { s, S, pen, next, cast }) {
   const at = 4,
@@ -40,24 +41,45 @@ export function edge(place, { s, S, pen, next, cast }) {
       },
       at - 0.2,
     );
-  let sky = null,
-    web = null;
+  const dots = cast.film(
+    {
+      w: PIECE * 1.1 * s.e,
+      h: 17 * s.e,
+      n: 6,
+      draw(c, i) {
+        for (let k = 0; k < 6; k++)
+          disc(
+            c,
+            ((k + 0.5) / 6 - 0.5) * PIECE * s.e,
+            between(k * 3 + i * 17, -5, 5) * s.e,
+            between(k * 7 + i, 0.9, 2.5) * s.e,
+            EDGE.web[i % 3],
+          );
+      },
+    },
+    at - 0.2,
+  );
+  const web = place.threads.flatMap((h, i) => {
+    const n = Math.max(1, Math.round(Math.hypot(h.b.x - h.a.x, h.b.y - h.a.y) / (PIECE * s.e)));
+    return Array.from({ length: n }, (_, k) => [
+      h,
+      (i % 3) + 3 * (k % 2),
+      ...place.along(h, i, (k + 0.5) / n),
+    ]);
+  });
+  let sky = null;
   next.add(
     function* () {
       sky = yield* S.canvas(s.W, s.H, (c) => night(c, { ...s, time: 0 }, 0, EDGE, place.words), {
         scale: s.sharp,
       });
-      web = yield* S.canvas(s.W, s.H, (c) => place.strands(c, s, 1), { scale: s.sharp, solid: false });
     },
     { at: at - 0.3 },
   );
   pen.rehearse(at, () => place.end(pen, s, 0));
 
   return {
-    putAway() {
-      S.drop(sky);
-      S.drop(web);
-    },
+    putAway: () => S.drop(sky),
     draw({ zoom = 1, rise = 0, threads = 1 } = {}) {
       const t = s.time,
         { q: first, x, y } = place.ours(s, zoom),
@@ -65,8 +87,9 @@ export function edge(place, { s, S, pen, next, cast }) {
       if (sky) S.plate(sky, 0, 0, s.W, s.H, { solid: 0, lit: 0.5 });
       if (zoom > 1) S.look(x - first.x * zoom, y - first.y * zoom + up, zoom);
       else S.look(0, up);
-      if (web) S.plate(web, 0, 0, s.W, s.H, { alpha: threads, solid: 0, lit: 0.3 });
       pen.how({ lit: 0.3 });
+      for (const [{ a, b }, i, px, py, turn] of web)
+        pen.show(dots, i, px, py, { turn, alpha: (0.34 + 0.6 * Math.max(a.awake, b.awake)) * threads });
       for (const q of place.knots) {
         if (q.awake > 0.04)
           glow(pen, q.x, q.y, q.r, '#ffd98a', { steps: 3, strength: 0.13 * q.awake, far: 2.2 });

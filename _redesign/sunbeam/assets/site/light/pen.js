@@ -8,6 +8,7 @@
 //   const dog = p.film({ w, h, x, y, n, draw: (c, i) => … });      x, y is the middle of its box in its own measure
 //   p.show(dog, 3, x, y, { turn, flip, size });
 import { disc, ring, slab, twinkle } from '../draw.js';
+import { radial } from '../finish.js';
 
 const RINGS = [0.06, 0.16, 0.42]; // how thick a ring is painted, in radii
 
@@ -175,7 +176,19 @@ export function pen(S, kit, next, fine = 1) {
           128,
           128,
           (c) => {
-            for (let i = 4; i > 0; i--) disc(c, 0, 0, 62 * (0.3 + 0.175 * i), 'rgba(255,255,255,.3)');
+            c.fillStyle = radial(
+              c,
+              0,
+              0,
+              0,
+              63,
+              [0, white],
+              [0.3, white],
+              [0.5, white, 0.5],
+              [0.72, white, 0.17],
+              [1, white, 0],
+            );
+            c.fillRect(-64, -64, 128, 128);
           },
           { fine: 1 },
         ),

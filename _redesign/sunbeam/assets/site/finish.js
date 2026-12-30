@@ -321,6 +321,15 @@ export function dust(c, x, y, long, wide, turn, n, seed, colour) {
   }
 }
 
+// things that are too far off, or too near, to be sharp: painted `few` times smaller, and drawn large again. (Not every browser
+// can blur a canvas.)
+export function blurred(c, name, W, H, few, paint) {
+  c.save();
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(plate(name, W, H, 1 / few, paint), 0, 0, Math.ceil(W / few) * few, Math.ceil(H / few) * few);
+  c.restore();
+}
+
 // a picture that stays as it is, painted once for each size of the window
 const plates = new Map();
 export function plate(name, w, h, sharp, paint) {

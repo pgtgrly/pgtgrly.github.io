@@ -34,6 +34,7 @@ const SAID = 0.76; // how far down the window the scene says something, as in si
 const SOON = 70; // px of the page in which that comes and goes
 const SOFT = 9; // how quickly the picture follows the page
 const POINTED = 3.5; // seconds that the light stays where it was sent
+const breath = () => new Promise((go) => setTimeout(go));
 
 export async function stage({ places, ways, wide }) {
   const stops = [...document.querySelectorAll('.stop')],
@@ -194,6 +195,22 @@ export async function stage({ places, ways, wide }) {
     ready = true;
   }
 
+  // the same for the first time, one place after the other, so that a slow phone can listen in between
+  async function settleIn() {
+    look();
+    screen.size();
+    measure();
+    for (const p of all) {
+      p.size(s);
+      if (!held) await breath();
+    }
+    if (!held) s.u = where();
+    remember(true);
+    screen.sized?.();
+    ready = true;
+    fit(); // in case it was turned in the meantime
+  }
+
   /* ---- how far the visitor is ---- */
   function where() {
     let i = 0;
@@ -302,13 +319,15 @@ export async function stage({ places, ways, wide }) {
     });
   }
 
+  await breath();
   look();
   screen = await begin();
   screen.gone = simpler;
   const restore = bookmark('.stop', undefined, holdApp());
   document.documentElement.classList.add('lit');
   restore();
-  fit();
+  await breath();
+  await settleIn();
   addEventListener('resize', fit);
   let long = document.body.offsetHeight;
   new ResizeObserver(() => {
