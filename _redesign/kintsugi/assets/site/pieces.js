@@ -37,10 +37,10 @@ export function pieces(all, data) {
       r,
       // how far towards the eye, 0 to 1 of the way
       near: p.chip ? 0.9 * dice() ** 1.6 * (dice() < 0.62 ? clip((r - 0.45) / 0.4) : -1.4) : mix(0.1 * (dice() - 0.5), dice() < 0.4 ? -0.6 * dice() : 0.2 + 0.52 * dice(), clip((r - 0.66) / 0.2)),
-      out: p.chip ? 0.2 + 1.5 * dice() : 0.2 + 0.32 * wild * (0.6 + dice()),
+      out: p.chip ? 0.2 + 1.5 * dice() : 0.15 + 0.37 * wild * (0.6 + dice()),
       way,
       axis: unit3(dice() - 0.5, dice() - 0.5, (dice() - 0.5) * 0.7),
-      turn: p.chip ? 9 * (dice() - 0.5) : mix(0.34, 1.5, wild) * (dice() < 0.5 ? -1 : 1) * (0.5 + 0.7 * dice()),
+      turn: p.chip ? 9 * (dice() - 0.5) : mix(0.2, 1.5, wild) * (dice() < 0.5 ? -1 : 1) * (0.5 + 0.7 * dice()),
       spin: (dice() - 0.5) * (p.chip ? 1.2 : 0.14 + 0.3 * wild),
       phase: dice() * TAU,
       late: dice(),
@@ -85,7 +85,7 @@ export function pieces(all, data) {
   const lost = P.reduce((best, p, i) => {
     if (p.chip) return best;
     const h = turned(lying(0, FLAT).q, p.middle),
-      k = h[2] - abs(h[0]) * 1.4 + min(p.wide, 30);
+      k = h[2] - abs(h[0]) * 1.4 - abs(p.wide - 18) * 3;
     return k > best.k ? { k, i } : best;
   }, { k: -1e9, i: 0 }).i;
 

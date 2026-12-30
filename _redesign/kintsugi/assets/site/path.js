@@ -79,8 +79,8 @@ export function way(u, aspect, crack) {
   // at the end the name goes from one side of a narrow window to the other, and in a wide one it stands over the words
   const last = during(u, 3.42, 4);
   if (last > 0) {
-    const all = Math.max(92 / aspect / 370, 0.4 / mix(1, 0.8, wide));
-    at = at.map((v, i) => mix(v, [0, 119 - 370 * all * mix(0.27, 0.2, wide), -330][i], last));
+    const all = Math.max(92 / aspect / 370, 0.47 / mix(1, 0.8, wide));
+    at = at.map((v, i) => mix(v, [0, 119 - 370 * all * mix(0.28, 0.15, wide), -330][i], last));
     lift = mix(lift, 0, last);
     high = mix(high, all, last);
   }

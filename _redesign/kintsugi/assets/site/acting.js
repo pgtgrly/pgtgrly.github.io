@@ -180,6 +180,6 @@ export function acting(joints) {
       wide: blink(t, 1.9),
       ear: 0.1 * sin(t * 1.9),
     });
-    return { at: on([0, -6, 54]), q: axis(X, -PI / 2 + 0.25) };
+    return { at: on([0, -12, 56]), q: axis(X, -PI / 2 - 0.2) };
   };
 }

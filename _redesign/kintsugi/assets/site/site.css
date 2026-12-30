@@ -92,8 +92,13 @@
   background: linear-gradient(#140b0fb0, #140b0f80 68%, transparent);
 }
 /* Until the scene is there the plate is painted here, at the same place. The blue line of its rim goes round while things load */
+@property --so-far {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.08;
+}
 .smash h1 {
-  --so-far: 0.08;
+  transition: --so-far 0.5s ease-out;
   position: absolute;
   top: 56.4svh;
   left: 50%;
@@ -259,6 +264,9 @@
   z-index: -1;
   inset: -1.4rem 0 0;
   background: linear-gradient(transparent, #0b081094 5rem);
+}
+.front .aside {
+  margin-inline: auto;
 }
 .dark h2 {
   margin: 0;

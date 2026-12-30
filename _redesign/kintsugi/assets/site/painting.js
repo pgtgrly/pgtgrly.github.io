@@ -79,11 +79,6 @@ export function* middle(rows, seams, size) {
   // the cracks, softly: many strokes on top of each other, each a little narrower
   c.globalCompositeOperation = 'lighter';
   c.scale(1, -1);
-  const line = (l) => {
-    c.beginPath();
-    l.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p)));
-    c.stroke();
-  };
   for (const w of [13, 10, 7.5, 5.5, 4, 2.8, 1.8, 0.9]) {
     c.lineWidth = w;
     c.strokeStyle = 'rgb(0 32 0)';
@@ -384,4 +379,3 @@ function boat(c, round, x, y, k) {
     c.restore();
   });
 }
-void hypot;

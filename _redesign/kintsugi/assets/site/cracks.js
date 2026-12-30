@@ -5,7 +5,7 @@
 //   const { pieces, seams } = broken(['PRANAV', 'GARG']);
 //   pieces   { ring: [[x, y], …], middle: [x, y], size }     what falls apart, each as its outline
 //   seams    { line: [[x, y], …], bold, order, row }        what gold will run through. bold: 1 for the name, less for the rest
-import { random, cos, sin, hypot, atan2, PI, TAU, min, max, abs } from './paintbox.js';
+import { random, cos, sin, hypot, atan2, TAU, min, max, abs } from './paintbox.js';
 
 export const R = 100;
 const STEP = 3.2, // between two places on a crack
@@ -47,7 +47,6 @@ const HAND = {
 const SLIM = { I: 0.3, M: 1.24, W: 1.3, J: 0.84, L: 0.86, E: 0.9, F: 0.86, P: 0.96 };
 
 const gap = (a, b) => hypot(a[0] - b[0], a[1] - b[1]);
-const same = (a, b) => gap(a, b) < NEAR;
 
 // Where two pieces of line meet: how far along each, or null
 function meet(a, b, c, d) {

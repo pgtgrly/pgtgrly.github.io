@@ -28,7 +28,10 @@ import { dust } from './dust.js';
 import { middle, rim } from './painting.js';
 
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
-const canvas = document.querySelector('.world');
+const canvas = document.querySelector('.world'),
+  h1 = document.querySelector('h1');
+// how much is ready, from 0 to 1. The style sheet paints the rim of the plate that far round
+const sofar = (k) => h1.style.setProperty('--so-far', k);
 
 if (await surface(canvas, { colour: null, depth: true })) await start();
 
@@ -60,7 +63,9 @@ async function start() {
     act = acting(parts.cast),
     show = playing(kit, { level: fine ? 'full' : 'light', said: (what, name) => noise(`${name}-${what}`) }),
     dice = random(77);
+  sofar(0.35);
   await Promise.all([kit.ready(), loaded]);
+  sofar(0.7);
   parts.tile.make();
   parts.room.make(parts.tile.t);
 
@@ -85,11 +90,13 @@ async function start() {
     { at: 0 },
   );
   await jobs.hurry((j) => j.at === 0);
+  sofar(0.9);
 
   const cards = [...document.querySelectorAll('[data-shard]')].map((e, i) => ({ e, which: i + 1, stage: e.querySelector('[data-show]') }));
   let since = 0, // seconds since the plate was first seen
     splash = [0, 0, 99, 0],
     fast = 1,
+    again = false, // the plate is on the bench once more as soon as the page is at the top
     s0 = null;
 
   const plan = {
@@ -109,6 +116,7 @@ async function start() {
     },
     // every kind of picture once, one dot large: a card builds what it needs on the first use, and that is better done now
     warm() {
+      sofar(1);
       gl.enable(gl.SCISSOR_TEST);
       gl.scissor(0, 0, 1, 1);
       for (const u of [1, 2, 3, 4]) draw({ ...s0, u, gone: true });
@@ -118,9 +126,10 @@ async function start() {
       parts.film?.size(canvas.width, canvas.height);
     },
     jump(s) {
-      since = s.from ?? (s.u > 0.02 || s.held ? 9 : since);
+      since = s.from ?? (s.u > 0.02 || s.held || s.calm ? 9 : since);
     },
     step(s, dt) {
+      if (again && s.u < 0.02) [since, fast, again] = [0, 1, false];
       // whoever scrolls at once doesn't wait for the plate: it is on the floor before they are past it
       if (s.u > 0.02 && since < HIT + 0.6) fast = 3;
       const before = since;
@@ -234,7 +243,7 @@ async function start() {
       return [[b.at[0], b.at[1] + light.level + 0.12 + 0.05 * Math.sin(s.t * 1.3 + j), b.at[2]], q, size];
     }); // prettier-ignore
     const much = during(u, 0.6, 0.72) * (1 - during(u, 2.84, 3));
-    all.pose({ t, home, gap: light.gap * (1 - during(u, 2.6, 2.95)), raise, spin, held: holds && { ...holds, much }, boats: afloat || null });
+    all.pose({ t, home, gap: light.gap * (1 - during(u, 2.5, 2.76)), raise, spin, held: holds && { ...holds, much }, boats: afloat || null });
     parts.cast.send();
     parts.clay.send();
     const glaze = lying(0, FLAT).at[1];
@@ -349,10 +358,7 @@ async function start() {
   }
   const s1 = await drive(gl, canvas, plan);
   // once more from the beginning
-  document.querySelector('[data-again-from-top]')?.addEventListener('click', () => {
-    since = 0;
-    fast = 1;
-  });
+  document.querySelector('[data-again-from-top]')?.addEventListener('click', () => (again = true));
   // a mouse pushes the pieces that it passes
   let before = null;
   addEventListener(
