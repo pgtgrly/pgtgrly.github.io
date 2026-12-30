@@ -146,13 +146,12 @@ export async function drive(gl, canvas, plan) {
   function words() {
     const { H, eye, radius } = s,
       place = plan.camera(s);
-    const show = (e, seen, transform, origin) => {
+    const show = (e, seen, transform, origin, faint) => {
       if (!e) return;
-      const on = seen ? '' : 'none';
-      if (e.style.pointerEvents !== on) {
-        e.style.pointerEvents = on;
-        e.style.opacity = seen ? '' : 0;
-      }
+      const on = seen ? '' : 'none',
+        there = !seen ? '0' : faint === undefined || faint > 0.995 ? '' : faint.toFixed(2);
+      if (e.style.pointerEvents !== on) e.style.pointerEvents = on;
+      if (e.style.opacity !== there) e.style.opacity = there;
       if (e.dataset.turn === transform) return;
       e.dataset.turn = transform;
       e.style.transform = transform;
@@ -161,7 +160,7 @@ export async function drive(gl, canvas, plan) {
     const n = (v) => v.toFixed(3);
     faces.forEach((e, i) => {
       const own = plan.words?.(s, i);
-      if (own) return show(e, own.seen, own.transform, own.origin);
+      if (own) return show(e, own.seen, own.transform, own.origin, own.faint);
       const a = (s.turned + s.kick - i) * 90,
         seen = abs(a) < 78 && s.u < AGAIN;
       const mid = `50% ${n(s.u >= i ? s.frames[i].tall - H / 2 : H / 2)}px`;

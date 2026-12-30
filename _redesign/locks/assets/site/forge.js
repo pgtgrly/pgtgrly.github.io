@@ -214,10 +214,23 @@ export function forge(kit) {
     const it = {
       inks,
       lifts,
-      make(w, h, draw, { fine = 1, gloss = 0.5, ...how } = {}) {
+      make(w, h, draw, how) {
+        const work = it.slowly(w, h, [draw], how);
+        for (;;) {
+          const { done, value } = work.next();
+          if (done) return value;
+        }
+      },
+      // the same in several goes, for ahead.js. With `flat` it has no relief: it is painted with its light
+      *slowly(w, h, draws, { fine = 1, gloss = 0.5, flat = false, ...how } = {}) {
         fine = Math.min(fine, (side - 2 * GAP) / Math.max(w, h));
         const W = Math.ceil(w * fine),
-          H = Math.ceil(h * fine);
+          H = Math.ceil(h * fine),
+          pair = new Pair(w, h, fine, gloss);
+        for (const draw of draws) {
+          draw(pair);
+          if (draws.length > 1) yield;
+        }
         if (x + W + GAP > side) {
           x = GAP;
           y += row + GAP;
@@ -229,17 +242,18 @@ export function forge(kit) {
           row = 0;
         }
         if (page >= count) throw new Error(`no room in the book for ${w} by ${h}`);
-        const pair = new Pair(w, h, fine, gloss);
-        draw(pair);
+        const s = { book: it, page, w, h, part: [x / side, y / side, W / side, H / side] };
+        const at = [x, y];
+        x += W + GAP;
+        row = Math.max(row, H);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D_ARRAY, inks);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
         gl.texSubImage3D(
           gl.TEXTURE_2D_ARRAY,
           0,
-          x,
-          y,
-          page,
+          ...at,
+          s.page,
           W,
           H,
           1,
@@ -248,10 +262,7 @@ export function forge(kit) {
           pair.ink.canvas,
         );
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-        press(pair, lifts, page, x, y, how, fine);
-        const s = { book: it, page, w, h, part: [x / side, y / side, W / side, H / side] };
-        x += W + GAP;
-        row = Math.max(row, H);
+        if (!flat) press(pair, lifts, s.page, ...at, how, fine);
         wet = true;
         drop(pair);
         return s;

@@ -14,6 +14,8 @@ import { finishes } from './finish.js';
 import * as lock from './lock.js';
 import { picking } from './picking.js';
 import { sides } from './sides.js';
+import { door, opening } from './door.js';
+import { garden, makeGarden } from './garden.js';
 import { makeParts } from './parts.js';
 import { makeBotch, makeFetch, makeCord } from './folk.js';
 
@@ -46,7 +48,9 @@ async function start() {
     made = 0,
     book = null,
     round = null,
-    near = -1;
+    near = -1,
+    grown = null; // the garden, once it is painted
+  const night = garden();
   const strike = (x, y, hard) => Object.assign(blow, { x, y, far: 0, hard });
 
   const plan = {
@@ -75,6 +79,32 @@ async function start() {
       }
       round ??= sides(b, fire, next, [0, count[0], 0, count[1]], gl);
       round.size(s, parts, folk, page, full ? 2 : 1);
+      // the garden is painted for this window
+      const f = s.frames[5],
+        g = min(H / 820, W / 300),
+        line = f.h * (W > H ? 0.5 : 0.62);
+      s.garden = { unit: g, line: line / g };
+      const key = `${Math.round(W / g)} ${Math.round(H / g)} ${full}`;
+      if (grown?.key !== key) {
+        const old = grown,
+          fresh = { key, o: null };
+        grown = fresh;
+        next.add(
+          function* () {
+            if (grown !== fresh) return;
+            old?.book?.drop();
+            const album = (fresh.book = fire.book(page, 2));
+            fresh.o = yield* makeGarden(album, min(3, g * s.sharp), {
+              w: (W / g) * 1.04,
+              h: H / g,
+              line: line / g,
+              moon: [min(W / g / 2 - 90, 190) * (W > H ? 1 : 0.9), (line / g) * 0.42],
+            });
+            album.dry();
+          },
+          { at: 4.4 },
+        );
+      }
     },
     level(now, s) {
       plan.size(s);
@@ -88,8 +118,14 @@ async function start() {
     },
     // the words of the first side stand on the housing, which stays where it is while the barrel turns
     words(s, i) {
-      if (i && i !== 4) return null;
-      if (i === 4) return { seen: s.u > 3.86, transform: '' };
+      if (i === 4)
+        return {
+          seen: s.u > 3.8 && s.u < 4.2,
+          transform: '',
+          faint: min(clip((s.u - 3.84) / 0.1), clip((4.16 - s.u) / 0.1)),
+        };
+      if (i === 5) return { seen: s.u > 4.6, transform: '', faint: clip((s.u - 4.66) / 0.24) };
+      if (i) return null;
       const c = plan.camera(s),
         r = c.k / (s.unit / s.near);
       return {
@@ -101,7 +137,9 @@ async function start() {
       };
     },
     jump(s) {
-      next.now((job) => abs(job.at - s.u) < 1);
+      next.now((job) => abs(job.at - s.u) < 1 || s.u > 4);
+      if (s.calm) night.still(pick.set);
+      else night.begin(pick.set);
       if (s.calm || !query.has('since') || s.u > 0.5) pick.rest();
       else {
         pick.begin();
@@ -123,6 +161,10 @@ async function start() {
         if (near !== i && i === j && !s.held && !s.calm) k.scene.start();
         k.scene.step(dt, () => !held && noise(j === 1 ? 'toll' : 'pluck'), s);
       });
+      if (s.u > 4) {
+        if (near < 5 && i === 5 && !s.held && !s.calm) night.begin(pick.set);
+        if (s.u > 4.5) night.step(dt);
+      }
       near = i;
     },
     draw(s) {
@@ -148,7 +190,8 @@ async function start() {
       l.wave = blow.hard ? [blow.x, blow.y, blow.far, blow.hard] : (ring ?? [0, 0, 0, 0]);
       gl.clearColor(0.03, 0.02, 0.06, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      if (u < 4.0001) round.draw(s, c, () => barrel(s));
+      if (u > 4) return outside(s, c);
+      round.draw(s, c, () => barrel(s));
       if (c.dive < 0.985) {
         // the housing stands a little in front, and passes the eye first
         b.m = mat.mul(mat.move(0, c.y, c.z + s.eye * 0.5 * c.dive * c.dive), mat.size(s.near));
@@ -169,6 +212,7 @@ async function start() {
       const X = x - s.W / 2,
         Y = y - s.H / 2;
       strike(X, Y, 0.5);
+      if (s.u > 4.4) return void night.tap();
       if (s.u < 0.3 || abs(s.u - 4) < 0.3) return void pick.pick(X / s.unit, (Y - s.high) / s.unit);
       const i = Math.round(s.u);
       const k = round.set[i];
@@ -178,6 +222,10 @@ async function start() {
       if (i === 0) {
         const at = pick.next();
         return strike(at.x * s.unit, s.high + at.y * s.unit, 0.5);
+      }
+      if (i === 5) {
+        noise('cat');
+        return night.tap();
       }
       const k = round.set[i];
       if (k?.scene) {
@@ -190,6 +238,57 @@ async function start() {
       round.set[2].scene.app(apps.app);
     },
   };
+  // the last way: the two halves swing open, and the eye goes through
+  function outside(s, c) {
+    const { W, H, u } = s,
+      w = u - 4,
+      o = opening(w, s.eye / c.k),
+      l = b.light;
+    if (o.swing > 0 && grown?.o) {
+      l.beam = [-W * 0.1, H * 0.02, min(W, H) * 0.9, 0.35];
+      l.mood = [1.15, 0.62, 1.5, 0.00004];
+      l.wave = [0, 0, 0, 0];
+      night.draw(b, grown.o, folk, s, {
+        ...s.garden,
+        far: o.far,
+        down: u >= 5 ? s.inside : 0,
+        light: mix(0.72, 1, clip(w * 1.6)),
+        calm: s.calm,
+        t: s.t,
+      });
+    }
+    if (o.at < 40) return b.flush();
+    b.flush();
+    l.beam = [0, s.high, min(W, H * 1.25) * 0.74, 0.95 * (1 - ease(w * 1.6))];
+    l.mood = [mix(0.95, 0.8, w), mix(0.5, 0.2, clip(w * 1.5)), mix(0.75, 1.6, clip(w * 3)), 0.0003];
+    l.far_[3] = s.eye - o.at;
+    door(b, own, parts, s, {
+      swing: o.swing,
+      at: o.at,
+      y: c.y,
+      size: s.near,
+      wide: (W / 2 / s.unit) * 1.04,
+      rise: (H / s.unit) * 0.62,
+      pick,
+    });
+    // before it gives, moonlight stands in the crack
+    if (o.crack > 0 && o.swing < 0.16) {
+      b.m = mat.flat();
+      b.glow(0, 0, H * 1.5, 34 * o.crack, {
+        turn: Math.PI / 2,
+        thread: 1,
+        ink: [0.6, 0.8, 1],
+        alpha: 0.7 * o.crack,
+      });
+      b.glow(0, 0, H * 1.5, 5 * o.crack, {
+        turn: Math.PI / 2,
+        thread: 1,
+        ink: [0.9, 0.97, 1],
+        alpha: 1.6 * o.crack,
+      });
+    }
+    b.flush();
+  }
   function barrel(s) {
     b.within(mat.size(s.near), () =>
       lock.barrel(b, own, {

@@ -6,6 +6,7 @@ import { PI, abs, min, cos, ease } from './art.js';
 import { PEARLS, WAVES, BARLEY, LEAVES, BRUSHED } from './finish.js';
 import { INK } from './lock.js';
 import { makeBell, bell } from './bell.js';
+import { makeBird, bird } from './bird.js';
 import { makeChamber, chamber } from './chamber.js';
 
 const BOX = [null, [360, 336], [360, 392], [360, 336]]; // the size of the place that each side's picture is drawn for
@@ -13,7 +14,7 @@ const SIDES = [
   null,
   { ink: rgb('#1f4f86'), grain: PEARLS, deep: 0.4, make: makeBell, play: bell },
   { ink: rgb('#6a3a5c'), grain: WAVES, deep: 0.5, make: makeChamber, play: chamber },
-  { ink: rgb('#1e5a5e'), grain: BARLEY, deep: 0.4 },
+  { ink: rgb('#1e5a5e'), grain: BARLEY, deep: 0.4, make: makeBird, play: bird },
 ];
 
 // `count` says how many talks and posts there are
