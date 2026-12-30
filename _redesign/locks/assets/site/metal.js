@@ -54,6 +54,8 @@ uniform vec4 beam;    // where the bright keyhole is seen in the window, how big
 uniform vec4 mood;    // how light the room is, how strong the lamp outside the beam, the cold side light, and the far haze
 uniform vec4 wave;    // a blow to the metal: where, how far its ring has run, how strong it still is
 uniform vec4 far_;    // the colour of what is far away, and how far off the thing is that the picture is about
+uniform vec4 port;    // a window with round corners that nothing gets out of: its middle, and half its width and height
+uniform vec4 gate;    // its turn, as the first column of a turn and a size, how round it is, and 1 while it is in use
 uniform vec3 sun, sky, low; // the colour of the lamp, of the air, and of what comes up from below
 in vec2 uv, q;
 in vec3 p;
@@ -77,7 +79,7 @@ float box(vec2 a, vec2 b, float r) {
   vec2 d = abs(a) - b + r;
   return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
 }
-void main() {
+void paint() {
   if (kind == ${GLOW}) {
     // light by itself: round, or drawn out to a thread
     vec2 a = q / big;
@@ -232,6 +234,13 @@ void main() {
   vec2 s = gl_FragCoord.xy;
   c += (speck(s) - 0.5) / 200.0;
   o = vec4(max(c, 0.0), 1.0) * solid;
+}
+void main() {
+  paint();
+  if (gate.w < 0.5) return;
+  vec2 a = p.xy * view.z / (view.z - p.z) - port.xy;
+  float d = box(vec2(dot(a, gate.xy), dot(a, vec2(-gate.y, gate.x))), port.zw, gate.z);
+  o *= clamp(0.5 - d / max(fwidth(d), 1e-3), 0.0, 1.0);
 }`;
 
 // The dark room that all metal reflects: red is the lamp and its window, green the pale ceiling, blue a cold slit behind.
@@ -281,6 +290,7 @@ function paintRoom(gl) {
   return t;
 }
 
+const OPEN = [0, 0, 0, 0];
 const FLAT = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]; // where x, y and z point, and the place
 export const mat = {
   flat: () => FLAT.slice(),
@@ -352,6 +362,8 @@ export function metal(kit) {
     mood: [1, 0.3, 0.5, 0.0004],
     wave: [0, 0, 0, 0],
     far_: [0.05, 0.05, 0.09, 0],
+    port: OPEN,
+    gate: OPEN,
     ...NIGHT,
   };
   function limit(r) {
@@ -427,16 +439,23 @@ export function metal(kit) {
       return [p[0] * k, p[1] * k, k, p[2]];
     },
     // only what lies in a window of this size round the middle of the place in use, as long as that isn't tipped
-    cut(w, h, draw) {
+    cut(w, h, round, draw) {
       flush();
       const [x, y, k] = it.seen(0, 0),
         size = (it.unit * k) / 2,
-        all = bounds;
-      const r = [x - w * size, y - h * size, x + w * size, y + h * size];
+        all = bounds,
+        c = (m[0] * k) / (size * 2) ** 2,
+        s = (m[4] * k) / (size * 2) ** 2,
+        // half of what it takes in the window while it is turned
+        X = (w * Math.abs(m[0]) + h * Math.abs(m[4])) * (k / 2),
+        Y = (w * Math.abs(m[4]) + h * Math.abs(m[0])) * (k / 2);
+      const r = [x - X, y - Y, x + X, y + Y];
+      Object.assign(light, { port: [x, y, w / 2, h / 2], gate: [c, s, round, 1] });
       limit(all ? r.map((v, i) => (i < 2 ? Math.max(v, all[i]) : Math.min(v, all[i]))) : r);
       draw();
       flush();
       limit(all);
+      light.gate = OPEN;
     },
     // from here on only this part of the window: left, top, right, bottom, from its middle
     only(r) {

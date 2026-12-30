@@ -153,27 +153,44 @@ export function rings() {
       const far = it.slide(w) * s.W * 0.66;
       return far > 0.5 ? [-far - 2, -s.H * 2, far + 2, s.H * 2] : null;
     },
-    draw(b, o, { s, w, z }) {
+    draw(b, o, { s, w, z, past }) {
       const { W, H } = s,
         apart = it.slide(w) * W * 0.66,
         wide = W * 1.2,
         high = H * 2.2;
-      for (const k of [-1, 1]) {
-        const at = mat.move(k * apart, 0, z);
-        b.m = at;
-        if (apart > 1) side(b, 0, 0, high, 150, k, { ink: rgb('#c9a0ff') });
-        b.plate((k * wide) / 2, 0, wide, high, {
-          bevel: [5, 0],
-          ink: VIOLET,
-          grain: RAYS,
-          deep: 0.6,
-          slide: [(k * wide) / 512, 0],
-          gloss: GLASS(0.85),
-        });
-        post(b, k * 9, 0, 15, high, { ink: GOLD, shade: 5 });
-        // panels and studs, so that it is a door
-        for (let i = -5; i <= 5; i++) ruby(b, k * (W / 2 - 14), i * 74 + 30, 7, { ink: rgb('#ffb02e') });
+      const leaves = () => {
+        for (const k of [-1, 1]) {
+          const at = mat.move(k * apart, 0, z);
+          b.m = at;
+          if (apart > 1) side(b, 0, 0, high, 150, k, { ink: rgb('#c9a0ff') });
+          b.plate((k * wide) / 2, 0, wide, high, {
+            bevel: [5, 0],
+            ink: VIOLET,
+            grain: RAYS,
+            deep: 0.6,
+            slide: [(k * wide) / 512, 0],
+            gloss: GLASS(0.85),
+          });
+          post(b, k * 9, 0, 15, high, { ink: GOLD, shade: 5 });
+          // panels and studs, so that it is a door
+          for (let i = -5; i <= 5; i++) ruby(b, k * (W / 2 - 14), i * 74 + 30, 7, { ink: rgb('#ffb02e') });
+        }
+      };
+      if (z || it.falls(w)) return leaves();
+      // the lock hangs in front of most of it: only what is seen round it
+      const f = s.frames[3].body,
+        [l, t] = [f.x - W / 2 + 14, f.y - H / 2 - past + 14],
+        [r, d] = [l + f.w - 28, t + f.h - 28];
+      for (const part of [
+        [-W, -H, W, t],
+        [-W, d, W, H],
+        [-W, t, l, d],
+        [r, t, W, d],
+      ]) {
+        b.only(part);
+        leaves();
       }
+      b.only(null);
     },
     // the chain and the lock
     front(b, o, { s, w, z, past }) {

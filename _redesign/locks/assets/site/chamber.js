@@ -398,28 +398,18 @@ export function chamber(_, gl) {
     draw(b, o, { calm, t, shut = 0 }) {
       const [w, h] = ROOM,
         door = max(st.door, shut);
-      if (door < 0.99)
-        b.plate(0, 0, w, h, {
-          round: 54,
-          bevel: 0,
-          grain: RAYS,
-          deep: 0.5,
-          ink: rgb('#3454c4'),
-          gloss: GLASS(0.5),
-        });
-      // nothing gets out of the window
-      if (toy && o.left && door < 0.99) b.cut(w, h, () => TOYS[toy.name]?.(b, o, toy, { t, calm, st, sand }));
-      b.fog(0, -h / 2 + 6, w + 6, 34, { soft: 20, round: 10, alpha: 0.6 });
-      if (door > 0.002 && o.left)
-        for (const k of [-1, 1]) {
-          const s = k < 0 ? o.left : o.right,
-            run = (1 - door) * (w / 2 + 16),
-            hide = clip((run + 20) / s.w);
-          b.sheet(s, k * (w / 4 + run), 0, {
-            cut: k < 0 ? [hide, 1] : [0, 1 - hide],
-            shade: { far: 5, soft: 2 },
-          });
-        }
+      // nothing gets out of the window, not even at its round corners
+      b.cut(w - 5, h - 4, 41, () => {
+        if (door < 0.99)
+          b.plate(0, 0, w, h, { bevel: 0, grain: RAYS, deep: 0.5, ink: rgb('#3454c4'), gloss: GLASS(0.5) });
+        if (toy && o.left && door < 0.99) TOYS[toy.name]?.(b, o, toy, { t, calm, st, sand });
+        b.fog(0, -h / 2 + 6, w + 6, 34, { soft: 20, round: 10, alpha: 0.6 });
+        if (door > 0.002 && o.left)
+          for (const k of [-1, 1])
+            b.sheet(k < 0 ? o.left : o.right, k * (w / 4 + (1 - door) * (w / 2 + 16)), 0, {
+              shade: { far: 5, soft: 2 },
+            });
+      });
     },
   };
   return it;

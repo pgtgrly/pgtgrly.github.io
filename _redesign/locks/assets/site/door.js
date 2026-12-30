@@ -17,6 +17,18 @@ export function opening(w, off) {
   return { swing, crack: clip((w - 0.03) / 0.07), far: (off + PAST) * (1 - go), at: mix(off, -PAST, go) };
 }
 
+// how far to each side of the middle something can be seen between the halves, in px
+export function between(s, { swing, at, size, wide }) {
+  const deep = wide * THICK * size,
+    post = wide * size + deep;
+  // an edge of the half, on its front or `back` px behind that
+  const seen = (back) => {
+    const far = at - post * Math.sin(swing) + back * Math.cos(swing);
+    return far < 20 ? Infinity : ((post * (1 - Math.cos(swing)) - back * Math.sin(swing)) * s.eye) / far;
+  };
+  return Math.min(seen(0), seen(deep)) + 6;
+}
+
 export function door(b, own, parts, s, plan) {
   const { swing, at, y, size, wide, rise, pick } = plan,
     deep = wide * THICK,

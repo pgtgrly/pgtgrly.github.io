@@ -18,7 +18,7 @@ import { bars } from './bars.js';
 import { dial, makeDial } from './dial.js';
 import { rings, makeRings } from './rings.js';
 import { rays, far } from './trim.js';
-import { door, opening } from './door.js';
+import { door, opening, between as opened } from './door.js';
 import { garden, makeGarden } from './garden.js';
 import { makeParts } from './parts.js';
 import { makeBotch, makeFetch, botch, fetch } from './folk.js';
@@ -582,7 +582,10 @@ async function start() {
       w = u - LAST,
       o = opening(w, s.eye),
       l = b.light;
-    if (o.swing > 0 && grown?.o) {
+    const wide = (W / 2 / s.unit) * 1.04,
+      hole = o.at < 40 ? W : opened(s, { swing: o.swing, at: o.at, size: s.unit, wide });
+    if (o.swing > 0 && hole > 6 && grown?.o) {
+      if (hole < W / 2) b.only([-hole, -H, hole, H]);
       Object.assign(l, NIGHT);
       l.far_ = [0.05, 0.05, 0.09, 0];
       l.beam = [-W * 0.1, H * 0.02, min(W, H) * 0.9, 0.35];
@@ -597,9 +600,9 @@ async function start() {
         t: s.t,
         marks: marks.length,
       });
+      b.only(null);
     }
     if (o.at < 40) return b.flush();
-    b.flush();
     lamp(s, DUSK, 0, 1);
     l.beam = [0, s.high, min(W, H * 1.25) * 0.84, 0.6 * (1 - ease(w * 1.6))];
     l.mood = [
@@ -614,7 +617,7 @@ async function start() {
       at: o.at,
       y: s.high,
       size: s.unit,
-      wide: (W / 2 / s.unit) * 1.04,
+      wide,
       rise: (H / s.unit) * 0.7,
       pick,
     });

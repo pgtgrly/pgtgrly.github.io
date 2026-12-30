@@ -12,7 +12,7 @@ import { clip, max, min, abs } from './paintbox.js';
 const DT = 1 / 30,
   DOTS = { full: 2600000, light: 400000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
-  PLAYS = 900, // ms: then the key is home, and the next doors can be painted
+  PLAYS = 250, // ms: the first pictures have the card to themselves
   LATE = 1000; // ms: a card that says nothing for so long is asked again
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
