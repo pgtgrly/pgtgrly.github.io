@@ -1,11 +1,12 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Cinema"
-says: "The curtain lifts on a silent film. Turn the projector, cut to a cartoon and catch a red roadster outside the cinema."
-theme_color: "#200914"
-first_ink: "#ffedb1"
+says: "You sit in the last row of a picture palace, and the train comes out of the film."
+theme_color: "#14080f"
+first_ink: "#ffeccb"
 name_first: true
+light: true
 pair: 120
-type: [stardos-stencil-700.woff2, barlow-condensed-400.woff2]
+type: [limelight-400.woff2, radley-400.woff2]
 apps: cut
 music: alone
-og_alt: "A brass projector lights up the name Pranav Garg between two red velvet curtains in a picture palace."
+og_alt: "The name Pranav Garg shines on the cloth of a picture palace, over a steam engine that is about to drive out of it, and two hundred people in hats watch from the red seats."

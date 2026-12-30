@@ -1,96 +1,86 @@
 ---
 layout: null
 ---
+{%- comment -%}
+  A picture palace: five places, and four ways between them (class="way") where nothing is written and a lot goes on.
+  Every word of Pranav's comes from content/. What the house says itself is in <p class="aside">, and never says "I".
+  Each .words is printed on something that the scene holds behind it (house/board.js), and data-play is room for the picture.
+{%- endcomment -%}
 {%- assign t = site.data.things -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
 <a class="skip" href="#programme">Skip to the programme</a>
 {% include exits.html %}
 <canvas class="world" aria-hidden="true"></canvas>
 <header class="stop premiere" data-stop="name">
-  <nav aria-label="Site">
-    {% include site-links.html %}
-  </nav>
-  <h1 data-view>{{ t.name }}</h1>
-  <div class="audience">
-    <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-cue="name">Turn the crank</button></p>
+  <nav class="top" aria-label="Site">{% include site-links.html %}</nav>
+  <h1 data-menu-clear>{{ t.name }}</h1>
+  <div class="words">
+    <p class="bio">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap the picture. The film burns.</button></p>
   </div>
 </header>
-<main id="programme">
-  <section class="stop reel" data-stop="talks" aria-labelledby="talks">
-    <div class="take" data-view></div>
-    <div class="bill">
-      <div class="headline">
-        <h2 id="talks">Talks</h2>
-        <p class="aside live"><button type="button" data-cue="talks">Clap the slate</button></p>
+<main id="programme" tabindex="-1">
+  <div class="way live"></div>
+  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+    <div class="play" data-play></div>
+    <div class="words">
+      <h2 data-menu-clear id="h-s">{{ t.studio.name }}</h2>
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>
+      <p><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      {% if game %}{% include apps-start.html %}
+      {% for game in apps %}{% include app.html %}
+      <div class="app">
+        <h3>{{ game.name }}</h3>
+        <p>{{ game_line }}</p>
+        <p><a href="{{ game.link }}">{{ game.when }}</a></p>
       </div>
-      <p>{{ t.job }} {{ t.talking }}</p>
-      <ul class="credits">
-        {% for k in t.talks %}<li><a href="{{ k.url }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
-      </ul>
-    </div>
-  </section>
-  <section class="stop reel" data-stop="studio" aria-labelledby="studio">
-    <div class="take" data-view></div>
-    <div class="bill">
-      <h2 id="studio">{{ t.studio.name }}</h2>
-      <p>{{ t.studio.line | join: " " }}</p>
-      <div class="double">
-        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-        <p class="aside live"><button type="button" data-cue="studio">Call an encore</button></p>
-      </div>
-      {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}
-        <div class="app">
-          <h3>{% if game.mark and game.mark != empty %}<svg class="stencil" aria-hidden="true" viewBox="-14 -14 128 128" fill-rule="evenodd" stroke-linejoin="round"><path d="{{ game.mark | escape }}" fill="#ffcc67" stroke="#fff2b5" stroke-width="2"/><path d="M-8 2V94M108 2V94" stroke="#d88350" stroke-width="9" stroke-dasharray="12 7"/></svg>{% endif %}{{ game.name }}</h3>
-          <p>{{ game_line }}</p>
-          <a href="{{ game.link }}">{{ game.when }}</a>
-        </div>
       {% endfor %}{% include apps-end.html %}{% endif %}
-      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      <p class="aside live look">The city is plywood and the moon hangs on a string.</p>
     </div>
   </section>
-  <section class="stop reel" data-stop="writing" aria-labelledby="writing">
-    <div class="take" data-view></div>
-    <div class="bill">
-      <div class="headline">
-        <h2 id="writing">Writing</h2>
-        <p class="aside live"><button type="button" data-cue="writing">Cut the film</button></p>
-      </div>
-      <ol class="credits">
-        {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+  <div class="way live"></div>
+  <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
+    <div class="play" data-play></div>
+    <div class="words">
+      <h2 data-menu-clear id="h-w">Writing</h2>
+      <ol class="ledger">
+        {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span class="when">{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}
       </ol>
-      <div class="double">
-        <a href="/blog/">{{ t.say.posts }}</a>
-      </div>
+      <p><a href="/blog/">{{ t.say.posts }}</a></p>
+      <p class="aside live"><button type="button" data-tap>Tap the film to cut it.</button></p>
     </div>
   </section>
+  <div class="way live"></div>
+  <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
+    <div class="play" data-play></div>
+    <div class="words">
+      <h2 data-menu-clear id="h-t">Talks</h2>
+      <p>{{ t.job }} {{ t.talking }}</p>
+      <ul class="ledger">
+        {% for k in t.talks %}<li><a href="{{ k.url }}">{{ k.short }}</a> <span class="when">{{ k.event }}, {{ k.place }}</span></li>{% endfor %}
+      </ul>
+      <p class="aside live look">In a silent film all the talking is done on cards.</p>
+    </div>
+  </section>
+  <div class="way live"></div>
 </main>
-<footer class="stop reel boulevard" data-stop="end">
-  <div class="take" data-view></div>
-  <div class="bill">
-    <div class="headline">
-      <h2>Find me</h2>
-      <p class="aside live"><button type="button" data-cue="end">Start the car</button></p>
-    </div>
-    <div class="double names">
-      <ul class="routes">
-        {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
-      </ul>
-      <ul class="routes">
-        <li><a href="/blog/">{{ t.say.blog }}</a></li>
-        <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
-      </ul>
-    </div>
-    <p class="double onward">
-      <span class="routes"><a href="#top">Run it again</a>{% for e in ways_out limit: 1 %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}</span>
-      <span class="routes">{% for e in ways_out offset: 1 %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}</span>
-    </p>
+<footer class="stop end" data-stop="end">
+  <div class="play" data-play></div>
+  <div class="words">
+    <h2>Find me</h2>
+    <ul class="ways">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top">Run it again</a></p>
+    <p class="aside live"><button type="button" data-tap>Tap the house. Hats go up.</button></p>
   </div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>
