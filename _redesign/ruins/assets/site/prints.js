@@ -367,8 +367,11 @@ export async function hang() {
     [walls, way] = [made, now];
     // the way back, with the lights on, can come later
     (async () => {
+      await window.loading?.opened;
+      await breath(900); // the first frames have the card to themselves
       for (const p of made) {
         if (p.lit || mine !== turn) continue;
+        await breath(250);
         const image = await picture(`${HERE}${now}-${p.name}-lit.webp`);
         // not while somebody is walking: handing a picture over takes a moment
         for (let n = 0; n < 12 && u !== null && abs(where() - u) > 0.003; n++) await breath(150);
@@ -636,6 +639,7 @@ export async function hang() {
     }
   }
   let ask = () => {};
+  size(); // later it would have to wait for all the pictures on their way to the card
   await load(true);
   measure();
   star.words();
