@@ -443,6 +443,10 @@ html:not(.lit) .live {
     grid-column: 1 / -1;
     --aside-w: 60ch;
   }
+  /* and not as far as the ground that the two of them stand on */
+  .proof .foot {
+    --aside-w: 34ch;
+  }
   .studio h2 {
     --tall: 24svh;
     font-size: clamp(1.5rem, 3.95vw, 5.6rem);
