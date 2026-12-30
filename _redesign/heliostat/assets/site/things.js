@@ -32,10 +32,26 @@ export function tower(d, { x, z, high }, hot, t) {
   // the receiver: tubes that go from steel to white heat
   const glow = clip(hot);
   const c = (k) => Math.round(255 * clip(k));
-  const colour = (c(0.2 + glow * 1.1) << 16) | (c(0.16 + glow * 0.95 - 0.1) << 8) | c(0.18 + glow * glow * 0.8);
+  const colour =
+    (c(0.2 + glow * 1.1) << 16) | (c(0.16 + glow * 0.95 - 0.1) << 8) | c(0.18 + glow * glow * 0.8);
   for (let i = 0; i < 12; i++) {
     const a = (TAU * i) / 12;
-    place(d.peg, root, colour, 118 * cos(a), top, 118 * sin(a), 60, 60, 300, PI / 2, 0, 0, hot > 0.02 ? 2 : 0, 0.55 + 0.6 * glow);
+    place(
+      d.peg,
+      root,
+      colour,
+      118 * cos(a),
+      top,
+      118 * sin(a),
+      60,
+      60,
+      300,
+      PI / 2,
+      0,
+      0,
+      hot > 0.02 ? 2 : 0,
+      0.55 + 0.6 * glow,
+    );
   }
   place(d.hub, root, colour, 0, top, 0, 230, 230, 296, PI / 2, 0, 0, hot > 0.02 ? 2 : 0, 0.5 + 0.6 * glow);
   place(d.hub, root, ceramic, 0, top + 175, 0, 320, 320, 40, PI / 2);
@@ -57,7 +73,7 @@ export function lamp(d, { x, y, z, size }, to, open, t) {
     place(d.ball, root, ember, s * 330, 0, 0, 92);
     place(d.hub, root, bronze, s * 372, 0, 0, 62, 62, 40, 0, PI / 2, 0, 4);
   }
-  place(d.cube, root, steel, 0, -330, -10, 740, 70, 100);
+  place(d.cube, root, TEAL, 0, -330, -10, 740, 70, 100);
   place(d.hub, root, bronze, 0, -376, -10, 200, 200, 60, PI / 2, 0, 0, 4);
   // it looks at the rock, so we see it from behind and from the side
   const yaw = Math.atan2(to[0] - x, -(to[2] - z)),
@@ -72,7 +88,7 @@ export function lamp(d, { x, y, z, size }, to, open, t) {
   for (let i = 0; i < 7; i++) {
     const h = (i - 3) * 64,
       wide = 2 * Math.sqrt(Math.max(0, 250 * 250 - h * h));
-    place(d.bar, head, i % 2 ? steel : ceramic, 0, h, 112, wide, 62, 7, tilt);
+    place(d.bar, head, i % 2 ? TEAL : 0xf0b25c, 0, h, 112, wide, 62, 7, tilt, 0, 0, i % 2 ? 0 : 4);
   }
   flare(d, head, 0, 0, 170, 900, 0xffd68a, 0.9 * open, 0.05);
   flare(d, head, 0, 0, 170, 1500, 0xffab4d, 0.45 * open, 0, true);
@@ -85,7 +101,8 @@ export function cradle(d, { x, y, z, wide, high }, busy, t, on) {
   place(d.cube, root, shadow, 0, -52, 0, 930, 80, 250);
   place(d.bar, root, bronze, 0, -8, 0, 960, 18, 280, 0, 0, 0, 4);
   place(d.bar, root, ceramic, 0, -52, 128, 860, 46, 8);
-  for (let i = 0; i < 9; i++) place(d.bar, root, i % 2 ? shadow : ember, (i - 4) * 95, -52, 134, 60, 24, 6, 0, 0, -0.5);
+  for (let i = 0; i < 9; i++)
+    place(d.bar, root, i % 2 ? shadow : ember, (i - 4) * 95, -52, 134, 60, 24, 6, 0, 0, -0.5);
   for (const s of [-1, 1]) {
     stay(d.peg, root, steel, s * 440, -10, 0, s * 440, (high / k) * 1, -60, 9);
     place(d.hub, root, ember, s * 440, 10, 0, 60, 60, 44, PI / 2);

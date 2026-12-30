@@ -60,7 +60,16 @@ export function drive(gl, canvas, plan) {
       const next = tops[i + 1] ?? bottom;
       const top = tops[i],
         end = Math.min(next, Math.max(top, top + at[i].height - innerHeight));
-      return { e, top, end, x: view.left, y: view.top + scrollY - top, w: view.width, h: view.height, words: { x: say.left, y: say.top + scrollY, w: say.width, h: say.height } };
+      return {
+        e,
+        top,
+        end,
+        x: view.left,
+        y: view.top + scrollY - top,
+        w: view.width,
+        h: view.height,
+        words: { x: say.left, y: say.top + scrollY, w: say.width, h: say.height },
+      };
     });
   }
   // the page's place as a number of stops, and the other way round
@@ -68,7 +77,8 @@ export function drive(gl, canvas, plan) {
     const f = s.frames;
     for (let i = 0; i < f.length - 1; i++) {
       if (y <= f[i].end) return i;
-      if (y < f[i + 1].top) return i + ease((y - f[i].end) / (f[i + 1].top - f[i].end) / (1 - 2 * EDGE) - EDGE);
+      if (y < f[i + 1].top)
+        return i + ease((y - f[i].end) / (f[i + 1].top - f[i].end) / (1 - 2 * EDGE) - EDGE);
     }
     return f.length - 1;
   }
@@ -112,16 +122,31 @@ export function drive(gl, canvas, plan) {
     Object.assign(s, { W, H });
     layout();
     // an observer also reports what has not changed
-    if (same && before.every((f, i) => ['top', 'end', 'x', 'y', 'w', 'h'].every((k) => Math.abs(f[k] - s.frames[i][k]) < 0.5))) return;
+    if (
+      same &&
+      before.every((f, i) =>
+        ['top', 'end', 'x', 'y', 'w', 'h'].every((k) => Math.abs(f[k] - s.frames[i][k]) < 0.5),
+      )
+    )
+      return;
     if (first) restore();
     else if (turned && !held) {
       // the same words stay in sight when the window gets another width
-      const i = Math.max(0, before.findLastIndex((f) => f.top <= reading)),
+      const i = Math.max(
+          0,
+          before.findLastIndex((f) => f.top <= reading),
+        ),
         old = before[i],
         now = s.frames[i],
         next = before[i + 1];
-      const part = reading > old.end && next ? 1 + (reading - old.end) / Math.max(1, next.top - old.end) : (reading - old.top) / Math.max(1, old.end - old.top);
-      const top = part > 1 && next ? now.end + (part - 1) * (s.frames[i + 1].top - now.end) : now.top + clip(part) * (now.end - now.top);
+      const part =
+        reading > old.end && next
+          ? 1 + (reading - old.end) / Math.max(1, next.top - old.end)
+          : (reading - old.top) / Math.max(1, old.end - old.top);
+      const top =
+        part > 1 && next
+          ? now.end + (part - 1) * (s.frames[i + 1].top - now.end)
+          : now.top + clip(part) * (now.end - now.top);
       scrollTo({ top: afterTurn(top, stops[s.i], now), behavior: 'instant' });
     }
     size();
@@ -157,7 +182,8 @@ export function drive(gl, canvas, plan) {
   }
   let asked = 0;
   const ask = () => {
-    if (!asked && !lost && !held) asked = requestAnimationFrame(() => ((asked = 0), !document.hidden && rest()));
+    if (!asked && !lost && !held)
+      asked = requestAnimationFrame(() => ((asked = 0), !document.hidden && rest()));
   };
   function frame(now) {
     if (lost) return false;
@@ -243,7 +269,8 @@ export function drive(gl, canvas, plan) {
       at = k < 0 ? s.i : k;
     const button = e.target.closest('button[data-tap]');
     if (button) return act(() => plan.press(s, at));
-    if (e.target.closest('a, button, summary, input, select, textarea, label') || getSelection()?.toString()) return;
+    if (e.target.closest('a, button, summary, input, select, textarea, label') || getSelection()?.toString())
+      return;
     act(() => plan.tap(s, e.clientX, e.clientY, at));
   });
   // A button that gets the keyboard shows its scene as well, when both fit into the window

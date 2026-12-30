@@ -41,7 +41,8 @@ const HAND = {
 // Places along one line, `gap` apart. The first and the last one stand on its ends
 function along(line, gap, side, out, from) {
   const far = [0];
-  for (let i = 1; i < line.length; i++) far.push(far[i - 1] + hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
+  for (let i = 1; i < line.length; i++)
+    far.push(far[i - 1] + hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
   const long = far[far.length - 1],
     many = max(1, Math.round(long / gap));
   for (let k = 0, i = 1; k <= many; k++) {
@@ -100,7 +101,14 @@ export function exactly(places, n, random, spare) {
   while (out.length > n) out.splice(Math.floor(random() * out.length), 1);
   while (out.length < n) {
     const k = out.length - m;
-    out.push(spare ? [spare.x + (((k * 0.7549) % 1) - 0.5) * spare.w, spare.y + (((k * 0.5698 + 0.21) % 1) - 0.5) * spare.h] : [...places[(k * 7) % m]]);
+    out.push(
+      spare
+        ? [
+            spare.x + (((k * 0.7549) % 1) - 0.5) * spare.w,
+            spare.y + (((k * 0.5698 + 0.21) % 1) - 0.5) * spare.h,
+          ]
+        : [...places[(k * 7) % m]],
+    );
   }
   return out;
 }

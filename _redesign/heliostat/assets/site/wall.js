@@ -86,7 +86,7 @@ float salt(vec2 c) {
 void main() {
   float kind = made.z, e = max(fwidth(q.x), fwidth(q.y));
   if (wide > 0.) {
-    float d = max(0., 1. - dot(q, q)), k = kind < .5 ? moon.w * size2 * 1.5 : .1;
+    float d = max(0., 1. - dot(q, q)), k = kind < .5 ? moon.w * sqrt(size2) * .5 : .1;
     o = vec4(ink.rgb * d * d * ink.a * k, 0.);
     return;
   }
@@ -96,7 +96,9 @@ void main() {
     float sun = 1. - smoothstep(.98 - e * 1.1, .98 + e * .7, d);
     float bite = smoothstep(moon.z - e, moon.z + e, length(q - moon.xy));
     vec3 c = mix(ink.rgb, vec3(1., .97, .86), .6 * (1. - d * d) * min(1., ink.a * ink.a * 1.3));
-    o = vec4(c * sun * bite * ink.a * grain, 0.);
+    // spots of a crowd do not add up: one stands before the other
+    if (made.w > 0.) c *= 1. - .75 * smoothstep(.5, .95, d);
+    o = vec4(c * sun * bite * ink.a * grain, made.w * sun);
   } else if (kind < 1.5) {
     // a plate with a letter cut out, in front of the lamp
     float b = box(q, vec2(.96), .16), plate = 1. - smoothstep(-e, e, b), hole = sign1(q * 1.22);

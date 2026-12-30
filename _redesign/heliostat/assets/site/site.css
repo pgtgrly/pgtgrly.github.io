@@ -176,7 +176,9 @@ p.aside:has(button[data-tap]) {
 :is(.lit, .developing) .station .caption::before {
   inset: -4rem 0 -4rem -5rem;
   background: rgb(var(--shade) / 0.54);
-  mask-image: linear-gradient(transparent, #000 4rem calc(100% - 4rem), transparent), linear-gradient(90deg, transparent, #000 5rem);
+  mask-image:
+    linear-gradient(transparent, #000 4rem calc(100% - 4rem), transparent),
+    linear-gradient(90deg, transparent, #000 5rem);
   mask-composite: intersect;
 }
 :is(.lit, .developing) .workshop {
@@ -191,7 +193,9 @@ p.aside:has(button[data-tap]) {
 }
 :is(.lit, .developing) .workshop .caption::before {
   inset: -4rem -5rem -4rem 0;
-  mask-image: linear-gradient(transparent, #000 4rem calc(100% - 4rem), transparent), linear-gradient(-90deg, transparent, #000 5rem);
+  mask-image:
+    linear-gradient(transparent, #000 4rem calc(100% - 4rem), transparent),
+    linear-gradient(-90deg, transparent, #000 5rem);
 }
 .caption h2 {
   font: 400 clamp(2rem, 3.4vw, 3.6rem)/1.12 var(--head);

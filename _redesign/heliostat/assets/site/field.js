@@ -64,7 +64,7 @@ void main() {
     o = vec4(mix(c * lit, haze, away), 1.);
     return;
   }
-  vec3 m = normalize(n + .1 * vec3(q, 0.));
+  vec3 m = normalize(n + .19 * vec3(q.x * .5, q.y, 0.));
   vec3 r = reflect(v, m);
   vec3 c = mix(horizon, middle, smoothstep(-.03, .2, r.y));
   c = mix(c, zenith, smoothstep(.16, .85, r.y));
@@ -122,7 +122,9 @@ export function field(kit, level, random) {
           rows = Math.ceil(many / across);
         for (let k = 0; k < many; k++) {
           const row = Math.floor(k / across),
-            x = w.from + ((k % across) + (row % 2) * 0.5 + 0.25 + 0.3 * (random() - 0.5)) * ((w.to - w.from) / across),
+            x =
+              w.from +
+              ((k % across) + (row % 2) * 0.5 + 0.25 + 0.3 * (random() - 0.5)) * ((w.to - w.from) / across),
             z = w.first + ((row + 0.5 + 0.3 * (random() - 0.5)) / rows) * (w.deep - w.first);
           if (avoid(x, z)) continue;
           stand.push({ x, y: size * (1.15 + 0.35 * random()), z, size, turn: random() });
@@ -148,7 +150,14 @@ export function field(kit, level, random) {
     },
     // turned towards a place on the rock
     aim(m, x, y, lift) {
-      this.put(m.x, m.y, m.z, m.size, Math.atan((x - m.x) / AWAY) * 0.95, 0.1 + 0.5 * Math.atan((y - 8) / AWAY) + lift);
+      this.put(
+        m.x,
+        m.y,
+        m.z,
+        m.size,
+        Math.atan((x - m.x) / AWAY) * 0.95,
+        0.1 + 0.5 * Math.atan((y - 8) / AWAY) + lift,
+      );
     },
     draw(values) {
       kit.use(program, values);

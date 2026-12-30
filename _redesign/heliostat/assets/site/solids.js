@@ -67,14 +67,27 @@ function batch(gl, group, { vertices, indices }, slots) {
 
 export function solids(kit) {
   const { gl } = kit;
-  const program = kit.program(finish.fragment, finish.vertex, ['position', 'normal', 'cut', 'right', 'up', 'front', 'dye', 'power']);
+  const program = kit.program(finish.fragment, finish.vertex, [
+    'position',
+    'normal',
+    'cut',
+    'right',
+    'up',
+    'front',
+    'dye',
+    'power',
+  ]);
   const bodies = [],
     lights = [];
   const solid = (g, n) => batch(gl, bodies, g, n);
   // a round part that is seen small gets fewer corners
   const seen = { eye: [0, 0, 0], dots: 1 };
   const rounded = (small, full) => (m, tint, mode, amount) => {
-    const wide = max(m[0] ** 2 + m[1] ** 2 + m[2] ** 2, m[4] ** 2 + m[5] ** 2 + m[6] ** 2, m[8] ** 2 + m[9] ** 2 + m[10] ** 2);
+    const wide = max(
+      m[0] ** 2 + m[1] ** 2 + m[2] ** 2,
+      m[4] ** 2 + m[5] ** 2 + m[6] ** 2,
+      m[8] ** 2 + m[9] ** 2 + m[10] ** 2,
+    );
     const away = hypot(m[3] - seen.eye[0], m[7] - seen.eye[1], m[11] - seen.eye[2]) / seen.dots;
     (wide < (16 * away) ** 2 ? small : full)(m, tint, mode, amount);
   };
@@ -128,5 +141,20 @@ export function beam(d, parent, colour, x, y, z, u, v, w, width, amount) {
     c = w - z,
     flat = hypot(a, b),
     long = hypot(flat, c);
-  place(d.glow, parent, colour, (x + u) / 2, (y + v) / 2, (z + w) / 2, long, width, 1, 0, -atan2(c, flat), atan2(b, a), 8, amount);
+  place(
+    d.glow,
+    parent,
+    colour,
+    (x + u) / 2,
+    (y + v) / 2,
+    (z + w) / 2,
+    long,
+    width,
+    1,
+    0,
+    -atan2(c, flat),
+    atan2(b, a),
+    8,
+    amount,
+  );
 }

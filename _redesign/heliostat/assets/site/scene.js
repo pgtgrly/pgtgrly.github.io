@@ -31,7 +31,14 @@ const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail
 
 const canvas = document.querySelector('canvas.world');
 const held = new URLSearchParams(location.search).has('u');
-if (await surface(canvas, { depth: true, colour: false, antialias: level.now === 'full', preserveDrawingBuffer: held }))
+if (
+  await surface(canvas, {
+    depth: true,
+    colour: false,
+    antialias: level.now === 'full',
+    preserveDrawingBuffer: held,
+  })
+)
   start().catch((error) => {
     document.documentElement.classList.remove('lit', 'developing');
     console.error(error);
@@ -59,7 +66,6 @@ async function start() {
   let dawn = 0, // seconds since the start
     phase = -1, // where the moon stands: -1 beside the sun, 0 over it, 1 beside it again
     end = 0, // seconds at the last stop
-    leapt = false,
     shown = 0, // of the name
     bank = 9,
     side = 1,
@@ -98,13 +104,25 @@ async function start() {
     path = flight(way(W, H, lower));
     stops = s.frames.map((f, k) => ({ ...f, eye: seenFrom(path.path(k), W, H), lower: lower[k] }));
     const pad = min(W * 0.05, 40);
-    const inner = (f, dx = pad, dy = 0) => ({ x: f.x + dx, y: f.y + dy, w: max(40, f.w - 2 * dx), h: max(40, f.h - 2 * dy) });
+    const inner = (f, dx = pad, dy = 0) => ({
+      x: f.x + dx,
+      y: f.y + dy,
+      w: max(40, f.w - 2 * dx),
+      h: max(40, f.h - 2 * dy),
+    });
     title = onRock(0, inner(stops[0], W < 600 ? 16 : pad));
     const signal = onRock(1, inner(stops[1])),
       close = onRock(4, inner(title2(s), W < 600 ? 16 : 0));
     const dot = title.w / max(40, stops[0].w - 2 * (W < 600 ? 16 : pad));
     const wide = W > H * 1.05;
-    sun.layout({ name: title, sign: { ...signal, h: signal.h * 0.8, y: signal.y + signal.h * 0.06, w: signal.w * 0.9 }, last: close, dot, wide, sun: { ...SUNDIAL, r: wide ? 6.4 : 5.8 } });
+    sun.layout({
+      name: title,
+      sign: { ...signal, h: signal.h * 0.8, y: signal.y + signal.h * 0.06, w: signal.w * 0.9 },
+      last: close,
+      dot,
+      wide,
+      sun: { ...SUNDIAL, r: wide ? 6.4 : 5.8 },
+    });
     half = sun.size;
     // the apps: a room on the rock with the cradle at its foot
     const f = stops[2],
@@ -118,8 +136,18 @@ async function start() {
       m = corner(2, f.x + f.w / 2, low, 7),
       m2 = corner(2, f.x + f.w / 2 + across, low, 7);
     stops[2].cradle = { x: m[0], y: m[1], z: 7, wide: 2 * (m2[0] - m[0]), high: 40 };
-    const l = corner(1, stops[1].x + stops[1].w * (wide ? 0.24 : 0.17), stops[1].y + stops[1].h * (wide ? 0.8 : 0.84), 9),
-      l2 = corner(1, stops[1].x + stops[1].w * (wide ? 0.24 : 0.17) + min(stops[1].w * 0.26, stops[1].h * 0.34), stops[1].y + stops[1].h * 0.84, 9);
+    const l = corner(
+        1,
+        stops[1].x + stops[1].w * (wide ? 0.24 : 0.17),
+        stops[1].y + stops[1].h * (wide ? 0.8 : 0.84),
+        9,
+      ),
+      l2 = corner(
+        1,
+        stops[1].x + stops[1].w * (wide ? 0.24 : 0.17) + min(stops[1].w * 0.26, stops[1].h * 0.34),
+        stops[1].y + stops[1].h * 0.84,
+        9,
+      );
     stops[1].lamp = { x: l[0], y: l[1], z: 9, size: l2[0] - l[0] };
     stops[1].sign = signal;
     const g = stops[3],
@@ -139,7 +167,11 @@ async function start() {
     windows = Array.from({ length: 18 }, (_, i) => {
       const k = i >> 1,
         row = k % 5;
-      return [r.x + (i % 2 ? 1 : -1) * (from + room * (((k * 0.618) % 1) * 0.8 + 0.1)), foot2 + 0.9 + row * 1.75 + (k > 4 ? 0.9 : 0), 0.4 + 0.1 * ((k * 0.381) % 1)];
+      return [
+        r.x + (i % 2 ? 1 : -1) * (from + room * (((k * 0.618) % 1) * 0.8 + 0.1)),
+        foot2 + 0.9 + row * 1.75 + (k > 4 ? 0.9 : 0),
+        0.4 + 0.1 * ((k * 0.381) % 1),
+      ];
     });
     sun.spread(162, 17, 26, 24);
     mirrors.plant(FIELD, (a, b) => {
@@ -147,7 +179,12 @@ async function start() {
         const c = path.path(u).at;
         if (hypot(c[0] - a, c[2] - b) < 2.7 && c[1] < 8.5) return true;
       }
-      return hypot(GIANT.x - a, GIANT.z - b) < 5 || hypot(DUSTY.x - a, DUSTY.z - b) < 5.5 || (a > 64 && a < 79 && b > 8 && b < 20) || hypot(TOWER.x - a, TOWER.z - b) < 5;
+      return (
+        hypot(GIANT.x - a, GIANT.z - b) < 5 ||
+        hypot(DUSTY.x - a, DUSTY.z - b) < 5.5 ||
+        (a > 64 && a < 79 && b > 8 && b < 20) ||
+        hypot(TOWER.x - a, TOWER.z - b) < 5
+      );
     });
     apps.change(s.app);
     // the frame needs the app, and the app its room
@@ -193,7 +230,10 @@ async function start() {
     if (t < BEAD) return 0;
     if (t < BEAD + 1.4) return mix(0.021, 0.095, ease((t - BEAD) / 1.4));
     if (t < BEAD + 11) return mix(0.095, 0.27, ease((t - BEAD - 1.4) / 9.6));
-    return mix(0.27, 0.24, (t - BEAD - 11) / (ROUND - BEAD - 11)) * (t > ROUND - 6 ? mix(1, -1, ease((t - ROUND + 6) / 6)) : 1);
+    return (
+      mix(0.27, 0.24, (t - BEAD - 11) / (ROUND - BEAD - 11)) *
+      (t > ROUND - 6 ? mix(1, -1, ease((t - ROUND + 6) / 6)) : 1)
+    );
   }
   let canvasCalm = false;
 
@@ -259,7 +299,7 @@ async function start() {
       wiped = wipe;
       if (dawn < OPENING + 0.6) {
         shown = sun.open(dawn);
-        if (dawn >= OPENING + 0.5) sun.opened(), (shown = 1);
+        if (dawn >= OPENING + 0.5) (sun.opened(), (shown = 1));
       }
       steer(s, dt);
       const goal = sun.goalSize;
@@ -270,7 +310,12 @@ async function start() {
       if (Math.abs(s.u - 2) < 0.65) {
         const f = stops[2],
           part = f.end > f.top ? s.inside / (f.end - f.top) : 0;
-        const go = s.u < 2 ? 0.3 * clip((s.u - 1.5) * 2) : s.u > 2 ? 0.86 + 0.14 * clip((s.u - 2) * 3) : 0.3 + 0.56 * part;
+        const go =
+          s.u < 2
+            ? 0.3 * clip((s.u - 1.5) * 2)
+            : s.u > 2
+              ? 0.86 + 0.14 * clip((s.u - 2) * 3)
+              : 0.3 + 0.56 * part;
         apps.step(dt, go, s.speed);
         const pull = apps.pull;
         if (sun.now === 'frame') {
@@ -297,7 +342,9 @@ async function start() {
       if (!p) return;
       noise('glass');
       const near = sun.call(p[0], p[1], x / s.W, y / s.H);
-      const from = [...mirrors.stand].sort((a, b) => hypot(a.x - p[0], a.z - 14) - hypot(b.x - p[0], b.z - 14)).slice(0, 5);
+      const from = [...mirrors.stand]
+        .sort((a, b) => hypot(a.x - p[0], a.z - 14) - hypot(b.x - p[0], b.z - 14))
+        .slice(0, 5);
       from.forEach((m, i) => {
         m.spot = near[i % near.length];
         calls.push({ from: m, x: p[0], y: p[1], t: -0.05 * i });
@@ -375,10 +422,18 @@ async function start() {
     // the sky's sun
     const rise = ease(dawn / OPENING),
       s4 = stops[4].sun;
-    const place = u < 3 ? [mix(0.12, -0.5, clip(u / 3)), mix(mix(0.36, 0.66, rise), 1.1, clip(u * 1.4)), 0.035] : null;
+    const place =
+      u < 3 ? [mix(0.12, -0.5, clip(u / 3)), mix(mix(0.36, 0.66, rise), 1.1, clip(u * 1.4)), 0.035] : null;
     const w4 = ease((u - 3.2) / 0.4);
     const sunAt = place ?? [mix(-0.5, s4[0], w4), mix(1.1, s4[1], w4), mix(0.035, s4[2], w4)];
-    const daylight = [0, 1, 2].map((i) => min(1.15, 0.12 + 1.25 * day.stone[i] / 0.33 * 0.55 + 0.5 * day.sunlit * [1, 0.9, 0.8][i] * mix(0.3, 1, part)));
+    const daylight = [0, 1, 2].map((i) =>
+      min(
+        1.15,
+        0.12 +
+          ((1.25 * day.stone[i]) / 0.33) * 0.55 +
+          0.5 * day.sunlit * [1, 0.9, 0.8][i] * mix(0.3, 1, part),
+      ),
+    );
 
     // after the dark: how long ago the first light broke out
     const since = u > 3.9 && !s.calm && end % ROUND >= BEAD ? (end % ROUND) - BEAD : 99;
@@ -400,7 +455,7 @@ async function start() {
           let a = seen * dim * (1 + tremble * sin(t * 5 + i * 2.1)) * quiet(s, i);
           if (i === hub) a *= ease((wiped - 0.86) / 0.12) * 1.3;
           // a thin sun is dim. An eye that has got used to the dark sees it all the same
-          if (sun.now === 'last') a *= 1.25 + 0.9 * clip((0.3 - part) / 0.25) + 1.1 * burst;
+          if (sun.now === 'last') a *= 1.45 + 0.9 * clip((0.3 - part) / 0.25) + 1.1 * burst;
           if (blink && sun.now === 'sign') a *= 0.4 + 0.75 * blink[sun.group[i]];
           return a;
         },
@@ -409,7 +464,11 @@ async function start() {
     }
     if (near1(2, 0.62)) {
       const on = ease(1 - (Math.abs(u - 2) - 0.34) / 0.26);
-      windows.forEach(([x, y, r], i) => openWindows > i && rock.put(x, y, r, r * 1.5, 0, WINDOW, 0, [1, 0.72, 0.34], clip(openWindows - i) * 0.95));
+      windows.forEach(
+        ([x, y, r], i) =>
+          openWindows > i &&
+          rock.put(x, y, r, r * 1.5, 0, WINDOW, 0, [1, 0.72, 0.34], clip(openWindows - i) * 0.95),
+      );
       apps.draw(t, on);
     }
     if (near1(4, 0.3)) {
@@ -417,14 +476,27 @@ async function start() {
       const b = stops[4].name;
       for (let i = 0; i < 9; i++)
         if (total * 12 > i * 0.7)
-          rock.put(b.x + (((i * 0.7549 + 0.2) % 1) - 0.5) * b.w * 0.92, b.y + (((i * 0.5698 + 0.4) % 1) - 0.62) * b.h * 0.7, 0.42, 0.63, 0, WINDOW, 0, [1, 0.62, 0.28], clip(total * 12 - i * 0.7) * 0.9);
+          rock.put(
+            b.x + (((i * 0.7549 + 0.2) % 1) - 0.5) * b.w * 0.92,
+            b.y + (((i * 0.5698 + 0.4) % 1) - 0.62) * b.h * 0.7,
+            0.42,
+            0.63,
+            0,
+            WINDOW,
+            0,
+            [1, 0.62, 0.28],
+            clip(total * 12 - i * 0.7) * 0.9,
+          );
     }
     const winAt = eye.meets(s.W / 2, s.H / 2) ?? [eye.at[0], eye.at[1]];
     const reach = max(8, eye.at[2]) * 1.12;
     const win = [winAt[0], winAt[1], reach * eye.across * 1.1, reach * eye.high * 1.15];
     // the sun in the window, always round
     const toSun = [sunAt[0], sunAt[1], -1],
-      deep1 = max(1e-3, toSun.reduce((a, v, i) => a + v * eye.front[i], 0)),
+      deep1 = max(
+        1e-3,
+        toSun.reduce((a, v, i) => a + v * eye.front[i], 0),
+      ),
       sx = toSun.reduce((a, v, i) => a + v * eye.right[i], 0) / deep1 / eye.across,
       sy = toSun.reduce((a, v, i) => a + v * eye.up[i], 0) / deep1 / eye.high;
     const strong = [bite[0], bite[1], MOON, Math.sqrt(max(0, part))];
@@ -445,7 +517,12 @@ async function start() {
       win,
       ...day,
       sun: [sx, sy, sunAt[2] / eye.high, day.glare * mix(0.25, 1, Math.sqrt(part))],
-      glare: [-0.86 * Math.sign(d || 1), -0.5 * Math.sign(d || 1), u > 3.2 ? w4 * (0.34 * ease(part / 0.03) + 1.25 * burst) : 0, eye.across / eye.high],
+      glare: [
+        -0.86 * Math.sign(d || 1),
+        -0.5 * Math.sign(d || 1),
+        u > 3.2 ? w4 * (0.34 * ease(part / 0.03) + 1.25 * burst) : 0,
+        eye.across / eye.high,
+      ],
       moon: [d * 0.86, d * 0.5, MOON, ease((0.05 - Math.abs(phase)) / 0.03)],
       hour: [day.sunlit * (0.25 + 0.75 * part), mix(60, day.shade, rise), day.stars, day.edge],
       deep: [level.now === 'full' ? 1 : 0, fade(s), (2 * eye.high) / (s.H * s.sharp), s.calm ? 0 : t],
@@ -463,7 +540,12 @@ async function start() {
     for (const m of mirrors.stand) {
       if (Math.abs(m.x - eye.at[0]) > 46) continue;
       const i = min(m.spot ?? 0, sun.s.n - 1);
-      mirrors.aim(m, sun.s.x[i], sun.s.y[i], (s.calm ? 0 : 0.05) * sin(m.x * 0.32 - t * 1.25 + m.z * 0.2) + 0.03 * sin(m.turn * 40));
+      mirrors.aim(
+        m,
+        sun.s.x[i],
+        sun.s.y[i],
+        (s.calm ? 0 : 0.05) * sin(m.x * 0.32 - t * 1.25 + m.z * 0.2) + 0.03 * sin(m.turn * 40),
+      );
     }
     let blaze = 0;
     const aim = [-0.24, 0.5, 0.83];
@@ -473,7 +555,14 @@ async function start() {
         long = hypot(...v),
         n = aim.map((a, i) => a - v[i] / long),
         off = clip((u - 0.485) * 2.6 + 0.5) - 0.5;
-      mirrors.put(GIANT.x, GIANT.y, GIANT.z, GIANT.size, Math.atan2(n[0], n[2]) + off, Math.atan2(n[1], hypot(n[0], n[2])) + off * 0.35);
+      mirrors.put(
+        GIANT.x,
+        GIANT.y,
+        GIANT.z,
+        GIANT.size,
+        Math.atan2(n[0], n[2]) + off,
+        Math.atan2(n[1], hypot(n[0], n[2])) + off * 0.35,
+      );
       blaze = Math.exp(-((((u - 0.485) * 2.6) / 0.2) ** 2)) * day.sunlit;
     }
     if (Math.abs(u - 1.5) < 0.45) mirrors.put(DUSTY.x, DUSTY.y, DUSTY.z, DUSTY.size, -0.18, 0.3, 1);
@@ -487,13 +576,14 @@ async function start() {
       wiped: [PI * 0.5 - wiped * PI * 2.02, wiped > 0.001 ? 1 : 0, wiped],
     });
 
-    parts.begin(eye.at, s.sharp * s.H / (2 * eye.high));
+    parts.begin(eye.at, (s.sharp * s.H) / (2 * eye.high));
     const heat = [TOWER.x, TOWER.high, TOWER.z, hot * 1.4];
     if (blaze > 0.004) {
       flare(parts, null, GIANT.x - 0.4, GIANT.y + 0.5, GIANT.z + 0.6, 8, 0xfff0c8, 1.1 * blaze, 0.12);
       flare(parts, null, GIANT.x - 0.4, GIANT.y + 0.5, GIANT.z + 0.7, 13, 0xffb665, 0.5 * blaze, 0, true);
     }
-    if (near1(1, 0.75)) lamp(parts, stops[1].lamp, [stops[1].sign.x, stops[1].sign.y, 0], blink ? max(...blink) : 0.1, t);
+    if (near1(1, 0.75))
+      lamp(parts, stops[1].lamp, [stops[1].sign.x, stops[1].sign.y, 0], blink ? max(...blink) : 0.1, t);
     if (near1(1.5, 0.42)) wiping(parts, { x: DUSTY.x + 2.2, z: DUSTY.z + 2.2 }, wiped, t);
     if (near1(2, 0.8)) cradle(parts, stops[2].cradle, max(busy, 0.12 + 0.1 * sin(t)), t, 1);
     if (u > 1.9 && u < 3.7) tower(parts, TOWER, hot, t);
@@ -512,7 +602,8 @@ async function start() {
       const lean = s.calm ? 0 : sin(PI * ease(bank / 2.4));
       const at = {
         x: mix(TOWER.x + 2, g.x, up) + off + lean * side * 90 * g.k,
-        y: mix(TOWER.high + 5, g.y, up) + off * 0.4 + (s.calm ? 0 : 26 * g.k * cos(t * 1.1)) + lean * 60 * g.k,
+        y:
+          mix(TOWER.high + 5, g.y, up) + off * 0.4 + (s.calm ? 0 : 26 * g.k * cos(t * 1.1)) + lean * 60 * g.k,
         z: mix(TOWER.z + 9, g.z, up),
         k: g.k,
         climb: 0.4 * (1 - up),
@@ -522,19 +613,55 @@ async function start() {
     }
     // beams: the very first ray, and those to a finger
     if (dawn < 1.6 && firstRay && u < 0.3) {
-      const m = mirrors.stand.reduce((a, b) => (hypot(b.x - firstRay[0], b.z - 20) < hypot(a.x - firstRay[0], a.z - 20) ? b : a));
+      const m = mirrors.stand.reduce((a, b) =>
+        hypot(b.x - firstRay[0], b.z - 20) < hypot(a.x - firstRay[0], a.z - 20) ? b : a,
+      );
       const a = ease((dawn - 0.08) / 0.3) * (1 - ease((dawn - 1) / 0.6));
       beam(parts, null, 0xffcb86, firstRay[0] + 9, 46, 0.5, m.x, m.y, m.z, 0.9, 0.55 * a);
-      beam(parts, null, 0xffe0a8, m.x, m.y, m.z, firstRay[0], firstRay[1], 0.1, 0.8, 0.8 * ease((dawn - 0.3) / 0.15) * (1 - ease((dawn - 1) / 0.6)));
+      beam(
+        parts,
+        null,
+        0xffe0a8,
+        m.x,
+        m.y,
+        m.z,
+        firstRay[0],
+        firstRay[1],
+        0.1,
+        0.8,
+        0.8 * ease((dawn - 0.3) / 0.15) * (1 - ease((dawn - 1) / 0.6)),
+      );
       flare(parts, null, m.x, m.y, m.z + 0.2, 9, 0xffe6b4, 1.3 * a, 0.1);
-      flare(parts, null, firstRay[0], firstRay[1], 0.2, 7, 0xffd084, 0.5 * ease((dawn - 0.4) / 0.1) * (1 - ease((dawn - 1.1) / 0.5)), 0, true);
+      flare(
+        parts,
+        null,
+        firstRay[0],
+        firstRay[1],
+        0.2,
+        7,
+        0xffd084,
+        0.5 * ease((dawn - 0.4) / 0.1) * (1 - ease((dawn - 1.1) / 0.5)),
+        0,
+        true,
+      );
     }
     for (const c of calls) {
       const a = ease(c.t / 0.12) * (1 - ease((c.t - 0.5) / 0.9)) * day.sunlit * Math.sqrt(part);
       beam(parts, null, 0xffdf9e, c.from.x, c.from.y, c.from.z, c.x, c.y, 0.1, 0.55, 0.42 * a);
       flare(parts, null, c.from.x, c.from.y, c.from.z + 0.2, 5, 0xfff0cf, 1.1 * a, 0.1);
     }
-    if (near1(1.5, 0.3)) flare(parts, null, SUNDIAL.x, SUNDIAL.y, 0.3, 11, 0xffe2a4, Math.max(0, sin(PI * clip((u - 1.53) / 0.14))) * 0.9, 0.05);
+    if (near1(1.5, 0.3))
+      flare(
+        parts,
+        null,
+        SUNDIAL.x,
+        SUNDIAL.y,
+        0.3,
+        11,
+        0xffe2a4,
+        Math.max(0, sin(PI * clip((u - 1.53) / 0.14))) * 0.9,
+        0.05,
+      );
     if (level.now === 'full') dust1(t, day, part);
     const values = { rows, eye: eye.at, toSun: [-0.25, 0.8, 0.55], daylight, ...day, heat };
     parts.draw(values);
@@ -543,7 +670,13 @@ async function start() {
     // the banner, exactly behind the words of the page
     if (near1(3, 0.98)) {
       const box = s.frames[3].e.querySelector('.caption').getBoundingClientRect();
-      if (box.bottom > 0 && box.top < s.H) banner({ x: box.left, y: box.top, w: box.width, h: box.height }, s, daylight.map((v) => 0.25 + 0.75 * v), s.calm ? 0.6 : 1);
+      if (box.bottom > 0 && box.top < s.H)
+        banner(
+          { x: box.left, y: box.top, w: box.width, h: box.height },
+          s,
+          daylight.map((v) => 0.25 + 0.75 * v),
+          s.calm ? 0.6 : 1,
+        );
     }
     // the name of ink gives way to the one of light
     const ink = u < 0.6 ? Math.round((1 - ease(shown * 1.25 - 0.2)) * 20) / 20 : 0;
@@ -592,7 +725,7 @@ async function start() {
         b = (i * 0.381) % 1,
         c = (i * 0.272) % 1;
       const x = eye.at[0] + (((a + t * 0.006 * (1 + b)) % 1) - 0.5) * 30,
-        y = eye.at[1] - 5 + (((b + t * 0.004) % 1) * 16),
+        y = eye.at[1] - 5 + ((b + t * 0.004) % 1) * 16,
         z = eye.at[2] - 6 - 20 * c;
       if (z < 0.5 || y < 0.3) continue;
       const g = sin(PI * (2 * c + t * 0.3)) * cos(11 * b + t * 0.5);

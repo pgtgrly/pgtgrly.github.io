@@ -18,7 +18,10 @@ const MOST = { full: 1000, light: 260, still: 260 },
   HOLE = 9; // seeds that would stand in the middle of the sunflower
 const { sqrt } = Math;
 const UNIT = 0.52; // seconds: a dot. Slower than two changes a second
-const CODE = '.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..'.split(' ');
+const CODE =
+  '.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..'.split(
+    ' ',
+  );
 const initials = nameRows.filter(Boolean).map((row) => row[0]);
 
 // [which letter, from, to] in units, and how long all of it takes
@@ -37,7 +40,8 @@ long += 3;
 export function morse(t) {
   const at = (t / UNIT) % long,
     out = initials.map(() => 0);
-  for (const [k, a, b] of signal) out[k] = max(out[k], clip((at - a) * 2.4 + 0.4) * clip((b - at) * 2.4 + 0.4));
+  for (const [k, a, b] of signal)
+    out[k] = max(out[k], clip((at - a) * 2.4 + 0.4) * clip((b - at) * 2.4 + 0.4));
   return out.map((v) => ease(v));
 }
 
@@ -86,20 +90,30 @@ export function spots(level) {
         if (!wide) return words(rows, box, { gap, thick });
         const [a, b] = nameRows,
           all = a.length + b.length + 0.9,
-          one = (part, from) => words([part], { ...box, x: box.x - box.w / 2 + (box.w * (from + part.length / 2)) / all, w: (box.w * part.length) / all - box.w / all * 0.26 }, { gap, thick });
+          one = (part, from) =>
+            words(
+              [part],
+              {
+                ...box,
+                x: box.x - box.w / 2 + (box.w * (from + part.length / 2)) / all,
+                w: (box.w * part.length) / all - (box.w / all) * 0.26,
+              },
+              { gap, thick },
+            );
         return [...one(a, 0), ...one(b, a.length + 0.9)];
       };
       // as large as can be, with a gap between two, and not more of them than there are
       const thick = lone ? 1 : 2;
       let gap = (level !== 'full' ? 10.6 : wide ? 11.5 : 9) * dot;
       let places = text(name, gap, thick);
-      for (let k = 0; k < 6 && places.length > most; k++) places = text(name, (gap *= sqrt(places.length / most) * 1.02), thick);
+      for (let k = 0; k < 6 && places.length > most; k++)
+        places = text(name, (gap *= sqrt(places.length / most) * 1.02), thick);
       while (places.length > most) places.pop();
       n = places.length;
       size = gap * 0.445;
       s.n = n + kept.length;
       s.near = gap * 0.93;
-      const lastGap = gap * hypot(last.w, last.h) / hypot(name.w, name.h);
+      const lastGap = (gap * hypot(last.w, last.h)) / hypot(name.w, name.h);
       const fit = (make, start) => {
         let g = start,
           out = make(g);
@@ -108,14 +122,25 @@ export function spots(level) {
         return [out, g];
       };
       // looser than the first time: a crescent needs some dark round it
-      const endGap = lastGap * (wide ? 1.4 : 1.18),
+      const endGap = lastGap * (wide ? 1.4 : lone && level === 'full' ? 1.45 : 1.18),
         ends = text(last, endGap, thick);
       // the two initials, large
-      const [big, bigGap] = fit((g) => words([initials.join('')], sign, { gap: g, thick: lone ? 2 : 3, slim: 1.7, most: 1 }), gap);
+      const [big, bigGap] = fit(
+        (g) => words([initials.join('')], sign, { gap: g, thick: lone ? 2 : 3, slim: 1.7, most: 1 }),
+        gap,
+      );
       const middle = sign.x;
       plan = {
         name: { places, size },
-        last: { places: exactly(ends, n, s.random, { ...last, y: last.y - last.h * 1.25, w: last.w * 1.3, h: last.h * 1.1 }), size: endGap * (wide ? 0.4 : 0.43) },
+        last: {
+          places: exactly(ends, n, s.random, {
+            ...last,
+            y: last.y - last.h * 1.25,
+            w: last.w * 1.3,
+            h: last.h * 1.1,
+          }),
+          size: endGap * (wide ? 0.4 : 0.43),
+        },
         sign: { places: exactly(big, n, s.random), size: bigGap * 0.445, group: (x) => (x > middle ? 1 : 0) },
         // seeds of a sunflower, and a hole in the middle until the mirror is clean
         sun: {
@@ -131,7 +156,11 @@ export function spots(level) {
       now = '';
     },
     frame(strokes, dot) {
-      const total = strokes.reduce((sum, line) => line.reduce((d, p, i) => (i ? d + hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : d), sum), 0);
+      const total = strokes.reduce(
+        (sum, line) =>
+          line.reduce((d, p, i) => (i ? d + hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : d), sum),
+        0,
+      );
       const g = max(7.5 * dot, min(size * 2.25, 13 * dot)),
         rows = max(1, min(4, Math.round((n * g) / total)));
       const places = lines(strokes, max(g, (total * rows) / n), rows);
@@ -142,7 +171,10 @@ export function spots(level) {
     spread(x, y, w, h) {
       const g = sqrt((w * h) / n),
         // even, and still in no rows
-        places = Array.from({ length: n }, (_, i) => [x + w * (((i * 0.7548777) % 1) - 0.5) + g * 0.4 * s.random(), y + h * (((i * 0.5698403) % 1) - 0.5) + g * 0.4 * s.random()]);
+        places = Array.from({ length: n }, (_, i) => [
+          x + w * (((i * 0.7548777) % 1) - 0.5) + g * 0.4 * s.random(),
+          y + h * (((i * 0.5698403) % 1) - 0.5) + g * 0.4 * s.random(),
+        ]);
       plan.close = { places, size: g * 0.34 };
     },
     want(name) {
@@ -172,7 +204,9 @@ export function spots(level) {
     settle: () => s.settle(),
     // The start: none is lit, and each waits for the sun to reach its mirror
     begin(from) {
-      const mid = plan.name.places.reduce((a, p) => (hypot(p[0] - from.x, p[1] - from.y) < hypot(a[0] - from.x, a[1] - from.y) ? p : a));
+      const mid = plan.name.places.reduce((a, p) =>
+        hypot(p[0] - from.x, p[1] - from.y) < hypot(a[0] - from.x, a[1] - from.y) ? p : a,
+      );
       for (let i = 0; i < n; i++) {
         s.x[i] = from.x + (s.random() - 0.5) * from.w * 1.25;
         s.y[i] = from.low + s.random() * from.h * 0.55;
@@ -182,7 +216,8 @@ export function spots(level) {
       goTo('name', plan.name.places);
       first = 0;
       for (let i = 0; i < n; i++) if (hypot(s.gx[i] - mid[0], s.gy[i] - mid[1]) < 0.01) first = i;
-      for (let i = 0; i < n; i++) delay[i] = i === first ? FIRST : i % 29 === 3 ? TEN + 0.25 * s.random() : ALL + SWIM * s.random();
+      for (let i = 0; i < n; i++)
+        delay[i] = i === first ? FIRST : i % 29 === 3 ? TEN + 0.25 * s.random() : ALL + SWIM * s.random();
       s.x[first] = from.x + from.w * 0.06;
       s.y[first] = from.y + from.h * 0.08;
       return [s.x[first], s.y[first]];
@@ -209,7 +244,9 @@ export function spots(level) {
       if (now !== 'sun') return -1;
       if (plan.hubOf !== home[0][0] + home[0][n - 1]) {
         plan.hubOf = home[0][0] + home[0][n - 1];
-        for (let i = 0; i < n; i++) if (hypot(home[0][i] - plan.sun.places[0][0], home[1][i] - plan.sun.places[0][1]) < 0.02) plan.hub = i;
+        for (let i = 0; i < n; i++)
+          if (hypot(home[0][i] - plan.sun.places[0][0], home[1][i] - plan.sun.places[0][1]) < 0.02)
+            plan.hub = i;
       }
       return plan.hub;
     },
@@ -217,7 +254,9 @@ export function spots(level) {
     group,
     call(x, y, across, down) {
       const many = GATHER[level],
-        near = Array.from({ length: n }, (_, i) => i).sort((a, b) => hypot(s.x[a] - x, s.y[a] - y) - hypot(s.x[b] - x, s.y[b] - y));
+        near = Array.from({ length: n }, (_, i) => i).sort(
+          (a, b) => hypot(s.x[a] - x, s.y[a] - y) - hypot(s.x[b] - x, s.y[b] - y),
+        );
       const start = near[0];
       near.slice(0, many).forEach((i, k) => {
         const r = size * 2.3 * sqrt(k + 1),
@@ -283,7 +322,17 @@ export function spots(level) {
         // a spot that moves is drawn out a little along its way
         const v = min(1, hypot(s.vx[i], s.vy[i]) / 60),
           r = mine ? half * 1.35 : i === hub ? half * 3.1 : half;
-        wall.put(s.x[i], s.y[i], r * (1 + 0.5 * v), r * (1 - 0.12 * v), v > 0.06 ? Math.atan2(s.vy[i], s.vx[i]) : 0, SPOT, 0, colour, a);
+        wall.put(
+          s.x[i],
+          s.y[i],
+          r * (1 + 0.5 * v),
+          r * (1 - 0.12 * v),
+          v > 0.06 ? Math.atan2(s.vy[i], s.vx[i]) : 0,
+          SPOT,
+          0,
+          colour,
+          a,
+        );
       }
     },
   };

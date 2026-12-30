@@ -8,7 +8,20 @@ import { BALL, TRAIL, PADDLE, CRYSTAL } from './toys/rim.js';
 import { NUMBERS } from './toys/play.js';
 import { font, loaded } from './faces.js';
 import { sin, cos, PI } from './paintbox.js';
-import { SPOT, STENCIL, HAND, GATE, PRISM, SPLINTER, RING, BOARD, SALT, COIN, FIGURE, CELLS } from './wall.js';
+import {
+  SPOT,
+  STENCIL,
+  HAND,
+  GATE,
+  PRISM,
+  SPLINTER,
+  RING,
+  BOARD,
+  SALT,
+  COIN,
+  FIGURE,
+  CELLS,
+} from './wall.js';
 
 const GOLD = [1, 0.8, 0.42],
   AMBER = [1, 0.62, 0.24],
@@ -70,7 +83,10 @@ export function studio(wall, { level, said }) {
     c.textAlign = 'center';
     const m = c.measureText(text),
       wide = Math.max(1, m.width / (CELL * 0.92));
-    c.translate(x + CELL / 2, y + CELL / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 / wide);
+    c.translate(
+      x + CELL / 2,
+      y + CELL / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 / wide,
+    );
     c.scale(1 / wide, 1 / wide);
     c.fillText(text, 0, 0);
     c.restore();
@@ -102,8 +118,11 @@ export function studio(wall, { level, said }) {
       else if (is === GUEST) wall.put(x, y, h * 1.15, h * 1.15, turn, FIGURE, PUPPET, GOLD, 1);
       else wall.put(x, y, h * 0.98, h * 0.98, turn, STENCIL, letters + is, GOLD, was ? life * 0.4 : life);
     } else if (kind === 'crowd') {
-      if (is === RUNNER) wall.put(x, y, h * 0.92, h * 0.92, 0, SPOT, 0, who % 3 ? GOLD : AMBER, 1);
-      else if (is === MONEY) wall.put(x, y, h, h, 0, COIN, cos(b[i + 2]), [1, 0.9, 0.5], life);
+      if (is === RUNNER) {
+        // where the road is over they go out
+        const seen = Math.min(1, (1.03 - b[i + 1]) * 9);
+        if (seen > 0) wall.put(x, y, h * 0.88, h * 0.88, 0, SPOT, 0.9 * seen, who % 3 ? GOLD : AMBER, seen);
+      } else if (is === MONEY) wall.put(x, y, h, h, 0, COIN, cos(b[i + 2]), [1, 0.9, 0.5], life);
       else if (!was) {
         const at = toy.gates.findIndex((g) => g.who === who),
           g = toy.gates[at];
@@ -127,7 +146,9 @@ export function studio(wall, { level, said }) {
     change(app, how = level) {
       const after = toy;
       old = toy;
-      toy = app ? toyFor(app, { room: [box.w, box.h], level: how === 'full' ? 'full' : 'light', seed: 11, after }) : null;
+      toy = app
+        ? toyFor(app, { room: [box.w, box.h], level: how === 'full' ? 'full' : 'light', seed: 11, after })
+        : null;
       write();
     },
     fit(to) {
@@ -162,7 +183,8 @@ export function studio(wall, { level, said }) {
       const { x, y, w, h } = box;
       const name = toy.name;
       if (name === 'fall') wall.put(x, y, w / 2, h / 2, 0, BOARD, 0, [0.62, 0.38, 0.15], seen);
-      if (name === 'crowd') wall.put(x, y - h * 0.05, w / 2, h * 0.47, 0, BOARD, 0.3, [0.2, 0.12, 0.06], seen);
+      if (name === 'crowd')
+        wall.put(x, y - h * 0.05, w / 2, h * 0.47, 0, BOARD, 0.3, [0.2, 0.12, 0.06], seen);
       if (name === 'grains') {
         wall.put(x, y, w / 2, h / 2, 0, BOARD, 0.5, [0.16, 0.09, 0.05], seen);
         wall.pour(toy.field, toy.cols, toy.rows);
@@ -185,11 +207,17 @@ export function studio(wall, { level, said }) {
       const name = toy?.name;
       if (name === 'rim' || !name) {
         const r = ((toy?.ring.r ?? 0.45) * h) / 0.93 + 0.75;
-        return [Array.from({ length: 73 }, (_, i) => [x + r * cos((i * PI) / 36), y + r * sin((i * PI) / 36)])];
+        return [
+          Array.from({ length: 73 }, (_, i) => [x + r * cos((i * PI) / 36), y + r * sin((i * PI) / 36)]),
+        ];
       }
       if (name === 'grains') return [[[x - a, y + b], [x - a, y - b], [x + a, y - b], [x + a, y + b]]]; // prettier-ignore
       if (name === 'crowd') {
-        const road = (side) => Array.from({ length: 9 }, (_, i) => toy.at(side * 1.12, (i / 8) ** 2)).map(([p, q]) => [X(p), Y(q)]);
+        const road = (side) =>
+          Array.from({ length: 9 }, (_, i) => toy.at(side * 1.12, (i / 8) ** 2)).map(([p, q]) => [
+            X(p),
+            Y(q),
+          ]);
         return [road(-1), road(1)];
       }
       return [[[x - a, y + b * 0.2], [x - a, y - b], [x + a, y - b], [x + a, y + b * 0.2]]]; // prettier-ignore

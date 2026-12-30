@@ -87,7 +87,7 @@ uniform vec3 eye, front, right, up;
 uniform sampler2D rock, heaven, spots;
 uniform vec4 win;    // the part of the wall that the picture of the spots' light covers: middle, half its size
 uniform vec3 zenith, middle, horizon;
-uniform vec3 stone, bounce, sand, far, near;
+uniform vec3 stone, bounce, sand, far, near, chill;
 uniform vec4 sun;    // where it is seen in the window, how large, how strong
 uniform vec4 glare;  // the brightest place of its edge, how strong, the width of the window for a height of one
 uniform vec4 moon;   // where it stands before the sun, its size, and how much of the corona is seen
@@ -103,18 +103,21 @@ vec3 wall(vec2 w, vec3 d, float edge) {
   vec2 p = w / ${TILE}.;
   vec4 r = texture(rock, p);
   if (deep.x > 0.) r = texture(rock, p + (r.b - .5) * 1.7 * d.xy / d.z / ${TILE}.);
-  vec4 fine = texture(rock, p * 4.7 + .3);
+  vec4 fine = texture(rock, p * 4.7 + .3), wide = texture(rock, vec2(p.x * .31 + .13, p.y * .23 + .4));
   float grain = .72 + .56 * fine.r;
-  vec3 dye = mix(vec3(.62, .5, .52), vec3(1.22, .93, .74), r.a) * (.86 + .28 * fine.a);
-  float foot = smoothstep(-2., 13., w.y);
-  vec3 c = stone * dye * r.r * 1.5 * grain * (.62 + .38 * foot);
+  // plum, rust and sand: the beds of the stone
+  vec3 dye = mix(mix(vec3(.56, .4, .66), vec3(1.08, .74, .6), smoothstep(.12, .5, r.a)), vec3(1.5, 1.16, .8), smoothstep(.5, .86, r.a)) * (.86 + .28 * fine.a);
+  // whole walls stand out or lie back
+  float mass = .5 + 1.1 * wide.r * (.55 + .75 * wide.b), foot = smoothstep(-2., 13., w.y);
+  vec3 c = stone * dye * r.r * 1.6 * grain * mass * (.62 + .38 * foot);
+  c += chill * (1. - r.r) * (.35 + .65 * wide.b);
   vec2 q = (w - win.xy) / win.zw;
   if (max(abs(q.x), abs(q.y)) < 1.) {
     vec3 light = texture(spots, q * .5 + .5).rgb;
     light /= 1. + .75 * light.r; // many spots together must not burn the rock away
     c += light * (.35 + light) * vec3(1., .7, .4) * dye * r.g * 1.7 * grain;
   }
-  c += bounce * dye * r.g * grain * (1. - smoothstep(0., 17., w.y));
+  c += bounce * dye * r.g * grain * mass * 1.35 * (1. - smoothstep(0., 24., w.y));
   c += horizon * hour.w * exp(-edge * 1.5) * (.4 + r.r);
   return c;
 }
@@ -131,6 +134,8 @@ vec3 air(vec3 d, vec2 q, vec2 s, float above) {
   vec3 c = mix(horizon, middle, smoothstep(-.02, .22, q.y));
   c = mix(c, zenith, smoothstep(.14, .95, q.y));
   c += (horizon * .55 + .05) * h.b * .5;
+  // the air is brightest just behind the edge of the rock
+  c = mix(c, mix(middle, horizon, .35), .6 * exp(-above * .1) * (1. - hour.z));
   if (hour.z > .02) c += hour.z * stars(q);
   float r = length(s);
   c += horizon * sun.w * (1.1 / (1. + r * r * .055) + .35 / (1. + r * r * .004));

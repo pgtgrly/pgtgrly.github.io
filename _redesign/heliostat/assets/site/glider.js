@@ -86,7 +86,19 @@ export function glider(d, at, t, bank, dir) {
     for (let j = 0; j < 12; j++) {
       const a = j / 12,
         b = (j + 1) / 12;
-      stay(d.peg, out, hue, left(a), rise(a), -a * 1053, left(b), rise(b), -b * 1053, (6 + bank * 15) * (1 - a), 2);
+      stay(
+        d.peg,
+        out,
+        hue,
+        left(a),
+        rise(a),
+        -a * 1053,
+        left(b),
+        rise(b),
+        -b * 1053,
+        (6 + bank * 15) * (1 - a),
+        2,
+      );
     }
   }
   return root;
