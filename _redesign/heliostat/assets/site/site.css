@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 @import url('/assets/site/folio.css');
-/* The valley occupies the window. Light falls on a folded survey sheet beside it. */
+/* The words lie on the rock. Behind them the stone is a little darker, and nothing else is between them and the cliff. */
 :root {
   --bg: #fdf6e6;
   --ink: #112745;
@@ -10,24 +10,36 @@
   --line: #c5b599;
   --code-bg: #112641;
   --code-ink: #fffbed;
+  --body: 'Offside', system-ui, sans-serif;
   --head: 'Offside', system-ui, sans-serif;
   --head-w: 400;
-  --aside-size: 1rem;
-  --aside-ink: #813505;
-  --aside-mark: #ae420d;
+  --app-size: 48px;
+}
+.front {
+  --bg: #0b0f22;
+  --ink: #fff3d8;
+  --link: #ffd896;
+  --focus: #ffd267;
+  --line: #ffe2a63d;
+  --soft: #f3d9b0;
+  --shade: 17 11 16;
+  --aside-size: 0.98rem;
+  --aside-ink: #ffd896;
+  --aside-mark: #ffc460;
+  --aside-w: 34ch;
   --exits-face: var(--head);
   --exits-ink: #fff4cb;
   --exits-gap: clamp(1.1rem, 2.86vw, 4rem);
   --exits-side: clamp(1rem, 4.8vw, 5.7rem);
   --exits-size: 1rem;
   --exits-weight: 400;
-  --app-size: 46px;
-}
-.front {
-  background: #091832;
+  --aside-w: 60ch;
+  --way: 54svh;
+  background: var(--bg);
+  color: var(--ink);
   isolation: isolate;
-  font-size: clamp(1.0625rem, 1.28vw, 1.28rem);
-  line-height: 1.52;
+  font-size: clamp(1.0625rem, 1.24vw, 1.3rem);
+  line-height: 1.5;
 }
 .front .world {
   position: fixed;
@@ -47,7 +59,7 @@
   min-height: 44px;
   min-width: 44px;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.23em;
+  text-underline-offset: 0.24em;
   color: var(--link);
 }
 .front :where(a, button):hover {
@@ -62,52 +74,71 @@
 .picture {
   display: none;
 }
-:is(.lit, .developing) .front .live {
+:is(.lit, .developing) .front .live,
+:is(.lit, .developing) .picture {
   display: block;
 }
+
+/* ---- the first stop ---- */
 .front header[data-stop] {
   display: grid;
   min-height: 100svh;
-  grid-template-rows: auto minmax(8rem, 1fr) auto;
-  color: #fff7d5;
-  --link: currentColor;
-  --focus: #ffd267;
+  grid-template-rows: auto minmax(7rem, 1fr) auto;
 }
 .menu {
-  background: linear-gradient(#051531f7 0%, #061732d4 76%, transparent);
-  --menu-foot: 1.1rem;
+  --menu-foot: 0.5rem;
+  background: linear-gradient(#060c1fe0, #060c1f9c 62%, transparent);
 }
 .dawn h1 {
-  padding: 0.34em 5vw;
   align-content: center;
   text-align: center;
   text-transform: uppercase;
-  font: 400 clamp(2.9rem, min(11vw, 18svh), 12rem)/1.08 var(--head);
+  padding: 0 4vw;
+  font: 400 clamp(3rem, min(20.5vw, 21svh), 15rem)/1.16 var(--head);
+  letter-spacing: 0.02em;
   text-wrap: balance;
+  color: #e9c98f;
 }
+@media (min-aspect-ratio: 105/100) {
+  .dawn h1 {
+    font-size: min(12vw, 30svh);
+    white-space: nowrap;
+  }
+}
+/* the name is scratched into the rock until the light has found it */
 .lit .dawn h1 {
-  color: transparent;
+  color: rgb(214 190 160 / calc(var(--ink-left, 1) * 0.62));
+}
+.caption {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+}
+.caption::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -3.4rem 0 -3rem;
+  background: linear-gradient(transparent, rgb(var(--shade) / 0.52) 3.2rem calc(100% - 3rem), transparent);
 }
 .introduction {
+  padding: 0 7vw calc(20svh + 0.4rem);
   text-align: center;
-  background: linear-gradient(transparent, #06132dec 2.2rem, #06142e);
-  padding: 2.6rem 5vw clamp(0.7rem, 3.6svh, 3rem);
-  font: 400 clamp(1.13rem, 1.54vw, 1.65rem)/1.45 var(--head);
   text-wrap: balance;
-  --aside-ink: #ffdc88;
-  --aside-mark: #ffc460;
+  font-size: clamp(1.08rem, 1.5vw, 1.55rem);
+  line-height: 1.44;
   --aside-side: auto;
-  --aside-gap: 0.48rem;
+  --aside-gap: 0.55rem;
 }
 .introduction p:first-child {
-  max-width: 46em;
+  max-width: 44em;
   margin-inline: auto;
+}
+.introduction::before {
+  inset-block: -1.6rem 12svh;
 }
 p.aside:has(button[data-tap]) {
   width: fit-content;
-}
-.introduction p.aside {
-  margin-inline: auto;
 }
 .front [data-tap] {
   font: inherit;
@@ -118,188 +149,288 @@ p.aside:has(button[data-tap]) {
   text-align: left;
   cursor: pointer;
   text-decoration: underline;
-  text-underline-offset: 0.24em;
+  text-underline-offset: 0.26em;
   text-decoration-style: dotted;
+  line-height: 1.35;
 }
 .front [data-tap]:hover {
   text-decoration-style: solid;
 }
+
+/* ---- the others ---- */
 .station {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 1rem var(--gutter);
-  justify-items: center;
+  padding: 2.4rem var(--gutter);
+}
+.station .caption {
+  max-width: 44rem;
 }
 :is(.lit, .developing) .station {
+  display: grid;
   min-height: 100svh;
-  grid-template-columns: minmax(0, 1fr) clamp(22rem, 42vw, 42rem);
   padding: 0;
+  grid-template-columns: minmax(0, 1fr) clamp(24rem, 40vw, 44rem);
   align-items: stretch;
-  justify-items: stretch;
 }
-:is(.lit, .developing) .picture {
-  display: block;
+:is(.lit, .developing) .stop:not(.eclipse) {
+  margin-bottom: var(--way);
 }
-.caption {
-  align-content: center;
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 52rem;
-  background: linear-gradient(99deg, #eee2c9 0, #f9f1df 1.7rem, #fff9ec);
-  padding: 3.9rem clamp(1.35rem, 3.55vw, 4rem);
+:is(.lit, .developing) .station .caption {
+  align-self: center;
+  max-width: none;
+  padding: 2rem clamp(1.6rem, 4vw, 5rem) 2rem 0.6rem;
 }
-.caption::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 0.73rem;
-  background:
-    repeating-linear-gradient(117deg, #142646 0 2px, transparent 2px 8px) left/5.6rem 100% no-repeat,
-    linear-gradient(98deg, #ffd153, #ff8a33 60%, #ea4a25);
+:is(.lit, .developing) .station .caption::before {
+  inset: -4rem 0 -4rem -3rem;
+  background: rgb(var(--shade) / 0.54);
+  mask-image:
+    linear-gradient(transparent, #000 4rem calc(100% - 4rem), transparent),
+    linear-gradient(90deg, transparent, #000 3.4rem);
+  mask-composite: intersect;
+}
+/* the picture is one window high, also beside a long list */
+.picture {
+  height: 100svh;
+}
+.eclipse .picture {
+  height: auto;
+}
+:is(.lit, .developing) .workshop {
+  grid-template-columns: clamp(24rem, 40vw, 44rem) minmax(0, 1fr);
+}
+:is(.lit, .developing) .workshop .picture {
+  grid-area: 1 / 2;
+}
+:is(.lit, .developing) .workshop .caption {
+  grid-area: 1 / 1;
+  padding: 2rem 0.6rem 2rem clamp(1.6rem, 4vw, 5rem);
+}
+:is(.lit, .developing) .workshop .caption::before {
+  inset: -4rem -3rem -4rem 0;
+  mask-image:
+    linear-gradient(transparent, #000 4rem calc(100% - 4rem), transparent),
+    linear-gradient(-90deg, transparent, #000 3.4rem);
 }
 .caption h2 {
-  font: 400 clamp(1.7rem, 3.5vw, 3.6rem)/1.14 var(--head);
-  letter-spacing: -0.035em;
-  margin: 0.13em 0 0.4em;
+  font: 400 clamp(2rem, 3.4vw, 3.6rem)/1.12 var(--head);
+  letter-spacing: -0.02em;
+  margin: 0.1em 0 0.35em;
 }
 .workshop h2 {
-  font-size: clamp(1.53rem, 2.6vw, 2.85rem);
+  font-size: clamp(1.5rem, 2.3vw, 2.5rem);
+  margin-top: 0.7em;
 }
 .caption p + p {
-  margin-top: 0.49em;
+  margin-top: 0.5em;
 }
 .caption p.aside {
   --aside-gap: 0;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.4rem;
 }
 .front .catalogue {
-  margin-block: 1.22rem 0.84rem;
+  margin-block: 0.9rem 0.6rem;
 }
 .catalogue li {
   border-top: 1px solid var(--line);
 }
 .catalogue a {
   display: block;
-  padding: 0.69em 0 0.76em;
-  font-weight: 600;
-  line-height: 1.37;
+  padding: 0.56em 0 0.62em;
+  line-height: 1.32;
+  color: var(--ink);
+  text-decoration-color: #ffd89699;
+}
+.catalogue b {
+  font-weight: 400;
 }
 .catalogue span {
   display: block;
-  margin-top: 0.27em;
-  font-size: max(0.86em, 0.93rem);
-  font-weight: 400;
-  color: #554d43;
+  margin-top: 0.16em;
+  font-size: max(0.84em, 0.92rem);
+  color: var(--soft);
+}
+.index-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.4rem;
 }
 .front .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.24rem 1.5rem;
-  margin-top: 0.65rem;
+  gap: 0.1rem 1.5rem;
+  margin-top: 0.4rem;
 }
-.front .more {
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--line);
-}
-.front .actions :is(a, button) {
-  font-weight: 600;
+.front .actions button[data-tap] {
+  border: 1px solid currentColor;
+  border-radius: 2rem;
+  padding: 0 0.95em;
+  text-decoration: none;
   color: var(--link);
+}
+.front .actions button[data-tap]:is(:focus-visible, :hover) {
+  background: #ffd89633;
+}
+:is(.lit, .developing) .front .actions button.live {
+  display: inline-flex;
 }
 .caption .apps {
   position: relative;
-  border-block: 1px solid #bb9d7a;
-  margin-top: 1em;
-  padding: 1em 0 0.59em;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.7em;
 }
 .app h3 {
-  font: 400 clamp(1.28rem, 1.7vw, 1.62rem)/1.35 var(--head);
-  margin-bottom: 0.36em;
-}
-.app a {
-  margin-top: 0.21em;
-  font-weight: 600;
+  font: 400 clamp(1.42rem, 1.9vw, 1.9rem)/1.3 var(--head);
+  margin-bottom: 0.2em;
 }
 .caption .one-by-one .app h3 {
-  padding-right: 7.1rem;
-  min-height: 2.25rem;
+  padding-right: 7.4rem;
+  min-height: 3rem;
   align-content: center;
 }
 .caption .one-by-one > .apps-nav {
   position: absolute;
-  inset: 0.76em 0 auto auto;
+  inset: 0 0 auto auto;
   margin: 0;
-  gap: 0.58rem;
+  gap: 0.6rem;
 }
 .caption .apps .apps-nav .dot {
   display: none;
 }
 .caption .apps .apps-nav [data-step] {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  border: 1px solid #982f0b;
-  color: #842907;
+  border: 1px solid #ffd896;
+  color: #ffd896;
+  background: #1a0f1455;
 }
+.front .app .imprint {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.17em;
+  margin-inline-end: 0.4em;
+  fill: #ffd896;
+}
+/* The posts are sewn on a banner that the glider pulls */
+.flight .caption {
+  --line: #ffd9a14d;
+  --soft: #ffdcae;
+}
+:is(.lit, .developing) .flight .caption {
+  margin: 0 clamp(1rem, 3vw, 4rem) 0 0;
+  padding: 1.6rem clamp(1.5rem, 2.6vw, 3rem) 1.4rem;
+  width: auto;
+}
+:is(.lit, .developing) .flight .caption::before {
+  display: none;
+}
+
+/* ---- the last stop ---- */
+:is(.lit, .developing) .eclipse {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 37svh 24svh auto;
+}
+.again {
+  width: min(86vw, 120svh);
+  max-width: none;
+  margin-inline: auto;
+}
+:is(.lit, .developing) .eclipse .caption {
+  align-self: start;
+  padding: 1.6rem 6vw 2rem;
+  text-align: center;
+  --aside-side: auto;
+}
+:is(.lit, .developing) .eclipse .caption::before {
+  inset: 0;
+  background: linear-gradient(transparent, rgb(var(--shade) / 0.5) 3rem);
+  mask-image: none;
+}
+:is(.lit, .developing) .eclipse .actions {
+  justify-content: center;
+}
+.front .more {
+  padding-top: 0.3rem;
+  border-top: 1px solid var(--line);
+}
+
 @media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
   .front .menu {
-    background: #091b38ee;
+    background: linear-gradient(#060c1fd9, #060c1f8a 70%, transparent);
   }
   .introduction {
     padding-inline: 6vw;
-    padding-bottom: 1rem;
   }
   :is(.lit, .developing) .front .station {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    padding: 0;
+  }
+  :is(.lit, .developing) .front .station :is(.picture, .caption) {
+    grid-area: auto;
+  }
+  :is(.lit, .developing) .front .station .caption {
+    padding: 1.2rem 6vw 2.4rem;
+    align-self: start;
+  }
+  :is(.lit, .developing) .front .station:not(.flight) .caption::before {
+    inset: -2.6rem 0 -2.6rem;
+    mask-image: linear-gradient(transparent, #000 4rem calc(100% - 3.4rem), transparent);
   }
   .picture {
-    height: min(93vw, 44svh);
+    height: 42svh;
   }
-  .caption {
-    padding: 1.7rem 6.1vw 2rem;
-    background: linear-gradient(#eee2c9, #fff9ec 2rem);
-    max-width: none;
-    align-content: start;
+  .workshop .picture {
+    height: 55svh;
+  }
+  :is(.lit, .developing) .front .flight .caption {
+    margin: 0 4vw 1.6rem;
+    padding: 1.1rem 5vw 0.8rem;
+  }
+  .flight .picture {
+    height: 34svh;
+  }
+  :is(.lit, .developing) .front .eclipse {
+    grid-template-rows: 38svh 23svh auto;
+  }
+  :is(.lit, .developing) .front .eclipse .caption::before {
+    inset: 0;
+    mask-image: linear-gradient(transparent, #000 3rem);
+  }
+  .again {
+    width: 100%;
   }
   .front .actions {
-    gap: 0.16rem 1.18rem;
-  }
-  .caption p.aside {
-    margin-bottom: 0.23rem;
-  }
-  .front .catalogue {
-    margin-block: 0.92rem 0.5rem;
+    gap: 0 1.2rem;
   }
 }
 @media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
+  .front {
+    --way: 60svh;
+  }
   .introduction {
     font-size: 1rem;
-    padding: 0.78rem 4vw 0.21rem;
-    background: #081731ed;
-    line-height: 1.23;
+    padding: 0 4vw 0.5rem;
+    line-height: 1.3;
     --aside-gap: 0;
     --aside-size: 0.93rem;
   }
-  .front .menu {
-    background: #071934ed;
+  .introduction::before {
+    inset-block: -1rem 0;
   }
-  .front header[data-stop] {
-    grid-template-rows: auto minmax(6.5rem, 1fr) auto;
+  .dawn h1 {
+    font-size: min(9vw, 26svh);
   }
-  .introduction .aside {
-    margin-top: 0;
+  :is(.lit, .developing) .station .caption {
+    padding-block: 1rem;
   }
-  .front .caption {
-    padding: 1.24rem 5vw 1.4rem;
-  }
-  .picture {
-    height: 62svh;
+  :is(.lit, .developing) .eclipse {
+    grid-template-rows: 54svh 34svh auto;
   }
 }
+
+/* ---- the pages of the blog ---- */
 .inner {
   font-size: clamp(1.09rem, 1.39vw, 1.4rem);
 }
@@ -313,65 +444,4 @@ p.aside:has(button[data-tap]) {
   height: clamp(6.8rem, 14vw, 13.7rem);
   width: 100%;
   background: #091a34;
-}
-@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
-  .front .menu {
-    background: linear-gradient(#06142afa, #07122fd9 77%, #06142f88);
-  }
-}
-.menu {
-  position: relative;
-}
-.menu::after {
-  content: '';
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 1.85rem;
-  background: linear-gradient(#06142f88, transparent);
-  pointer-events: none;
-}
-@media (min-width: 47.501rem) and (min-aspect-ratio: 82/100) and (min-height: 32.01rem) {
-  .menu::after {
-    display: none;
-  }
-}
-.dawn {
-  --cover: url('/assets/site/umbra.svg');
-  --printed: #fff8ce;
-  --letter: 0.091;
-  --measure: 0.46;
-}
-.caption .app {
-  --pigment: #102643;
-  --ground: #ffdf91;
-  --stamp: 15% 0;
-}
-
-.front .actions button[data-tap] {
-  border: 1px solid currentColor;
-  border-radius: 2rem;
-  padding: 0 0.8em;
-  text-decoration: none;
-}
-.front .actions button[data-tap]:is(:focus-visible, :hover) {
-  background: #ffe3ae;
-}
-@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
-  :is(.signal, .flight) .picture {
-    height: clamp(15rem, min(84vw, 35svh), 35rem);
-  }
-  :is(.signal, .flight) .caption {
-    padding-block: 1.34rem 1.55rem;
-  }
-  .front .flight .catalogue,
-  .front .signal .catalogue {
-    margin-block: 0.47rem;
-  }
-  .catalogue a {
-    padding-block: 0.49em;
-    line-height: 1.28;
-  }
-  .catalogue span {
-    margin-top: 0.12em;
-  }
 }

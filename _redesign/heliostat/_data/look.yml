@@ -1,10 +1,11 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Heliostat"
-says: "Turn a field of mirrors toward the sun. Signal across the canyon, fly a solar plane and line up an eclipse."
+says: "Mirrors in a valley write the name on a dark cliff in spots of sun. Then the moon comes, and every spot turns into a crescent."
 theme_color: "#081934"
 first_ink: "#fff7d6"
 gl: true
-og_alt: "Pranav Garg in silver letters on a steel gantry above a field of mirrors in the desert at sunrise."
+light: true
+og_alt: "Pranav Garg written in round spots of sunlight on a dark red cliff at sunrise, above a field of mirrors."
 pair: 118
 type: [offside-400.woff2]
 apps: iris
