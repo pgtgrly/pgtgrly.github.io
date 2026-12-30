@@ -30,6 +30,8 @@ export function mind(place, { s, S, pen, next }) {
 
   return {
     putAway: () => S.drop(head),
+    // only what stays as it is, for the way here
+    back: () => head && S.plate(head, 0, 0, s.W, place.tall, { relief: true, front: 40 * place.e, solid: 1 }),
     draw() {
       S.look(0, -place.lift);
       if (head) S.plate(head, 0, 0, s.W, place.tall, { relief: true, front: 40 * place.e, solid: 1 });

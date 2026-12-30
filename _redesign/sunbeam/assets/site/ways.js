@@ -17,11 +17,11 @@ import { EDGE, HOT, PAGE } from './colours.js';
 import { CLOUD, NIGHTLY, cloud, halo, linear, orb, radial, spot } from './finish.js';
 import { LIT, blended } from './moods.js';
 
-const WALK = walkOut();
+export const WALK = walkOut();
 const LIGHTS = ['lamp', 'hearth', 'flash'];
-const grow = (a, b, k) => a * (b / a) ** clamp(k); // the same share bigger with every step
-const part = (a, b, k) => clamp((k - a) / (b - a));
-const reach = (s) => Math.hypot(s.W, s.H) / 2;
+export const grow = (a, b, k) => a * (b / a) ** clamp(k); // the same share bigger with every step
+export const part = (a, b, k) => clamp((k - a) / (b - a));
+export const reach = (s) => Math.hypot(s.W, s.H) / 2;
 
 // how fast it gets bigger or smaller is how much everything is drawn out from x, y
 let was = [0, 1];
@@ -74,7 +74,7 @@ function inset(c, s, hole, [x, y, q], paint) {
   }
 }
 // a view between two views, so that the place it goes to stays where it is while it grows
-function fly([ax, ay, az], [bx, by, bz], k) {
+export function fly([ax, ay, az], [bx, by, bz], k) {
   const z = grow(az, bz, k),
     w = Math.abs(az - bz) < 1e-6 ? k : (1 / z - 1 / az) / (1 / bz - 1 / az);
   return [mix(ax, bx, w), mix(ay, by, w), z];
@@ -165,7 +165,7 @@ function walked(c, s, x, y, r, k, turn = 0) {
 }
 
 /* ---- the Earth as something to fall into or out of ---- */
-function globeAt(s, from, k) {
+export function globeAt(s, from, k) {
   const r = grow(from[2], reach(s) * 6, k),
     w = ease(clamp(k * 1.5)),
     x = mix(from[0], s.W / 2, w) - SPOT[0] * r * ease(part(0.15, 0.75, k)),
@@ -206,10 +206,10 @@ function throughLens(c, s, z, leaf) {
 }
 
 /* ---- 1: down ---- */
-const wide = (s) => [-40, 10, 0.86 * Math.max(s.H / 900, 0.62)];
-const low = (s) => [-130, -120, 1.9 * Math.max(s.H / 900, 0.62)]; // the garden, by somebody lying in the grass
-const NEAR = 26; // the garden's largest: the leaf fills the window
-const [AIR, GRASS, SKIN] = [0.17, 0.6, 0.77]; // where the air, the garden and the leaf begin
+export const wide = (s) => [-40, 10, 0.86 * Math.max(s.H / 900, 0.62)];
+export const low = (s) => [-130, -120, 1.9 * Math.max(s.H / 900, 0.62)]; // the garden, by somebody lying in the grass
+export const NEAR = 26; // the garden's largest: the leaf fills the window
+export const [AIR, GRASS, SKIN] = [0.17, 0.6, 0.77]; // where the air, the garden and the leaf begin
 function intoTheLeaf(c, s, k, { space, leaf }) {
   const lens = (reach(s) * 1.03) / LENS;
   if (k < AIR + 0.06) {
@@ -248,10 +248,10 @@ function intoTheLeaf(c, s, k, { space, leaf }) {
 }
 
 /* ---- 2: out again, down to where it is kept, and in at the window ---- */
-const INSIDE = [PANE[0] + HEAD[0] * PANE_W, PANE[1] + HEAD[1] * PANE_W];
-const BOWL = [PANE[0] + 0.24 * PANE_W, PANE[1] + 0.17 * PANE_W];
-const atHome = (s) => [s.phone ? 350 : 170, -110, 1.05 * Math.max(s.H / 900, 0.7)]; // the house, from outside
-const headZoom = (s) => (reach(s) * 1.03) / (HEAD_R * 0.74 * PANE_W);
+export const INSIDE = [PANE[0] + HEAD[0] * PANE_W, PANE[1] + HEAD[1] * PANE_W];
+export const BOWL = [PANE[0] + 0.24 * PANE_W, PANE[1] + 0.17 * PANE_W];
+export const atHome = (s) => [s.phone ? 350 : 170, -110, 1.05 * Math.max(s.H / 900, 0.7)]; // the house, from outside
+export const headZoom = (s) => (reach(s) * 1.03) / (HEAD_R * 0.74 * PANE_W);
 function throughHead(c, s, view, mind, n = 1) {
   land(c, s, view, n, s.time);
   const r = HEAD_R * 0.74 * PANE_W * view[2];
@@ -435,18 +435,20 @@ function earthAtNight(c, s, [x, y, r]) {
     }
   c.restore();
 }
+// the Sun's family: colours, sizes, and how far out, in shares of the window
+export const FAMILY = [
+  ['#e0b08f', '#8a4a6a', '#fff0d8'],
+  ['#ffcf8a', '#c9603f', '#fff6d0'],
+  ['#3fa8ff', '#1f3fb8', '#c8f4ff'],
+  ['#ff7a5c', '#a82a5c', '#ffd0a8'],
+  ['#ffb98a', '#b0507a', '#fff0d0'],
+  ['#ffe08a', '#c9783f', '#fffbe0'],
+  ['#8fe6ea', '#3a6fc4', '#f0ffff'],
+  ['#6f94ff', '#3a2fb8', '#d0e4ff'],
+];
+export const SIZES = [0.012, 0.018, 0.02, 0.015, 0.042, 0.036, 0.026, 0.025];
 function family(c, s, z) {
   const R = Math.max(s.W, s.H) * 0.62,
-    tones = [
-      ['#e0b08f', '#8a4a6a', '#fff0d8'],
-      ['#ffcf8a', '#c9603f', '#fff6d0'],
-      ['#3fa8ff', '#1f3fb8', '#c8f4ff'],
-      ['#ff7a5c', '#a82a5c', '#ffd0a8'],
-      ['#ffb98a', '#b0507a', '#fff0d0'],
-      ['#ffe08a', '#c9783f', '#fffbe0'],
-      ['#8fe6ea', '#3a6fc4', '#f0ffff'],
-      ['#6f94ff', '#3a2fb8', '#d0e4ff'],
-    ],
     y = s.H / 2,
     // the Earth is in the middle to begin with, and the Sun is by the end
     x = s.W / 2 - R * 0.4 * z * 2.6 * clamp(z * 1.4);
@@ -472,11 +474,11 @@ function family(c, s, z) {
     c.ellipse(0, 0, far, far * 0.42, 0, 0, TAU);
     c.stroke();
     const a = i === 2 ? 0 : s.time * (0.5 / (i + 1)) + i * 2.4,
-      r = R * [0.012, 0.018, 0.02, 0.015, 0.042, 0.036, 0.026, 0.025][i];
+      r = R * SIZES[i];
     if (i === 5) oval(s.near, Math.cos(a) * far, Math.sin(a) * far * 0.42, r * 1.9, r * 0.5, '#e8c09a', -0.3);
     const [px, py] = [Math.cos(a) * far, Math.sin(a) * far * 0.42];
-    halo(c, px, py, r * 0.9, r * 2.2, tones[i][0], 0.3);
-    orb(s.near, px, py, r, tones[i], { way: Math.atan2(-py, -px), shine: 0 }); // the Sun is in the middle
+    halo(c, px, py, r * 0.9, r * 2.2, FAMILY[i][0], 0.3);
+    orb(s.near, px, py, r, FAMILY[i], { way: Math.atan2(-py, -px), shine: 0 }); // the Sun is in the middle
   }
   halo(c, 0, 0, R * 0.05, R * 0.3, '#ffb04a', 0.7, '#ff5a9a');
   disc(c, 0, 0, R * 0.055, radial(c, 0, 0, 0, R * 0.055, [0, '#fffbe0'], [0.55, '#ffe08a'], [1, '#ff9a34']));
@@ -487,7 +489,8 @@ function family(c, s, z) {
 
 /* ---- the light goes ahead, and he comes after it ---- */
 const smoke = [];
-function chase(c, s, size, flying, d = 1) {
+// where the light is, who comes after it, and what they leave behind. `d` is 1 on the way down and -1 on the way out
+export function following(s, flying, d = 1) {
   const t = s.time,
     x = s.W / 2 + Math.sin(t * 1.3) * 26 * s.e,
     y = s.H / 2 + Math.cos(t * 1.7) * 16 * s.e - (d < 0 ? s.H * 0.16 : 0),
@@ -495,10 +498,8 @@ function chase(c, s, size, flying, d = 1) {
     far = Array.from({ length: 12 }, (_, i) => [
       mix(x, from[0], (1 - i / 11) * 0.5),
       mix(y, from[1], (1 - i / 11) * 0.5),
-    ]);
-  trail(c, far, 11 * s.e * size);
-  trail(s.fire, far, 11 * s.e * size);
-  const gx = mix(x, from[0], 0.62) + Math.sin(t * 2.1) * 12 * s.e,
+    ]),
+    gx = mix(x, from[0], 0.62) + Math.sin(t * 2.1) * 12 * s.e,
     gy = mix(y, from[1], 0.62) + Math.cos(t * 1.6) * 12 * s.e,
     way = Math.atan2(y - gy, x - gx);
   if (flying) {
@@ -510,15 +511,23 @@ function chase(c, s, size, flying, d = 1) {
       p.y -= Math.sin(way) * 2.4 * s.e;
     }
     while (smoke[0]?.k >= 1) smoke.shift();
+  }
+  return { x, y, gx, gy, way, far, smoke };
+}
+function chase(c, s, size, flying, d = 1) {
+  const { x, y, gx, gy, way, far } = following(s, flying, d);
+  trail(c, far, 11 * s.e * size);
+  trail(s.fire, far, 11 * s.e * size);
+  if (flying) {
     puffs(c, smoke);
-    rocket(s.near, { x: gx, y: gy, size: (s.phone ? 88 : 116) * s.e * size, way, time: t });
+    rocket(s.near, { x: gx, y: gy, size: (s.phone ? 88 : 116) * s.e * size, way, time: s.time });
   } else
     fetch(s.near, {
       x: gx,
       y: gy + 40 * s.e,
       size: (s.phone ? 84 : 112) * s.e * size,
       pose: 'leap',
-      time: t,
+      time: s.time,
       glad: true,
       glass: true,
       boots: true,

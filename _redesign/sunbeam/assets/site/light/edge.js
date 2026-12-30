@@ -80,11 +80,12 @@ export function edge(place, { s, S, pen, next, cast }) {
 
   return {
     putAway: () => S.drop(sky),
+    sky: (alpha = 1) => sky && alpha > 0.004 && S.plate(sky, 0, 0, s.W, s.H, { alpha, solid: 0, lit: 0.5 }),
     draw({ zoom = 1, rise = 0, threads = 1 } = {}) {
       const t = s.time,
         { q: first, x, y } = place.ours(s, zoom),
         up = -place.lift;
-      if (sky) S.plate(sky, 0, 0, s.W, s.H, { solid: 0, lit: 0.5 });
+      this.sky();
       if (zoom > 1) S.look(x - first.x * zoom, y - first.y * zoom + up, zoom);
       else S.look(0, up);
       pen.how({ lit: 0.3 });

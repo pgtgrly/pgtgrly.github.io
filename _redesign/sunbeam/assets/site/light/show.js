@@ -17,6 +17,7 @@ import { space } from './space.js';
 import { leaf } from './leaf.js';
 import { mind } from './mind.js';
 import { edge } from './edge.js';
+import { flights } from './flights.js';
 import { PAGE } from '../colours.js';
 import { forget } from '../finish.js';
 
@@ -39,6 +40,7 @@ export async function show(canvas, s, { places }) {
   s.light = true;
   s.near = s.fire = null;
   let views = {},
+    air = null, // the ways in between
     pen = null,
     tidy = false; // everything is on the card, and what it was painted on is gone
   await kit.ready();
@@ -52,6 +54,7 @@ export async function show(canvas, s, { places }) {
     // the places know where they are now: paint them
     sized() {
       for (const v of Object.values(views)) v.putAway?.();
+      air?.putAway();
       next.clear();
       tidy = false;
       S.empty();
@@ -64,10 +67,12 @@ export async function show(canvas, s, { places }) {
         { size: s.phone ? 84 * s.e : 112 * s.e },
       );
       views = Object.fromEntries(names.map((n) => [n, VIEWS[n]?.(places[n], tools)]));
+      air = flights(places, views, tools);
     },
     // what this stop needs is there. For a picture that is held still `all` of the way is
     async ready(u, all = false) {
       next.go(u);
+      if (u % 1 || !all) air.keep(u);
       if (all) next.now();
       else await next.hurry((job) => job.at <= u && job.at > u - 1);
     },
@@ -80,7 +85,8 @@ export async function show(canvas, s, { places }) {
       s.mood = LIT.plain;
       s.lamp = s.hearth = s.flash = null;
       pen.at(i);
-      views[names[i]]?.draw();
+      air.keep(i + k);
+      if (!k || !air.draw(i, k)) views[names[k < 0.5 ? i : i + 1]].draw();
       // the one that is steered, and the brighter of what else there is
       lamp.light(S, [s.lamp, (s.flash?.[2] ?? 0) > (s.hearth?.[2] ?? 0) ? s.flash : s.hearth], s.mood, s.e);
       kit.onto(null);
@@ -91,6 +97,7 @@ export async function show(canvas, s, { places }) {
     putAway() {
       next.clear();
       for (const v of Object.values(views)) v?.putAway?.();
+      air?.putAway();
       forget();
       S.putAway();
       kit.putAway();

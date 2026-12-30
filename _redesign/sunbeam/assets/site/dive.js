@@ -42,7 +42,7 @@ const HOUSES = Array.from({ length: 16 }, (_, i) => [
   between(i * 7, 0.1, 1) * 260 + 24,
   i,
 ]);
-const CLOUDS = Array.from({ length: 46 }, (_, i) => {
+export const CLOUDS = Array.from({ length: 46 }, (_, i) => {
   const y = 240 * 90 ** dice(i * 3.3),
     far = y * between(i * 7, 0.06, 0.85),
     a = dice(i * 5) * TAU;
@@ -50,11 +50,12 @@ const CLOUDS = Array.from({ length: 46 }, (_, i) => {
 }).sort((a, b) => a[1] - b[1]);
 
 // `k` is how much of the way is behind us. Gives where the Sun is on the screen, and how many metres are in the window
-export function dive(c, s, k) {
+// With `z`, how many px a metre is, it is one still picture of it from straight above, without clouds: for light/flights.js
+export function dive(c, s, k, { z: still = 0 } = {}) {
   const { W, H, near, time } = s,
     F = Math.max(H * 0.95, W * 0.6),
-    far = HIGH * (LOW / HIGH) ** (ease(clamp(k * 1.04)) * 0.35 + clamp(k * 1.02) * 0.65),
-    tilt = mix(TAU / 4, 0.055, ease(clamp((k - 0.42) / 0.5))),
+    far = still ? F / still : HIGH * (LOW / HIGH) ** (ease(clamp(k * 1.04)) * 0.35 + clamp(k * 1.02) * 0.65),
+    tilt = still ? TAU / 4 : mix(TAU / 4, 0.055, ease(clamp((k - 0.42) / 0.5))),
     [sin, cos] = [Math.sin(tilt), Math.cos(tilt)],
     cam = [0, far * sin, -far * cos];
   // to the screen: [x, y, how many px a metre is there], or null when it is behind us
@@ -206,6 +207,8 @@ export function dive(c, s, k) {
     );
     disc(s.fire, ...sun, H * 0.07, '#ffe9b0');
   }
+
+  if (still) return;
 
   /* clouds, from the lowest up: we come through all of them */
   for (const [x, y, z, r, i] of CLOUDS) {

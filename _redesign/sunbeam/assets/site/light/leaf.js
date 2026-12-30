@@ -37,6 +37,9 @@ export function leaf(place, { s, S, pen, next }) {
 
   return {
     putAway: () => S.drop(works),
+    // only what stays as it is, for the way here
+    back: () =>
+      works && S.plate(works, 0, 0, s.W, place.tall, { relief: true, front: 24 * place.z, solid: 1 }),
     draw() {
       const { z, rise } = place;
       if (app !== place.model) prepare();

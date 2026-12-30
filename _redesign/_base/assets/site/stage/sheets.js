@@ -17,9 +17,12 @@
 // A plate can have `relief`: what is in front on it is painted solid and the rest half see-through (`half` does that between the
 // two), and then only what is in front throws shadows, and is not in its own way for `front` px. So a place needs one picture.
 //
-//   s.clip(x, y, r)           from here on only inside this circle of the window, until s.clip()
+//   s.clip(x, y, r, wide)     from here on only inside this circle of the window, `wide` times as wide as high, until s.clip()
 //   s.look(x, y, z, turn)     from here on 0, 0 is at x, y and everything is z times as big: for a place seen from further off
 //   s.canvas(w, h, paint)     a whole picture painted in pieces, for plate(). `yield*` it in ahead.js
+//
+// A plate that covers only a part of the window costs only that part. With `cut` it leaves out the window from [x0, y0] to
+// [x1, y1], for something else that covers it anyway.
 //
 // 40 of them that cover the window about twice fit the light level. See-through dots cost as much as painted ones, so
 // don't leave empty borders. There is room for `pages` pictures of `side` by `side` dots, and each takes four bytes a dot.
@@ -29,6 +32,7 @@ const ACROSS = 6, // pieces that a bent sheet is made of
   FOCUS = 900, // px from the eye to the window
   PIECE = 98000, // dots of a whole picture that are painted and sent in one go
   PLATE = 90; // where a page number would be, for a whole picture. One more, and it has `relief`
+const NONE = [0, 0, 0, 1];
 const PLACES = ['at', 'where', 'shape', 'part', 'kind', 'tint'];
 
 const VERTEX = `#version 300 es
@@ -60,7 +64,7 @@ precision highp float;
 precision highp sampler2DArray;
 uniform sampler2DArray pages;
 uniform sampler2D whole;
-uniform vec3 hole;
+uniform vec4 hole;
 in vec2 uv, q, p;
 in vec4 colour;
 flat in vec4 how; // which picture and how solid, how much light changes it and px in front, how much it adds, a soft edge
@@ -72,7 +76,7 @@ vec4 look() {
 const PAINT = (light) => `${LOOK}
 ${light}
 void main() {
-  if (hole.z > 0.0 && distance(p, hole.xy) > hole.z) discard;
+  if (hole.z > 0.0 && length((p - hole.xy) / vec2(hole.w, 1.0)) > hole.z) discard;
   vec4 t = look() * vec4(colour.rgb, 1.0);
   float front = floor(how.y);
   if (how.x > ${PLATE}.95) {
@@ -90,7 +94,7 @@ void main() {
 }`;
 const SOLID = `${LOOK}
 void main() {
-  if (hole.z > 0.0 && distance(p, hole.xy) > hole.z) discard;
+  if (hole.z > 0.0 && length((p - hole.xy) / vec2(hole.w, 1.0)) > hole.z) discard;
   float a = look().a;
   if (how.x > ${PLATE}.95) a = a * 2.0 - 1.0;
   o = vec4(smoothstep(0.35, 0.9, a * colour.a) * fract(how.x) / 0.9);
@@ -105,6 +109,31 @@ export function half(c, w, h) {
   c.fillStyle = 'rgba(0,0,0,.5)';
   c.fillRect(0, 0, w, h);
   c.restore();
+}
+
+// the parts of the window that a plate has to be painted in, or null when that is all of it
+function pieces({ box, cut }, W, H) {
+  const [x0, y0, x1, y1] = [
+    Math.max(0, box[0]),
+    Math.max(0, box[1]),
+    Math.min(W, box[2]),
+    Math.min(H, box[3]),
+  ];
+  if (x1 <= x0 || y1 <= y0) return [];
+  if (!cut) return x1 - x0 >= W && y1 - y0 >= H ? null : [[x0, y0, x1, y1]];
+  const [a, b, c, d] = [
+    Math.max(x0, cut[0]),
+    Math.max(y0, cut[1]),
+    Math.min(x1, cut[2]),
+    Math.min(y1, cut[3]),
+  ];
+  if (a >= c || b >= d) return [[x0, y0, x1, y1]];
+  return [
+    [x0, y0, x1, b],
+    [x0, d, x1, y1],
+    [x0, b, a, d],
+    [c, b, x1, d],
+  ];
 }
 
 export function sheets(kit, { light = null, side = 1024, pages: many = 4, most = 900, fine = 1 } = {}) {
@@ -172,7 +201,7 @@ export function sheets(kit, { light = null, side = 1024, pages: many = 4, most =
   let n = 0,
     sent = 0,
     runs = [],
-    hole = null, // [x, y, r]: only what is inside is seen
+    hole = null, // [x, y, r, how wide]: only what is inside is seen
     view = [0, 0, 1, 0, 1, 0]; // x, y, how big, turned by, and the cosine and sine of that
   const plates = new Set(),
     white = { t: kit.texture(), w: 1, h: 1 }; // for a plate of one colour
@@ -252,10 +281,13 @@ export function sheets(kit, { light = null, side = 1024, pages: many = 4, most =
         y + h / 2,
         o,
       );
-      if (n > first) runs.push({ t: q.t ?? q, ghost: !!o.ghost, relief: o.relief, hole, first, count: 1 });
+      if (n === first) return;
+      const [cx, cy, z, turn, wide, high, tilt, bent] = numbers.subarray(first * SIZE, first * SIZE + 8),
+        box = z || turn || tilt || bent ? null : [cx - wide / 2, cy - high / 2, cx + wide / 2, cy + high / 2];
+      runs.push({ t: q.t ?? q, ghost: !!o.ghost, relief: o.relief, hole, first, count: 1, box, cut: o.cut });
     },
-    clip(x, y, r) {
-      hole = r ? [view[0] + x * view[2], view[1] + y * view[2], r * view[2]] : null;
+    clip(x, y, r, wide = 1) {
+      hole = r ? [view[0] + x * view[2], view[1] + y * view[2], r * view[2], wide] : null;
     },
     look(x = 0, y = 0, z = 1, turn = 0) {
       view = [x, y, z, turn, Math.cos(turn), Math.sin(turn)];
@@ -309,7 +341,7 @@ export function sheets(kit, { light = null, side = 1024, pages: many = 4, most =
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       if (n > sent) gl.bufferSubData(gl.ARRAY_BUFFER, 0, numbers, 0, n * SIZE);
       sent = n;
-      const values = { pages: book, view: [W, H, ...eye], hole: [0, 0, 0] };
+      const values = { pages: book, view: [W, H, ...eye], hole: NONE };
       values.whole = runs.find((r) => r.t)?.t ?? white;
       if (!only && light) Object.assign(values, light.values);
       const program = only ? solid : paint;
@@ -320,14 +352,28 @@ export function sheets(kit, { light = null, side = 1024, pages: many = 4, most =
       let bound = values.whole.t ?? values.whole;
       for (const run of runs) {
         if (only ? run.t && !run.ghost && !run.relief : run.ghost) continue;
-        if (run.hole !== shut) gl.uniform3fv(program.where.hole.at, (shut = run.hole) ?? [0, 0, 0]);
+        if (run.hole !== shut) gl.uniform4fv(program.where.hole.at, (shut = run.hole) ?? NONE);
         if (run.t && run.t !== bound) {
           gl.activeTexture(gl.TEXTURE0 + 1);
           gl.bindTexture(gl.TEXTURE_2D, (bound = run.t));
         }
         from(run.first);
-        if (run.t) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
-        else gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 4, ACROSS * 2 + 2, run.count);
+        if (run.t) {
+          const parts = run.box && pieces(run, W, H);
+          if (!parts) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
+          else {
+            const [, , vw, vh] = gl.getParameter(gl.VIEWPORT);
+            gl.enable(gl.SCISSOR_TEST);
+            for (const [x0, y0, x1, y1] of parts) {
+              const [l, r] = [Math.round((x0 / W) * vw), Math.round((x1 / W) * vw)],
+                [b, t] = [Math.round((1 - y1 / H) * vh), Math.round((1 - y0 / H) * vh)];
+              if (r <= l || t <= b) continue;
+              gl.scissor(l, b, r - l, t - b);
+              gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1);
+            }
+            gl.disable(gl.SCISSOR_TEST);
+          }
+        } else gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 4, ACROSS * 2 + 2, run.count);
       }
       gl.disable(gl.BLEND);
       gl.bindVertexArray(null);
