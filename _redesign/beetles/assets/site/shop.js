@@ -217,6 +217,7 @@ export function shop(kit, { film, shade }) {
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
       gl.depthFunc(gl.LEQUAL);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.BLEND);
       gl.enable(gl.CULL_FACE);
       for (const kind of ['back', 'solid', 'leaf']) {

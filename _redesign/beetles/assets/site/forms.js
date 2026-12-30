@@ -318,7 +318,7 @@ export function gather() {
       faces += form.f.length;
       return this;
     },
-    // look: dye (0 to 1 each, as it is seen in white light), kind, gloss, hue, more (a number of its own for the kind),
+    // look: dye (0 to 1 each, as it is seen in white light; in a shell its first number moves the hue, 0.5 is none), kind, gloss, hue, more (a number of its own for the kind),
     // shade (0 to 1: light that never gets there, also as f(x, y, z)), tile (how often its pattern comes)
     done() {
       const data = new ArrayBuffer(corners * BYTES),
@@ -329,7 +329,7 @@ export function gather() {
       let c = 0,
         i = 0;
       for (const [{ p, n, t, f }, m, look] of parts) {
-        const { dye = [1, 1, 1], kind = PAINT, gloss = 0.5, hue = 0, more = 0, shade = 1, tile = [1, 1] } = look; // prettier-ignore
+        const { kind = PAINT, dye = kind === SHELL ? [0.5, 0.5, 0.5] : [1, 1, 1], gloss = 0.5, hue = 0, more = 0, shade = 1, tile = [1, 1] } = look; // prettier-ignore
         const flat = [0, 1, 2].map((k) => 1 / (m[k] ** 2 + m[4 + k] ** 2 + m[8 + k] ** 2 || 1));
         const mirrored = dot(cross([m[0], m[4], m[8]], [m[1], m[5], m[9]]), [m[2], m[6], m[10]]) < 0;
         for (let q = 0; q < f.length; q += 3) {
@@ -345,9 +345,10 @@ export function gather() {
             b = c * BYTES;
           F.set(moved(m, [x, y, z]), a);
           const N = unit(turned(m, [n[q] * flat[0], n[q + 1] * flat[1], n[q + 2] * flat[2]]));
+          const d = typeof dye === 'function' ? dye(x, y, z) : dye;
           for (let k = 0; k < 3; k++) {
             B[b + 12 + k] = byte(N[k]);
-            U[b + 16 + k] = full(dye[k]);
+            U[b + 16 + k] = full(d[k]);
           }
           U[b + 19] = full(typeof shade === 'function' ? shade(x, y, z) : shade);
           U[b + 20] = kind;

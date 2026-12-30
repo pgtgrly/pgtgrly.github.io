@@ -21,7 +21,7 @@ const NU = 34,
 const wide = (s) => WIDE * (s < 0.44 ? 1 - 0.15 * ((0.44 - s) / 0.44) ** 2.2 : max(0, 1 - ((s - 0.44) / 0.56) ** 3.1) ** 0.52);
 const high = (s) => HIGH * (s < 0.4 ? 1 - 0.2 * ((0.4 - s) / 0.4) ** 2 : max(0, 1 - ((s - 0.4) / 0.6) ** 2.8) ** 0.5);
 // each of the two has a back of its own, so that a valley lies between them
-const swell = (s, t) => 0.42 * sin(PI * min(1, s * 1.1 + 0.08)) * (0.5 - 0.5 * cos(2 * PI * min(1, t * 1.45))) - 0.2 * Math.exp(-((t / 0.07) ** 2));
+const swell = (s, t) => 0.62 * sin(PI * min(1, s * 1.05 + 0.14)) * (0.5 - 0.5 * cos(2 * PI * min(1, t * 1.4))) - 0.34 * Math.exp(-((t / 0.1) ** 2));
 export function skin(s, t) {
   const a = t * BEND,
     c = cos(a),
@@ -131,7 +131,7 @@ float height(vec2 a) {
   // ribs, and between them a row of pits
   float k = t * ROWS - .5, id = floor(k + .5), r = k - id;
   float h = .050 * (1. - cos(6.28318 * r)) * .5;
-  float wide = min(.115, each * .30), step1 = .36 + .05 * h1(vec2(id, side));
+  float wide = min(.105, each * .30), step1 = .33 + .05 * h1(vec2(id, side));
   float y = a.y / step1 + h1(vec2(id, side + 5.)) * 3., n = floor(y);
   vec2 j = h2(vec2(id * 3. + side, n)) - .5;
   vec2 q = vec2(r * each + j.x * .05, (fract(y) - .5 + j.y * .22) * step1);

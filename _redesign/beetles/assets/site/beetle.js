@@ -3,7 +3,7 @@
 // the seam first and then swing out, the wings unfold twice, the feelers are never quite still.
 //
 //   const b = beetle(shop);
-//   b.put(place, { open, spread, unfold, beat, blur, stand, feel, hue, t });
+//   b.put(place, { open, spread, unfold, beat, blur, stand, feel, bow, hue, t });
 import { gather, grid, ball, pill, tube, pod, at, on, turn, tilt, roll, scaled, towards, unit, minus, SHELL, PAINT } from './forms.js'; // prettier-ignore
 import { wingCase, skin, FRONT } from './shell.js';
 import { sin, cos, PI, mix, ease, clip, max, min, hypot } from './paintbox.js';
@@ -56,7 +56,7 @@ export function beetle(shop) {
       ),
     };
   });
-  const body = make((g) => {
+  const fore = make((g) => {
     // the shield behind the head
     const w = (v) => (v < 0.06 ? 2.7 * Math.sqrt(v / 0.06) : v > 0.95 ? 4.0 * Math.sqrt(max(0, (1 - v) / 0.05)) : mix(2.7, 4.0, ((v - 0.06) / 0.89) ** 0.7)); // prettier-ignore
     const h = (v) => (v < 0.06 ? 1.75 * Math.sqrt(v / 0.06) : v > 0.95 ? 2.3 * Math.sqrt(max(0, (1 - v) / 0.05)) : mix(1.75, 2.35, sin(((v - 0.06) / 0.89) * PI * 0.62)) - 0.1 * Math.exp(-(((v - 0.11) / 0.04) ** 2)) - 0.1 * Math.exp(-(((v - 0.9) / 0.03) ** 2))); // prettier-ignore
@@ -71,6 +71,8 @@ export function beetle(shop) {
       const jaw = Array.from({ length: 9 }, (_, i) => [s * (0.75 + 0.35 * sin((i / 8) * PI) - 0.5 * (i / 8) ** 2), -0.15, -10.4 - 0.95 * (i / 8)]); // prettier-ignore
       g.put(tube(jaw, (v) => 0.24 * (1 - v * 0.75), 8, { flat: 0.7 }), at(0, 0, 0), { ...HORN, dye: [0.35, 0.12, 0.08] });
     }
+  });
+  const body = make((g) => {
     // what is under the shield and the cases
     const under = (v) => max(0, 1 - Math.abs(v * 2 - 1) ** 2.4) ** 0.5;
     g.put(pod(30, 14, -7.6, 1.8, (v) => 3.3 * under(v), (v) => 0.9 * under(v), (v) => 2.5 * under(v), { skin: (u, v) => [u * 8, v * 5] }), at(0, 0, 0), { kind: SHELL, hue: 0.7, gloss: 0.7, more: 0.35 }); // prettier-ignore
@@ -148,9 +150,12 @@ export function beetle(shop) {
   return {
     // open: the cases, 0 closed, 1 as in flight. unfold, spread: the wings. beat: how far up they are (radians), blur: how many
     // pictures of them lie over each other. stand: 1 on its feet, 0 in the air. feel: where the feelers are
-    put(m, { open = 0, spread = 0, unfold = 0, beat = 0, blur = 0, stand = 1, feel = [0, 0], walk = null, hue = 0, t = 0, lift = 0 }) { // prettier-ignore
+    put(m, { open = 0, spread = 0, unfold = 0, beat = 0, blur = 0, stand = 1, feel = [0, 0], walk = null, hue = 0, t = 0, lift = 0, bow = 0, legs = true }) { // prettier-ignore
       const own = [1, 0, hue, 0];
       shop.put(body, m, own);
+      // the head can be tucked in so far that nobody sees it from behind
+      const front = bow ? on(m, at(0, -1.7 * bow, -4), tilt(-0.75 * bow), at(0, 0, 4)) : m;
+      shop.put(fore, front, own);
       const k1 = ease(open * 1.7),
         k2 = ease((open - 0.22) / 0.78);
       cases.forEach(({ top, inner }, i) => {
@@ -160,7 +165,7 @@ export function beetle(shop) {
         shop.put(top, q, own);
         shop.put(inner, q, own);
       });
-      HIPS.forEach((hip, i) => {
+      if (legs) HIPS.forEach((hip, i) => {
         for (const side of [-1, 1]) {
           const to = STAND[i].map((v, j) => mix(FLY[i][j], v, stand));
           if (walk) {
@@ -173,7 +178,7 @@ export function beetle(shop) {
       });
       for (const side of [-1, 1]) {
         const a = feel[side > 0 ? 1 : 0] + 0.1 * sin(t * 1.3 + side) + 0.05 * sin(t * 3.7 + side * 2),
-          b = on(m, at(side * 1.15, 0.75, -10.0), roll(-side * (0.75 + a * 0.4)), tilt(-0.75 + a * 0.5));
+          b = on(front, at(side * 1.15, 0.75, -10.0), roll(-side * (0.75 + a * 0.4)), tilt(-0.75 + a * 0.5));
         shop.put(stem, on(b, scaled(1, 2.0, 1)), own);
         shop.put(fan, on(b, at(0, 1.95, 0), roll(-side * (0.35 + 0.3 * a)), tilt(0.35 - a * 0.5), scaled(side, 1, 1)), own); // prettier-ignore
       }

@@ -42,7 +42,7 @@ vec3 dawn(vec3 d, float later) {
   float h = max(d.y, 0.), front = pow(max(0., dot(normalize(vec3(d.x, 0., d.z)), vec3(0., 0., -1.))), 2.);
   vec3 c = mix(mix(vec3(.20, .34, .50), vec3(.52, .62, .80), later), mix(vec3(.018, .07, .20), vec3(.10, .24, .52), later), smoothstep(0., .62, h));
   vec3 glow = mix(vec3(1.5, .66, .34), vec3(3.4, 1.9, .72), later);
-  c += glow * exp(-h * mix(9., 6., later)) * (.22 + .78 * front);
+  c += glow * (exp(-h * mix(8., 6., later)) * .8 + exp(-h * 3.2) * .34) * (.22 + .78 * front);
   // long thin clouds that are lit from below
   float bar = cloudy(vec3(d.x / (h + .22) * 1.1, h * 13., d.z / (h + .22) * .5) + 2.);
   bar = smoothstep(.46, .72, bar) * smoothstep(.02, .16, h) * smoothstep(.85, .35, h);
@@ -58,9 +58,9 @@ vec3 morning(vec3 d) {
   float h = d.y, s = max(0., dot(d, normalize(vec3(-.55, .62, -.55))));
   // the sun comes through leaves: bright holes in green
   float leaf = cloudy(d * 3.2 + 4.), fine = cloudy(d * 9.);
-  vec3 c = mix(vec3(.10, .20, .035), vec3(.62, .78, .24), smoothstep(-.45, .75, h + (leaf - .5) * .9));
-  c = mix(c, vec3(1.5, 1.6, 1.05), smoothstep(.56, .74, leaf + h * .16) * smoothstep(-.1, .5, h));
-  c = mix(c, vec3(.025, .085, .03), smoothstep(.56, .30, leaf + fine * .2 + h * .10) * .85);
+  vec3 c = mix(vec3(.035, .10, .016), vec3(.34, .52, .07), smoothstep(-.45, .75, h + (leaf - .5) * .9));
+  c = mix(c, vec3(1.7, 1.75, .62), smoothstep(.55, .72, leaf + h * .12) * smoothstep(-.1, .5, h));
+  c = mix(c, vec3(.010, .045, .018), smoothstep(.56, .34, leaf + fine * .2 + h * .08) * .9);
   c += vec3(3., 2.5, 1.3) * (pow(s, 5.) * .22 + pow(s, 60.) * 1.4);
   c += spots(d, 5.5, .40, 2.) * vec3(.9, .85, .4) * smoothstep(-.4, .3, h) * .8;
   c += spots(d + .3, 4., .30, 9.) * vec3(1.1, .22, .5) * smoothstep(.35, -.25, h) * .4;

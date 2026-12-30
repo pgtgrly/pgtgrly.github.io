@@ -68,11 +68,17 @@ vec3 toned(vec3 c) {
   c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
   return sqrt(clamp(c, 0., 1.));
 }
+// darker towards the bottom, or the top, where words lie on what is painted
+uniform vec4 veil; // how much below, how high it reaches, how much above, how far down
+float graded() {
+  float y = gl_FragCoord.y / dots.y;
+  return (1. - veil.x * smoothstep(veil.y, 0., y)) * (1. - veil.z * smoothstep(1. - veil.w, 1., y));
+}
 #ifdef FILM
-vec4 give(vec3 c, float a) { return vec4(min(max(c, 0.), vec3(60.)) * a, a); }
+vec4 give(vec3 c, float a) { return vec4(min(max(c * graded(), 0.), vec3(60.)) * a, a); }
 #else
 vec4 give(vec3 c, float a) {
-  c = toned(c);
+  c = toned(c * graded());
   vec2 e = gl_FragCoord.xy / dots - .5;
   c *= mix(vec3(1.), vec3(.30, .30, .42), dot(e, e) * mood.y);
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 140.;
@@ -128,8 +134,8 @@ vec3 shell(vec3 p, vec3 n, vec3 v, float hue, float shade, float gloss, float on
   float a = nh * nh, b = a * a, c = b * b, d = c * c;       // 2 4 8 16
   float e = sh * sh, f = e * e, g = f * f, h = g * g;
   vec3 own = row(hue - .36 * edge * edge - .05), toLamp = row(hue + .40 * d * c - .02), toSun = row(hue + .34 * h * g - .02);
-  vec3 o = own * (around(r, 3.4) * .95 + around(n, 5.2) * .4) * shade;
-  o += own * around(r, .6) * .5 * gloss * shade;
+  vec3 o = own * (around(r, 3.2) * .72 + around(n, 5.2) * .34) * shade;
+  o += own * around(r, .5) * .85 * gloss * shade;
   o += toLamp * lampHot * near * lampOn * (nl * .16 + d * d * 1.1 + pow(d, 14.) * 5. * gloss);
   o += toSun * sunHot * sunOn * (sl * .10 + h * h * .8 + pow(h, 14.) * 4. * gloss);
   // a clear skin over all of it
@@ -171,14 +177,15 @@ void main() {
   vec4 g = texture(grain, q);
   if (kind == 2) {
     N = bumped(N, (g.rg - .5) * 2.2 * is.w * 4., q);
-    vec3 s = shell(p, N, v, is.z + mine.z, shade * mix(1., g.b * .6 + .55, is.w), gloss, on);
+    float hue = is.z + mine.z + (colour.r - .5) * .6;
+    vec3 s = shell(p, N, v, hue, shade * mix(1., g.b * .6 + .55, is.w), gloss, on);
     // a dead one has lost its light: what is left is horn
     if (mine.w > 0.) {
       vec3 way = normalize(lampAt - p);
       float nl = max(0., dot(N, way)), l2 = dot(lampAt - p, lampAt - p);
       s = mix(s, vec3(.10, .066, .05) * (around(N, 5.) * .9 + lampHot * nl * on * reach.x / (reach.x + l2) * .5) * shade + around(reflect(-v, N), 3.) * .02, mine.w);
     }
-    o = give(far(s, p) + c * mine.y, left);
+    o = give(far(s, p) + row(hue) * mine.y, left);
     return;
   }
   vec3 way = lampAt - p, r;
@@ -260,8 +267,10 @@ void main() {
   // the letters lie a few layers deeper: once the lamp has been there, they are always warmer than the ground
   hue += letter * mix(.03, .28, been * name.y);
   float shade = colour.a * mix(e.a, 1., letter * .6);
-  vec3 s = shell(p, M, v, hue, shade, mix(.55, 1., letter), on);
-  s *= mix(mix(.62, .5, been), mix(.9, 1.75, been * name.y), letter);
+  // smooth where the ground is rough: a letter is one clear plane of colour
+  M = normalize(mix(M, N, letter * .35));
+  vec3 s = shell(p, M, v, hue, shade, mix(.55, 1., letter), on) * mix(mix(.8, .62, been), mix(1., 1.35, been * name.y), letter);
+  s += letter * row(hue) * (around(M, 5.2) * 1.5 + lampHot * .10 * been + vec3(.05, .07, .08)) * name.w;
   // the ring that a knock sends out
   vec3 ring = row(hue + .16) * was.g * was.g;
   s += ring * (.5 + 1.2 * e.a) * (.35 + lampHot * .12);
