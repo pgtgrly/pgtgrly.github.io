@@ -676,6 +676,23 @@ export async function start(plan) {
       later();
     }
   };
+  // How many lamps are lit is part of every program, and that changes on the way. Behind the loader the things of each stop
+  // get their programs for the lamps that burn there.
+  const lamps = async () => {
+    const known = new Set();
+    for (let v = 0; v < side.length && window.loading?.on && !look.low && !signal.aborted; v += 0.25) {
+      hour(v);
+      for (const p of w.parts) if (p.group) p.group.visible = v >= p.from && v < p.to;
+      let lit = '';
+      scene.traverseVisible((o) => {
+        if (o.isLight) lit += o.type + +o.castShadow;
+      });
+      const here = scene.children.filter((o) => o.visible && !known.has(lit + o.id));
+      for (const o of here) known.add(lit + o.id);
+      if (here.length) await look.link(here, scene, cam);
+    }
+    hour(place());
+  };
   const make = async () => {
     timer = building = null;
     if (signal.aborted) return;
@@ -711,9 +728,9 @@ export async function start(plan) {
     } else if (still && (r != null || built)) later();
     if (r !== 'open' && (r != null || built)) {
       const warm = look.warm(scene, cam);
-      if (built) warm.then(whole, whole);
+      if (built) warm.then(lamps).then(whole, whole);
     }
-    if (built && r === 'open') whole();
+    if (built && r === 'open') lamps().then(whole, whole);
     if (!built) {
       if (ready) timer = setTimeout(make, held || waiting(u) ? 0 : 9);
       else building = requestAnimationFrame(make);

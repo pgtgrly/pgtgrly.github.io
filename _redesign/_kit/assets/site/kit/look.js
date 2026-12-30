@@ -3,6 +3,7 @@
 import * as T from './three.min.js';
 import { clamp } from './shape.js';
 import { lowPower, sampleLimit, sceneRatio } from '../surface.js';
+import { compileScene } from '../linking.js';
 import { warm } from './warm.js';
 
 const QUAD = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -411,6 +412,18 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
         .catch(() => {});
     } finally {
       this.quad.material = before;
+      r.setRenderTarget(target);
+    }
+  }
+  // The programs of a few things in a scene, for the lamps that are lit in it at this moment
+  link(things, scene, cam) {
+    const { r } = this,
+      target = r.getRenderTarget();
+    r.setRenderTarget(this.main);
+    try {
+      const few = { traverse: (f) => things.forEach((o) => o.traverse(f)), traverseVisible() {} };
+      return compileScene(r, few, cam, scene);
+    } finally {
       r.setRenderTarget(target);
     }
   }
