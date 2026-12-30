@@ -16,7 +16,7 @@ import { max, min, abs, hypot, cos, sin, PI, TAU, ease, clip, mix } from './pain
 export const UNIT = 40; // px
 const FAR = 44; // how far the eye is away, in units
 
-const MAPLE = { dye: [0.45, 0.125, 0.05], grain: 0.3, flame: 1.5, gloss: 0.6, along: Y, fine: 0.8 },
+const MAPLE = { dye: [0.45, 0.125, 0.05], grain: 0.3, flame: 1.5, gloss: 0.6, along: Y, fine: 0.8, tight: 2.3 },
   SPRUCE = { dye: [0.98, 0.88, 0.67], grain: 0.85, gloss: 0.18, along: Y, fine: 1.1 };
 
 // a line round something, moved out by `far`, as a soft shadow
@@ -93,7 +93,7 @@ export function boards(shop, full) {
     };
     yield;
     for (const [inset, r, dye] of [[0.34, 0.035, [0.1, 0.04, 0.03]], [0.42, 0.03, [0.8, 0.5, 0.22]], [0.5, 0.035, [0.1, 0.04, 0.03]]]) // prettier-ignore
-      g.put(tube(line(inset).map(([px, z]) => [px, -z, high(px, z) + 0.01]), r, 4, { closed: true }), m, { dye, gloss: 0.6 }); // prettier-ignore
+      g.put(tube(line(inset).map(([px, z]) => [px, -z, high(px, z) + 0.045]), r, 4, { closed: true }), m, { dye, gloss: 0.6 }); // prettier-ignore
     yield;
     // a thick round edge that the light runs along
     g.put(tube(line(0.02).map(([px, z]) => [px, -z, -0.16]), 0.2, 8, { closed: true }), m, { ...MAPLE, dye: [0.66, 0.24, 0.08] }); // prettier-ignore

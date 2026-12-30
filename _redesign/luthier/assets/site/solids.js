@@ -7,7 +7,8 @@
 //   g.put(box(4, 1, 9), at(0, 2, 0), { dye: [0.9, 0.7, 0.4], grain: 1, gloss: 0.4, along: Z });
 //
 // A look: dye (0 to 1 each, as it is seen in white light), grain (how strongly the years show), flame (maple's shimmer), gloss,
-// kind (one of the kinds below), along (which way the tree grew, in the shape's own axes), fine (how narrow its years are),
+// kind (one of the kinds below), along (which way the tree grew, in the shape's own axes), fine (how narrow its years are), tight (how
+// close the waves of its flame),
 // shade (0 to 1, light that never gets there, also as f(x, y, z)), from (another place in the plank)
 import { sin, cos, PI, TAU, hypot, max, min, random } from './paintbox.js';
 
@@ -424,7 +425,7 @@ export function gather() {
         rest = SLICE;
       for (const { shape, m, look, from } of parts) {
         const { p, n, f, w = p } = shape,
-          { dye = X, grain = 0, flame = 0, gloss = 0.3, kind = WOOD, along = Y, fine = 1, shade = 1 } = look;
+          { dye = X, grain = 0, flame = 0, gloss = 0.3, kind = WOOD, along = Y, fine = 1, tight = 1, shade = 1 } = look;
         const k = hypot(m[0], m[4], m[8]),
           size = kind === PRINT ? 1 : k * fine;
         // which way the tree grew, out in the world, and two ways across it
@@ -459,7 +460,7 @@ export function gather() {
           if (kind === PRINT) ((F[at + 6] = shape.uv[(q / 3) * 2]), (F[at + 7] = shape.uv[(q / 3) * 2 + 1]), (F[at + 8] = 0)); // prettier-ignore
           else {
             F[at + 6] = (wx * a[0] + wy * a[1] + wz * a[2]) * size + from[0];
-            F[at + 7] = (wx * along[0] + wy * along[1] + wz * along[2]) * k + from[1];
+            F[at + 7] = (wx * along[0] + wy * along[1] + wz * along[2]) * k * tight + from[1];
             F[at + 8] = (wx * b[0] + wy * b[1] + wz * b[2]) * size + from[2];
           }
         }

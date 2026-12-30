@@ -106,7 +106,7 @@ const THICKNESS = [0.115, 0.095, 0.078, 0.055];
 
 const VARNISH = { dye: [0.93, 0.42, 0.11], gloss: 0.92 },
   SPRUCE = { ...VARNISH, dye: [1, 0.56, 0.17], grain: 0.8, along: Z, fine: 1.2 },
-  MAPLE = { ...VARNISH, dye: [0.86, 0.32, 0.08], grain: 0.35, flame: 1.25 },
+  MAPLE = { ...VARNISH, dye: [0.86, 0.32, 0.08], grain: 0.35, flame: 1.25, tight: 1.8 },
   EBONY = { dye: [0.17, 0.13, 0.15], grain: 0.3, gloss: 0.85 },
   RAW = { dye: [0.94, 0.72, 0.44], grain: 0.75, along: Z, fine: 1, gloss: 0.1 };
 

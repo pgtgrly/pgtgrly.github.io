@@ -40,7 +40,7 @@ const STANDS = on(at(-1.6, BENCH + 6.45, -5, 0.44), spin(PI / 2, 0, 0));
 // the room as the violin has it: STANDS the other way round
 const AWAY = on(scaled(1 / 0.44, 1 / 0.44, 1 / 0.44), spin(-PI / 2, 0, 0), at(-STANDS[3], -STANDS[7], -STANDS[11]));
 
-export function world(kit, next, held) {
+export function world(kit, held) {
   const full = level.now === 'full',
     shop = workshop(kit, full),
     plate = sheetOf(),
@@ -71,31 +71,34 @@ export function world(kit, next, held) {
   const tone = (note, loud) => dispatchEvent(new CustomEvent('tone', { detail: { note, loud } }));
 
   /* ---- everything that is made ahead ---- */
-  const last = (steps) => {
-    let r;
-    while (!(r = steps.next()).done);
-    return r.value;
+  // In every picture a few ms of it, so that nothing ever stands still for it
+  const queue = [];
+  const work = (ms, until = 0) => {
+    const from = performance.now();
+    while (queue.length > until && performance.now() - from < ms) if (queue[0].next().done) queue.shift();
   };
+  const FIRST = 8; // so many jobs have to be done before the first picture
   const needed = [
-    [0, function* () { shop.timber(yield* timber()); }],
-    [0, () => plate.make()],
-    [0, function* () { places = yield* bench(shop, full); }],
-    [0, function* () { who = yield* crew(shop); }],
-    [0, function* () { stick = yield* bow(shop); }],
-    [0, () => { shop.picture(paintWall(shop.wide), 0, 0); }],
-    [0, () => { shop.picture(paintRoof(shop.wide), shop.wide / 2, 0); shop.pictures(); }],
-    [0, function* () {
+    function* () { shop.timber(yield* timber()); },
+    () => plate.make(),
+    function* () { places = yield* bench(shop, full); },
+    function* () { who = yield* crew(shop); },
+    function* () { stick = yield* bow(shop); },
+    function* () { shop.picture(paintWall(shop.wide), 0, 0); },
+    function* () { shop.picture(paintRoof(shop.wide), shop.wide / 2, 0); shop.pictures(); },
+    function* () {
       sand = sandOn(plate, { most: many, size });
       yield;
       const rows = [{ x: -7.1, y: -7.4, w: 14.2, h: 6.2 }, { x: -7.1, y: 0.5, w: 14.2, h: 8.4 }];
       wide = strewn(lettered(nameRows, rows), many, 0.66);
       yield;
       name = sand.share(wide);
-    }],
-    [0.7, () => { play = games(shop, full, sand); play.change(apps.app); }],
-    [1.3, function* () { ship = yield* plane(shop); }],
-    [2.4, function* () { shop.holes(128, 128, yield* holeSheet(128, 24)); }],
-    [2.5, function* () { violin = yield* fiddle(shop, full); }],
+    },
+    // from here on after the first picture
+    function* () { play = games(shop, full, sand); play.change(apps.app); },
+    function* () { ship = yield* plane(shop); },
+    function* () { shop.holes(128, 128, yield* holeSheet(128, 24)); },
+    function* () { violin = yield* fiddle(shop, full); },
   ]; // prettier-ignore
 
   /* ---- where the camera is ---- */
@@ -136,8 +139,8 @@ export function world(kit, next, held) {
       violin: way([
         [2, pose([0, 3, -6], 18.5, 0.02, 0, f(all, 13, 9))],
         [2.7, pose([0, 3, -6], 18.5, 0.02, 0, f(all, 13, 9))],
-        [2.92, pose([0, 3.15, -6], 17.4, 0.0, 0, f(box(3, left), 12.6, 9.6))],
-        [3, pose([0, 3.15, -6], 17.4, 0.0, 0, f(box(3, left), 12.6, 9.6)), true],
+        [2.92, pose([-1.3, 2.9, -6], 17.4, 0.05, 0.04, f(box(3, left), 12.4, 10.4))],
+        [3, pose([-1.3, 2.9, -6], 17.4, 0.05, 0.04, f(box(3, left), 12.4, 10.4)), true],
         [3.2, pose([-3.5, 6.4, 1.2], 7.4, -0.72, -0.05, f(all, 6.4, 9))],
         [3.33, pose([-3.72, 6.7, 1.6], 2.6, -1.15, 0, f(all, 2.4, 3.6))],
         [3.42, pose([-3.7, 10.6, 0.2], 3, -0.9, 0, f(all, 3, 4.4))],
@@ -216,7 +219,7 @@ export function world(kit, next, held) {
   const shipAt = (u) => mix(-18.5, 17.5, clip((u - 1.24) / 0.42));
   function step(s, dt) {
     const { u } = s;
-    next.go(u);
+    if (queue.length) work(u > 1.5 ? 30 : now.show >= 0 ? 4 : 10);
     if (now.show >= 0) {
       now.show += dt;
       const i = OPENING.findLastIndex(([t]) => now.show >= t);
@@ -524,7 +527,7 @@ export function world(kit, next, held) {
       const cam = paths.violin.at(u),
         outside = cam[1] > TOP(cam[0], cam[2]) - 0.15 && u > 3.2;
       const k = ease((u - 3.2) / 0.16);
-      shop.clear(outside ? NIGHT : [mix(0.98, 0.16, k), mix(0.72, 0.09, k), mix(0.4, 0.09, k)]);
+      shop.clear(outside ? NIGHT : !violin ? [0.13, 0.05, 0.03] : [mix(0.98, 0.16, k), mix(0.72, 0.09, k), mix(0.4, 0.09, k)]);
       violinPlace(s, seen(cam, W, H, outside ? STANDS : null), outside);
     }
     if (plank) {
@@ -546,18 +549,20 @@ export function world(kit, next, held) {
       }
   }
 
+  // before everything that waits, but not into the middle of a job that has begun
   const cut = (s) => {
-    const steps = wood.build(s);
-    if (held || s.calm) last(steps);
-    else next.add(() => steps, { at: max(0.7, s.u) }).catch((e) => console.error(e));
+    queue.splice(queue.length ? 1 : 0, 0, wood.build(s));
+    if (held || s.calm) work(1e9);
   };
   return {
     async ready(s) {
-      const jobs = needed.map(([where, work]) => next.add(work, { at: where }));
-      jobs.forEach((j) => j.catch((e) => console.error(e)));
+      queue.push(...needed.map((job) => job()));
       await kit.ready();
-      if (held || s.calm) next.now();
-      else await next.hurry((job) => job.at < 0.5);
+      const rest = queue.length - FIRST;
+      while (queue.length > rest) {
+        work(12, rest);
+        await new Promise((go) => setTimeout(go));
+      }
       sand.lay(name);
       cut(s);
     },
@@ -573,7 +578,7 @@ export function world(kit, next, held) {
     jump(s) {
       now.show = -1;
       now.calm = true;
-      next.now((job) => job.at < s.u + 1.5);
+      work(1e9);
       const mode = modeOf(s);
       now.mode = '';
       decide(s);

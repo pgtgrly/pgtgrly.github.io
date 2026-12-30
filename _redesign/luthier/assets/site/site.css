@@ -286,7 +286,7 @@ html:not(.developing, .lit) .front :is(.live, .view) {
 .front .find {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.15rem;
+  gap: 0 0.8rem;
 }
 .apps {
   position: relative;
@@ -321,6 +321,9 @@ html:not(.developing, .lit) .front :is(.live, .view) {
 }
 .bench .board {
   padding: 1.3rem clamp(1.3rem, 6vw, 2.6rem) 0.9rem;
+}
+.label .board {
+  padding-inline: max(2.05rem, 8.5vw);
 }
 .front .bench h2 {
   margin-bottom: 0;
@@ -391,6 +394,9 @@ html:not(.lit, .developing) .tag {
   .board {
     width: min(33rem, 44vw);
     padding: 2.4rem 2.6rem;
+  }
+  .label .board {
+    padding-inline: 2.6rem;
   }
   :is(.back, .label) .board {
     justify-self: end;
