@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
-import{sin,cos,PI,TAU,paper,wash,line}from'/remix/parts/paintbox.js';
+import{sin,cos,PI,TAU,proof,wash,line}from'/remix/parts/paintbox.js';
 import{clay}from'./clay.js';
 import{orb,brass}from'./wheel.js';
 import{pose}from'./pose.js';
@@ -47,7 +47,7 @@ for(const index of pattern.indices)into.indices.push(next+index);
 }
 function blush(d,light){
 return d.texture(
-paper(96,112,(c)=>{
+proof(96,112,(c)=>{
 c.fillStyle=wash(
 c,
 0,
@@ -83,7 +83,7 @@ leaf=folded(true);
 const seed=orb(7,5),
 pollen=orb(5,3);
 const twig=d.texture(
-paper(80,120,(c)=>{
+proof(80,120,(c)=>{
 c.fillStyle=wash(c,0,0,73,102,'#28402f','#40522b','#8fa04c','#d3bd65');
 c.fillRect(0,0,80,120);
 line(c,'M40 0V120','#cad086',3);

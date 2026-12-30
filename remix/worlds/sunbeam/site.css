@@ -84,6 +84,15 @@ display: flex;
 justify-content: center;
 align-items: flex-start;
 }
+
+@media (min-width: 46.01rem) {
+.way[data-way='space'] .say:last-child {
+left: 38%;
+}
+.way[data-way='leaf'] .say:last-child {
+right: 38%;
+}
+}
 .way .aside.aside.aside {
 position: sticky;
 top: 76svh;
@@ -109,6 +118,10 @@ border-radius: 1.9rem;
 }
 .way .aside.aside.aside::before {
 display: none;
+}
+
+.way[data-way='leaf'] .say {
+height: 58svh;
 }
 
 .size.size.size.aside {
@@ -254,8 +267,36 @@ text-shadow:
 0 0 1.1rem rgb(26 7 48 / 0.75);
 }
 
+:is(.sun, .space) > .words {
+isolation: isolate;
+}
+.lit :is(.sun, .space) > .words::before {
+content: '';
+position: absolute;
+z-index: -1;
+pointer-events: none;
+}
+.lit .space > .words {
+position: relative;
+}
+.lit .space > .words::before {
+inset: -3.4rem -4.5rem;
+background: radial-gradient(closest-side, rgb(33 12 88 / 0.86) 42%, rgb(33 12 88 / 0.5) 72%, #0000);
+}
+.lit .sun > .words::before {
+inset: -0.9rem -0.8rem;
+border-radius: 22px;
+background: rgb(66 12 58 / 0.86);
+opacity: 0;
+transition: opacity 0.35s;
+}
+.lit .sun.left > .words::before {
+opacity: 1;
+}
+
 
 .space {
+overflow-x: clip;
 padding-top: 11svh;
 padding-bottom: 6svh;
 }
@@ -292,7 +333,11 @@ line-height: 1.34;
 .talks p {
 text-wrap: balance;
 padding: 0.8rem 1rem 0.85rem;
-background: rgb(31 15 90 / 0.86);
+
+background:
+radial-gradient(17rem circle at var(--lx, -60rem) var(--ly, 0), rgb(255 176 96 / 0.34), #0000),
+rgb(31 15 90 / 0.86);
+box-shadow: var(--sx, 0) var(--sy, 14px) 1.9rem rgb(17 4 62 / 0.55);
 border-radius: 20px;
 }
 .talks .when {
@@ -468,6 +513,19 @@ height: 150svh;
 .way.long {
 height: 140svh;
 }
+
+.way[data-way='space'] .say:first-child {
+top: calc(var(--at) - 8svh);
+height: 43svh;
+}
+.way[data-way='leaf'] .say {
+top: calc(var(--at) - 19svh);
+height: 37svh;
+}
+.way[data-way='leaf'] .say:last-child {
+top: calc(var(--at) - 13svh);
+height: 48svh;
+}
 .top {
 position: absolute;
 top: 0;
@@ -531,7 +589,7 @@ display: block;
 padding-block: 52svh 1.1rem;
 }
 .lit .leaf {
-padding-top: clamp(17rem, 43svh, 30rem);
+padding-top: clamp(18rem, 56svh, 42rem);
 }
 .lit .mind {
 padding-top: 50svh;

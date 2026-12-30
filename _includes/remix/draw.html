@@ -1,6 +1,11 @@
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 function drawWorld(all, seen, current) {
+  var light = ["heliostat", "sunbeam"], level = document.documentElement.getAttribute('data-level');
   var left = all.filter(function (x) { return seen.indexOf(x) < 0 && x !== current; });
+  if (level === 'light' || level === 'still') { // a weak phone gets the worlds that are known to run on one, as long as there are any it hasn't seen
+    var runs = left.filter(function (x) { return light.indexOf(x) > -1; });
+    if (runs.length) left = runs;
+  }
   if (!left.length) left = seen.slice(0, Math.ceil(seen.length / 3));
   return left[Math.floor(Math.random() * left.length)] || all[0];
 }

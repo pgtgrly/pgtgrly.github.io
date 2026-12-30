@@ -1,17 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-const HEAD=`#version 300 es
-precision highp float;
-in vec2 v;
-out vec4 o;
-`;
-export const VERTEX=`#version 300 es
-in vec2 at;
-out vec2 v;
-void main() {
-  v = at * 0.5 + 0.5;
-  gl_Position = vec4(at, 0.0, 1.0);
-}`;
+import{HEAD}from'./card.js';
 
 
 export const COPY=`${HEAD}
@@ -49,6 +38,21 @@ void main() {
   o = min(a, 1.0);
 }`;
 
+
+export const SOFTEN=`${HEAD}
+uniform sampler2D picture;
+uniform float wide;
+void main() {
+  vec4 a = vec4(0.0);
+  float n = 0.0;
+  for (int i = -5; i < 6; i++) {
+    float k = float(i) / 5.0, w = 1.0 - k * k * 0.8;
+    a += texture(picture, v + vec2(k * wide, 0.0)) * w;
+    n += w;
+  }
+  o = a / n;
+}`;
+
 export const BLUR=`${HEAD}
 uniform sampler2D picture, wide;
 uniform vec2 pixel;
@@ -61,21 +65,30 @@ void main() {
 }`;
 
 export const FINAL=`${HEAD}
-uniform sampler2D back, front, burn, bloom, way;
+uniform sampler2D back, front, burn, bloom, way, form;
 uniform vec2 size, spot[3];
 uniform vec3 dim, light, rush;
-uniform float power[3], reach, far, haze, glow, rim, time;
+uniform float power[3], reach, far, haze, glow, rim, shade, body, rich;
+uniform vec2 pixel;
 
 // how much light gets from a light to here
 float through(int n, vec2 p) {
   vec2 d = p - spot[n];
-  return 1.0 - texture(way, vec2(atan(d.y, d.x) / 6.2831853, length(d) / reach))[n];
+  return 1.0 - shade * texture(way, vec2(atan(d.y, d.x) / 6.2831853, length(d) / reach))[n];
 }
-// weaker with every step away, in soft bands
+// weaker with every step away. What lands on things does so in broad, soft steps, and what hangs in the air has none
 float fall(vec2 p, vec2 q, float r) {
   float f = max(0.0, 1.0 - length(p - q) / r);
-  f *= f;
-  return mix(f, (floor(f * 7.0) + smoothstep(0.0, 0.16, fract(f * 7.0))) / 7.0, 0.55);
+  return f * f;
+}
+float steps(float f) {
+  return mix(f, (floor(f * 6.0) + smoothstep(0.0, 0.35, fract(f * 6.0))) / 6.0, 0.4);
+}
+// which way a thing on the near sheet bends away from us, as if it had been blown up a little
+vec2 bulge(vec2 q) {
+  vec2 e = pixel * 1.5;
+  return vec2(texture(form, q - vec2(e.x, 0.0)).r - texture(form, q + vec2(e.x, 0.0)).r,
+              texture(form, q - vec2(0.0, e.y)).r - texture(form, q + vec2(0.0, e.y)).r);
 }
 void main() {
   vec2 p = v * size;
@@ -97,18 +110,25 @@ void main() {
   }
   vec4 fire = texture(burn, v);
   vec3 around = texture(bloom, v).rgb, sum = vec3(0.0), air = vec3(0.0);
+  vec2 bent = bulge(v) * body;
+  float side = 0.0;
   for (int n = 0; n < 3; n++) {
     if (power[n] <= 0.0) continue;
     float t = through(n, p), f = fall(p, spot[n], far * (n == 0 ? 1.0 : 1.4)) * power[n];
-    sum += light * f * t;
+    vec2 at = normalize(spot[n] - p);
+    float turned = clamp(dot(bent, at), -1.0, 1.0) * b.a;
+    side += turned * min(1.0, f * 2.5 + 0.25) * min(1.0, power[n]);
+    sum += light * steps(f) * t * (1.0 + 0.9 * turned);
     air += light * f * f * t * haze;
     // the side of a thing that faces the light
-    vec2 to = normalize(spot[n] - p) * rim;
+    vec2 to = at * rim;
     float edge = smoothstep(0.5, 0.9, b.a) - smoothstep(0.5, 0.9, texture(front, v + to / size).a);
     air += light * max(0.0, edge) * f * (0.35 + 0.65 * t) * 0.8;
   }
   // the more light there is already, the less one more makes of it
   vec3 lit = dim + (1.0 - exp(-(sum + around * glow))) * 1.2;
+  // a thing's far side goes towards violet and never towards grey
+  lit *= mix(vec3(1.0), vec3(0.62, 0.52, 0.86), clamp(-side, 0.0, 1.0));
   vec3 plain = a.rgb * (1.0 - b.a) + b.rgb;
   // what burns by itself needs no light, and keeps its own colour in any. The fire sheet is coarse and reaches past the
   // edge of what burns, so only what is bright there counts
@@ -118,6 +138,10 @@ void main() {
   // too bright turns white, and keeps its colour on the way there
   float most = max(c.r, max(c.g, c.b));
   if (most > 1.0) c = mix(c / most, vec3(1.0), min(1.0, (most - 1.0) * 0.55));
+  c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, rich);
   vec2 q = v - 0.5;
-  o = vec4(c * (1.0 - dot(q, q) * 0.38), 1.0);
+  c *= mix(vec3(1.0), vec3(0.62, 0.5, 0.82), dot(q, q) * 0.9 * (1.0 - own) * (1.0 - 0.7 * most));
+  // a grain too fine to see, so that long soft shades show no steps
+  float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  o = vec4(c + grain / 170.0, 1.0);
 }`;

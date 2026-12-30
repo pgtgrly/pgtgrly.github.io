@@ -30,17 +30,7 @@
 <link rel="icon" href="/remix/icon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/remix/icon.png">
 </noscript>{% endif %}<link rel="alternate" type="application/atom+xml" title="{{ site.title }}: blog" href="{{ site.url }}/blog/feed.xml">
-<script>
-/* Pick the drawing budget before any scene or its modules start.
-   Keep the choice on this page. No device information is stored or sent. */
-(function (n, root) {
-  var q = (/[?&]quality=(low|full)(?:&|$)/.exec(location.search) || [])[1];
-  var cores = n.hardwareConcurrency, memory = n.deviceMemory;
-  var light = (n.connection && n.connection.saveData) || memory <= 2 ||
-    cores <= 2 || (cores <= 4 && !(memory > 4));
-  if (q === 'low' || (!q && light)) root.setAttribute('data-low-power', '');
-})(navigator, document.documentElement);
-</script>
+{% include remix/level.html %}
 {% include remix/game.html %}
 {%- comment -%} The final links. Some scenes put the ways out on a separate sign. {%- endcomment -%}
 {%- assign routes = site.data.site.routes -%}
@@ -87,4 +77,8 @@ html body a:is({{ profiles }}) {
 <link rel="modulepreload" href="/remix/parts/sound/page.js">
 <script type="module" src="/remix/parts/sound/along.js" data-music="/remix/worlds/{{ page.look.name }}/tune.js"></script>
 {%- endunless %}{% endif %}
+{%- if page.look.title %}
+<link rel="modulepreload" href="/remix/parts/stage/levels.js">
+<script type="module" src="/remix/parts/stage/levels.js"></script>
+{%- endif %}
 {% unless here_is_front and page.look == nil and page.plain == nil %}{% include remix/telemetry.html %}{% endunless %}
