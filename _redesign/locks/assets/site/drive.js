@@ -12,6 +12,7 @@ import { clip, max, min, abs } from './paintbox.js';
 const DT = 1 / 30,
   DOTS = { full: 2600000, light: 296000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
+  BEHIND = 240, // and while the loader is in front of them
   PLAYS = 200, // ms: the first pictures have the card to themselves
   LATE = 1000; // ms: a card that says nothing for so long is asked again
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -268,6 +269,15 @@ export async function drive(gl, canvas, plan) {
     gl.deleteSync(all);
   }
 
+  // Behind the loader a weak card gets a picture now and then, enough to stay warm. The clock starts when the page opens
+  async function warm() {
+    while (window.loading?.on && level.now !== 'full' && !lost) {
+      await Promise.race([window.loading.opened, new Promise((go) => setTimeout(go, BEHIND))]);
+      if (dirty) measure();
+      else paint();
+    }
+  }
+
   // What the page can only show with a scene is laid out before it is measured
   root.classList.add('developing');
   await breath();
@@ -288,7 +298,8 @@ export async function drive(gl, canvas, plan) {
     window.photograph = photo;
     document.title += ' ready';
   } else {
-    go();
+    if (s.calm) go();
+    else warm().then(go);
     const early = setTimeout(plan.begin, PLAYS);
     addEventListener('scroll', () => (clearTimeout(early), plan.begin()), { once: true, passive: true });
   }
