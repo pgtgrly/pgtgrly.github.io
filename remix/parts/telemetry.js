@@ -72,6 +72,7 @@ if(seen)count('worlds_seen',{value:seen});
 
 const marks=[25,50,75,100];
 function depth(){
+if(window.loading?.on)return;
 const room=document.documentElement.scrollHeight-innerHeight;
 if(room<40)return;
 const at=(scrollY/room)*100+1;

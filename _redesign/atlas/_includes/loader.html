@@ -1,0 +1,14 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A ship sails the dotted line across the chart, to the cross. {% endcomment -%}
+<style>
+#first-view { background: #4a2d1a; color: #3a2413; --words: 40svh; }
+.back { background: radial-gradient(90% 70% at 50% 40%, #0000 50%, #5a341a66), linear-gradient(90deg, #0000 33.2%, #6b45222e 33.3%, #fff3d61f 33.6%, #0000 34.4% 66.4%, #6b45222e 66.6%, #fff3d61f 67%, #0000 67.6%), linear-gradient(#e9d8b0, #d9c190); }
+.name-first a { color: #3a2413; }
+.box svg { fill: none; stroke: #6b4526; stroke-width: 1.6; stroke-linecap: round; }
+.keel { animation: heaves 1.5s infinite alternate ease-in-out; }
+@keyframes heaves { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.way { stroke: #b23a24; stroke-width: 3.6; stroke-dasharray: 1 9; }
+#first-view[data-open] .loader { animation: folds 0.7s both cubic-bezier(0.6, 0, 0.9, 0.5); transform-origin: 50% 0; }
+@keyframes folds { 15% { transform: perspective(60rem) rotateX(-4deg); } to { transform: perspective(60rem) rotateX(92deg); } }
+</style>
+<div class="back"></div><div class="art"><div class="box"><svg viewBox="0 0 360 300"><defs><clipPath id="sailed"><rect x="0" y="0" width="360" height="300" style="transform:scaleX(calc(.09 + var(--q) * .83))"/></clipPath></defs><path d="M-30 150q30-18 52 4t8 46-60 34M392 30q-46 10-52 36t24 40 40 6M206 300q-6-40 26-46t52 22 40 40M88 20q22-16 48-4t18 34-40 22-38-22 12-30z" fill="#c9ac74"/><path d="M96 34l10-14 9 14M118 30l12-17 11 17M232 272l9-13 9 13M254 280l9-13 9 13"/><path d="M58 96q8-8 16 0t16 0M250 196q8-8 16 0t16 0M176 262q8-8 16 0t16 0M250 40q8-8 16 0t16 0" opacity=".6"/><path d="M60 280m-22 0a22 22 0 1 0 44 0 22 22 0 1 0-44 0M60 250v60M30 280h60M60 256l6 24-6 24-6-24z"/><path class="way" d="M34 236C70 170 128 262 164 196S132 96 206 88s60 74 118 30" opacity=".3"/><path class="way" d="M34 236C70 170 128 262 164 196S132 96 206 88s60 74 118 30" clip-path="url(#sailed)"/><path d="M314 108l20 20M334 108l-20 20" stroke="#b23a24" stroke-width="6"/><g style="offset-path:path('M34 236C70 170 128 262 164 196S132 96 206 88s60 74 118 30');offset-distance:calc(var(--q)*100%);offset-rotate:0deg"><g class="keel"><path d="M-20-6h40q-4 14-14 14h-14q-10 0-12-14zM0-8v-32M0-38q18 8 18 26H0zM-3-34q-13 8-14 22h14z" fill="#fff6dd" stroke="#3a2413" stroke-width="2.4" stroke-linejoin="round"/></g></g></svg></div></div>

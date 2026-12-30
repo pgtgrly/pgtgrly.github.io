@@ -1,0 +1,19 @@
+<style>
+#first-view{background: #f2e9d6; color: #1a1712; --words: 41svh;}
+#first-view .l-back{background: radial-gradient(#b7a98a26 1px, #0000 1.6px) 0 0 / 7px 9px, radial-gradient(90% 60% at 50% 34%, #f8f1e1, #e6dabf);}
+#first-view .l-ring{position: absolute; inset: 4%; -webkit-mask: conic-gradient(from 200deg, #000 calc(var(--q) * 330deg), #0000 calc(var(--q) * 330deg + 4deg)); mask: conic-gradient(from 200deg, #000 calc(var(--q) * 330deg), #0000 calc(var(--q) * 330deg + 4deg));}
+#first-view .l-ring svg{width: 100%; height: 100%;}
+#first-view .l-arm{position: absolute; inset: 4%; transform: rotate(calc(200deg + var(--p) * 330deg));}
+#first-view .l-arm div{position: absolute; left: 50%; top: 11.5%; width: 0; height: 0; transform: rotate(calc(-200deg - var(--p) * 330deg));}
+#first-view .l-arm svg{position: absolute; left: -1.5rem; top: -9.4rem; width: 5.4rem; height: 10rem; animation: l-leans 1.3s infinite alternate ease-in-out; transform-origin: 28% 96%; will-change: transform;}
+@keyframes l-leans{from { transform: rotate(9deg); } to { transform: rotate(19deg); }}
+#first-view .l-seal{position: absolute; right: 6%; bottom: 2%; width: 2.5rem; height: 2.5rem; border-radius: 0.25rem; background: #b8301f; color: #f8f1e1; font: 700 1rem/2.5rem Georgia, serif; text-align: center; scale: clamp(0, (var(--q) - 0.9) * 20, 1); rotate: -5deg;}
+#first-view[data-open] .l-arm{animation: loader-out 0.12s both;}
+#first-view[data-open] .l-ring{animation: l-soaks 0.75s both cubic-bezier(0.5, 0, 0.8, 0.5);}
+@keyframes l-soaks{60% { opacity: 1; } to { transform: scale(3.6) rotate(20deg); opacity: 0; }}
+#first-view[data-open] :is(.l-back, .l-seal){animation: loader-out 0.4s 0.3s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} One breath, one brush, one circle. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-box"><div class="l-ring"><svg viewBox="0 0 300 300"><defs><filter id="l-hair" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="turbulence" baseFrequency=".012 .09" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter></defs><g fill="none" stroke="#1a1712" filter="url(#l-hair)"><circle cx="150" cy="150" r="112" stroke-width="27"/><circle cx="150" cy="150" r="129" stroke-width="3" stroke-dasharray="260 40 90 60"/><circle cx="150" cy="150" r="94" stroke-width="3" stroke-dasharray="120 50 300 30"/></g></svg></div><div class="l-arm l-goes"><div class="l-goes"><svg viewBox="0 0 86 160"><path d="M24 158q-10-22 2-50h16q10 26-18 50z" fill="#1a1712"/><path d="M25 110l3-20h13l2 20z" fill="#d9c39a"/><path d="M27 92L60 4q9-3 11 5L42 92z" fill="#8a4a24"/><path d="M60 4q9-3 11 5l-4 12-11-4z" fill="#b8301f"/></svg></div></div><div class="l-seal">PG</div></div></div>

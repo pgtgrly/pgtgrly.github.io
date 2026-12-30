@@ -1,0 +1,20 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The shuttle goes to and fro, and the cloth grows until it can be taken off. {% endcomment -%}
+<style>
+#first-view { background: #2a120a; }
+#first-view .loader { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+#first-view .name-first { padding: 1.7rem 1.4rem 1.1rem; background: #f1e6cd; color: #24140f; outline: 1px dashed #96102f; outline-offset: -0.5rem; box-shadow: 0 0.5rem 1.6rem #1206046b; }
+.loom .back { background: linear-gradient(90deg, #1a0a05, #0000 9% 91%, #1a0a05), repeating-linear-gradient(90deg, #0000 0 5px, #e9b44c4d 5px 6px, #0000 6px 11px), linear-gradient(#3a1a0d, #2a120a); }
+.loom .reed { position: absolute; inset: 0 0 auto; height: 7svh; background: repeating-linear-gradient(90deg, #7a431f 0 9px, #5a2d14 9px 11px); box-shadow: 0 0.4rem 1rem #0008; }
+.loom .on { position: absolute; inset: 0; transform: translateY(calc((1 - var(--p)) * 92%)); }
+.loom .cut { position: absolute; inset: 0; overflow: hidden; }
+.loom .cloth { position: absolute; inset: 0; transform: translateY(calc((var(--p) - 1) * 92%)); background: repeating-linear-gradient(0deg, #0000 0 2px, #00000026 2px 3px), linear-gradient(90deg, #0c5a4d 1.6rem, #e9b44c 1.6rem 1.85rem, #0000 1.85rem calc(100% - 1.85rem), #e9b44c calc(100% - 1.85rem) calc(100% - 1.6rem), #0c5a4d calc(100% - 1.6rem)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='92'%3E%3Cg fill='%23efbe57'%3E%3Cpath id='a' d='M37 12q12 14 7 25-3 7-7 7t-7-7q-5-11 7-25z'/%3E%3Ccircle cx='37' cy='32' r='4' fill='%23b0123f'/%3E%3Ccircle cx='24' cy='40' r='2.4'/%3E%3Ccircle cx='50' cy='40' r='2.4'/%3E%3Cpath d='M0 84l5-5 5 5-5 5zM64 84l5-5 5 5-5 5z'/%3E%3Ccircle cx='74' cy='38' r='2'/%3E%3Ccircle cx='0' cy='38' r='2'/%3E%3C/g%3E%3C/svg%3E") 50% 0, #b0123f; }
+.loom .fell { position: absolute; left: 0; right: 0; top: -3px; height: 6px; background: repeating-linear-gradient(90deg, #ffd98a 0 5px, #b9812b 5px 7px, #ff5c8a 7px 11px); box-shadow: 0 -3px 0.8rem #0007; }
+.loom .flies { position: absolute; left: 0; right: 0; top: -1.15rem; animation: flies 0.95s infinite alternate cubic-bezier(0.5, 0, 0.5, 1); will-change: transform; }
+@keyframes flies { from { transform: translateX(-12%); } to { transform: translateX(78%); } }
+.loom .flies i { display: block; width: 8.4rem; height: 1.15rem; border-radius: 50% / 100% 100% 40% 40%; background: linear-gradient(#0000 34%, #2a120a 34% 40%, #e23a68 40% 58%, #2a120a 58% 63%, #0000 63%) 50% / 3.4rem 100% no-repeat, linear-gradient(#e0a25a, #8a4a1c); box-shadow: 0 0.3rem 0.5rem #0009; }
+#first-view[data-open] .loom :is(.back, .reed, .fell, .flies) { animation: loader-out 0.12s both; }
+#first-view[data-open] .loom .cut { animation: taken 0.72s 0.05s both cubic-bezier(0.6, 0, 0.8, 0.5); }
+@keyframes taken { 18% { transform: translateY(-1.6%) skewY(-0.6deg); } 100% { transform: translateY(104%) skewY(4deg); } }
+</style>
+<div class="loom"><div class="back"></div><div class="reed"></div><div class="on goes"><div class="cut"><div class="cloth goes"></div></div><div class="fell"></div><div class="flies"><i></i></div></div></div>

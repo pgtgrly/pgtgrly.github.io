@@ -2,7 +2,10 @@
 // The way in. If this browser can't do 3D, the page keeps its labels on a plain background and never loads the rest.
 import { lowPower, surface } from '../surface.js';
 const root = document.documentElement,
-  plain = () => root.classList.remove('js', 'lit');
+  plain = () => {
+    root.classList.remove('js', 'lit');
+    window.loading?.done(); // the words are all there is
+  };
 // WebGL reads these options only on the first call. The usual Three scene
 // uses a depth buffer. Full-screen shaders often supply their own.
 async function able() {

@@ -80,7 +80,6 @@ text-decoration-thickness: 0.09em;
 text-decoration-thickness: 0.2em;
 }
 .lit .top {
-background: var(--bg);
 position: absolute;
 left: 0;
 right: 0;
@@ -573,7 +572,9 @@ font-weight: 400;
 color: #19142b;
 }
 .lit .top {
-background: var(--bg);
+
+
+background: rgb(from var(--bg) r g b / 0.98);
 }
 .lit .moon .outs {
 display: flex;
@@ -612,7 +613,8 @@ min-width: 44px;
 min-height: 44px;
 }
 .lit .moon .outs {
-gap: 0.03em 0.61em;
+gap: 0.03em 0.3em;
+margin-inline: -0.6em;
 }
 .lit .moon .outs a {
 font-size: 13.9px;

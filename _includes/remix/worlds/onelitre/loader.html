@@ -1,0 +1,22 @@
+<style>
+#first-view{background: #efece5; color: #23262b; --words: 43svh;}
+#first-view .l-back{background: linear-gradient(#f7f5f0, #e4e0d6);}
+#first-view .l-jug{position: absolute; left: 50%; top: 12svh; width: 13rem; height: 32svh; margin-left: -6.5rem; transform-origin: 30% 90%;}
+#first-view .l-glass{position: absolute; inset: 0 2.2rem 0 1.2rem; border-radius: 0.5rem 0.5rem 1.6rem 1.6rem; overflow: hidden; background: #ffffff8c;}
+#first-view .l-glass .l-rise{position: absolute; inset: 0; transform: translateY(calc((1 - var(--p)) * 92% + 6%));}
+#first-view .l-glass .l-rise i{position: absolute; left: -14rem; right: -2rem; top: 0; bottom: -20%; background: linear-gradient(90deg, #e5483a, #f2b92a 16.6%, #3fae5a 33.3%, #2a7fd0 50%, #e5483a 50%, #f2b92a 66.6%, #3fae5a 83.3%, #2a7fd0); animation: l-swirls 7s infinite linear; will-change: transform; border-radius: 40% 60% 0 0 / 0.8rem 1.2rem 0 0;}
+@keyframes l-swirls{from { transform: translateX(0); } to { transform: translateX(12rem); }}
+#first-view .l-outline{position: absolute; inset: 0;}
+#first-view .l-outline svg{width: 100%; height: 100%; fill: none; stroke: #23262b; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round;}
+#first-view .l-stream{position: absolute; left: 5.4rem; top: -14svh; width: 0.9rem; height: calc(14svh + 28svh); border-radius: 0.5rem; background: linear-gradient(#f2b92a, #e5483a 30%, #2a7fd0 60%, #3fae5a); animation: l-pours 0.3s infinite alternate linear; will-change: transform; transform-origin: 50% 0;}
+@keyframes l-pours{from { transform: scaleX(0.8); } to { transform: scaleX(1.15) translateX(1px); }}
+#first-view .l-marks{position: absolute; right: 3rem; top: 6%; bottom: 6%; display: flex; flex-direction: column; justify-content: space-between; font: 700 0.85rem/1 var(--body); text-align: right; color: #23262b;}
+#first-view[data-open] .l-stream{animation: loader-out 0.1s both;}
+#first-view[data-open] .l-jug{animation: l-tips 0.75s both cubic-bezier(0.4, 0, 0.7, 0.5);}
+@keyframes l-tips{45% { transform: rotate(-74deg); opacity: 1; } to { transform: rotate(-104deg) scale(2.6); opacity: 0; }}
+#first-view[data-open] .l-back{animation: loader-out 0.45s 0.35s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} One litre of colour is poured into a jug. It has to do for the whole town. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-jug"><div class="l-glass"><div class="l-rise l-goes"><i></i></div></div><div class="l-stream"></div><div class="l-outline"><svg viewBox="0 0 208 260" preserveAspectRatio="none"><path d="M12 14q8 2 8 14v200q0 24 26 24h100q26 0 26-24V28q0-10 4-14M172 60h14q18 0 18 22v70q0 24-32 30" vector-effect="non-scaling-stroke"/><path d="M146 40h26M156 90h16M146 140h26M156 190h16" vector-effect="non-scaling-stroke"/></svg></div><div class="l-marks"><b>1 l</b><b>&frac34;</b><b>&frac12;</b><b>&frac14;</b><b></b></div></div></div>

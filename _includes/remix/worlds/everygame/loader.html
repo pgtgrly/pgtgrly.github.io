@@ -1,0 +1,27 @@
+<style>
+#first-view{background: #000; --words: 40svh;}
+#first-view .l-box{--size: min(86vw, 38svh);}
+#first-view .l-court{position: absolute; inset: 0; border-block: 0.5rem solid #fff;}
+#first-view .l-court::before{content: ''; position: absolute; left: calc(50% - 0.2rem); inset-block: 0; width: 0.4rem; background: repeating-linear-gradient(#fff 0 0.8rem, #0000 0.8rem 1.6rem);}
+#first-view .l-court i{position: absolute; width: 0.6rem; height: 3.2rem; background: #fff; will-change: transform;}
+#first-view .l-court .l-l{left: 6%; top: 0; animation: l-left 2.4s infinite linear;}
+#first-view .l-court .l-r{right: 6%; top: 0; animation: l-right 2.4s infinite linear;}
+#first-view .l-court .l-x{left: 0; top: 0; width: 100%; height: 100%; background: none; animation: l-over 1.2s infinite alternate linear;}
+#first-view .l-court .l-x b{position: absolute; left: 0; top: 0; width: 100%; height: 100%; animation: l-down 0.8s infinite alternate linear; will-change: transform;}
+#first-view .l-court .l-x b::before{content: ''; position: absolute; left: 0; top: 0; width: 0.7rem; height: 0.7rem; background: #fff;}
+@keyframes l-over{from { transform: translateX(8.5%); } to { transform: translateX(88.5%); }}
+@keyframes l-down{from { transform: translateY(2%); } to { transform: translateY(94%); }}
+@keyframes l-left{0%, 100% { transform: translateY(0); } 33% { transform: translateY(8rem); } 66% { transform: translateY(9rem); }}
+@keyframes l-right{0%, 100% { transform: translateY(7.5rem); } 50% { transform: translateY(5.4rem); } 75% { transform: translateY(1rem); }}
+#first-view .l-score{position: absolute; top: 9%; width: 44%; font: 700 3.4rem/1 ui-monospace, 'Courier New', monospace; color: #fff;}
+#first-view .l-score.l-mine{right: 52%; text-align: right;}
+#first-view .l-score.l-mine::before{counter-reset: n var(--n); content: counter(n, decimal-leading-zero);}
+#first-view .l-score.l-yours{left: 54%; text-align: left;}
+#first-view[data-open]{animation: loader-out 0.35s 0.3s both;}
+#first-view[data-open] .l-court{animation: l-near 0.6s both cubic-bezier(0.6, 0, 1, 0.6);}
+@keyframes l-near{to { transform: scale(2.3); opacity: 0; }}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The oldest game of them all plays by itself. The score is how far it is. {% endcomment -%}
+
+<div class="l-art"><div class="l-box"><div class="l-court"><span class="l-score l-mine"></span><span class="l-score l-yours">0</span><i class="l-l"></i><i class="l-r"></i><i class="l-x"><b></b></i></div></div></div>
