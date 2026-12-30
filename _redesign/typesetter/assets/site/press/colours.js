@@ -22,8 +22,8 @@ export const INKS = [
 // what the machine is painted with
 export const PAINT = {
   steel: [0.78, 0.83, 0.86],
-  iron: [0.1, 0.23, 0.25],
-  wheel: [0.5, 0.1, 0.06],
+  iron: [0.11, 0.3, 0.31],
+  wheel: [0.62, 0.1, 0.05],
   brass: [0.96, 0.72, 0.36],
   lead: [0.64, 0.67, 0.7],
   orange: [0.98, 0.36, 0.06],

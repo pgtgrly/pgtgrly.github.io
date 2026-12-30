@@ -38,7 +38,8 @@ function cog(b, r, turn, { teeth = 18, deep = 34, paint = RED, spokes = 5, ring 
 }
 
 // four pillars, frames of iron behind each other, and the wheels at the sides
-export function shaft(b, { W, H, e, time, went, rich }) {
+// It returns where the bulbs are, so that somebody can put a glow round them: [x, y, z, how bright]
+export function shaft(b, { W, H, e, time, went, rich, hall }) {
   const [A, B, far] = [W / 2 + 36 * e, H / 2 + 30 * e, 5200],
     [cx, cy] = [W / 2, H / 2],
     r = 27 * e;
@@ -77,6 +78,26 @@ export function shaft(b, { W, H, e, time, went, rich }) {
           butt: true,
         });
   });
+  // two bulbs hang from every beam, and two look up from below. The light runs through them towards you
+  const bulbs = [];
+  frames.slice(0, rich ? 5 : 4).forEach((z, i) => {
+    for (const y of [-1, 1])
+      for (const x of [-1, 1]) {
+        const bright = hall * (0.62 + 0.38 * Math.sin(time * 2.1 + i * 1.3 + (y + x) * 0.4)),
+          at = [cx + x * A * 0.5, cy + y * (B - 30 * e), z - 74 * e];
+        b.rod(at[0], cy + y * (B + 4 * e), at[2], at[0], cy + y * (B - 14 * e), at[2], 9 * e, {
+          ...BRASS,
+          butt: true,
+        });
+        b.block(...at, 25 * e, 29 * e, 25 * e, {
+          tint: [1, 0.8, 0.5].map((q) => q * mix(0.35, 1, bright)),
+          r: 12 * e,
+          glow: 1,
+          free: true,
+        });
+        bulbs.push([...at, bright]);
+      }
+  });
   // the wheels stand in the side walls and only turn while the paper runs
   const turn = time * 0.12 + went * 5;
   const wheels = [
@@ -94,6 +115,7 @@ export function shaft(b, { W, H, e, time, went, rich }) {
     cog(b, size * e, turn * way, { teeth: z > 2000 ? 14 : 18, deep: 30 * e, paint: way > 0 ? RED : BRASS });
     b.restore();
   }
+  return bulbs;
 }
 
 // an ink roller with its iron ends, lying across at height y

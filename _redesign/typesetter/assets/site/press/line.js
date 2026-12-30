@@ -176,7 +176,7 @@ export function line({ s, noise }) {
       });
       B.block(W / 2, H / 2, 9000, 90000, 90000, 10, { tint: PAINT.dark, free: true });
       B.restore();
-      B.draw({ ...look, deep: 5200 });
+      B.draw({ ...look, deep: 5200, hall: 0 });
       if (clean)
         R.hang(
           clean,
@@ -256,6 +256,7 @@ export function line({ s, noise }) {
               rim: out,
               wave: [0, 0, 0, 0],
               lid: [-1e4, 1],
+              over: [1e5, 0],
               inks: INKS[page.i].flat(),
               wet: wetness(page),
               dent: mix(1, 0.6, at.e),

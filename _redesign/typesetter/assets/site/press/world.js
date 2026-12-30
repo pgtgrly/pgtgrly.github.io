@@ -82,7 +82,7 @@ export async function world(canvas, s) {
     s,
     noise,
     touch: (page, x, y, how) => touch(page, x, y, how),
-    wave: (x, y, power) => (pages[1].wave = { x, y, at: s.time, power }),
+    wave: (page, x, y, power) => ((page ?? pages[1]).wave = { x, y, at: s.time, power }),
     press: () => own.press(1, NEAR),
     stamp(word, room, whole) {
       stamped = { word, at: s.time, whole, room };
@@ -245,10 +245,31 @@ export async function world(canvas, s) {
       );
       if (n && ways[n - 1])
         ways[n - 1](B, { W, H, e, time: s.time, k, z, knock, rich: level.now === 'full' });
-      if (near > 1.12) shaft(B, { W, H, e, time: s.time, went: s.y / H, rich: level.now === 'full' });
+      let bulbs = [];
+      if (near > 1.12)
+        bulbs = shaft(B, {
+          W,
+          H,
+          e,
+          time: s.time,
+          went: s.y / H,
+          rich: level.now === 'full',
+          hall: look.hall,
+        });
       if (first && run < 1)
         roller(B, W / 2, y + inked, z - 52 * e, W * 1.04, 50 * e, -inked / (50 * e), INKS[n][0], 1);
       B.draw({ ...look, lamp });
+      for (const [x, y, away, bright] of bulbs) {
+        const g = (900 + away) / 900;
+        if (away < z && bright > 0.05)
+          back.put(glow, W / 2 + (x - W / 2) / g, H / 2 + (y - H / 2) / g, {
+            size: (1.5 * e) / g,
+            add: 1,
+            lit: 0,
+            alpha: 0.5 * bright,
+          });
+      }
+      if (bulbs.length) back.draw(W, H);
       gl.disable(gl.SCISSOR_TEST);
     },
   };
@@ -468,6 +489,7 @@ export async function world(canvas, s) {
         reach: Math.hypot(W, H) * 0.95,
         view: [W, H, W / 2, H / 2],
         deep: 2600,
+        hall: 0.62 * (1 - night),
         ...LAMP,
       };
       const wetness = (page) => Math.sqrt(clamp(1 - page.age / DRY));
@@ -548,6 +570,7 @@ export async function world(canvas, s) {
             wave: runs(page),
             lid: edge ? [edge.y + 6, 40 + 420 * lifting] : [-1e4, 1],
             inks: INKS[page.i].flat(),
+            over: [scenes[page.i]?.over?.(page.forme) ?? 1e5, 0],
             wet: wetness(page),
             dent: mix(0.9, 1.6, wet),
             sweep: mix(-0.6, 0.75, smooth(page.age / 4.5)),

@@ -95,8 +95,15 @@ export function tracks({ s, touch, noise }) {
         0.5,
       );
   }
+  let life = 0;
   return {
+    // he has knocked the pot over, and it runs out
+    over(forme) {
+      const { play } = forme;
+      return life > 5 ? 1e5 : play.x + play.w * mix(0.2, 0.72, 1 - (1 - clamp((life - 0.7) / 3.2)) ** 2.4);
+    },
     begin(t, its) {
+      life = t;
       page = its;
       if (t < 3 && page.touched.length) return; // it has been printed once more, and he is there already
       start();
@@ -105,6 +112,7 @@ export function tracks({ s, touch, noise }) {
       print();
     },
     tick(dt) {
+      life += dt;
       if (!walk || !page?.ready) return;
       walk.gone += dt * PACE * s.e * (walk.quick ?? 1);
       print();

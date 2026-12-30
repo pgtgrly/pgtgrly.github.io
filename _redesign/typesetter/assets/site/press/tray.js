@@ -13,6 +13,7 @@ import { level } from '../stage/levels.js';
 import { toyFor } from '../toys/toy.js';
 import { blink, clamp, jump, mix, smooth } from './ease.js';
 import { botch, fetch } from './cast.js';
+import { roller } from './iron.js';
 import { lead } from './loose.js';
 import { sign } from './solids.js';
 import { INKS, PAINT } from './colours.js';
@@ -28,6 +29,7 @@ export function tray({ s, noise, wave, stamp, press }) {
   let toy = null,
     was = null,
     room = null,
+    life = 0, // seconds since the sheet was printed
     asked = -9, // when somebody has tapped
     blow = { at: -9, x: 0, y: 0, power: 0 };
   const seeds = random(12),
@@ -61,6 +63,7 @@ export function tray({ s, noise, wave, stamp, press }) {
     fit,
     begin(t, page) {
       fit(page.forme);
+      life = t;
       toy ??= make();
       if (t > 3) toy.settle();
     },
@@ -70,7 +73,10 @@ export function tray({ s, noise, wave, stamp, press }) {
       toy = make();
       if (s.still) toy.settle();
     },
+    // the red is printed last: he runs across the sheet with a roller, and it is there as far as he has got
+    over: () => (life > 3 ? 1e5 : place() + 12 * s.e),
     tick(dt) {
+      life += dt;
       if (!toy) return;
       toy.go(clamp((s.y - s.stops[1].from + s.H * 0.5) / (s.stops[1].high + s.H * 0.4)), s.speed);
       toy.step(dt);
@@ -81,14 +87,14 @@ export function tray({ s, noise, wave, stamp, press }) {
           const word =
             toy.name === 'fall' ? (power > 1 ? toy.letters : toy.letters.slice(0, toy.short)).join('') : '';
           blow = { at: s.time, x: X, y: Y, power };
-          wave(X, Y, power > 1 ? 1 : 0.5);
+          wave(null, X, Y, power > 1 ? 1 : 0.5);
           noise(power > 1 ? 'tighten' : 'sort');
           if (word) stamp(word, room, power > 1);
           // whoever waited for the long word gets the whole press
           if (power > 1 && s.time - asked < 9 && !s.still) press();
         }
         if (what === 'gate' || what === 'shatter' || what === 'fling') {
-          wave(X, Y, 0.34);
+          wave(null, X, Y, 0.34);
           noise('sort');
         }
       }
@@ -113,26 +119,52 @@ export function tray({ s, noise, wave, stamp, press }) {
     },
   };
 
+  const RUN = [0.72, 1.05]; // when he starts, and how long it takes him
+  const size_ = () => clamp(room.h * 0.32, 78 * s.e, 140 * s.e);
+  // how far the roller has come
+  function place() {
+    if (!room) return -1e4;
+    const q = clamp((life - RUN[0]) / RUN[1]),
+      home = room.x + room.w + size_() * 0.16;
+    return mix(-size_() * 1.2, home, 1 - (1 - q) ** 1.5) + size_() * mix(0.62, 2.2, clamp(q * 6 - 5));
+  }
   // the two of them stand at the sides, hold something, and jump when it bangs
   function hands(b, e, time) {
-    const size = clamp(room.h * 0.32, 78 * e, 140 * e),
+    const size = size_(),
       since = time - blow.at,
       up = jump(since - 0.03, size * 0.22 * (blow.power > 1 ? 1.6 : 1)),
       shock = since < 0.9 && since > 0;
     const right = room.x + room.w + size * 0.16,
       left = room.x - size * 0.2;
     const pull = smooth(since * 7) * (1 - smooth((since - 0.5) * 2));
+    const q = clamp((life - RUN[0]) / RUN[1]),
+      runs = q < 1;
+    if (life > RUN[0] && life < RUN[0] + RUN[1] + 0.1) {
+      const at = place(),
+        long = room.h * 0.92;
+      b.save();
+      b.move(at, room.floor - long / 2, -84 * e);
+      b.turn('z', Math.PI / 2);
+      roller(b, 0, 0, 0, long, 21 * e, at / (21 * e), INKS[1][2], 1);
+      b.restore();
+    }
     botch(b, {
-      x: right,
+      x: runs ? mix(-size * 1.2, right, 1 - (1 - q) ** 1.5) : right,
+      step: runs ? (life * 2.6) % 1 : null,
+      lean: runs ? 0.14 : 0,
       y: room.floor - up,
       z: -66 * e,
       size,
-      face: -0.62,
+      face: runs ? 1.15 : -0.62,
       look: [shock ? -0.5 : -0.35 + 0.2 * Math.sin(time * 0.7), shock ? 0.2 : 0.02],
       blink: blink(time),
       squash: since > 0 && since < 0.07 ? 1 : 0,
-      arms:
-        toy.name === 'fall'
+      arms: runs
+        ? [
+            [14, -2, -26],
+            [2, -2, -26],
+          ]
+        : toy.name === 'fall'
           ? [
               [-20, mix(-26, 16, pull), -14],
               [10, 18, -12],
@@ -146,7 +178,7 @@ export function tray({ s, noise, wave, stamp, press }) {
                 [-8, 20, -14],
                 [10, 20, -10],
               ],
-      hold: toy.name === 'fall' ? (d) => mallet(d, pull) : undefined,
+      hold: toy.name === 'fall' && !runs ? (d) => mallet(d, pull) : undefined,
     });
     fetch(b, {
       x: left,

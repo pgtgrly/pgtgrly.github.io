@@ -5,6 +5,8 @@
 //   const forme = set(stop, top);        reads where everything is. `top` is where the page begins in the document
 //   forme.paint(c, y0, y1)               letters, rules and ornaments in red, green or blue: the page's three inks
 import words from '../words.js';
+import { apps } from '../apps.js';
+import { border, medal, pot, speaker, talk } from './engraving.js';
 
 const FACE = '"Alfa Slab One", Georgia, serif';
 const PARTS = ['#f00', '#0f0', '#00f'];
@@ -94,6 +96,7 @@ export function set(stop, top) {
   }));
   const bio = stop.querySelector('.bio'),
     play = at(stop.querySelector('.play'));
+  const pictures = { studio: medal, talks: talk, writing: pot }[stop.dataset.stop]?.(play, apps.app) ?? [];
   return {
     name,
     rows,
@@ -101,6 +104,7 @@ export function set(stop, top) {
     high,
     big,
     play,
+    source: speaker(play),
     // from the first line on, for a page that has the name above it
     words: { ...words_, under: bio ? at(bio).y : words_.y, foot: words_.y + words_.h },
     lines,
@@ -125,23 +129,43 @@ export function set(stop, top) {
         c.fillRect(x, y - thick / 2, w, thick);
         if (thick > 1) c.fillRect(x, y + thick * 0.5 + 2.4, w, 1);
       }
-      if (stop.querySelector('.play')) ground(c, play);
+      ground(c, play);
+      print(c, pictures);
       if (name) furnish(c, name, wide);
       targets(c, wide, high);
     },
   };
 }
 
-// rules above and below the name, with a lozenge where they meet
-function furnish(c, { x, y, w, h }, wide) {
-  const e = Math.min(1.6, Math.max(1, w / 330));
-  for (const [Y, flip] of [
-    [y - 15 * e, 1],
-    [y + h + 15 * e, -1],
+function print(c, pictures) {
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  for (const [ink, path, within, how, wide] of pictures) {
+    c.fillStyle = c.strokeStyle = PARTS[ink];
+    c.save();
+    if (within) c.clip(within, 'evenodd');
+    if (how === 'line') {
+      c.lineWidth = wide;
+      c.stroke(path);
+    } else c.fill(path, how ?? 'nonzero');
+    c.restore();
+  }
+  c.restore();
+}
+// above and below the name: a fat rule, a strip of ornaments, a thin rule
+function furnish(c, { x, y, w, h }) {
+  const e = Math.min(1.5, Math.max(1, w / 330));
+  for (const [Y, way] of [
+    [y - 11 * e, -1],
+    [y + h + 11 * e, 1],
   ]) {
     c.fillStyle = PARTS[1];
-    c.fillRect(x, Y - 2 * e, w, 4 * e);
-    c.fillRect(x, Y + flip * 5.4 * e - 0.6 * e, w, 1.2 * e);
+    c.fillRect(x, Y - 1.6 * e, w, 3.2 * e);
+    c.fillRect(x, Y + way * 18 * e - 0.6 * e, w, 1.2 * e);
+    for (const path of border(x, Y + way * 9.6 * e - 4.6 * e, w, 9.2 * e)) {
+      c.fillStyle = PARTS[0];
+      c.fill(path);
+    }
   }
 }
 // what those who live here stand on

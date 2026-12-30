@@ -59,14 +59,14 @@ void main() {
     near += q * (i < 8 ? 1.0 : 0.25);
   }
   float n = near.r + near.g + near.b;
-  o = vec4(0.5 + 0.5 * clamp(g, -1.0, 1.0), min(1.0, c.r + c.g + c.b), n > 0.02 ? (near.g * 0.5 + near.b) / n : 1.0);
+  o = vec4(0.5 + 0.5 * clamp(g, -1.0, 1.0), min(1.0, c.r + c.g + c.b), n > 0.02 ? (near.g * 0.5 + near.b * 0.9) / n : 1.0);
 }`;
 
-// the three inks of a page. `which` is 0, a half or 1
+// the three inks of a page. `which` is 0, a half, or 0.9 and more. What was printed is 0.9, and what somebody has left there is 1
 const INKS = `
 uniform vec3 inks[3];
 vec3 inkOf(float which) {
-  return which < 0.5 ? mix(inks[0], inks[1], which * 2.0) : mix(inks[1], inks[2], which * 2.0 - 1.0);
+  return which < 0.5 ? mix(inks[0], inks[1], which * 2.0) : mix(inks[1], inks[2], min(1.0, which * 2.5 - 1.25));
 }
 `;
 // what a wet surface shows of the lamp: a long window of light that slides over it, and a thinner one beside it. `q` is the
@@ -97,6 +97,7 @@ uniform vec2 size; // of the page, in px
 uniform vec4 rim; // where the sheet ends: left, top, right, foot
 uniform vec4 lamp; // where it is, how high above the sheet, and how strong
 uniform vec4 wave; // a knock that runs through the sheet: where from, how far it has got, how strong
+uniform vec2 over; // the second colour is printed up to here, and its roller is that wide
 uniform vec2 lid; // the iron above it ends at this height, and its shade that far below
 uniform vec3 warm, cool, stock;
 uniform float wet, dent, sweep, reach, fade, fine;
@@ -126,6 +127,7 @@ void main() {
   vec3 c = stock * tone * (cool * mix(vec3(1.0), vec3(1.06, 0.9, 1.05), shut) + warm * light);
   // ink: a little thin where the paper is low
   float salt = smoothstep(0.1, 0.3, t.z + wet * 0.08), ink = clamp(r.b * 1.12 - 0.04, 0.0, 1.0) * mix(0.8, 1.0, salt);
+  ink *= mix(1.0, smoothstep(over.x + 5.0, over.x - 5.0, g.x + (t.z - 0.5) * 14.0), smoothstep(0.72, 0.8, r.a) * smoothstep(0.985, 0.955, r.a));
   vec3 lies = inkOf(r.a) * (cool * 1.15 + warm * light) * (1.0 - 0.1 * wet);
   if (wet > 0.004) {
     vec2 skin = (r.xy - 0.5) * 1.5 + (t.xy - 0.5) * 0.2 + (wide.xy - 0.5) * 0.5 + push * 1.3;
@@ -173,9 +175,14 @@ void main() {
   vec2 cut = vec2(fract(along) * long_, fract(g.y * many / 48.0) * 48.0 / many);
   float seam = min(min(cut.x, long_ - cut.x), min(cut.y, 48.0 / many - cut.y)), kind = hash(row * 1.7 + block * 9.1);
   vec4 wood = texture(grain, vec2(g.x / 900.0 + kind, g.y / 70.0 + kind * 3.0));
-  vec3 low = mix(vec3(0.35, 0.205, 0.12) * (0.72 + 0.7 * (wood.z - 0.35)), vec3(0.24, 0.29, 0.315) * (0.86 + (t.z - 0.5) * 0.6), step(0.5, kind + 0.12 * many - 0.2)) * (0.8 + 0.4 * hash(kind * 91.0));
+  float lead = step(0.42, kind + 0.1 * many - 0.2), rule = step(0.86, hash(kind * 37.0)) * lead;
+  vec3 low = mix(vec3(0.56, 0.335, 0.175) * (0.72 + 0.8 * (wood.z - 0.35)), vec3(0.35, 0.4, 0.43) * (0.86 + (t.z - 0.5) * 0.6), lead) * (0.74 + 0.5 * hash(kind * 91.0));
+  low = mix(low, vec3(0.8, 0.56, 0.24) * (0.9 + 0.5 * (t.z - 0.5)), rule);
   float lit = max(0.0, 0.62 + dot((t.xy - 0.5) * 0.7 + (wide.xy - 0.5) * 0.3 + (many < 3.0 ? vec2(0.0, (0.5 - cut.y * many / 48.0) * 0.5) : vec2(0.0)), to.xy));
-  low *= 1.0 - 0.62 * smoothstep(1.9, 0.0, seam);
+  low *= 1.0 - 0.7 * smoothstep(1.9, 0.0, seam);
+  // a band of light runs over all of it while the paper moves
+  float band_ = (p.x - view.x * 0.5) / view.x * 0.9 + (p.y - view.y * 0.5) / view.y * 0.5 - sweep + (kind - 0.5) * 0.5;
+  low += warm * (0.05 + 0.3 * rule) * lead * exp(-band_ * band_ * 9.0) * pool;
   // the letters stand up and throw their shade over it, away from the lamp
   float over = texture(relief, (m + vec2(-to.x, to.y) * 7.0) / size).b, over2 = texture(relief, (m + vec2(-to.x, to.y) * 15.0) / size).b;
   float shut = max(over, over2 * 0.85);
@@ -259,7 +266,7 @@ in vec3 P, N, l, ln;
 flat in vec4 colour, how, inks_; // colour and how much it is bare metal; how much it shines, its letter, how worn, whether it glows
 flat in vec3 big;
 uniform sampler2D grain, letters;
-uniform float fine, deep; // deep: how far one can see
+uniform float fine, sheet, deep, hall; // deep: how far one can see; hall: how bright the bulbs in the shaft are
 ${AIR}
 // what a polished thing sees around it: the lamp, long and warm, a cold window on the other side, and iron in the dark
 vec3 around(vec3 r, vec3 to, float sharp) {
@@ -304,7 +311,7 @@ void main() {
   }
   n = normalize(n + (a.z > 0.6 ? vec3(rough, 0.0) : a.x > 0.6 ? vec3(0.0, rough.y, rough.x) : vec3(rough.x, 0.0, rough.y)));
   // for things that stand on the paper the lamp hangs a good deal higher than for the paper itself, or their faces were dark
-  vec3 to = vec3(lamp.xy, -lamp.z * 2.3) - P, eye = normalize(vec3(view.zw, -${FOCUS}.0) - P);
+  vec3 to = vec3(lamp.xy, sheet - lamp.z * 2.3) - P, eye = normalize(vec3(view.zw, -${FOCUS}.0) - P);
   float far = length(to.xy);
   to = normalize(to);
   float pool = lamp.w / (1.0 + far * far / (reach * reach)) * mix(1.0, 0.62, smoothstep(0.0, 2400.0, P.z));
@@ -312,11 +319,16 @@ void main() {
   // the paper throws light back on whatever is turned towards it, and a little comes from the eye's side
   vec3 sky = cool * (0.95 - n.y * 0.4 - n.z * 0.3) + warm * pool * 0.2 * max(0.0, n.z) + warm * lamp.w * 0.16 * max(0.0, -n.z);
   vec3 c = base * (sky + warm * pool * light * 1.75);
+  // the bulbs in the shaft: together they are a light that is always a little nearer than what it falls on
+  vec3 down = vec3(view.z, view.w - view.y * 0.16, P.z - 300.0) - P;
+  float bulbs = hall * smoothstep(-40.0, 220.0, P.z) * exp(-max(0.0, P.z) / 3400.0);
+  down = normalize(down);
+  c += base * vec3(1.0, 0.72, 0.42) * bulbs * (0.16 + 1.25 * max(0.0, dot(n, down)));
   vec3 r = reflect(-eye, n);
-  vec3 seen = around(r, to, glossy);
+  vec3 seen = around(r, to, glossy) + vec3(1.0, 0.74, 0.44) * bulbs * pow(max(0.0, dot(r, down)), mix(3.0, 14.0, glossy)) * 1.6;
   float grazing = pow(1.0 - max(0.0, dot(n, eye)), 4.0);
   c = mix(c, base * (seen * 1.25 + 0.06), bare * 0.82);
-  c += seen * (1.0 - bare) * glossy * (0.12 + 0.5 * grazing);
+  c += seen * (1.0 - bare) * (glossy * (0.12 + 0.5 * grazing) + pow(glossy, 12.0) * 0.34);
   // and an edge of light on both sides: warm where the lamp is, cold where it isn't
   c += (vec3(0.3, 0.52, 0.6) * 0.42 * max(0.0, n.x) + warm * pool * 0.35 * max(0.0, -n.x)) * grazing;
   c += warm * pool * edge * max(0.0, d) * 0.22;
@@ -336,8 +348,8 @@ ${INKS}
 void main() {
   vec2 q = part.xy + v * part.zw;
   vec4 r = texture(relief, q);
-  float on = r.b * (r.a > 0.75 ? 0.0 : 1.0) * step(0.0, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
-  o = vec4(mix(stock * 0.97, inkOf(min(r.a, 0.5)), on), 1.0);
+  float on = r.b * (r.a > 0.955 ? 0.0 : 1.0) * step(0.0, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)));
+  o = vec4(mix(stock * 0.97, inkOf(r.a), on), 1.0);
 }`;
 
 export const HANGS = `#version 300 es

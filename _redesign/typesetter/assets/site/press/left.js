@@ -7,14 +7,23 @@ import { sign } from './solids.js';
 import { level } from '../stage/levels.js';
 import { PAINT } from './colours.js';
 
-export function left({ s, noise }) {
+export function left({ s, noise, wave }) {
   let knock = { at: -9, x: 0, y: 0 },
     letters = null,
-    fitted = null;
+    fitted = null,
+    page = null,
+    speaks = 1.2; // seconds until the microphone is heard again
   return {
-    begin() {},
+    begin(t, its) {
+      page = its;
+    },
     tick(dt) {
       letters?.tick(dt);
+      if (s.still || (speaks -= dt) > 0 || !page.ready) return;
+      // the paper trembles in rings round it
+      speaks = 2.6;
+      const { x, y } = page.forme.source;
+      wave(page, x, y, 0.5);
     },
     tap(x, y) {
       knock = { at: s.time, x, y };
