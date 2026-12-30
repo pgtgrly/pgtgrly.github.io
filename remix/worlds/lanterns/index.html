@@ -1,12 +1,14 @@
 ---
+weight: 85420
 layout: null
 sitemap: false
-look: {"name": "lanterns", "first_ink": "#ffdf9e", "title": "Lanterns", "says": "You are inside a paper lantern. Its flame turns a wheel of paper animals, and their shadows gallop round you.", "theme_color": "#17060d", "name_first": true, "og_alt": "The inside of a lit paper lantern. The name Pranav Garg is cut into its glowing wall, a paper dragon flies round the candle, and a small robot and a dog look after the flame.", "pair": 115, "type": ["kiwi-maru-400.woff2", "zen-antique-soft-400.woff2"], "apps": "lift", "music": "alone", "light": true}
+look: {"name": "lanterns", "first_ink": "#ffe9c6", "loader": "remix/worlds/lanterns/loader.html", "title": "Lanterns", "says": "A mountain lake at night, and thousands of paper lanterns that rise, write a name, and take you with them until morning.", "theme_color": "#0a0f22", "name_first": true, "og_alt": "A dark mountain lake under a glowing sky. Thousands of lit paper lanterns float on it and rise from it, and together they write the name Pranav Garg.", "pair": 115, "type": ["klee-one-600.woff2"], "apps": "lift", "music": "alone"}
 ---
 {%- include remix/content.html -%}{%- comment -%}
-  The page: five places round one flame, and four ways between them (class="way"). The scene turns once round the lamp.
+  One night in five places: the lake, two lanterns with the studio on them, one with the talks above the clouds, one with
+  the writing at first light, and the lake again in the morning.
   Every word of Pranav's comes from content/. What the scene says itself is in <p class="aside">, and never says "I".
-  An element with class="spot" is a place that the picture hangs something at: the end of a feather.
+  An element with data-paper is written on a lantern: the scene hangs one behind it, as big as the element.
 {%- endcomment -%}
 {%- assign t = site.data.site -%}
 <!doctype html>
@@ -19,52 +21,50 @@ look: {"name": "lanterns", "first_ink": "#ffdf9e", "title": "Lanterns", "says": 
 <link rel="modulepreload" href="/remix/parts/stage/card.js">
 <link rel="modulepreload" href="/remix/parts/linking.js">
 <link rel="modulepreload" href="/remix/parts/visible.js">
-<link rel="modulepreload" href="/remix/parts/stage/sheets.js">
 <link rel="modulepreload" href="/remix/parts/stage/ahead.js">
-<link rel="modulepreload" href="/remix/parts/stage/flight.js">
 <link rel="modulepreload" href="/remix/parts/stage/levels.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/drive.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
-<link rel="modulepreload" href="/remix/parts/surface.js">
-<link rel="modulepreload" href="/remix/parts/paintbox.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/drive.js">
 <link rel="modulepreload" href="/remix/parts/reader.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/eye.js">
 <link rel="modulepreload" href="/remix/worlds/lanterns/path.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/size.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/room.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/cuts.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/hours.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/film.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/glsl.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/heaven.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/land.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/tile.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/water.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/lantern.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/clouds.js">
 <link rel="modulepreload" href="/remix/parts/stage/swarm.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/hand.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/grain.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/flame.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/wheel.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/knife.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/dragon.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/horse.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/tiger.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/phoenix.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/stand.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/pals.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/front.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/crowd.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/writing.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/solids.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/rig.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/finish.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/mill.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/boat.js">
 <link rel="modulepreload" href="/remix/worlds/lanterns/crew.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/theatre.js">
+<link rel="modulepreload" href="/remix/worlds/lanterns/puppets.js">
 <link rel="modulepreload" href="/remix/parts/toys/toy.js">
 <link rel="modulepreload" href="/remix/parts/toys/fall.js">
 <link rel="modulepreload" href="/remix/parts/toys/play.js">
 <link rel="modulepreload" href="/remix/parts/toys/crowd.js">
 <link rel="modulepreload" href="/remix/parts/toys/rim.js">
 <link rel="modulepreload" href="/remix/parts/toys/grains.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/scraps.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/sky.js">
-<link rel="modulepreload" href="/remix/worlds/lanterns/veil.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
 <canvas class="world" aria-hidden="true"></canvas>
-<header class="stop flame" data-stop="flame">
+<header class="stop lake" data-stop="lake">
   <div class="menu">
     <nav aria-label="Site">{% include remix/site-links.html %}</nav>
     {% include remix/exits.html %}
@@ -72,58 +72,61 @@ look: {"name": "lanterns", "first_ink": "#ffdf9e", "title": "Lanterns", "says": 
   <h1 data-view><span>{{ t.name }}</span></h1>
   <div class="words">
     <p class="lead">{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap the wall. It is only paper.</button></p>
+    <p class="aside live"><button type="button" data-tap>Your finger is the wind. Tap the water, and one more goes up.</button></p>
   </div>
 </header>
 <main id="more" tabindex="-1">
-  <div class="way live"><p class="aside look">Nobody is pushing it. Hot air goes up, and the wheel is in the way.</p></div>
-  <section class="stop tray" data-stop="studio" aria-labelledby="h-s">
+  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
     <div class="view" data-view></div>
     <div class="words">
-      <h2 id="h-s">{{ t.studio.name }}</h2>
-      {% if game %}{% include remix/apps-start.html %}
+      <div class="paper" data-paper>
+        <h2 id="h-s">{{ t.studio.name }}</h2>
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+        <p>{{ cast_line }}</p>
+        <div class="actions">
+          <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        </div>
+      </div>
+      {% if game %}<div class="paper toys" data-paper data-play>
+      <div class="show live" data-show></div>
+      {% include remix/apps-start.html %}
       {% for game in apps %}{% include remix/app.html %}
       <div class="app">
-        <h3>{% if game.mark %}<svg class="stamp" aria-hidden="true" viewBox="0 0 100 100"><path fill-rule="evenodd" d="{{ game.mark | escape }}"/></svg>{% endif %}{{ game.name }}</h3>
+        <h3>{{ game.name }}</h3>
         <p>{{ game_line }}</p>
         <a href="{{ game.link }}">{{ game.when }}</a>
       </div>
-      {% endfor %}{% include remix/apps-end.html %}{% endif %}
-      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
-      <p>{{ cast_line }}</p>
-      <div class="actions">
-        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-        <button class="live" data-tap type="button">Fan the flame</button>
+      {% endfor %}{% include remix/apps-end.html %}
+      </div>{% endif %}
+    </div>
+  </section>
+  <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="paper" data-paper>
+        <h2 id="h-t">Talks</h2>
+        <p>{{ t.job }} {{ t.talking }}</p>
+        <ul class="lines">
+          {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+        </ul>
       </div>
     </div>
   </section>
-  <div class="way low live"><p class="aside look">Lamps like this are about a thousand years old. The animals have not got anywhere yet.</p></div>
-  <section class="stop tiger" data-stop="tiger" aria-labelledby="h-t">
+  <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
     <div class="view" data-view></div>
     <div class="words">
-      <h2 id="h-t">Talks</h2>
-      <p>{{ t.job }} {{ t.talking }}</p>
-      <ul class="lines">
-        {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
-      </ul>
-      <p class="aside live"><button type="button" data-tap>The tiger is as long as your hand. Tap, and he jumps.</button></p>
+      <div class="paper" data-paper>
+        <h2 id="h-w">Writing</h2>
+        <ol class="lines">
+          {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+        </ol>
+        <p class="all"><a href="/remix/blog/">{{ t.say.posts }}</a></p>
+      </div>
     </div>
   </section>
-  <div class="way low live"><p class="aside look">The nearer to the flame, the bigger the bird.</p></div>
-  <section class="stop phoenix" data-stop="phoenix" aria-labelledby="h-w">
-    <div class="view" data-view></div>
-    <div class="words">
-      <div class="over"><h2 id="h-w">Writing</h2><a href="/remix/blog/">{{ t.say.posts }}</a></div>
-      <ol class="lines feathers">
-        {% for q in remix_posts limit: 5 %}<li><i class="spot" aria-hidden="true"></i><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
-      </ol>
-      <p class="aside live"><button type="button" data-tap>Tap to shake out her tail.</button></p>
-    </div>
-  </section>
-  <div class="way longer live"><p class="aside look">The air in here is lighter than the air outside by now.</p><p class="aside look">That was the ground.</p></div>
 </main>
-<footer class="stop night" data-stop="night">
-  <div class="view" data-view></div>
+<footer class="stop morning" data-stop="morning">
+  <div class="view" data-view><p class="again" data-again aria-hidden="true">{{ t.name }}</p></div>
   <div class="words">
     <h2>Find me</h2>
     <ul class="places">
@@ -131,8 +134,8 @@ look: {"name": "lanterns", "first_ink": "#ffdf9e", "title": "Lanterns", "says": 
       <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
       <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
     </ul>
-    <p class="aside live"><button type="button" data-tap>Something else goes round in each of them. Yours is the one with the holes.</button></p>
-    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top">Back to the flame</a></p>
+    <p class="aside live"><button type="button" data-tap>They burned all night. Tap to light them again.</button></p>
+    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top">Back to last night</a></p>
   </div>
 </footer>
 <script type="module" src="/remix/worlds/lanterns/scene.js"></script>

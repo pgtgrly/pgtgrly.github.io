@@ -48,6 +48,8 @@ export async function opening(page, copy, fault) {
   if (new Set(visible.map((l) => l.href).filter((s) => s && !/^\/remix\/(worlds|plain)\/$/.test(s))).size < 2)
     missing.push('menu');
   if (missing.length) fault('first paint', 'missing ' + missing.join(', '), 'phone, one second');
+  if (!(await page.evaluate(() => document.documentElement.hasAttribute('data-loading'))))
+    fault('loader', 'the page can be scrolled before its scripts are there', 'phone, one second');
 }
 
 export async function between(page, copy, fault) {

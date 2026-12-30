@@ -23,7 +23,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 - **Keep a tap cheap.** Use `apps.on(({ app, was, d }) => …)` for a label or a change of state. For a texture or a mesh use `apps.onFrame(…)` to draw only the last choice before the next frame. Both return a function to unsubscribe. Retire the old picture and its handlers together.
 - **An app is something that plays, not a picture of it.** `toyFor` in `toys/toy.js` gives a small working model for the selected app: letters that fall, a crowd that runs through gates, a ball in a ring, or sand. The app's `motion` picks it. The toy holds the rules and says where everything is, and the world draws that in its own material and connects what happens to the scene: `land` shakes dust, `pop` throws the light, `pull` bends what is loose. [_wow/APPS.md](_wow/APPS.md) says how, and the top of each file in `toys/` what it reports. Pass `after: oldToy` when the app changes, and the new one sweeps up what the old one left.
 - **The outline stays small, as the stamp beside the name.** In `marks.js`, `draw` fills a canvas path, `loops` gives the outlines, `dots` fills them with points and `strips` cuts them into trapezoids. The last three work around the origin with y pointing up. Tomorrow the list can have different apps. Read its shape from the data.
-- **Nobody waits at an empty page.** On a slow phone a scene can take a while. Until it is up, the page shows the name, the first line and the links. If the scene is what draws the name, put `name_first: true` in `look.yml`.
+- **Nobody waits at an empty page.** On a slow phone a scene can take a while. Until it is ready, the page stays where it is behind the world's own loader, with the name, the first line and the menu in sight. See [The loader](#the-loader).
 - **The way things move** can come from `app.motion`. The same material might jump, draw its neighbours close, circle a centre or pour. Keep a default for an app with no suggestion.
 - **Letters go with the app that spells them.** Use `spelling(app)` and `tilesFor(app)` in `words.js`. Both use the world's `pair:`. There are two to eight letters, or none. Give another app its own picture and take away the letters, their controls and any guest.
 - If the scene makes a physical set of letters once, `speller.js` gives the first app with letters and its tiles. In Liquid use `speller`, `spell_now`, `spell_later` and `data-speller` on those controls. `game` in `words.js` and `game.html` is the first app in the list, which may be a different one.
@@ -40,7 +40,7 @@ A world is the whole site in one look: the same words, somewhere else. These are
 
 - **Scroll and tap only.** A finger can scroll from anywhere, including on the artwork. No dragging, holding, drawing, typing, sliders or actions that need a hover. A link can change colour under a pointer. Keep games on separate pages.
 - Test at 390 by 844 with touch, and at 360 by 820, which is the weak phone. At every stop, start a scroll at all nine places on a three by three grid. Every one should move the page. Each link and button needs at least 44 px of height and its own tap area. Leave the scroll keys and Tab, Enter and Space to the browser.
-- With scripts held back for four seconds, the name, first sentence and menu must already be visible one second after the first paint. Let people read and keep their place as the scene starts.
+- With scripts held back for four seconds, the name, first sentence and menu must already be visible one second after the first paint, and the menu must work. The page can't be scrolled yet: Pranav asked for that on 30 December 2026.
 - Look between stops too. At twelve evenly spaced places, no two in a row may lack a complete line from the data at full strength, 13.5 px or larger. Keep each talk, post and app still long enough to read anywhere in its part of the page. The phone checks in `worlds check` report these problems.
 
 - Without a script and without 3D it's a plain page with all the words. A part that can only be used with the script gets the class `live` and is left out there. With less movement asked for, nothing moves by itself.
@@ -62,6 +62,38 @@ A world is the whole site in one look: the same words, somewhere else. These are
 - A journey can offer a tap on the picture through its hint, too. Put a native `<button type="button" data-tap>` around the hint's words inside `<p class="aside live">`. It calls the same `tap` at the centre of that stop's view and works from the keyboard.
 
 - A WebGL journey can pass its prepared context as `gl`. Set it up on `canvas.world` with `surface`, then call `journey`. Use `size(s)` to set its viewport and `draw(s)` to paint. Keep the heading readable without the `lit` class in case the browser drops the context.
+
+### The loader
+
+Nobody scrolls before the world is ready: everything is there that a scroll needs, so nothing stutters and nothing is half made. Until then the page shows a loader made of what the world is made of. `_base/_includes/name-first.html` does the waiting, for every world.
+
+**Draw it** in `_includes/loader.html`: a `<style>` and a few elements, 4 KB packed at most, no script and no other file. Without one, the world's PG icon fills up. Put `name_first: true` in `look.yml`, so that the name, the first line and the menu stand there too, and keep clear of them.
+
+- Write its rules plainly (`.tapers b`). When the site is put together, every class, id and animation in it gets a name of its own (`l-tapers`), so the world's rules don't reach it and its rules don't reach the world.
+- `art` is the whole first screen behind the words. The words then stand below `--words` (37svh, set it on `#first-view`). `box` in it is a square where the eye looks first, `--size` wide.
+- `back` is the world's paper, for a loader that parts or burns away. See the way out below.
+- The words take the world's `--ink`. When the loader is light and the world is dark, or the other way round, give their colour as `first_ink` in `look.yml`.
+
+- It is one thing from this world that comes to its end when the world is ready: a fuse burns down, a glass is filled. No spinner, no bar in other colours, nothing that another world has.
+- `--p` goes from 0 to 1. Put the class `goes` on an element (without it, it jumps) and use `--p` in its `transform` or `opacity`, in a straight line (`translateX(calc(var(--p) * 100%))`): that keeps moving while a script or the graphics card keeps the page busy. To uncover something, slide a box with `overflow: hidden` one way and what is in it the other way.
+- `--q` is the same number for everything else: a dash that gets longer, a lamp that comes on at `clamp(0, (var(--q) - 0.4) * 9, 1)`. It rests while the page is busy. `--n` is it in hundredths, for `counter-reset`.
+- Something always moves by itself, with an animation of `transform` or `opacity` on an HTML element. Parts of an SVG stand still while the page is busy.
+- **It turns into the opening.** When the page opens, `#first-view` gets `data-open`. Say there how the loader leaves, in 0.9 s at most. When it parts or burns away instead of fading, give it an element with the class `back` that has the paper, and move that: the page behind is ready to be seen.
+- With less movement asked for, nothing moves by itself and it must still look right.
+
+**Say when it is ready.** The page opens when the root has a class like `lit`, its letters are there, and six pictures in a row came without a standstill. A world that makes later stops on the way down must have them made before that:
+
+| In a script | What it does |
+|---|---|
+| `window.loading?.wait(promise)` | don't open before this has settled. Call it as often as you like |
+| `window.loading?.to(0.4)` | how much of the scene is made, from 0 to 1 |
+| `window.loading?.done()` | the scene is up, for a world without a class that says so |
+| `await window.loading?.opened` | the page can be scrolled now. An opening begins here, or nobody sees it |
+| `window.loading?.on` | whether the page is held |
+
+While it is held the root has `data-loading`. `loading: own` in `look.yml` is for a world that draws its loader in its own scene: the page is held, nothing is laid over it, `--p` is on the root, and `document` gets a `loading` event with the number in `detail`.
+
+**It always opens**: after 20 seconds, when a script is missing or breaks, when the browser gives no 3D, for whoever goes on with the Tab key, and at a button that comes after 8 seconds. Nothing is held without scripts or with `?u=` and `?still`. `node _redesign/_tools/browser/loader-test.mjs <address> <world>` tries all of that. A long wait is a fault of the world, not of the loader: make less, or make it ahead (see `_src/` in `_kit`).
 
 ### Two levels, and the parts for them
 

@@ -1,0 +1,18 @@
+<style>
+#first-view{background: #0b0102; --words: 45svh;}
+#first-view .l-back{background: radial-gradient(80% 40% at 50% 0, #2a0408, #0b0102 70%);}
+#first-view .l-edge{position: absolute; left: 0; right: 0; top: 0; height: 9svh; background: linear-gradient(#5a0408, #c8101c 40%, #e8202a 74%, #a80a14); box-shadow: inset 0 -0.5rem 0.8rem #ff7a7a66; z-index: 1; border-radius: 0 0 50% 50% / 0 0 1.4svh 1.4svh;}
+#first-view .l-runs{position: absolute; left: var(--x); top: 7svh; width: min(9.6vw, 4.6rem); height: 38svh; margin-left: calc(min(9.6vw, 4.6rem) / -2); transform: translateY(calc((clamp(0, (var(--p) - var(--late)) / (1 - var(--late)), 1) * var(--l) - 1) * 88% - 2svh));}
+#first-view .l-runs i{position: absolute; inset: 0; animation: l-oozes 2.3s var(--w) infinite alternate ease-in-out; will-change: transform; transform-origin: 50% 0;}
+@keyframes l-oozes{from { transform: none; } to { transform: translateY(1.2svh); }}
+#first-view .l-runs i::before{content: ''; position: absolute; left: 24%; right: 24%; top: -40svh; bottom: 1rem; background: linear-gradient(90deg, #8a0610, #ff5a5a 34%, #e8202a 46%, #9a0812);}
+#first-view .l-runs i::after{content: ''; position: absolute; left: 6%; right: 6%; bottom: 0; aspect-ratio: 0.82; border-radius: 50% 50% 50% 50% / 66% 66% 34% 34%; background: radial-gradient(circle at 36% 40%, #ffb0b0 0 7%, #ff4a4a 18%, #e01a26 48%, #8a0610 92%);}
+#first-view .l-flood{position: absolute; left: 0; right: 0; bottom: 100%; height: 130svh; background: linear-gradient(90deg, #a80a14, #e8202a 30%, #ff5a5a 36%, #d8141e 50%, #a80a14); border-radius: 0 0 40% 60% / 0 0 8svh 12svh;}
+#first-view[data-open] .l-flood{animation: l-floods 0.9s both cubic-bezier(0.6, 0, 0.5, 1);}
+@keyframes l-floods{0% { transform: none; } 46% { transform: translateY(112svh); } to { transform: translateY(236svh); }}
+#first-view[data-open] :is(.l-back, .l-edge, .l-runs){animation: loader-out 0.01s 0.42s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} Red lacquer comes over the edge and runs down. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-edge"></div><div class="l-runs l-goes" style="--x:6%;--l:0.62;--late:0.1;--w:-0.3s"><i></i></div><div class="l-runs l-goes" style="--x:17%;--l:1;--late:0;--w:-0.9s"><i></i></div><div class="l-runs l-goes" style="--x:28%;--l:0.7;--late:0.2;--w:-1.4s"><i></i></div><div class="l-runs l-goes" style="--x:41%;--l:0.92;--late:0.05;--w:-2.1s"><i></i></div><div class="l-runs l-goes" style="--x:52%;--l:0.55;--late:0.25;--w:-2.6s"><i></i></div><div class="l-runs l-goes" style="--x:63%;--l:1.06;--late:0.02;--w:-3.2s"><i></i></div><div class="l-runs l-goes" style="--x:75%;--l:0.74;--late:0.16;--w:-3.8s"><i></i></div><div class="l-runs l-goes" style="--x:86%;--l:0.9;--late:0.08;--w:-4.3s"><i></i></div><div class="l-runs l-goes" style="--x:95%;--l:0.6;--late:0.22;--w:-4.8s"><i></i></div><div class="l-flood"></div></div>

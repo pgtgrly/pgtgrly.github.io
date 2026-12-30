@@ -1,0 +1,17 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A marble rolls down three rails and has a bell at the end. {% endcomment -%}
+<style>
+#first-view { background: #0c2b29; --words: 42svh; }
+.back { background: repeating-linear-gradient(92deg, #0000 0 5.4rem, #05191880 5.4rem 5.55rem), linear-gradient(#2c5e52, #14403a 40svh, #0c2b29 62svh); }
+.box svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ball { offset-path: path('M34 34L300 74Q322 78 316 96L66 138Q42 142 48 160L298 200Q320 204 314 222L180 250'); offset-distance: calc(var(--q) * 100%); }
+.ball g { transform: translateY(-15px); }
+.wheel { position: absolute; left: 4%; bottom: 0; width: 22%; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(#c9853a 0 6%, #0000 0 25%, #c9853a 0 31%, #0000 0 50%, #c9853a 0 56%, #0000 0 75%, #c9853a 0 81%, #0000 0); box-shadow: inset 0 0 0 0.35rem #e0a860, inset 0 0 0 0.45rem #6a3e18; animation: rolls 3s infinite linear; will-change: transform; }
+@keyframes rolls { to { transform: rotate(360deg); } }
+.bell { transform-origin: 180px 246px; }
+#first-view[data-open] .bell { animation: rings 0.45s both; }
+@keyframes rings { 20%, 60% { transform: rotate(-16deg); } 40%, 80% { transform: rotate(16deg); } }
+#first-view[data-open] .loader { animation: rolls-by 0.7s 0.2s both cubic-bezier(0.6, 0, 1, 0.6); }
+@keyframes rolls-by { 70% { opacity: 1; } to { transform: translateX(-70vw) rotate(-14deg); opacity: 0; } }
+</style>
+<div class="back"></div><div class="art"><div class="box"><svg viewBox="0 0 360 300"><path d="M34 30v250M180 0v230M326 60v220" stroke="#0a2320" stroke-width="9"/><path d="M34 26v250M180-4v230M326 56v220" stroke="#8a5a2c" stroke-width="7"/><path d="M34 34L300 74Q322 78 316 96L66 138Q42 142 48 160L298 200Q320 204 314 222L180 250" stroke="#4a2a10" stroke-width="13" transform="translate(0 7)"/><path d="M34 34L300 74Q322 78 316 96L66 138Q42 142 48 160L298 200Q320 204 314 222L180 250" stroke="#d99a4e" stroke-width="9"/><path d="M34 34L300 74Q322 78 316 96L66 138Q42 142 48 160L298 200Q320 204 314 222L180 250" stroke="#ffe0a8" stroke-width="2" transform="translate(0 -3)"/><g class="bell"><path d="M180 246q26 4 26 34l8 10h-68l8-10q0-30 26-34z" fill="#e9b84a" stroke="#7a4e14" stroke-width="3"/><circle cx="180" cy="294" r="6" fill="#7a4e14"/></g><g class="ball"><g><circle r="13" fill="#2a7ad0"/><path d="M-9-7q9 8 18 0" stroke="#bfe6ff" stroke-width="4"/><circle cx="-4" cy="-5" r="3" fill="#fff"/></g></g></svg><div class="wheel"></div></div></div>
