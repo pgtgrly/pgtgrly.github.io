@@ -84,22 +84,28 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
     d6 = [e6[0] / n6, e6[1] / n6];
   const giant = yard.add('giant', { x: 0, z: 0, size: 1.04, yaw: atan2(-d6[1], d6[0]), more: { ears: 0 }, tint: [1.25, 1.2, 1.2] }); // prettier-ignore
   const HUSH = 2.735; // then they all look away at once, and only two are left
-  const others2 = Array.from({ length: full ? 34 : 22 }, (_, i) => {
-    const when = 2.47 + 0.2 * (i / 22) ** 1.1,
+  const others2 = [];
+  for (let i = 0; others2.length < (full ? 34 : 22) && i < 200; i++) {
+    const when = 2.47 + 0.2 * ((i % 22) / 22) ** 1.1,
       p = path.path(when),
       e = [p.look[0] - p.at[0], p.look[2] - p.at[2]],
       n = hypot(...e),
-      far = 7 + dice() * 15,
-      side = (i % 2 ? 1 : -1) * (1.5 + dice() * (tall ? 0.16 : 0.42) * far);
-    return {
-      x: p.at[0] + (e[0] / n) * far - (e[1] / n) * side,
-      z: p.at[2] + (e[1] / n) * far + (e[0] / n) * side,
-      h: 0.3 + dice() * 0.9,
-      when,
-      seed: dice(),
-      ink: INKS[Math.floor(dice() * 8)],
-    };
-  });
+      far = 9 + dice() * 14,
+      side = (i % 2 ? 1 : -1) * (1.5 + dice() * (tall ? 0.16 : 0.42) * far),
+      x = p.at[0] + (e[0] / n) * far - (e[1] / n) * side,
+      z = p.at[2] + (e[1] / n) * far + (e[0] / n) * side;
+    // nobody's eyes float in front of somebody else
+    const hides = verge.some((a) =>
+      [when, when + 0.07, when + 0.14].some((u) => {
+        const { at: q } = path.path(u),
+          [ax, az, bx, bz] = [a.home[0] - q[0], a.home[1] - q[2], x - q[0], z - q[2]],
+          [la, lb] = [hypot(ax, az), hypot(bx, bz)];
+        return Math.abs(ax * bz - az * bx) / (la * lb) < 1.7 / la && lb < la + 2;
+      }),
+    );
+    if (!hides)
+      others2.push({ x, z, h: 0.3 + dice() * 0.9, when, seed: dice(), ink: INKS[floor(dice() * 8)] });
+  }
   // the lamps of the jeep that you sit in
   const beam = { at: [0, 0, 0], to: [0, 0, -1], wide: tall ? 1.12 : 1.7, high: tall ? 1.05 : 0.8, power: 0, ink: [1.3, 0.95, 0.58], air: 0.0022 }; // prettier-ignore
   let closer = 0; // he comes, when nobody can see it

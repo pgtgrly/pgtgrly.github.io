@@ -174,8 +174,13 @@ async function start() {
     else if (tall) {
       const high = low - 188; // for both, above the heads of the two in the basket
       rows = [line(first, 70, 60 + high * 0.47, W * 0.037, W * 0.02), line(second, 60 + high * 0.56, 60 + high, W * 0.047, W * 0.03)]; // prettier-ignore
+    } else if (night) {
+      // beside the words
+      const x = words.x + words.w + W * 0.045,
+        w = W * 0.965 - x;
+      rows = [first, second].map((text, i) => ({ text, box: [x, H * (i ? 0.51 : 0.24), w, H * (i ? 0.3 : 0.2)], long: w * 0.036, thick: w * 0.022 })); // prettier-ignore
     } else rows = [line([first, second].filter(Boolean).join(' '), H * 0.36, H * 0.6, W * 0.0165, W * 0.022)];
-    flock.fit(from, rows.filter((r) => r.text), [W * 0.5, H * 0.74], { width: W, night }); // prettier-ignore
+    flock.fit(from, rows.filter((r) => r.text), [W * 0.5, H * 0.74], { width: W, night, wide: !tall }); // prettier-ignore
   }
 
   const plan = {

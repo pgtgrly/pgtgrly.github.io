@@ -105,6 +105,8 @@ export function balloon({ st, yard, next, noise }) {
         solids.put(k.mesh, c.row, { glow: blink ? 0.02 : 0.9, shades: false, tint: [0, 1, 2].map((i) => 1 + fire * [1.6, 0.7, 0.2][i] + (lamp?.power ?? 0) * [1.5, 1.2, 0.8][i]) }); // prettier-ignore
       }
       for (const [i, row] of ropes.entries()) {
+        // in a wide window they would stand in the middle of the name
+        if (wide && !lamp) break;
         const p = spot(rim.x + rim.w * (i ? 0.965 : 0.035), rim.y + 8, far * 0.97),
           a = i ? -0.13 : 0.13;
         bones.set(row, one, none, { x: p[0], y: p[1], z: p[2], yaw: ahead, roll: a, size: 1 });

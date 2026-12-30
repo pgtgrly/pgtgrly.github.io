@@ -27,9 +27,18 @@ export function way(land, W, H) {
   const last = above(W, H, tall ? { sky: 0.03, across: 0.364, at: [0, 26, 50] } : { sky: 0.17, across: 0.6 * k, at: [0, 26, 50] }); // prettier-ignore
   const down = [
     { ...front, u: 0 },
-    { u: 0.16, at: [0.5, 13, 42], look: [0.5, 0.5, 6], wide: tall ? 22 : 44 },
-    { u: 0.29, at: [1, 2.6, 27], look: [1, 1.3, 4], wide: tall ? 13 : 28 },
-    { u: LAND, at: [1.5, 1.25, 17], look: [2, 1.7, -8], wide: tall ? 12 : 30 },
+    // a wide window has the name in one line, and that runs further out
+    ...(tall
+      ? [
+          { u: 0.16, at: [0.5, 13, 42], look: [0.5, 0.5, 6], wide: 22 },
+          { u: 0.29, at: [1, 2.6, 27], look: [1, 1.3, 4], wide: 13 },
+          { u: LAND, at: [1.5, 1.25, 17], look: [2, 1.7, -8], wide: 12 },
+        ]
+      : [
+          { u: 0.15, at: [0.5, 13, 8], look: [0.5, 1.5, -40], wide: 50 },
+          { u: 0.29, at: [1, 2.6, -30], look: [1, 1.8, -54], wide: 28 },
+          { u: LAND, at: [1.5, 1.25, -46], look: [2, 2.1, -71], wide: 30 },
+        ]),
   ];
   const day = [
     { u: LAND, at: over(-0.6, -1.2, 1.3), look: over(0.6, -14, tall ? 5.0 : 3.2), wide: tall ? 9 : 24 },

@@ -99,6 +99,7 @@ export function flock({ st, air, tall, full, next, noise }) {
 
   let all = [],
     lines = [],
+    close = 0, // in a wide window they come together round you when they leave the name
     W = 1,
     slide = 0,
     time = 0;
@@ -118,7 +119,8 @@ export function flock({ st, air, tall, full, next, noise }) {
       return W;
     },
     // where everybody runs: letters that read well from `eye`, whatever the ground does to them
-    fit(eye, rows, home, { width, night = false } = {}) {
+    fit(eye, rows, home, { width, night = false, wide = false } = {}) {
+      close = wide && !night ? 1 : 0;
       W = width;
       const ground = (x, y, up = 0) => {
         const d = eye.ray(x, y),
@@ -158,7 +160,7 @@ export function flock({ st, air, tall, full, next, noise }) {
           thick,
           dice,
           night ? 0.6 : 0.56,
-          night ? 0.14 : 0.3,
+          night ? 0.22 : 0.2,
         )) {
           const [gx, gz] = ground(x, y, 0.7),
             [qx] = ground(x + 10, y, 0.7),
@@ -180,7 +182,7 @@ export function flock({ st, air, tall, full, next, noise }) {
             hop: 9,
             px: x,
             py: y,
-            wide: night ? (long * 0.86 * (qx - gx)) / 10 : 0,
+            wide: night ? ((long * (qx - gx)) / 10) * (0.7 + 0.42 * dice()) : 0,
             seed: dice(),
             t: dice(),
             tone: 0.8 + 0.5 * dice(),
@@ -270,6 +272,9 @@ export function flock({ st, air, tall, full, next, noise }) {
         let gx = a.gx + (0.34 * sin(time * 0.7 + q) + 0.2 * sin(time * 1.7 + q * 2)) * a.size,
           gz = a.gz + 0.14 * sin(time * 0.9 + q * 3) * a.size;
         if (loose > 0) {
+          const k = close * loose;
+          gx *= 1 - 0.62 * k;
+          gz += (-68 - gz) * 0.62 * k;
           gx += loose * 9 * sin(time * 0.33 + q);
           gz += loose * 7 * sin(q * 7 + time * 0.2);
         }
