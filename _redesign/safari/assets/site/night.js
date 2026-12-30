@@ -252,8 +252,10 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
           back = ease((u - 3.08) / 0.24);
         // in the second without lamps he has come nearer
         closer = soft(closer, roar > 0.35 && roar < 7 ? 0.85 : 0, dt, roar < 2 ? 6 : 0.7);
-        const x = away[0] + (near[0] - away[0]) * k + f[0] * (back * 9 - closer),
-          z = away[1] + (near[1] - away[1]) * k + f[1] * (back * 9 - closer);
+        // and towards the middle, so that his face stays in a narrow window
+        const mid = tall ? closer * 0.52 : 0,
+          x = away[0] + (near[0] - away[0]) * k + f[0] * (back * 9 - closer) + f[1] * mid,
+          z = away[1] + (near[1] - away[1]) * k + f[1] * (back * 9 - closer) - f[0] * mid;
         const moved = hypot(x - lion.x, z - lion.z);
         lion.x = x;
         lion.z = z;
@@ -261,7 +263,7 @@ export function night({ yard, land, tall, full, noise, path, flock }) {
         lion.t += min(0.05, moved / 1.7);
         lion.go = soft(lion.go, moved > 0.002 ? min(1, (moved / dt) * 0.8) : 0, dt, 5);
         lion.want = 0;
-        lion.look = at && torch > 0.1 ? at : [c[0], c[1], c[2]];
+        lion.look = [c[0], c[1], c[2]];
         yawn = k > 0.97 && back < 0.05 ? yawn + dt : 0;
         roar += dt;
         const y = (yawn - 2.2) % 15,
