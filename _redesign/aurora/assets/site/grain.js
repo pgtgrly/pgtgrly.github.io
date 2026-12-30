@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One picture of chance for the whole world, worked out once: clouds (red), single grains (green), the fine rays of the
 // curtain (blue) and long soft ripples with sharp backs (alpha). It repeats on all sides.
+import { level } from './stage/levels.js';
 import { random } from './paintbox.js';
 
 export const SIDE = 256;
@@ -65,7 +66,11 @@ export function* grain(kit) {
   }
   const t = kit.texture(true, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_MIN_FILTER,
+    level.now === 'full' ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST,
+  );
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, out);
   gl.generateMipmap(gl.TEXTURE_2D);

@@ -93,6 +93,10 @@ export function flying(cut, most) {
           AIR,
         );
     },
+    clear() {
+      p.fill(0);
+      alive = 0;
+    },
     step(dt, floor) {
       alive = 0;
       for (let i = 0; i < most; i++) {

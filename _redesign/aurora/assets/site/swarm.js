@@ -2,6 +2,7 @@
 // Whatever there are thousands of: stars, flakes in the air, what glows in the sea, a ball of herring, sparks at the end. Each is
 // one point with four dice of its own, and the card works out where it is. So a night full of them costs one draw each.
 import { AIR } from './lamps.js';
+import { ACROSS } from './sky.js';
 import { random } from './paintbox.js';
 
 const VERTEX = `#version 300 es
@@ -41,7 +42,7 @@ void main() {
   } else if (kind.x < 1.5) {
     float b = -1.5708 + (seed.x - 0.5) * 3.0, y = pow(seed.y, 0.85) * 0.93; // only where somebody looks
     vec3 v = vec3(cos(b) * sqrt(1.0 - y * y), y, sin(b) * sqrt(1.0 - y * y));
-    const vec3 across = vec3(0.4205, 0.5507, -0.7209);
+    const vec3 across = ${ACROSS};
     if (seed.z < 0.42) v = normalize(v - across * dot(v, across) * (0.86 + 0.14 * seed.w));
     p = eye + v * 800.0;
     float big = pow(seed.w, 14.0);

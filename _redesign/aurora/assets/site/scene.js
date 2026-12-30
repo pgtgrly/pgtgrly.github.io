@@ -38,8 +38,8 @@ import { den } from './den.js';
 const HOW = {
   light: {
     places: 420,
-    shells: 6,
-    cell: 0.03,
+    shells: 5,
+    cell: 0.034,
     many: 1500,
     flakes: 620,
     herring: 1500,
@@ -47,7 +47,7 @@ const HOW = {
     grains: 1300,
     whale: 1,
     drops: 120,
-    step: 0.34,
+    step: 0.46,
     fine: 0.75,
   },
   full: {
@@ -182,7 +182,10 @@ async function start() {
     eye,
     at = 0,
     rush = 0,
+    asked = 0, // where the page was a picture ago
     dawn = 0,
+    hidden = 0, // pictures drawn behind the loader
+    page, // the state that drive.js keeps
     all = 0, // how many things are to be made for the way down
     menu = 90; // px that it takes at the top
   const tall = (s) => s.H > s.W * 1.05;
@@ -193,7 +196,11 @@ async function start() {
   const CLINGS = [0, 0.42, 0, 0.55, 0]; // parts of the window
   function look(s, dt) {
     // one soft spring for all: the eye, and whoever has his part at this place of the page
+    const leap = s.u - asked;
+    asked = s.u;
     if (!dt || s.calm) [at, rush] = [s.u, 0];
+    // whoever jumps to the other end of the page doesn't fly through everybody on the way
+    else if (Math.abs(leap) > 1.2) [at, rush] = [s.u - 0.4 * Math.sign(leap), 0];
     else
       for (let left = min(dt, 0.1); left > 1e-4; left -= 1 / 120) {
         const h = min(left, 1 / 120);
@@ -399,7 +406,7 @@ async function start() {
             glow: lamps.glow,
             glowHue: NONE,
           }
-        : { ...NIGHT, glow: lamps.glow, glowHue: lamps.glowHue },
+        : { ...NIGHT, glow: lamps.glow, glowHue: lamps.glowHue, grain: w.speck, milk: ease(1 - l * 2.4) },
     );
     if (!under) {
       many.stars(eye, all, how.many, t, 1.15 - 0.6 * min(1, l));
@@ -544,9 +551,37 @@ async function start() {
     glass.size(Math.ceil(a * part), Math.ceil(b * part));
     if (strong && level.now === 'full') strong.size(a, b);
   }
+  // Behind the loader every place is drawn once, a few dots of it: a card gets ready for a thing only when it draws it
+  async function rehearse() {
+    await next.hurry();
+    const s = page;
+    for (const u of [4, 3.6, 3, 2.5, 2, 1.3, 1, 0.5]) {
+      await new Promise((go) => setTimeout(go, 20));
+      const here = s.u;
+      if (!window.loading?.on || s.calm) break;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, 0, 12, 12);
+      s.u = u;
+      plan.jump(s);
+      if (u === 4) team.catches = 1;
+      loose.bubbles(pose.look, 0.1, 2);
+      loose.step(0, land);
+      draw(s);
+      loose.clear();
+      gl.disable(gl.SCISSOR_TEST);
+      s.u = here;
+      dawn = 0;
+      plan.jump(s);
+    }
+  }
   const plan = {
-    warm() {},
+    // the page doesn't open before all of this is done. It has to be told before the first picture counts as there
+    warm() {
+      all = next.left + 1;
+      window.loading?.wait(rehearse());
+    },
     *size(s) {
+      page = s;
       sheets();
       menu = document.querySelector('.menu').getBoundingClientRect().height;
       path = flight(way(s.W, s.H));
@@ -580,15 +615,15 @@ async function start() {
       // he starts to run when the page opens. Until then all the other places are made, one small step after the other
       if (!window.loading?.on) dawn += dt;
       next.go(s.u);
-      if (!all) {
-        all = next.left + 1;
-        window.loading?.wait(next.hurry());
-      }
       if (window.loading?.on) ready(1 - (0.5 * next.left) / all);
       look(s, dt);
       move(s, dt);
     },
-    draw,
+    draw(s) {
+      // behind the loader nobody sees it, and the time is better spent on what has to be made
+      if (window.loading?.on && !s.calm && hidden++ > 1) return;
+      draw(s);
+    },
     tap(s, x, y) {
       const { u } = s;
       if (Math.abs(u - 2) < 0.3) {

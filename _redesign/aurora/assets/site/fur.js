@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A coat: the same skin drawn several times, each time a little further out and with more holes, until only the tips are left.
 // The hairs lie along the comb of the body, and they hang on to the light that comes from behind them.
+import { level } from './stage/levels.js';
 import { LIGHT } from './lamps.js';
 import { random } from './paintbox.js';
 
@@ -92,7 +93,11 @@ function picture(kit) {
   }
   const t = kit.texture(true, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_MIN_FILTER,
+    level.now === 'full' ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST,
+  );
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, SIDE, SIDE, 0, gl.RGBA, gl.UNSIGNED_BYTE, out);
   gl.generateMipmap(gl.TEXTURE_2D);
   return t;
