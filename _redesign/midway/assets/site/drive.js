@@ -10,7 +10,7 @@ import { clip, ease } from './paintbox.js';
 
 const DT = 1 / 30,
   EDGE = 0.05, // of a way: the camera starts a little after the words and is there a little before them
-  DOTS = { full: 2100000, light: 380000, still: 450000 },
+  DOTS = { full: 2100000, light: 350000, still: 450000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000, // ms: a card that says nothing for so long is asked again
   HELD = [0, 0.42, 1, 1.5, 2, 2.5, 3, 3.42, 4]; // without movement the camera stands at these, and between two it is dark
