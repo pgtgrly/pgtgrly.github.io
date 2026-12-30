@@ -3,12 +3,14 @@
 import*as T from'/remix/parts/kit/three.min.js';
 
 
+const hypot=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c);
+
 export const egg=
 (cx,cy,cz,a,b=a,c=a)=>
 (x,y,z)=>{
 const[p,q,r]=[(x-cx)/a,(y-cy)/b,(z-cz)/c];
-const k0=Math.hypot(p,q,r);
-const k1=Math.hypot(p/a,q/b,r/c);
+const k0=hypot(p,q,r);
+const k1=hypot(p/a,q/b,r/c);
 return k1<1e-6?-Math.min(a,b,c):(k0*(k0-1))/k1;
 };
 
@@ -17,7 +19,7 @@ const[dx,dy,dz]=[bx-ax,by-ay,bz-az];
 const n=dx*dx+dy*dy+dz*dz;
 return(x,y,z)=>{
 const t=Math.min(1,Math.max(0,((x-ax)*dx+(y-ay)*dy+(z-az)*dz)/n));
-return Math.hypot(x-ax-dx*t,y-ay-dy*t,z-az-dz*t)-r0-(r1-r0)*t;
+return hypot(x-ax-dx*t,y-ay-dy*t,z-az-dz*t)-r0-(r1-r0)*t;
 };
 };
 export const block=(cx,cy,cz,a,b,c,round=0.01,tilt=0)=>{
@@ -27,9 +29,7 @@ const[u,v]=[y-cy,z-cz];
 const p=Math.abs(x-cx)-a+round;
 const q=Math.abs(u*co+v*si)-b+round;
 const r=Math.abs(v*co-u*si)-c+round;
-return(
-Math.hypot(Math.max(p,0),Math.max(q,0),Math.max(r,0))+Math.min(Math.max(p,q,r),0)-round
-);
+return hypot(Math.max(p,0),Math.max(q,0),Math.max(r,0))+Math.min(Math.max(p,q,r),0)-round;
 };
 };
 export const both=(make)=>{
@@ -124,7 +124,7 @@ f(x+e,y,z)-f(x-e,y,z),
 f(x,y+e,z)-f(x,y-e,z),
 f(x,y,z+e)-f(x,y,z-e),
 ];
-const l=Math.hypot(...n)||1;
+const l=hypot(...n)||1;
 let best=9;
 let tone=parts[0][2];
 for(const[p,,c]of parts){

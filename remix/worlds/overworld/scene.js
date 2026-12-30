@@ -350,6 +350,19 @@ whenIdle(next);
 }
 };
 whenIdle(next);
+
+const whole=async()=>{
+while(window.loading.on){
+if(walk.warm()){
+const n=low?-1:LEVELS.findIndex((_,i)=>!made[i]);
+if(n<0)return;
+level(n);
+window.loading.to((n+1)/LEVELS.length);
+}
+await new Promise((go)=>setTimeout(go));
+}
+};
+window.loading?.wait(whole());
 }
 
 

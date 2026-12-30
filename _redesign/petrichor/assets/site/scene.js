@@ -593,7 +593,8 @@ const things = () => {
 
 // ---- one moment
 function advance(dt, more = false) {
-  s.t += dt;
+  // the first drop waits until somebody can see it
+  if (!s.opening || !window.loading?.on) s.t += dt;
   const u = s.u,
     wet = s.t > FIRST_DROP || s.over,
     ease = (key, goal, rate) => (s[key] = CALM ? goal : toward(s[key], goal, rate, dt));

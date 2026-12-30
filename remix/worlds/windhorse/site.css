@@ -525,7 +525,7 @@ background: #f1e8d4 repeating-linear-gradient(90deg, rgb(185 138 74 / 0.16) 0 1p
 html:not(.js) :is(.panel, [data-sound]) {
 display: none;
 }
-html:not(.js) .s-name {
+html:not(.js, [data-loading]) .s-name {
 min-height: 0;
 padding-top: 52.5vw;
 background:

@@ -373,12 +373,16 @@ state.last=performance.now();
 wake();
 if(!band&&!calm){
 let i=first+1;
+
+const ahead=new Promise((go)=>{
 const more=()=>{
-if(!state.ready||i>first+6)return;
+if(!state.ready||i>first+6)return go();
 if(done(want(mod(i))))i++;
-setTimeout(more,60);
+setTimeout(more,window.loading?.on?8:60);
 };
 more();
+});
+window.loading?.wait(ahead);
 }
 };
 canvas.addEventListener('webglcontextlost',(e)=>{

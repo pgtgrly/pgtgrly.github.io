@@ -574,6 +574,17 @@ if (!calm && pinned === null && scrollY < 10) {
   pictures.name.tick(0.2); // the first coil lies there already
 }
 settle();
+/* behind the loader every picture is rolled, one after another, so that none is missing on the way down */
+async function all() {
+  for (const [i, n] of NAMES.entries()) {
+    if (!window.loading.on || building || lost) return;
+    make(n);
+    window.loading.to((i + 1) / NAMES.length);
+    await new Promise((go) => setTimeout(go));
+  }
+  dirty = true;
+}
+if (pinned === null) window.loading?.wait(all());
 root.classList.add('lit');
 if (pinned === null && !opening) prefetch = setTimeout(later, 200);
 const studio_ = () => {
@@ -602,6 +613,11 @@ function frame(now) {
   if (building) return;
   const took = Math.max(0, now - then);
   then = now;
+  // the name begins to wind itself when the page opens
+  if (opening && window.loading?.on) {
+    if (dirty) draw();
+    return;
+  }
   if (busy) speed(took);
   studio_();
   // the name takes as long on a slow phone, in fewer steps

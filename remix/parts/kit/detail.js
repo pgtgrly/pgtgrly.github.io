@@ -3,6 +3,7 @@
 import*as T from'./three.min.js';
 import{join}from'./geo.js';
 import{gather}from'./gather.js';
+import{hypot}from'./shape.js';
 
 const DOT=0.6,
 SHADOW=2.4,
@@ -28,7 +29,7 @@ long=[],
 step=Math.max(1,Math.floor(I.length/300))*3;
 for(let i=0;i<I.length;i+=step){
 const[a,b]=[I[i]*3,I[i+1]*3];
-long.push(Math.hypot(P[a]-P[b],P[a+1]-P[b+1],P[a+2]-P[b+2]));
+long.push(hypot(P[a]-P[b],P[a+1]-P[b+1],P[a+2]-P[b+2]));
 }
 return long.sort((a,b)=>a-b)[long.length>>1];
 }
@@ -132,7 +133,7 @@ move=sun?SHADOW:DOT;
 for(const{mesh,shape,least}of this.list){
 if(!shown(mesh)||(mesh.frustumCulled&&!sight.intersectsObject(mesh)))continue;
 const e=mesh.matrixWorld.elements,
-big=Math.hypot(e[0],e[1],e[2]),
+big=hypot(e[0],e[1],e[2]),
 d=middle.copy(shape.middle).applyMatrix4(mesh.matrixWorld).distanceTo(cam.position)-shape.r*big;
 mesh.geometry=shape.plain(move/dots(d)/big,sun?0:least,sun,()=>left-- >0);
 }

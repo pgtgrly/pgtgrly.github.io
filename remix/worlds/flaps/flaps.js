@@ -119,7 +119,7 @@ if(!this.#seen||document.hidden)return;
 const gap=Math.max(0,t-this.#last);
 const dt=gap>1500?0.02:clamp(gap/1000,0.002,0.16);
 this.#last=t;
-if(gap<1500)this.#ease(gap);
+if(gap<1500&&!window.loading?.busy)this.#ease(gap);
 if(!this.stage.band)this.#walk(dt);
 this.#lean(dt);
 this.stage.step(dt);

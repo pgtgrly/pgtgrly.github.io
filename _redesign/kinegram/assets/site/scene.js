@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole table: what is on it, one step of time, and one picture of it. Nothing on the page flickers: the light stays the same, and a
 // disc is simply seen anew only when its strobe flashes.
+import { early } from './linking.js';
 import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
@@ -370,7 +371,7 @@ export class Scene {
         const renderer = this.look.r;
         // The drum, plaster and all room materials are here on the first
         // pass. A new pose uses the same shaders as the rest of its disc.
-        if (!this.warmed && renderer.getContext().getExtension('KHR_parallel_shader_compile')) {
+        if (!this.warmed && early(renderer.getContext())) {
           this.warmed = true;
           await this.look.warm(this.scene, this.views.cam, this.eye.show ? [this.eye.show] : []);
           if (this.lost) return;

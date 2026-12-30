@@ -27,12 +27,12 @@ Soap and kabuto showed no picture on the live site for a day, and no check notic
 
 | World | By | Score | Verdict | Size | Shared parts besides levels and toys | The trick |
 |---|---|---|---|---|---|---|
-| [lanterns](worlds/lanterns.md) | Codex | 5 | rebuild | M | lamp, sheets, swarm | inside lamp, heat turns shadows |
+| [lanterns](worlds/lanterns.md) | Codex | 5 | rebuild | M | lamp, sheets, swarm | a lake at night, up with the lanterns, through the clouds |
 | [garden](worlds/garden.md) | Claude | 14 | lift | M | grid, sheets | ripple freezes into raked sand |
 | [pneumatic](worlds/pneumatic.md) | Codex | 4 | rebuild | M | sheets, flight, softname | name swallowed by a pipe |
 | [nesting](worlds/nesting.md) | Codex | 2 | rebuild | M | sheets, flight, lamp | smallest contains the biggest |
 
-They look as different from each other as possible: a dark lantern from inside, a sand garden in low sun, a brass pipe through a bright house, a big red doll. **lanterns** shows `lamp` and `sheets` in a world built from nothing, **garden** brings `grid` and is the first of the worlds that freeze, **pneumatic** brings `softname`, **nesting** shows that a world that scores 2 today can be among the best.
+They look as different from each other as possible: a lake at night with thousands of lanterns, a sand garden in low sun, a brass pipe through a bright house, a big red doll. **lanterns** shows `lamp` and `sheets` in a world built from nothing, **garden** brings `grid` and is the first of the worlds that freeze, **pneumatic** brings `softname`, **nesting** shows that a world that scores 2 today can be among the best.
 
 ## Wave 1
 

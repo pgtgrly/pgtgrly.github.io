@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One long dark room, walked from end to end with a single flame: the name laced in silk, the masks, the helmets, the workshop, the suit.
+import { early } from './linking.js';
 import { frameBudget, whenIdle } from './visible.js';
 import { releaseForms } from './kabuto/form.js';
 import { bookmark, leaveScene, readingApp } from './reader.js';
@@ -220,7 +221,7 @@ const make = (i) =>
   (making[i] ??= Promise.resolve(MAKE[i]()).then(async (s) => {
     if (signal.aborted) return;
     put(i, s);
-    if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
+    if (early(look.r.getContext())) await look.warm(scene, cam);
     if (signal.aborted || stops[i] !== s) return;
     if (i === 0 && arrive >= ARRIVE) s.laced(1e3);
     finished[i] = true;
@@ -563,7 +564,7 @@ function tick(dt, real = dt) {
   let shot = walk.shot(u, along);
   if (arrive < ARRIVE) {
     // the silk goes in while the camera draws back; a visitor in a hurry gets it all at once
-    arrive += real * (scrollY > H * 0.03 ? 6 : 1);
+    if (!window.loading?.on) arrive += real * (scrollY > H * 0.03 ? 6 : 1); // the lacing begins when the page opens
     const done = arrive >= ARRIVE;
     if (!done) shot = drawnBack(shot, smooth(0.08, 1, arrive / ARRIVE));
     stops[0]?.laced(done ? 1e3 : mix(0.9, stops[0].last + 0.2, Math.min(1, arrive / ARRIVE / 0.97) ** 1.35));
@@ -769,7 +770,7 @@ function loop(now) {
     return;
   }
   again();
-  if (gap > 1500) return;
+  if (gap > 1500 || window.loading?.busy) return;
   if (gap > 30) (slow++, (fast = 0));
   else if (++fast > 90) slow = Math.max(0, slow - 1);
   if (slow > 26 && scale > 0.5) {
@@ -1006,7 +1007,18 @@ async function hang() {
   if (still) done();
   // Reduced motion and the lower-power gallery make just the stands
   // that are visited. A fast moving camera gets its next one in advance.
-  if (!still && !lightWork) {
+  if (window.loading?.on && !lightWork) {
+    // nobody scrolls yet: make them all, and the page opens after that
+    window.loading.wait(
+      (async () => {
+        for (let i = 0; i < MAKE.length && !signal.aborted; i++) {
+          await make(i);
+          window.loading.to((i + 1) / MAKE.length);
+          await new Promise(requestAnimationFrame);
+        }
+      })(),
+    );
+  } else if (!still && !lightWork) {
     const prepare = (i) =>
       whenIdle(
         async () => {

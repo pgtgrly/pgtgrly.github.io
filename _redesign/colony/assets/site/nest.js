@@ -10,7 +10,7 @@ import {
   smin,
   smax,
   egg,
-  bone,
+  hypot,
   stitch,
   nets,
   sampler,
@@ -52,23 +52,41 @@ const LO = [-44, -86, -13],
   CUT = 0.9,
   CELL = 0.5,
   N = [212, 172, 33];
+const ROOMS = Object.values(ROOM),
+  // every straight piece of a tunnel: where it begins, where it goes, that squared, and how wide it is
+  PIECES = TUN.flatMap((t) =>
+    t.slice(1, -1).map((b, i) => {
+      const [x, y, z] = t[i],
+        [dx, dy, dz] = [b[0] - x, b[1] - y, b[2] - z];
+      return [x, y, z, dx, dy, dz, dx * dx + dy * dy + dz * dz, t.at(-1)];
+    }),
+  );
 const hollow = (x, y, z) => {
   let d = 1e3;
-  for (const k in ROOM) {
-    const [a, b, c, r, s, t] = ROOM[k];
+  for (let i = 0; i < ROOMS.length; i++) {
+    const q = ROOMS[i],
+      a = q[0],
+      b = q[1],
+      c = q[2],
+      r = q[3],
+      s = q[4],
+      t = q[5];
     if (Math.abs(x - a) > r + 4 || Math.abs(y - b) > s + 4) continue;
     let e = egg(x, y, z, a, b, c, r, s, t);
     const floor = b - s * 0.62;
     e = smax(e, (floor - y) * 0.9, 1.6);
     d = smin(d, e, 1.2);
   }
-  for (const t of TUN)
-    for (let i = 0; i < t.length - 2; i++) {
-      const a = t[i],
-        b = t[i + 1];
-      if (y > Math.max(a[1], b[1]) + 3 || y < Math.min(a[1], b[1]) - 3) continue;
-      d = smin(d, bone(x, y, z, ...a, ...b, t.at(-1), t.at(-1)), 1.1);
-    }
+  for (let i = 0; i < PIECES.length; i++) {
+    const p = PIECES[i],
+      X = x - p[0],
+      Y = y - p[1],
+      Z = z - p[2],
+      up = p[4];
+    if (up > 0 ? Y > up + 3 || Y < -3 : Y > 3 || Y < up - 3) continue;
+    const k = clamp((X * p[3] + Y * up + Z * p[5]) / p[6]);
+    d = smin(d, hypot(X - p[3] * k, Y - up * k, Z - p[5] * k) - p[7], 1.1);
+  }
   return d;
 };
 const solid = (x, y, z) => {
@@ -91,13 +109,19 @@ export class Nest {
   *dig() {
     const [nx, ny, nz] = N,
       g = new Float32Array(nx * ny * nz);
-    let n = 0;
-    for (let k = 0; k < nz; k++) {
-      for (let j = 0; j < ny; j++) {
-        for (let i = 0; i < nx; i++) g[n++] = solid(LO[0] + i * CELL, LO[1] + j * CELL, LO[2] + k * CELL);
-        if (j % 43 === 42) yield;
+    // Blocks of four: one look into the middle, and point by point only where that is near a wall
+    for (let k = 0; k < nz; k += 4)
+      for (let j = 0; j < ny; j += 4) {
+        for (let i = 0; i < nx; i += 4) {
+          const d = solid(LO[0] + (i + 1.5) * CELL, LO[1] + (j + 1.5) * CELL, LO[2] + (k + 1.5) * CELL),
+            near = Math.abs(d) < 2.8;
+          for (let z = k; z < Math.min(nz, k + 4); z++)
+            for (let y = j; y < Math.min(ny, j + 4); y++)
+              for (let x = i, at = (z * ny + y) * nx + i; x < Math.min(nx, i + 4); x++, at++)
+                g[at] = near ? solid(LO[0] + x * CELL, LO[1] + y * CELL, LO[2] + z * CELL) : d;
+        }
+        if (j % 32 === 28) yield;
       }
-    }
     this.s = sampler({ g, nx, ny, nz, min: LO, cell: CELL });
     yield;
     const r = stitch(g, nx, ny, nz, LO, CELL, this.s.at, 0.3);

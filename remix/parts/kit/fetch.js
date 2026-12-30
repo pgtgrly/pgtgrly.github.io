@@ -1,0 +1,61 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+
+
+
+
+import{caughtUp,software}from'../surface.js';
+import{Vector4}from'./three.min.js';
+const drawn=(o)=>o.isMesh||o.isPoints||o.isLine||o.isSprite;
+
+export async function fetched(r,scene,cam,{main=null,seen=new WeakSet(),over=()=>false}={}){
+if(!window.loading?.spare()||software(r.getContext()))return;
+const list=[];
+scene.traverse((o)=>{
+if(drawn(o)&&!seen.has(o))list.push(o);
+});
+if(!list.length)return;
+const small=main?.clone();
+small?.setSize(4,4);
+try{
+while(list.length&&window.loading.spare()&&!over()){
+const few=new Set(list.splice(0,24));
+for(const o of few)seen.add(o);
+once(r,scene,cam,few,small);
+await caughtUp(r.getContext());
+}
+}catch(e){
+console.info('Some things are fetched when they are first seen.',e);
+}finally{
+small?.depthTexture?.dispose();
+small?.dispose();
+}
+}
+function once(r,scene,cam,few,small){
+const back=[],
+put=(o,key,value)=>{
+back.push([o,key,o[key]]);
+o[key]=value;
+};
+
+const walk=(o,hidden)=>{
+const gone=hidden||!o.visible;
+if(drawn(o)||(o.isLight&&gone))put(o.layers,'mask',few.has(o)?cam.layers.mask:0);
+if(o.isLight&&o.shadow)put(o.shadow,'needsUpdate',false);
+if(few.has(o))put(o,'frustumCulled',false);
+if(!o.visible)put(o,'visible',true);
+for(const c of o.children)walk(c,gone);
+};
+const target=r.getRenderTarget(),
+box=r.getViewport(new Vector4());
+try{
+walk(scene,false);
+put(r.shadowMap,'needsUpdate',false);
+r.setRenderTarget(small??null);
+if(!small)r.setViewport(0,0,4,4);
+r.render(scene,cam);
+}finally{
+for(const[o,key,value]of back.reverse())o[key]=value;
+if(!small)r.setViewport(box);
+r.setRenderTarget(target);
+}
+}

@@ -75,6 +75,24 @@ export function sampleLimit(gl, colour = gl.RGBA16F, depth = gl.DEPTH_COMPONENT2
     .sort((a, b) => b - a);
   return (limit) => choices.find((n) => n <= limit) ?? 0;
 }
+// Is there no graphics card? Then the processor draws, and links every program by itself, one after the other.
+export function software(gl) {
+  const card = gl.getExtension('WEBGL_debug_renderer_info');
+  return /swiftshader|llvmpipe|software|basic render/i.test(
+    gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+  );
+}
+// Settles when the card has drawn all that it was asked for. Behind the loader nothing else holds back the one who asks: a phone
+// takes the picture away from a page that gives its card too much at once.
+export async function caughtUp(gl) {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0),
+    since = performance.now();
+  if (!fence) return;
+  gl.flush();
+  do await new Promise((go) => setTimeout(go));
+  while (performance.now() - since < 3000 && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED);
+  gl.deleteSync(fence);
+}
 // Keep at most one moving frame ahead of the reader. A zero timeout
 // checks the previous frame without waiting for it. While it is in flight
 // the browser can handle taps and scrolling. The next draw reads the
