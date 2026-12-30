@@ -1,7 +1,9 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 # For a short time only: looks at the worlds of claude/give-back in a real browser. This branch goes away again.
 name: Check the mended ones again
-on: push
+on:
+  push:
+    paths: ['.github/workflows/again.yml']
 permissions:
   contents: read
 jobs:
@@ -10,9 +12,9 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 9
       matrix:
-        world: [doodles, kabuto, autoroute, popup, windhorse, kinegram]
+        world: [truck, ruins, quill, petrichor, morphogen, windhorse, kabuto, loading, doodles, groove, marble, kinegram, culture, mountain, kingdom, piano, shadow, taper, popup, scope, autoroute, library]
     steps:
       - uses: actions/checkout@v6
         with:
