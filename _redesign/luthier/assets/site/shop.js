@@ -12,7 +12,7 @@
 import { FINISH, VERTEX, SOLID, DIM_VERTEX, DIM, PLACES, SAND_VERTEX, SAND, SAND_PLACES } from './glsl.js';
 import { BYTES, at as placeAt } from './solids.js';
 import { TILE } from './timber.js';
-import { hypot } from './paintbox.js';
+import { hypot, clip } from './paintbox.js';
 
 const HERE = placeAt(0, 0, 0),
   NOWHERE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3]; // behind all that the lamp has looked at: nothing stands in its way
@@ -57,7 +57,7 @@ export function workshop(kit, full) {
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    if (skew) gl.texParameterf(gl.TEXTURE_2D, skew.TEXTURE_MAX_ANISOTROPY_EXT, full ? 8 : 4);
+    if (skew) gl.texParameterf(gl.TEXTURE_2D, skew.TEXTURE_MAX_ANISOTROPY_EXT, full ? 8 : 2);
   };
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20, 128, 128, 140])); // prettier-ignore
   const holes = kit.texture(false, gl.LINEAR);
@@ -82,11 +82,11 @@ export function workshop(kit, full) {
   let list = [],
     dimRows = NOWHERE,
     front = null, // the page's own canvas, or something else for a while
-    band = null; // the rows of the window that can be seen, when something will lie over the others
+    band = null; // the part of the window that can be seen, when something will lie over the rest
   const trim = (on) => {
     if (!on || !band || front) return gl.disable(gl.SCISSOR_TEST);
     gl.enable(gl.SCISSOR_TEST);
-    gl.scissor(0, band[0], gl.canvas.width, band[1]);
+    gl.scissor(...band);
   };
 
   // until the card has done all that it was asked for, without the page having to wait for it
@@ -262,12 +262,14 @@ export function workshop(kit, full) {
       g.draw(n, again);
       gl.depthMask(true);
     },
-    // only the rows from y0 to y1 are drawn from here on, in parts of the window's height. Nothing: all of them
-    only(y0 = 0, y1 = 1) {
-      const { height } = gl.canvas,
-        low = Math.max(0, Math.floor((1 - y1) * height)),
-        high = Math.min(height, Math.ceil((1 - y0) * height));
-      band = low > 0 || high < height ? [low, Math.max(0, high - low)] : null;
+    // only what lies between these is drawn from here on, in parts of the window. Nothing: all of it
+    only(y0 = 0, y1 = 1, x0 = 0, x1 = 1) {
+      const { width, height } = gl.canvas,
+        low = Math.floor(clip(1 - y1) * height),
+        left = Math.floor(clip(x0) * width),
+        high = Math.ceil(clip(1 - y0) * height) - low,
+        wideAs = Math.ceil(clip(x1) * width) - left;
+      band = high < height || wideAs < width ? [left, low, Math.max(0, wideAs), Math.max(0, high)] : null;
       trim(true);
     },
     // what comes now stands in front of all that was drawn

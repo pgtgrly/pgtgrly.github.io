@@ -460,7 +460,8 @@ export function world(kit, held) {
     shop.dim({ toLamp: LAMP, at: u > 0.24 && u < 0.7 ? [0, 0, 0] : [0, 3, -5], wide: u > 1 ? 48 : 44 });
     shop.solid(look(s, eye));
     const near = ease(1 - abs(u - 0.48) / 0.22);
-    if (now.mode === 'sheet') drawSand(s, eye, HERE, LAMP, { swing, sharp: [7.4, 0.24 * near, 1.6, 2.2] });
+    if (now.mode === 'sheet')
+      drawSand(s, eye, HERE, LAMP, { swing, sharp: [7.4, 0.24 * near, 1.6, full ? 2.2 : 1.6] });
   }
 
   function violinPlace(s, eye, outside) {
@@ -631,6 +632,23 @@ export function world(kit, held) {
     );
   }
 
+  // the sound hole in the plank: where it is in the window, in px, half its size, and how much it has grown
+  function hole({ W, H, y: gone, frames }, open) {
+    const { x, y, long } = wood.hole,
+      mid = y + frames[2].top - gone,
+      k = Math.exp(3.6 * ease(open) * open),
+      to = ease(open * 1.5);
+    return {
+      k,
+      px: x / UNIT,
+      py: -mid / UNIT,
+      x: mix(x, W / 2, to),
+      y: mix(mid, H / 2, to),
+      wide: long * 0.27 * k,
+      high: long * 0.57 * k,
+    };
+  }
+
   function draw(s) {
     const { u, W, H } = s,
       paper = wood.eye(s);
@@ -653,8 +671,18 @@ export function world(kit, held) {
         if (y + f.board.h + under >= H) to = min(to, (y + over) / H);
         else if (y + over <= 0) from = max(from, (y + f.board.h + under) / H);
       } // prettier-ignore
+    // of a plank with a hole only the hole lets anything through, and on the way to it what stands over its upper edge
+    let [left, right] = [0, 1];
+    const gap = plank && hole(s, open);
+    if (plank && top > 0) to = min(to, (top + 30) / H);
+    else if (plank && open < 0.8) {
+      from = max(from, (gap.y - gap.high) / H);
+      to = min(to, (gap.y + gap.high) / H);
+      left = (gap.x - gap.wide) / W;
+      right = (gap.x + gap.wide) / W;
+    }
     const hidden = to <= from;
-    if (!hidden) shop.only(from, to);
+    if (!hidden) shop.only(from, to, left, right);
     if (covered || hidden) shop.clear(NIGHT);
     else if (u < 2.02) {
       shop.clear(NIGHT);
@@ -675,15 +703,8 @@ export function world(kit, held) {
     shop.only();
     if (plank) {
       // through the hole: it comes towards us, and its middle to the middle of the window
-      const { x, y } = wood.hole,
-        px = x / UNIT,
-        py = -(y + s.frames[2].top - s.y) / UNIT,
-        k = Math.exp(3.6 * ease(open) * open),
-        to = ease(open * 1.5),
-        grow =
-          open > 0
-            ? on(at(mix(px, W / 2 / UNIT, to), mix(py, -H / 2 / UNIT, to), 0, k), at(-px, -py, 0))
-            : HERE;
+      const { x, y, k, px, py } = gap,
+        grow = open > 0 ? on(at(x / UNIT, -y / UNIT, 0, k), at(-px, -py, 0)) : HERE;
       shop.start();
       shop.nearer();
       plankPlace(s, paper, grow);

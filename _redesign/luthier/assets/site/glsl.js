@@ -100,9 +100,10 @@ float window(vec3 p) {
 vec3 mirror(vec3 r, float rough) {
   vec3 c = mix(under, over, smoothstep(-.5, .7, r.y)) * .55;
   float f = dot(r, toDusk);
-  vec2 q = vec2(dot(r, normalize(vec3(toDusk.z, 0., -toDusk.x))), r.y - toDusk.y) / max(f, .05);
+  if (f < 0.) return c;
+  vec2 q = vec2((r.x * toDusk.z - r.z * toDusk.x) * inversesqrt(dot(toDusk.xz, toDusk.xz)), r.y - toDusk.y) / max(f, .05);
   vec2 a = abs(q) - vec2(.34, .46);
-  float pane = f > 0. ? smoothstep(rough, -rough, max(a.x, a.y)) : 0.;
+  float pane = smoothstep(rough, -rough, max(a.x, a.y));
   pane *= smoothstep(.0, .06 + rough, abs(q.x)) * .8 + .2;
   return c + dusk * pane * 2.2;
 }
@@ -170,12 +171,15 @@ void main() {
   else if (nl > -.02) on = lit(shady);
   vec3 lamp = lampHot * near;
   float shine = 0.;
-  vec3 H = normalize(toLamp + v);
   if (flame > .01) {
+    vec3 H = normalize(toLamp + v);
     // the fibres of maple dip up and down in waves, and each looks its best from another side
     vec3 T = normalize(F + N * (g.g - .5) * 1.5 * flame);
     float th = dot(T, H), tl = dot(T, toLamp);
-    shine = pow(max(0., 1. - th * th), 14.);
+    float s2 = max(0., 1. - th * th), s4;
+    s2 *= s2;
+    s4 = s2 * s2;
+    shine = s4 * s4 * s4 * s2;
     c *= 1. + flame * ((1. - tl * tl) * .7 - .46 + (g.g - .5) * .55);
     shine *= flame * .55;
   }
@@ -187,15 +191,15 @@ void main() {
   out3 += c * lamp * on * shine * 2.4 * step(0., nl);
   // varnish: a clear skin over the colour. It shows the window and the lamp
   vec3 R = reflect(-v, N);
-  float skin = .04 + .5 * pow(1. - nv, 5.), tight = mix(14., 260., gloss * gloss);
-  float spot = pow(max(0., dot(R, toLamp)), tight) * (.25 + 2.4 * gloss * gloss) * on;
+  float rim = (1. - nv) * (1. - nv), skin = .04 + .5 * rim * rim * (1. - nv), tight = mix(14., 260., gloss * gloss);
+  float hits = dot(R, toLamp), spot = on > 0. && gloss > .12 && hits > .5 ? pow(hits, tight) * (.25 + 2.4 * gloss * gloss) * on : 0.;
   if (kind == 1) {
     out3 = c * (light * .3 + mirror(R, .3 * (1. - gloss)) * 1.25 * colour.a + lamp * spot * 2.6 + lamp * pow(max(0., dot(R, toLamp)), 5.) * .7 * on);
   } else {
     if (gloss > .12) out3 += gloss * (mirror(R, .3) * skin * 2. * colour.a + lamp * spot * .55);
   }
   // the window behind draws a thin cool edge
-  out3 += dusk * pow(1. - nv, 4.) * .28 * colour.a * (.3 + .7 * up);
+  out3 += dusk * rim * rim * .28 * colour.a * (.3 + .7 * up);
   out3 += c * mine.y;
   out3 = mix(out3, haze, clamp((far - reach.y) / reach.z, 0., .92) + mine.z);
   o = vec4(finish(out3) * alpha, alpha);

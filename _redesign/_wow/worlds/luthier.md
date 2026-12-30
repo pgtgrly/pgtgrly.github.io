@@ -29,29 +29,30 @@ The first was chosen: it can be told in one sentence, it is true physics, it mov
 
 **Dark sand lies on a thin sheet of spruce. Botch draws a bow along the edge, the wood sings, and the sand leaps up and crawls into stars and lattices. The tone slides higher, and at one pitch the figure is the name.**
 
-- **First three seconds:** A bare pale sheet of spruce in lamplight, sand all over it. A bow touches the edge. Every grain jumps at once, they run together into a ring, a star, a net, and when the tone stops sliding they lie still as PRANAV GARG.
+- **While it loads:** One string between a peg and a bridge, below the name. It swings wide and slack at first. The peg turns with every part that is ready, the string gets more and flatter bellies, and when it is in tune the bench is there.
+- **First three seconds:** A bare pale sheet of spruce in lamplight, the name on it in blue sand. Botch draws the bow, every grain jumps at once, they run into a star, rings, a lattice, and at the last tone they lie still again as PRANAV GARG.
 - **On the way down:**
-  - Stop 1: the name in sand. Scroll is the pitch.
-  - Between: the name hops apart. You are down among the grains, they leap past you as big as pebbles.
-  - Stop 2: Botch bows, Fetch howls along, and part of the sand follows Fetch. The studio.
-  - Between: the plane comes through like a ship, a curl of maple rises beside your scroll. The thinner the wood, the deeper the tone.
-  - Stop 3: three figures, three talks.
-  - Between: the sheet is cut to a violin, its sides go on, you slip in through the sound hole.
-  - Stop 4: inside: a long brown hall, two curved windows of light on the floor, five posts written on the ribs.
-  - Between: out along the strings, as thick as tree trunks.
-  - Stop 5: the finished guitar on the bench, dusted over with all the sand of the day. The links.
+  - Stop 1: the name in sand. Scroll is the pitch, and every pitch has its own figure.
+  - Between: down among the grains. They leap past you as big as pebbles, and behind them those two look on.
+  - Stop 2: the studio. What the apps play with stands on the singing sheet, and the words lie on the back of a violin.
+  - Between: Fetch rides the plane through the sand like a ship. The thinner the wood, the deeper the tone.
+  - Stop 3: the talks, burnt into a plank. Beside them a figure that somebody has marked out with a pencil, and a tap brings the next.
+  - Between: holes are cut into the plank, and one falls in through them.
+  - Stop 4: a long brown hall, two curved windows of light on the floor, dust in the beams, and Fetch in the light. The posts are on the maker's label.
+  - Between: up through the sound hole, past strings as thick as tree trunks, along them while the bow goes over them, and back into the room.
+  - Stop 5: the finished violin on the bench. The links are cut into the front of the bench.
 - **A tap:** You knock on the wood. A ring of leaping sand runs out from your finger, and that spot becomes a place that cannot move: the whole figure bends round it and a small star of sand gathers there. It stays in every figure after it.
 - **Light:** One low lamp from the side. Sand in the air throws shadows and sand at rest does not, so you can see the sound even with the sound off.
 - **Depth:** Grains fly past your eye, the figure lies in the middle, bench and window behind.
 - **What makes it move:** A grain only knows how hard the wood shakes under it. Much: it is thrown a long way, anywhere. Not at all: it stays. That one rule draws every figure.
-- **The end:** The guitar plays its first chord by itself. The forgotten sand on the whole bench jumps once more and settles, over tools, strings and velvet, as the name.
+- **The end:** Botch plays the finished violin, Fetch sings. The sand that was forgotten all over the bench jumps once more and settles as the name.
 
 ## The apps
 
-- **fall** (Word Game Pop): Letters are mother-of-pearl tiles set into the neck. FRET is one pluck; wait for FRETWORK and the sheet saws itself into lace and the sand falls through.
-- **crowd** (Magnet Mob): Steel filings march like people over the frets, +10 and x3. The magnet is the pickup under the strings: filings and strings bend to it, and let go with a twang.
-- **rim** (AFTERARC): A pearl bounces round the sound hole, the paddle is a plectrum, the crystals are chips of shell in the rosette.
-- **grains** (Drizzl): Sawdust of spruce, rosewood, ebony and maple pours into a striped heap. One note, and the heap falls down and becomes a figure.
+- **fall** (Word Game Pop): Tiles of mother-of-pearl with letters on them fall on the sheet and hop with every tone. FRET is there; who waits for more letters gets FRETWORK.
+- **crowd** (Magnet Mob): A crowd of little people, turned like tuning pegs, runs through violin bridges with +10 and x3 on them and hangs on to a horseshoe magnet.
+- **rim** (AFTERARC): A pearl runs round in a ring of inlay, the paddle is a pick, and the crystals are lumps of rosin.
+- **grains** (Drizzl): Sand pours out of a paper cone in a thin stream and heaps up. One note, and the heap falls down and becomes a figure.
 
 ## Levels
 
