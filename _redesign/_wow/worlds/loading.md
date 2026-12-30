@@ -19,6 +19,8 @@ The name is one glass tube, and it is the loading bar, stuck at 97 percent. Scro
 
 **What was lost since 26 December, and what to give back:** The joke was taken out. 'Loading 97%' now says 'Glass 97%', which means nothing; the lines 'Somebody lives in here', 'It was only meant to be a loading bar', 'They have seen the number' and 'That's all of it' are gone, and the bar no longer creeps on and slips back. All in commit c6cb2294: give every one of them back (index.html and scene.js).
 
+**Given back on 30 December, on the branch `claude/give-back`:** Every line of the joke, as notes of the scene (`index.html`), and `Loading` in the bar at the foot. The bar rushes from 0 to 97 in one second when the page opens, sticks, creeps on to 98 every nine seconds and slips back (`scene.js`). The stop where people have seen the number is there again, at the R of GARG (`places.js`, `loading.js`), so the page is 1.5 screens longer. It also carries the owner's own summary, because two places in a row without his words fail the phone check. **Left out:** the hints for holding a finger down. **Not tested:** any browser. The glass is drawn wrong in the software pictures, so how the empty glass looks in the first second was not seen.
+
 ## The idea
 
 **A hundred percent. The cork flies past your head, and two thousand years of people run out over the white page, fish and elephants and kings and all, more and more, and settle on the words until every line is full.**

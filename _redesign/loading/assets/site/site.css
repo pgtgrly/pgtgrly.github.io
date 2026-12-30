@@ -91,7 +91,7 @@ button {
 /* the scroll */
 .js main {
   position: relative;
-  --journey: 750svh;
+  --journey: 900svh;
   height: calc(var(--journey) + 100svh);
   pointer-events: none;
 }
@@ -143,6 +143,14 @@ button {
 }
 .words p {
   margin: 0;
+}
+/* what the scene says first at a stop: in the face of the headings, with the small eye of a note in front */
+.aside.say {
+  --aside-size: 1.36em;
+  --aside-face: var(--head);
+}
+.aside.say + .aside {
+  --aside-gap: 0.2rem;
 }
 .words p + p {
   margin-top: 0.5em;
@@ -368,11 +376,11 @@ button {
     font-size: 1.14em;
   }
   .js .bar {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     height: 3.2rem;
   }
   .js .bar .mini {
-    width: 10.2rem;
+    width: min(10.2rem, 100%);
     justify-self: center;
   }
   .js .name0 {
