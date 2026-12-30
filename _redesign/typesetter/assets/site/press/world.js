@@ -31,8 +31,8 @@ export const HEAD = 0.34, // windows of blank paper above a stop
   FOOT = 22, // px of it below one
   HIT = 0.3, // how far from the top of the window the next stop is when the iron falls
   FALL = 0.2,
-  BLACK = 0.12,
-  LIFT = 0.72,
+  BLACK = 0.1,
+  LIFT = 0.66,
   APART = 1.05, // seconds between two hits, at the least
   DRY = 7; // seconds until the ink is
 const FAR = 2500, // px away: where the wall of type hangs
@@ -129,9 +129,10 @@ export async function world(canvas, s) {
   }
 
   /* ---- the pages ---- */
-  function* typeset(page) {
+  let settled = 0;
+  function* typeset(page, bare) {
     const { stop, i } = page,
-      forme = set(stop.el, stop.from),
+      forme = set(stop.el, stop.from, bare),
       dots = Math.min(s.sharp, Math.sqrt(PAGE[level.now] / (forme.wide * forme.high)));
     yield;
     const mask = yield* back.canvas(forme.wide, forme.high, forme.paint, { scale: dots });
@@ -435,8 +436,11 @@ export async function world(canvas, s) {
         wet = clamp(1 - page.age / DRY),
         inked = page.forme.big.some((q) => x > q.x && x < q.x + q.w && to > q.y && to < q.y + q.h);
       if (inked && wet > 0.05) thumb = 1;
-      touch(page, x, to, {
-        across: 62 * clamp(s.e, 0.8, 1.3),
+      // a whole thumb, and not one that is cut off by the edge
+      const across = 62 * clamp(s.e, 0.8, 1.3),
+        room = across * 0.7;
+      touch(page, clamp(x, room, s.W - room), clamp(to, room, page.stop.high - room), {
+        across,
         turn: -0.35 + ((page.touched.length * 0.618) % 1) * 0.7,
         much: 0.42 + 0.54 * thumb,
         drag: inked ? [0.05 * wet, 0.16 * wet] : FLAT.slice(2),
@@ -459,12 +463,22 @@ export async function world(canvas, s) {
       own.tap(x, y + page.stop.from - s.y);
     },
     change(app, d) {
+      const page = pages[1];
+      if (page.forme?.app === app) return;
       scenes[1].change(app, d);
-      // his words are printed anew with every app, so the plate under them changes as well
-      pages[1].ready &&= !s.still;
-      next.add(() => typeset(pages[1]), { at: 1 });
-      far();
+      stamped = null;
+      // his words are printed anew with every app, and so is the picture. While they are changing they are not on the sheet
+      page.ready &&= !s.still;
+      next.add(() => typeset(page, !s.still), { at: 1 });
       if (s.still) next.now((job) => job.at === 1);
+      clearTimeout(settled);
+      settled = setTimeout(() => {
+        next.add(() => typeset(page), { at: 1 });
+        far();
+        if (!s.still) return;
+        next.now();
+        s.run(1);
+      }, 900);
     },
     show() {
       next.go(s.u);
@@ -627,6 +641,7 @@ export async function world(canvas, s) {
     },
     leave() {
       next.clear();
+      clearTimeout(settled);
       pages.at(-1).stop.el.style.opacity = '';
       for (const page of pages) {
         say(page, '');

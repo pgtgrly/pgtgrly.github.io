@@ -3,6 +3,7 @@
 // stand exactly on top of it, so nobody sees when the one takes over from the other.
 //
 //   const forme = set(stop, top);        reads where everything is. `top` is where the page begins in the document
+//                                        `bare` leaves out the words about an app, as long as they are changing
 //   forme.paint(c, y0, y1)               letters, rules and ornaments in red, green or blue: the page's three inks
 import words from '../words.js';
 import { apps } from '../apps.js';
@@ -13,31 +14,44 @@ const PARTS = ['#f00', '#0f0', '#00f'];
 
 const same = (a, b) => a === b;
 // a word as the browser drew it: its letters, its place and its face
-function* spoken(stop, top) {
+function* spoken(stop, top, bare) {
   const walk = document.createTreeWalker(stop, NodeFilter.SHOW_TEXT),
     range = document.createRange();
   for (let node; (node = walk.nextNode());) {
     const e = node.parentElement;
     if (!node.data.trim() || !e || e.closest('h1, nav, .vh, .exits')) continue;
-    if (e.closest('.app') && !e.closest('.app[data-on], .apps:not(.one-by-one) .app')) continue;
+    if (e.closest('.app') && (bare || !e.closest('.app[data-on], .apps:not(.one-by-one) .app'))) continue;
     const style = getComputedStyle(e),
       which = +style.getPropertyValue('--which') || 0;
-    for (const m of node.data.matchAll(/\S+/g)) {
-      range.setStart(node, m.index);
-      range.setEnd(node, m.index + m[0].length);
+    const about = {
+      font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+      px: parseFloat(style.fontSize),
+      which,
+    };
+    const set = (from, to) => {
+      range.setStart(node, from);
+      range.setEnd(node, to);
       const boxes = range.getClientRects();
-      if (boxes.length !== 1 || boxes[0].width < 1) continue; // a word that is broken over two lines stays with the page
+      if (boxes.length !== 1 || boxes[0].width < 1) return null;
       const { left, top: y, width, height } = boxes[0];
-      yield {
-        say: m[0],
+      return {
+        say: node.data.slice(from, to),
         x: left,
         y: y + scrollY - top,
         wide: width,
         high: height,
-        font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
-        px: parseFloat(style.fontSize),
-        which,
+        ...about,
       };
+    };
+    for (const { 0: word, index } of node.data.matchAll(/\S+/g)) {
+      const whole = set(index, index + word.length);
+      if (whole) yield whole;
+      // a word that is broken over two lines goes letter by letter
+      else
+        for (let i = 0; i < word.length; i++) {
+          const one = set(index + i, index + i + 1);
+          if (one) yield one;
+        }
     }
   }
 }
@@ -73,8 +87,8 @@ export function nameRows({ w, h }) {
   });
 }
 
-export function set(stop, top) {
-  const lines = [...spoken(stop, top)];
+export function set(stop, top, bare = false) {
+  const lines = [...spoken(stop, top, bare)];
   const at = (e) => {
     const r = e.getBoundingClientRect();
     return { x: r.left, y: r.top + scrollY - top, w: r.width, h: r.height };
@@ -98,6 +112,7 @@ export function set(stop, top) {
     play = at(stop.querySelector('.play'));
   const pictures = { studio: medal, talks: talk, writing: pot }[stop.dataset.stop]?.(play, apps.app) ?? [];
   return {
+    app: apps.app,
     name,
     rows,
     wide,

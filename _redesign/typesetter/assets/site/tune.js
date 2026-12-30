@@ -125,5 +125,5 @@ export const plan = {
       b.brush(t + 0.07, { hz: 3300, len: 0.3, gain: 0.08 });
     },
   },
-  on: { app: 'feed', stop: 'feed' },
+  on: { app: 'feed' },
 };

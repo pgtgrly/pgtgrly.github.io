@@ -7,7 +7,7 @@
 //   const page = yield* r.bake(w, h, paint, dots);     paint(c, y0, y1) puts letters down: red, green or blue for the three inks
 //   r.paper(page, box, part, { … });  r.metal(page, box, part, { … });
 //   r.touch(page, x, y, { across, turn, paw, much, drag });       and whoever looks at this page again finds it there
-import { BAKE, HANG, HANGS, METAL, PAPER, PLATE, SMALL, TOUCH } from './shaders.js';
+import { BAKE, FOCUS, HANG, HANGS, METAL, PAPER, PLATE, SMALL, TOUCH } from './shaders.js';
 
 const FLAT = [0, 0, 0, 0],
   MESH = 10, // pieces a hanging sheet is made of, each way
@@ -58,10 +58,29 @@ export function relief(kit) {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (how.solid) gl.enable(gl.DEPTH_TEST);
     if (air[0] || air[2]) gl.drawArrays(gl.TRIANGLES, 4, MESH * MESH * 6);
-    else gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    else {
+      if (!how.solid) within(box, air[3] + (how.z ?? 0));
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (!how.solid) gl.disable(gl.SCISSOR_TEST);
+    }
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
+  }
+  // only the piece of the window that it covers is worked on
+  function within([x, y, w, h], z) {
+    const [W, H, cx, cy] = values.view,
+      { width, height } = gl.canvas,
+      k = (FOCUS + z) / FOCUS,
+      [x0, x1] = [x, x + w].map((q) => Math.min(width, Math.max(0, ((cx + (q - cx) / k) / W) * width))),
+      [y0, y1] = [y, y + h].map((q) => Math.min(height, Math.max(0, (1 - (cy + (q - cy) / k) / H) * height)));
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(
+      Math.floor(x0),
+      Math.floor(y1),
+      Math.ceil(x1) - Math.floor(x0),
+      Math.ceil(y0) - Math.floor(y1),
+    );
   }
   function finer(page) {
     gl.activeTexture(gl.TEXTURE0);

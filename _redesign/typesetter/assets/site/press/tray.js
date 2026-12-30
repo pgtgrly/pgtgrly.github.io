@@ -57,7 +57,11 @@ export function tray({ s, noise, wave, stamp, press }) {
       after: was,
     });
   const turned = () => toy.name === 'fall'; // a word in lead reads from right to left
-  const at = (x, y) => [room.x + (turned() ? 1 - x : x) * room.w, room.y + y * room.h];
+  // the crowd gathers above the rule, and not on the words below it
+  const at = (x, y) => [
+    room.x + (turned() ? 1 - x : x) * room.w,
+    room.y + y * room.h * (toy.name === 'crowd' ? 0.9 : 1),
+  ];
 
   const own = {
     fit,
@@ -72,6 +76,8 @@ export function tray({ s, noise, wave, stamp, press }) {
       was = toy;
       toy = make();
       if (s.still) toy.settle();
+      // the new picture is printed as well
+      else life = 0;
     },
     // the red is printed last: he runs across the sheet with a roller, and it is there as far as he has got
     over: () => (life > 3 ? 1e5 : place() + 12 * s.e),
@@ -261,8 +267,9 @@ export function tray({ s, noise, wave, stamp, press }) {
       for (let i = 0, n = 0; i < bodies.length; i += 8, n++) {
         const [bx, by, a, large, kind] = bodies.subarray(i, i + 8),
           [X, Y] = at(bx, by),
-          h = large * room.h,
+          h = large * room.h * 0.94,
           z = -20 * e - h * 0.4;
+        if (Y > room.floor + 8 * e) continue;
         if (kind === 0) {
           const id = who[n],
             stride = Math.sin(s.time * 15 + id * 1.9),

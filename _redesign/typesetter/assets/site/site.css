@@ -294,6 +294,12 @@ html:not(.lit) .live {
 .studio .play {
   height: 52svh;
 }
+.studio h2 {
+  font-size: clamp(1.5rem, 8.9vw, 4.7rem);
+}
+.studio .words {
+  padding-top: 0.9rem;
+}
 .apps {
   margin-top: 1.3rem;
   padding-top: 1rem;
@@ -388,18 +394,31 @@ html:not(.lit) .live {
   .lit .proof h1 {
     height: 47svh;
   }
-  .studio {
+  .words .bio {
+    margin-top: 3.7rem;
+  }
+  /* they stand beside the words, so that they can be as large as they like */
+  .proof .play {
+    position: absolute;
+    inset: calc(47svh + 11.4rem) var(--edge) 3.4rem 46%;
+  }
+  .studio,
+  .talks,
+  .writing {
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     gap: 5vw;
     align-items: center;
   }
-  .studio .play {
-    height: 72svh;
+  .talks,
+  .writing {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   }
-  .talks .words,
-  .writing .words {
-    max-width: 46rem;
+  .studio h2 {
+    font-size: clamp(1.5rem, 3.95vw, 5.6rem);
+  }
+  :is(.studio, .talks, .writing) .play {
+    height: 76svh;
   }
   .line {
     display: grid;

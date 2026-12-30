@@ -234,14 +234,15 @@ uniform float sheet; // how far away the paper is that shadows fall on
 out vec3 P, N, l, ln;
 flat out vec4 colour, how, inks_;
 flat out vec3 big;
+flat out float turned; // 1 for a drum
 void main() {
-  // a pillar has flat ends: its edges are only round the one way
-  vec3 at = way * body.xyz + (body.w < 0.0 ? looks * vec3(-body.ww, -body.w * 0.14) : looks * body.w);
+  vec3 at = way * body.xyz + looks * abs(body.w);
   P = vec3(dot(m0.xyz, at) + m0.w, dot(m1.xyz, at) + m1.w, dot(m2.xyz, at) + m2.w);
   N = vec3(dot(m0.xyz, looks), dot(m1.xyz, looks), dot(m2.xyz, looks));
   l = at;
   ln = looks;
   big = body.xyz + abs(body.w);
+  turned = step(body.w, 0.0);
   colour = skin;
   how = more;
   inks_ = ink;
@@ -265,6 +266,7 @@ export const SOLID = `${HEAD}
 in vec3 P, N, l, ln;
 flat in vec4 colour, how, inks_; // colour and how much it is bare metal; how much it shines, its letter, how worn, whether it glows
 flat in vec3 big;
+flat in float turned;
 uniform sampler2D grain, letters;
 uniform float fine, sheet, deep; // deep: how far one can see
 uniform vec4 second; // another lamp: where, and how strong. With a z under -9000 it stands for all the bulbs in the shaft
@@ -286,7 +288,7 @@ void main() {
   vec3 n = normalize(N), a = abs(ln);
   vec2 q = a.z > 0.6 ? l.xy : a.x > 0.6 ? l.zy : l.xz;
   vec4 t = texture(grain, q / 190.0 * fine + big.xy * 0.013), w = texture(grain, q / 620.0 + big.yz * 0.007);
-  float edge = 1.0 - smoothstep(0.86, 0.995, max(a.x, max(a.y, a.z))), bare = colour.w;
+  float edge = 1.0 - smoothstep(0.86, 0.995, max(turned > 0.5 ? length(a.xy) : max(a.x, a.y), a.z)), bare = colour.w;
   vec3 base = colour.rgb;
   // where paint is rubbed off at the edges there is metal under it
   float off = smoothstep(0.62, 0.8, edge * 0.75 + t.z * 0.45) * how.z * (1.0 - bare);

@@ -144,7 +144,10 @@ export function talk({ x, y, w, h }) {
         const wave = 0.5 + 0.5 * Math.sin((l / r) * 3.1),
           side = smooth((Math.abs(Math.cos(a)) - 0.2) / 0.5),
           out =
-            clamp(1.25 - l / (r * 7)) * smooth(Math.min(px - x, x + w - px) / 26) * smooth((floor - py) / 30);
+            clamp(1.25 - l / (r * 7)) *
+            smooth(Math.min(px - x, x + w - px) / 26) *
+            smooth((floor - py) / 30) *
+            smooth((py - y) / 44);
         return (0.1 + 0.72 * wave) * side * out;
       },
     ),

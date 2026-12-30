@@ -44,7 +44,12 @@ export function tracks({ s, pages, touch, noise }) {
   let walk = null, // { line, from: seconds, gone: px, prints }
     page = null,
     rest = null; // where he is when he has got there
+  // not on a word, and not where the sheet ends
   const free = (x, y, r, on = page) =>
+    x > r * 1.4 &&
+    x < s.W - r * 1.4 &&
+    y > r * 1.4 &&
+    y < on.stop.high - r * 1.4 &&
     !on.forme.lines.some((l) => x + r > l.x && x - r < l.x + l.wide && y + r > l.y && y - r < l.y + l.high);
   function go(places, wait = 0) {
     walk = { line: line(places), gone: -wait * PACE, prints: 0 };
@@ -74,8 +79,7 @@ export function tracks({ s, pages, touch, noise }) {
           const [x, y, a] = way[Math.min(way.length - 1, Math.floor((n * 18 * e) / 4))],
             side = n % 2 ? 1 : -1,
             [px, py] = [x - Math.sin(a) * side * 12 * e, y + Math.cos(a) * side * 12 * e];
-          const inside = px > 16 * e && px < W - 16 * e && py > 16 * e && py < on.stop.high - 16 * e;
-          if (inside && free(px, py, 13 * e, on))
+          if (free(px, py, 13 * e, on))
             touch(on, px, py, { across: 27 * e, turn: a + Math.PI / 2, paw: true, much: 0.94 });
         }
       };
@@ -111,8 +115,8 @@ export function tracks({ s, pages, touch, noise }) {
           [mix(words.x + words.w, W, 0.55), -H * 0.05],
           [mix(words.x + words.w, W, 0.34), high * 0.3],
           [mix(words.x + words.w, W, 0.66), high * 0.55],
-          [W * 0.56, y],
-          [W * 0.4, y + 14],
+          [play.x + play.w * 0.66, y],
+          [play.x + play.w * 0.3, y + 14],
         ],
         0.9,
       );
@@ -158,8 +162,11 @@ export function tracks({ s, pages, touch, noise }) {
       if (!walk) return;
       const [fx, fy] = rest ?? walk.line.at(-1);
       noise('feed');
-      const { W } = s,
-        to = [clamp(x, 30, W - 30), y],
+      // he comes as near as he can without standing on a word
+      const { play } = page.forme,
+        to = free(x, y, 44 * s.e)
+          ? [x, y]
+          : [clamp(x, play.x + 40, play.x + play.w - 40), clamp(y, play.y + 50, play.y + play.h - 40)],
         d = Math.hypot(to[0] - fx, to[1] - fy);
       if (d < 20) return;
       go([

@@ -1,11 +1,11 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Everything here that has a body: pillars, wheels, lead letters, a robot and a dog. All of them are blocks with rounded edges, in true
-// perspective under the one lamp, and drawn in one go. A ball is a block with nothing but edges, a pillar a very long one.
+// perspective under the one lamp, and drawn in one go. A ball is a block with nothing but edges.
 //
 //   const b = solids(kit, fibres);
 //   b.save(); b.move(x, y, z); b.turn('y', 0.4); … b.restore();        px of the window, z away from the eye
 //   b.block(x, y, z, wide, high, deep, { r, tint, metal, gloss, letter, ink, wear })      x, y, z is its middle
-//   b.rod(x0, y0, z0, x1, y1, z1, r, { … })                            from here to there
+//   b.rod(x0, y0, z0, x1, y1, z1, r, { … })                            from here to there. `butt`: a drum with flat ends
 //   b.shade(veil, W, H, eye, lamp)                                       the shadows that they throw on the paper
 //   b.draw({ … })                                                      and then they are gone. Ask again for the next picture
 import { SHADE, SOLID, SOLIDS } from './shaders.js';
@@ -42,6 +42,21 @@ function* cube(angles) {
         }
 }
 
+// a drum, for everything that is turned: its two ends are flat, and where they begin the edge is cut
+function* drum(many) {
+  const at = (i) => [Math.cos((i / many) * Math.PI * 2), Math.sin((i / many) * Math.PI * 2)];
+  for (let i = 0; i < many; i++) {
+    const [a, b] = [at(i), at(i + 1)];
+    const side = (p, z) => [...p, z, ...p, 0],
+      end = (p, z) => [...p, z, 0, 0, z];
+    yield* [side(a, -1), side(b, -1), side(a, 1), side(a, 1), side(b, -1), side(b, 1)];
+    yield* [side(a, 1), side(b, 1), end(a, 1), end(a, 1), side(b, 1), end(b, 1)];
+    yield* [end(a, 1), end(b, 1), [0, 0, 1, 0, 0, 1]];
+    yield* [side(a, -1), end(a, -1), side(b, -1), side(b, -1), end(a, -1), end(b, -1)];
+    yield* [end(a, -1), [0, 0, -1, 0, 0, -1], end(b, -1)];
+  }
+}
+
 export function solids(kit, { most = 900 } = {}) {
   const { gl } = kit,
     places = ['way', 'looks', 'm0', 'm1', 'm2', 'body', 'skin', 'more', 'ink'],
@@ -49,23 +64,30 @@ export function solids(kit, { most = 900 } = {}) {
     shade = kit.program(SHADE, SOLIDS(true), places);
   // the round one for whatever has a shape, and the one with cut edges for letters, of which there are hundreds
   const fine = [...cube([0, Math.PI / 8, Math.PI / 4])].flat(),
-    plain = [...cube([0, Math.PI / 4])].flat();
+    plain = [...cube([0, Math.PI / 4])].flat(),
+    round = [...drum(28)].flat();
   const mesh = gl.createBuffer(),
     many = gl.createBuffer(),
     vao = gl.createVertexArray(),
     sets = [
       { numbers: new Float32Array(most * SIZE), n: 0, first: 0, corners: fine.length / 6 },
       { numbers: new Float32Array(most * SIZE), n: 0, first: fine.length / 6, corners: plain.length / 6 },
+      {
+        numbers: new Float32Array(most * SIZE),
+        n: 0,
+        first: (fine.length + plain.length) / 6,
+        corners: round.length / 6,
+      },
     ];
   gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, mesh);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...fine, ...plain]), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...fine, ...plain, ...round]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
   gl.enableVertexAttribArray(1);
   gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
   gl.bindBuffer(gl.ARRAY_BUFFER, many);
-  gl.bufferData(gl.ARRAY_BUFFER, most * SIZE * 8, gl.DYNAMIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, most * SIZE * 4 * sets.length, gl.DYNAMIC_DRAW);
   for (let i = 2; i < places.length; i++) {
     gl.enableVertexAttribArray(i);
     gl.vertexAttribDivisor(i, 1);
@@ -125,7 +147,8 @@ export function solids(kit, { most = 900 } = {}) {
     if (set.n >= most) return;
     const a = set.numbers,
       k = set.n++ * SIZE,
-      r = Math.min((o.r ?? 2) * size, (w * size) / 2, (h * size) / 2, o.butt ? 1e9 : (d * size) / 2),
+      // the edge of a drum is cut a little, and that of a block as much as it likes
+      r = Math.min((o.butt ? 0.1 : 1) * (o.r ?? 2) * size, (w * size) / 2, (h * size) / 2, (d * size) / 2),
       [X, Y, Z] = place(x, y, z);
     for (let i = 0; i < 3; i++) {
       a[k + i * 4] = turn[i * 4];
@@ -137,7 +160,7 @@ export function solids(kit, { most = 900 } = {}) {
     a[k + 11] = Z;
     a[k + 12] = (w * size) / 2 - r;
     a[k + 13] = (h * size) / 2 - r;
-    a[k + 14] = (d * size) / 2 - (o.butt ? r * 0.14 : r);
+    a[k + 14] = (d * size) / 2 - r;
     a[k + 15] = o.butt ? -r : r;
     const tint = o.tint ?? LEAD;
     a[k + 16] = tint[0];
@@ -172,7 +195,7 @@ export function solids(kit, { most = 900 } = {}) {
     },
     where: place,
     block(x, y, z, w, h, d, o = NONE) {
-      put(sets[o.simple ? 1 : 0], x, y, z, w, h, d, o, turning());
+      put(sets[o.butt ? 2 : o.simple ? 1 : 0], x, y, z, w, h, d, o, turning());
     },
     rod(x0, y0, z0, x1, y1, z1, r, o = NONE) {
       const [dx, dy, dz] = [x1 - x0, y1 - y0, z1 - z0],
@@ -185,7 +208,7 @@ export function solids(kit, { most = 900 } = {}) {
       [m, size] = kept.pop();
     },
     get used() {
-      return sets[0].n + sets[1].n;
+      return sets.reduce((n, set) => n + set.n, 0);
     },
     shade(veil, W, H, eye, lamp, sheet = 0) {
       send();
