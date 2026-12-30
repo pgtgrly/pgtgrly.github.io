@@ -91,7 +91,8 @@ export function stalls(w) {
   const burns = Array.from({ length: 5 }, () => Object.assign([0, 0, 0, 0], { hot: 0, big: 1 }));
 
   // how far away it is in this shot, when nobody has scrolled
-  const comes = (t) => (t < 6.4 ? 9.5 + 150 * (1 - smooth(t / 6.4)) ** 1.9 : 9.5);
+  const WAITS = 5.2; // metres behind the cloth, where it stands under the name
+  const comes = (t) => (t < 6.4 ? WAITS + 150 * (1 - smooth(t / 6.4)) ** 1.9 : WAITS);
   // `place`: 'front' in the seats, 'back' behind the cloth, 'away' in another room, 'end' on the stage
   own.tick = (dt, v, { place = 'front', cheer = 0, eye } = {}) => {
     own.time += dt;
@@ -198,6 +199,7 @@ export function stalls(w) {
     own.jump = false;
   };
   own.seen = (p) => p[2] < r.eye + 4;
+  own.parts = parts;
   // where the engine stands, as a matrix
   own.steam = steam;
   own.engineAt = () => {
@@ -264,7 +266,13 @@ export function stalls(w) {
     dyes,
     grade: grey ? [...dye[0], 1, ...dye[1], dye[2]] : [0, 0, 0, 0, 0, 0, 0, 0],
   });
-  own.studio = (cam) => ({ ...studio(cam.rows, cam.eye, false), throwA: [...r.lens, 1.7], hole: rag.hole() });
+  own.studio = (cam) => ({
+    ...studio(cam.rows, cam.eye, false),
+    throwA: [...r.lens, 1.7],
+    hole: rag.hole(),
+    // a lamp over the head of whoever looks at the cloth from behind
+    ...(cam.z[2] < 0 ? { spot: [-2.4, 7.4, -13.5, 15], spotK: [1, 0.83, 0.6, 3.4] } : {}),
+  });
   own.dye = () => dye[1];
   function trainOn(how) {
     const e = own.engineAt();
@@ -356,7 +364,7 @@ export function stalls(w) {
     const z = mix(r.eye, 0.4, go) - 2.4 * through_,
       y = mix(eye0[1] - 0.42 * comes_, rag.mid[1] - 0.2, smooth(go * 1.3)) - 1.1 * through_;
     const at_ = [0.05 * shake * Math.sin(t), y + 0.05 * shake * Math.sin(t * 1.27), z];
-    const pitch = 0.3 * comes_ * (1 - go);
+    const pitch = 0.32 * step(9, 19, nose) * comes_ * (1 - go);
     const to = [0, at_[1] + Math.sin(pitch) * 10, z - Math.cos(pitch) * 10];
     return { at: at_, to, f, lift: mix(H / 2 - horizon, 0, go), roll: 0.012 * shake * Math.sin(t * 0.7) };
   };
@@ -367,7 +375,7 @@ export function stalls(w) {
       k = smooth(v / 0.86),
       f = upright ? Math.min(W * 1.12, H * 0.62) : Math.min(W * 0.62, H * 0.98),
       t = own.time;
-    const from = [0, r.lens[1] - 0.4, r.deep - 0.4],
+    const from = [0, r.lens[1] - 0.2, r.deep - 3.4],
       to = [0.05 * Math.sin(t * 0.4), r.stage + 2.15, 1.05],
       at_ = [to[0] * k, mix(from[1], to[1], k ** 0.8) - 1.2 * Math.sin(k * Math.PI), mix(from[2], to[2], k)];
     const down = 0.42 * (1 - k) * smooth(v * 5);
@@ -381,11 +389,12 @@ export function stalls(w) {
   };
   own.draw = (cam, end) => {
     const frame = own.values(cam),
-      inside = cam.eye[2] < 0.3 && !end;
+      inside = cam.eye[2] < 0.3 && !end,
+      ahead = !inside || cam.z[2] < 0;
     S.light(frame);
-    if (!inside) {
+    if (ahead) {
       S.draw(parts.hall);
-      if (end) S.draw(parts.rear);
+      if (end || inside) S.draw(parts.rear);
       for (const it of drapes) S.draw(it);
       S.draw(parts.seat);
       folk.put(cam, { fineTo: fine ? 9 : 4.6, wide: (0.5 * s.W) / cam.f });
@@ -483,6 +492,9 @@ export function stalls(w) {
     own.open = Math.max(own.open, OPENING + 4);
     own.jump = true;
     at = 8.2;
+    rag.heal();
+    if (v > 0.32 && v <= 1)
+      for (let i = 0; i < 90; i++) rag.tick(1 / 60, i / 3, i < 50 ? 2.3 : 0, i < 40 ? 0.8 : 0.1);
     steam.clear();
     played.clear();
     folk.settle();

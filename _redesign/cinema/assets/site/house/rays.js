@@ -5,7 +5,7 @@ import { HEAD } from '../stage/card.js';
 import { NOISE, give } from './glsl.js';
 
 // how large the sheet is, seen from the lens in its middle: the letters are the upper part of it
-export const ROOM = { high: 1.1, name: [0.0, 0.62, 0.92] }; // the middle of the name and half its width, in halves of the sheet
+export const ROOM = { high: 1.1, name: [0.0, 0.6, 0.9] }; // the middle of the name and half its width, in halves of the sheet
 const BAKE = `${HEAD}
 uniform sampler2D name;
 uniform vec4 box; // the name: middle and half its size, from -1 to 1
@@ -45,7 +45,7 @@ void main() {
   float smoke = mist(p * 3.0 + vec2(much.y * 0.2, -much.y * 0.13)) * 0.7 + mist(p * 7.0 - much.y * 0.21) * 0.45;
   float dust = 0.72 + 0.4 * mist(vec2(a * 14.0, r * 1.2 - much.y * 0.12));
   float star = exp(-r * r * 260.0) * 2.6 + 0.02 / (r * r * 5.0 + 0.012) * smoothstep(1.0, 0.2, r);
-  vec3 light = ink * (c.r * much.z * (0.8 + 0.3 * smoke) + c.b * 0.22) + mix(ink, dye, 0.55) * c.g * 0.95 * smoke * dust + mix(ink, dye, 0.2) * star;
+  vec3 light = ink * (c.r * much.z * (0.8 + 0.3 * smoke) + c.b * 0.22) + mix(ink, dye, 0.6) * c.g * 1.9 * smoke * dust + mix(ink, dye, 0.2) * star;
   light *= much.x * smoothstep(1.0, 0.9, max(abs(v.x * 2.0 - 1.0), abs(v.y * 2.0 - 1.0)));
   vec4 q = give(light, 1.0);
   o = vec4(q.rgb, 0.0);

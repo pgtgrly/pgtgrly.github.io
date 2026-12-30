@@ -3,7 +3,7 @@
 // stand on the widest strip. Botch has the scissors, and Fetch has got into the film.
 import { shapes } from './mesh.js';
 import { board } from './board.js';
-import { BLACK, BOARDING, BRASS, DARKWOOD, STEEL } from './stuff.js';
+import { BLACK, BRASS, DARKWOOD, STEEL } from './stuff.js';
 import { FRAMES } from './layers.js';
 import { TAU, chain, clamp, luck, mix, move, scale, turn } from './sums.js';
 
@@ -35,7 +35,7 @@ export function bench(w) {
         -t,
         0.035 * Math.cos((q - 0.5) * 2.6) + 0.02 * Math.sin(t * TAU),
       ];
-      b.skin(3, N >> 1, at, { c: [1, 1, 1], tile: FRAMES, cut: 1, gloss: 0.75, glow: 0.2 }, { us: 1, vs: 2 });
+      b.skin(3, N >> 1, at, { c: [1, 1, 1], tile: FRAMES, cut: 1, gloss: 0.6, glow: 0.55 }, { us: 1, vs: 2 });
     }, 260);
     parts.room = make((b) => {
       // the wall of light: panes in a frame of dark wood
@@ -45,19 +45,30 @@ export function bench(w) {
         for (let j = 0; j < 4; j++) {
           const x = -A - 1.5 + (i + 0.5) * w1,
             y = 0.4 + j * 1.75;
-          b.skin(4, 4, (q, t) => [x + (q - 0.5) * w1 * 0.92, y + (t - 0.5) * 1.62, -7.6], (q, t) => ({ c: [1, mix(0.62, 0.8, t), mix(0.3, 0.5, t)], glow: 0.13 + 0.2 * Math.sin(q * Math.PI) * Math.sin(t * Math.PI), gloss: 0.8 })); // prettier-ignore
+          b.skin(4, 4, (q, t) => [x + (q - 0.5) * w1 * 0.92, y + (t - 0.5) * 1.62, -7.6], (q, t) => ({ c: [1, mix(0.62, 0.8, t), mix(0.3, 0.5, t)], glow: 0.07 + 0.13 * Math.sin(q * Math.PI) * Math.sin(t * Math.PI), gloss: 0.8 })); // prettier-ignore
           b.box(x, y - 0.87, -7.55, w1, 0.12, 0.14, DARKWOOD, 0.02);
           b.box(x - w1 / 2, y, -7.55, 0.12, 1.75, 0.14, DARKWOOD, 0.02);
         }
-      b.box(0, -1.2, -4, A * 2 + 6, 0.1, 9, { ...BOARDING, c: [0.36, 0.2, 0.16] }, 0);
+      b.box(0, -1.2, -4, A * 2 + 6, 0.1, 9, { c: [0.16, 0.07, 0.08], gloss: 0 }, 0);
       // rails with pegs that everything hangs from
       for (const z of [-0.9, -2.2, -3.5, -4.8, -6.1]) {
         b.rod([-A - 2, 5.7, z], [A + 2, 5.7, z], 0.05, BRASS, { seg: 7 });
         for (let i = 0; i < 9; i++) b.rod([-A - 1 + i * ((A * 2 + 2) / 8), 5.7, z], [-A - 1 + i * ((A * 2 + 2) / 8), 5.62, z + 0.12], 0.025, STEEL, { seg: 5 }); // prettier-ignore
       }
+      // the front of the table: drawers, and baskets that the film falls into
+      b.box(0, -0.2, 0.86, A * 2 + 1.4, 2.0, 0.08, { ...DARKWOOD, c: [0.5, 0.2, 0.14] }, 0.01);
+      for (let i = 0; i < (upright ? 5 : 11); i++)
+        for (let j = 0; j < 2; j++) {
+          const x = (i - ((upright ? 5 : 11) - 1) / 2) * 1.2,
+            y = 0.42 - j * 0.66;
+          b.box(x, y, 0.91, 1.06, 0.54, 0.05, { ...DARKWOOD, c: [0.64, 0.28, 0.17] }, 0.02);
+          b.box(x, y, 0.945, 0.86, 0.36, 0.03, { ...DARKWOOD, c: [0.5, 0.2, 0.14] }, 0.02);
+          b.ball(x, y, 0.99, 0.05, BRASS, { seg: 10, rows: 8 });
+          b.box(x, y + 0.13, 0.965, 0.24, 0.09, 0.02, { c: [0.96, 0.86, 0.66], gloss: 0.3 }, 0.005);
+        }
       // the table: lit from below, with cans and reels on it
       b.box(0, LOW - 0.1, 0.1, A * 2 + 1.4, 0.14, 1.5, { ...DARKWOOD, c: [0.5, 0.26, 0.14] }, 0.03);
-      b.box(0, LOW - 0.02, 0.1, A * 1.2, 0.03, 0.9, { c: [1, 0.8, 0.52], glow: 0.36, gloss: 0.9 }, 0.0);
+      b.box(0, LOW - 0.02, 0.1, A * 1.2, 0.03, 0.9, { c: [1, 0.8, 0.52], glow: 0.2, gloss: 0.9 }, 0.0);
       for (let i = 0; i < (upright ? 5 : 11); i++) {
         const x = (luck(i * 7) - 0.5) * A * 2.1,
           z = -0.25 + 0.6 * luck(i + 3),

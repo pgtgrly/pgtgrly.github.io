@@ -57,6 +57,8 @@ export function crowd(S, places, { fine, most }) {
   }
   const folk = places.map((q, i) => {
     let look = LOOKS[Math.floor(luck(i * 1.7 + 3) * LOOKS.length)];
+    if (q.front)
+      look = look[1] === 'topper' || look[1] === 'feather' || look[1] === 'veil' ? ['short', 'cap'] : look;
     const child = luck(i * 5.1) > 0.93 && !q.box;
     if (child) look = luck(i) > 0.5 ? ['braid', 'bow'] : ['short', 'cap'];
     const lady = ['bob', 'bun', 'braid'].includes(look[0]),

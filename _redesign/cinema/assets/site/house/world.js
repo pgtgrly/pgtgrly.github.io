@@ -189,7 +189,7 @@ export async function world(canvas, s) {
       gl.disable(gl.BLEND);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       let at;
-      if (now === 'front' && (at = over_(0))) house.paper(cam, at);
+      if (now === 'front' && (at = over_(0))) peek(cam, at, frame);
       if (now === 'back' && (at = over_(1))) (S.light(house.studio(cam)), set.board(cam, at));
       if (now === 'bench' && (at = over_(2))) (S.light(cutting.values(cam, frame)), cutting.board(cam, at));
       if (now === 'booth' && (at = over_(3))) (S.light(room.values(cam, frame)), room.board(cam, at));
@@ -199,7 +199,12 @@ export async function world(canvas, s) {
       const k = (u - 1.2) / 0.6;
       if (k > 0 && k < 1) wipe.draw(k, frame);
       const shut = (from, mid, to) => (u < mid ? step(from, mid, u) : 1 - step(mid, to, u));
-      blades.draw(Math.max(shut(2.36, 2.5, 2.64), shut(LEAVES - 0.1, LEAVES, LEAVES + 0.16)), frame);
+      const star = now === 'end' ? cam.see(house.r.lens) : null;
+      blades.draw(
+        Math.max(shut(2.36, 2.5, 2.64), shut(LEAVES - 0.1, LEAVES, LEAVES + 0.16)),
+        frame,
+        star ?? undefined,
+      );
     },
     tap(x, y) {
       const now = place(s.u);
@@ -232,7 +237,7 @@ export async function world(canvas, s) {
     const [x, y, far] = cam.see(house.r.lens);
     if (far < 0.5) return;
     const k = step(LEAVES + 0.16, 3.94, s.u),
-      half = Math.min(s.W * 0.5, s.H * 0.62) * 1.06,
+      half = Math.min(s.W * 0.5, s.H * 0.62) * 0.97,
       up = w.rays.shape;
     const where = [(x / s.W) * 2 - 1, 1 - (y / s.H) * 2, (half * 2) / s.W, (half * 2) / up / s.H];
     w.rays.draw(where, {
@@ -242,6 +247,42 @@ export async function world(canvas, s) {
       bright: 1,
     });
   }
+  // the two of them sit in the row before you, and watch, and look round to see whether you have noticed
+  function peek(cam, at, frame) {
+    const near = house.nose > -3 ? 1 : 0; // down!
+    hid += (near - hid) * 0.2;
+    if (s.still) hid = near;
+    const k = 1.15 / cam.f,
+      size = Math.min(s.W * 0.33, s.H * 0.17) * k,
+      t = stand,
+      turned = smooth(Math.sin(t * 0.55) * 3 - 0.4),
+      other = smooth(Math.sin(t * 0.55 + 2.4) * 3 - 0.6);
+    S.light({
+      ...frame,
+      spot: [cam.eye[0] - 0.8, cam.eye[1] + 1.4, cam.eye[2] + 0.6, 5],
+      spotK: [1, 0.8, 0.6, 1.2],
+    });
+    w.crew.start();
+    w.crew.botch({ matrix: by(on(cam, at[0] + at[2] * 0.17, at[1] + (size / k) * (0.62 + 0.8 * hid), 1.15), Math.PI - turned * 2.7, size), arms: [[-0.05, 0.2, 0.1], [0.05, 0.2, 0.1]], look: [0.3 * turned, 0.1], blink: blink(t) }); // prettier-ignore
+    w.crew.fetch({ matrix: by(on(cam, at[0] + at[2] * 0.82, at[1] + (size / k) * (0.5 + 0.8 * hid), 1.15), Math.PI + other * 2.8, size * 1.05), sit: 1, look: [-0.3 * other, 0.12, 0.1 * Math.sin(t)], flap: 0.2 * Math.sin(t * 3), blink: blink(t + 1.3) }); // prettier-ignore
+    w.crew.draw();
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    S.light(frame);
+    house.paper(cam, at);
+  }
+  let hid = 0;
+  const blink = (t) => (t % 3.9 < 0.13 ? 1 : 0),
+    on = (cam, px, py, deep) => {
+      const p = cam.put(px, py, deep),
+        { x: X, y: Y, z: Z } = cam;
+      return [X[0], Y[0], Z[0], p[0], X[1], Y[1], Z[1], p[1], X[2], Y[2], Z[2], p[2]];
+    },
+    // turned by a, and as large as z
+    by = (m, a, z) => {
+      const c = Math.cos(a) * z,
+        q = Math.sin(a) * z;
+      return [m[0] * c - m[2] * q, m[1] * z, m[0] * q + m[2] * c, m[3], m[4] * c - m[6] * q, m[5] * z, m[4] * q + m[6] * c, m[7], m[8] * c - m[10] * q, m[9] * z, m[8] * q + m[10] * c, m[11]]; // prettier-ignore
+    };
   // Botch and Fetch, who did all this, take a bow at the edge of the stage
   function bow(cam, at, frame) {
     S.light(frame);
@@ -256,32 +297,9 @@ export async function world(canvas, s) {
     const k = 1.6 / cam.f,
       size = Math.min(s.W * 0.27, s.H * 0.17) * k,
       low = Math.max(0, Math.sin(stand * 1.4)) ** 2 * 0.7;
-    const on = (px, py) => {
-      const p = cam.put(px, py, 1.6),
-        { x: X, y: Y, z: Z } = cam;
-      return [X[0], Y[0], Z[0], p[0], X[1], Y[1], Z[1], p[1], X[2], Y[2], Z[2], p[2]];
-    };
-    const blink = (t) => (t % 3.9 < 0.13 ? 1 : 0),
-      by = (m, a, z) => {
-        const c = Math.cos(a) * z,
-          q = Math.sin(a) * z;
-        return [
-          m[0] * c - m[2] * q,
-          m[1] * z,
-          m[0] * q + m[2] * c,
-          m[3],
-          m[4] * c - m[6] * q,
-          m[5] * z,
-          m[4] * q + m[6] * c,
-          m[7],
-          m[8] * c - m[10] * q,
-          m[9] * z,
-          m[8] * q + m[10] * c,
-          m[11],
-        ];
-      };
-    w.crew.botch({ matrix: by(on(at[0] + at[2] * 0.15, at[1] + 2), 0.35, size), lean: low * 0.8, arms: [[-0.16, 0.1 - low * 0.3, 0.16], [0.12, -0.12, 0.2 * low]], look: [0.2, 0.05], blink: blink(stand) }); // prettier-ignore
-    w.crew.fetch({ matrix: by(on(at[0] + at[2] * 0.87, at[1] + 2), -0.45, size), sit: 1 - low, look: [-0.2, 0.1 - low * 0.4, 0.12], wag: Math.sin(stand * 11) * 0.6, blink: blink(stand + 1.3) }); // prettier-ignore
+
+    w.crew.botch({ matrix: by(on(cam, at[0] + at[2] * 0.15, at[1] + 2, 1.6), 0.35, size), lean: low * 0.8, arms: [[-0.16, 0.1 - low * 0.3, 0.16], [0.12, -0.12, 0.2 * low]], look: [0.2, 0.05], blink: blink(stand) }); // prettier-ignore
+    w.crew.fetch({ matrix: by(on(cam, at[0] + at[2] * 0.87, at[1] + 2, 1.6), -0.45, size), sit: 1 - low, look: [-0.2, 0.1 - low * 0.4, 0.12], wag: Math.sin(stand * 11) * 0.6, blink: blink(stand + 1.3) }); // prettier-ignore
     S.light({
       ...frame,
       above: [0.5, 0.44, 0.4],

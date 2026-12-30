@@ -24,6 +24,7 @@ html:has(> .front) {
   --exits-side: 5vw;
   --exits-size: 1.06rem;
   --exits-ink: var(--cream);
+  --exits-halo: 0 0 0.2em #14080f, 0 0 0.5em #14080f, 0 0 1em #14080fcc;
   --first-face: var(--head);
 }
 /* ---- the front page: the house is dark, and every text is printed on something that stands in it ---- */
@@ -116,6 +117,7 @@ html:not(.lit) .live {
   left: var(--edge);
 }
 .top a {
+  text-shadow: var(--exits-halo);
   min-width: 44px;
   text-align: center;
 }
@@ -143,6 +145,27 @@ html:not(.lit) .live {
   font-size: clamp(1.22rem, min(1.9vw, 3svh), 1.7rem);
   line-height: 1.28;
   text-wrap: pretty;
+}
+
+/* ---- 2, the back of a canvas flat ---- */
+.lit .studio {
+  --text: #2a1216;
+  --link: var(--text);
+  --aside-ink: var(--text);
+  --aside-mark: var(--main);
+  --focus: #96182a;
+}
+.lit .studio .words {
+  color: var(--text);
+}
+.studio h2 {
+  font-size: clamp(1.7rem, min(8.1vw, 12svh), 4.4rem);
+}
+.studio a {
+  text-decoration-color: var(--main);
+}
+.lit .writing .words {
+  padding-inline: calc(var(--pad) + 1.1rem);
 }
 
 /* ---- the ways ---- */

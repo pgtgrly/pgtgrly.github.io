@@ -4,7 +4,7 @@
 import { shapes } from './mesh.js';
 import { board } from './board.js';
 import { BLACK, BRASS, DARKWOOD, GOLD, STEEL } from './stuff.js';
-import { FRAMES, IRON } from './layers.js';
+import { DAMASK, FRAMES, IRON } from './layers.js';
 import { TAU, chain, clamp, luck, mix, move, scale, turn } from './sums.js';
 
 const CASE = { c: [0.12, 0.26, 0.3], tile: IRON, bump: 0.5, gloss: 0.7, metal: 0.15 },
@@ -161,9 +161,9 @@ export function booth(w) {
       b.skin(
         1,
         1,
-        (q, t) => [(q - 0.5) * 26, -3 + t * 14, -5],
-        { c: [0.3, 0.12, 0.13], gloss: 0.2, soft: 0.3 },
-        { us: 4, vs: 3 },
+        (q, t) => [(q - 0.5) * 34, -9 + t * 26, -5],
+        { c: [0.5, 0.13, 0.13], gloss: 0.1, soft: 0.2, tile: DAMASK },
+        { us: 9, vs: 7 },
       );
       for (let j = 0; j < 5; j++) {
         b.box(0, 0.2 + j * 1.9, -4.7, 22, 0.1, 0.6, { ...DARKWOOD, c: [0.46, 0.24, 0.14] }, 0.02);
@@ -238,11 +238,11 @@ export function booth(w) {
       lampV: [0, 1.5, 0],
       lampN: [0, 0, 1],
       lampK: [5 * beat, 0.6, w.film.fuzz, 0.5],
-      spot: [upright ? 1.9 : 4.2, 2.6, -1.1, 6.5],
-      spotK: [1, 0.62, 0.28, 5 * beat],
-      above: [0.12, 0.13, 0.17],
-      below: [0.2, 0.11, 0.07],
-      haze: [0.018, 0.5, 0.4, 0],
+      spot: [upright ? -2.6 : -4.5, 7.6, 4.2, 11],
+      spotK: [1, 0.76, 0.46, 3.4 * beat],
+      above: [0.34, 0.36, 0.44],
+      below: [0.46, 0.27, 0.17],
+      haze: [0.008, 0.4, 0.2, 0],
       throwA: [0, 0, 0, 0],
       hole: [0, 0, 0, 0],
     };

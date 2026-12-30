@@ -150,6 +150,8 @@ void main() {
     vec3 r1 = cross(py, n), r2 = cross(n, px);
     float det = dot(px, r1), hx = dFdx(T.a), hy = dFdy(T.a);
     vec3 g = sign(det) * (hx * r1 + hy * r2) * where.w * 0.5;
+    // seen from the side a relief would only sparkle
+    g *= min(1.0, 0.85 * abs(det) / max(length(g), 1e-9));
     n = normalize(abs(det) * n - g);
   }
   float look = dot(n, v);

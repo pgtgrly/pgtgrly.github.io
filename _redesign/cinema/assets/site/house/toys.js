@@ -58,7 +58,7 @@ export function toys(w) {
         q,
         make((b) => {
           b.box(0, 0, 0, 1, 1, 0.55, { ...WHITE, gloss: 0.45 }, 0.05);
-          b.card([[-0.43, -0.43, 0.279], [0.43, -0.43, 0.279], [0.43, 0.43, 0.279], [-0.43, 0.43, 0.279]], { c: [1, 1, 1], tile: LETTERS, cut: 1, gloss: 0.4 }, letterAt(q)); // prettier-ignore
+          b.card([[-0.43, -0.43, 0.279], [0.43, -0.43, 0.279], [0.43, 0.43, 0.279], [-0.43, 0.43, 0.279]], { c: [0.2, 0.07, 0.1], tile: LETTERS, cut: 1, gloss: 0.3 }, letterAt(q)); // prettier-ignore
         }, 6),
       );
     return words.get(q);

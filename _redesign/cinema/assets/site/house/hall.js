@@ -110,7 +110,11 @@ export function plan(upright, many) {
         turn: -x * 0.03,
       });
     }
-  r.list = many ? list.filter((q, i) => q.row !== 0 || i % 4) : list;
+  // nobody sits right before you, and nobody near you wears a tall hat
+  for (const q of list) q.front = !q.box && q.z > r.eye - 5.5 && Math.abs(q.x) < 3;
+  r.list = many
+    ? list.filter((q) => q.box || q.z < r.eye - 1.6 || q.z > r.eye + 1.2 || Math.abs(q.x) > 1.7)
+    : list;
   return r;
 }
 

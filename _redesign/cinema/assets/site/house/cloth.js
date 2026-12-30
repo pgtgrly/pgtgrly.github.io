@@ -279,6 +279,11 @@ export function cloth(S, r) {
     }
     it.send();
   }
+  // whole again
+  own.heal = () => {
+    torn = swell = quiet = 0;
+    for (const s of strings) s.free = 0;
+  };
   own.write = write;
   own.hole = () => [mid[0], mid[1], Math.max(0.01, R * 0.94 * smooth(torn)), torn > 0 ? 1 : 0];
   return own;

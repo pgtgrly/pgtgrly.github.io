@@ -2,6 +2,7 @@
 // Behind the cloth, looking back at it. The boards of the city from their wrong side, the moon on its string, two big lamps, and
 // in the middle a little stage on ropes where the studio's apps are played. The hole that the engine made is where the light comes in.
 import { shapes } from './mesh.js';
+import { CITY, NEAR, SKY } from './layers.js';
 import { board } from './board.js';
 import { toys } from './toys.js';
 import { BLACK, BOARDING, BRASS, CANVAS, DARKWOOD, GOLD, STEEL } from './stuff.js';
@@ -25,6 +26,54 @@ export function studio(w, house) {
     };
     parts.props = make((b) => {
       const A = r.a;
+      // the wall that the stage is cut out of, from behind: bricks, painted dark
+      const brick = { c: [0.36, 0.13, 0.13], gloss: 0.12 },
+        W0 = A + 0.5;
+      for (const q of [-1, 1]) b.box(q * (W0 + 7), 7, -0.4, 14, 24, 0.3, brick, 0);
+      b.box(0, r.top + 6.6, -0.4, W0 * 2 + 0.1, 12, 0.3, brick, 0);
+      for (let j = 0; j < 26; j++)
+        for (const q of [-1, 1])
+          for (let i = 0; i < 5; i++) {
+            const n = i + j * 5 + (q > 0 ? 200 : 0);
+            if (luck(n) > 0.62) continue;
+            b.box(q * (W0 + 0.4 + i * 0.62 + (j % 2) * 0.31), r.low + 0.2 + j * 0.34, -0.57, 0.56, 0.28, 0.06, { c: [0.5 + 0.2 * luck(n + 1), 0.2, 0.16], gloss: 0.15 }, 0.01); // prettier-ignore
+          }
+      // the frame that the cloth is laced to
+      for (const q of [-1, 1]) {
+        b.box(q * (A + 0.3), (r.low + r.top) / 2, -0.12, 0.16, r.top - r.low + 0.8, 0.14, LATH, 0.02);
+        for (let i = 0; i < 16; i++)
+          b.rod(
+            [q * (A + 0.08), r.low + 0.3 + i * 0.58, -0.05],
+            [q * (A + 0.3), r.low + 0.58 + i * 0.58, -0.1],
+            0.016,
+            ROPE,
+            { seg: 4, caps: false },
+          );
+      }
+      b.box(0, r.top + 0.34, -0.12, A * 2 + 0.8, 0.16, 0.14, LATH, 0.02);
+      // the sides of the stage: a wall, and scenery that leans there and waits for its film
+      const far = A * 0.5 + 9;
+      for (const q of [-1, 1]) {
+        b.box(q * far, 8, -8, 0.3, 26, 20, { c: [0.3, 0.1, 0.12], gloss: 0.1 }, 0);
+        [
+          [-2.6, SKY, 5.4, 7.4, [0, 0, 1, 1]],
+          [-7.4, NEAR, 5.6, 6.6, [0, 0, 1, 1]],
+          [-11.8, CITY, 4.8, 5.6, [0, 0, 1, 1]],
+          [-5.2, SKY, 3.6, 9.2, [0.2, 0, 0.6, 1]],
+        ].forEach(([z, tile, w1, h1, part], i) => {
+          // prettier-ignore
+          const x = q * (far - 0.5 - 0.25 * i);
+          b.at(chain(move(x, r.low, z), turn('y', q * -1.57), turn('x', -0.09)), () => {
+            b.box(0, h1 / 2, -0.06, w1 + 0.1, h1 + 0.1, 0.05, LATH, 0.01);
+            b.card([[-w1 / 2, 0, 0], [w1 / 2, 0, 0], [w1 / 2, h1, 0], [-w1 / 2, h1, 0]], { c: [0.9, 0.9, 0.9], tile, cut: 1, gloss: 0.12 }, part); // prettier-ignore
+          });
+        });
+        b.at(chain(move(q * (far - 1.6), r.low, -9.6), turn('y', q * -1.2), turn('x', -0.2)), () => {
+          for (const e of [-0.3, 0.3]) b.rod([e, 0, 0], [e, 6, 0], 0.05, LATH, { seg: 5 });
+          for (let i = 0; i < 12; i++)
+            b.rod([-0.3, 0.4 + i * 0.46, 0], [0.3, 0.4 + i * 0.46, 0], 0.035, LATH, { seg: 5 });
+        });
+      }
       for (const q of [-1, 1]) {
         // the lamps, taller than anybody
         const [x, y, z] = [q * A * 0.78, 6.6, -3.4];
