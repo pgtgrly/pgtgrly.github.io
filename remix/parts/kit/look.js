@@ -614,13 +614,18 @@ m.sheen=1;
 m.sheenColor=new T.Color(...sheen);
 m.sheenRoughness=0.5;
 }
-const f=(v)=>Number(v).toFixed(4),
+
+const f=(v)=>Number(Number(v).toFixed(4)),
+sizes={value:new T.Vector4(f(scale),f(scale*0.37),f(scale*1.4),f(scale*0.9))},
+looks={value:new T.Vector4(f(bump),f(vary),f(rough),f(wet))},
 tap=(uv,w,n)=>`if(${w}>.02){tap(${uv},a,t,q);c+=a*${w};N+=${w}*${n};q0+=q*${w};}`;
 m.onBeforeCompile=(sh)=>{
 Object.assign(sh.uniforms,{
 uTc:{value:tile.c},
 uTn:{value:tile.n},
 uTint:{value:new T.Vector3(...tint)},
+uSizes:sizes,
+uLooks:looks,
 ...uniforms,
 });
 sh.vertexShader=sh.vertexShader
@@ -644,14 +649,14 @@ sh.fragmentShader=sh.fragmentShader
 .replace(
 '#include <common>',
 `#include <common>
-varying vec3 vW,vG;varying vec2 vT;varying float vK;uniform sampler2D uTc,uTn;uniform vec3 uTint;vec3 sN;vec4 sP;vec3 glow=vec3(0.);
+varying vec3 vW,vG;varying vec2 vT;varying float vK;uniform sampler2D uTc,uTn;uniform vec3 uTint;uniform vec4 uSizes,uLooks;vec3 sN;vec4 sP;vec3 glow=vec3(0.);
 float wn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 #define Q(o) fract(sin(dot(i+o,vec3(12.9898,78.233,37.719)))*43758.5453)
 return mix(mix(mix(Q(vec3(0)),Q(vec3(1,0,0)),f.x),mix(Q(vec3(0,1,0)),Q(vec3(1,1,0)),f.x),f.y),mix(mix(Q(vec3(0,0,1)),Q(vec3(1,0,1)),f.x),mix(Q(vec3(0,1,1)),Q(vec3(1)),f.x),f.y),f.z);}
-void tap(vec2 u,out vec3 c,out vec2 t,out vec3 q){vec4 a=texture2D(uTc,u),b=texture2D(uTn,u);c=a.rgb*a.rgb;t=(b.xy*2.-1.)*${f(bump)};q=vec3(a.w,b.z,b.w);}
+void tap(vec2 u,out vec3 c,out vec2 t,out vec3 q){vec4 a=texture2D(uTc,u),b=texture2D(uTn,u);c=a.rgb*a.rgb;t=(b.xy*2.-1.)*uLooks.x;q=vec3(a.w,b.z,b.w);}
 ${head}
-vec3 surface(vec3 W,vec3 G){vec3 c=vec3(0.),N=vec3(0.),q0=vec3(0.),a,q;vec2 t;${map==='tri'?`vec3 w=pow(abs(G),vec3(5.));w/=w.x+w.y+w.z;${tap(`W.zy*${f(scale)}`,'w.x','vec3(0.,t.y,t.x)')}${tap(`W.xz*${f(scale)}+.31`,'w.y','vec3(t.x,0.,t.y)')}${tap(`W.xy*${f(scale)}+.67`,'w.z','vec3(t.x,t.y,0.)')}`:map==='flat'?`tap(W.xz*${f(scale)},a,t,q);c=a;N=vec3(t.x,0.,-t.y);q0=q;tap(mat2(.8,.6,-.6,.8)*W.xz*${f(scale*0.37)}+.4,a,t,q);float k=smoothstep(.35,.65,wn(W*${f(scale*1.4)}));c=mix(c,a,k*.6);N+=vec3(t.x,0.,-t.y)*k*.7;q0=mix(q0,q,k*.5);`:`tap(vT*${f(scale)},a,t,q);c=a;vec3 e1=dFdx(W),e2=dFdy(W);vec2 d1=dFdx(vT),d2=dFdy(vT);vec3 X=normalize(e1*d2.y-e2*d1.y+1e-9),Y=normalize(e2*d1.x-e1*d2.x+1e-9);N=X*t.x+Y*t.y;q0=q;`}
-c*=uTint*(1.+${f(vary)}*(wn(W*${f(scale*0.9)}+vK*9.)*2.-1.));float o=q0.y,h=q0.z,rough=q0.x*${f(rough)};vec3 n=normalize(G+N);${extra}
+vec3 surface(vec3 W,vec3 G){vec3 c=vec3(0.),N=vec3(0.),q0=vec3(0.),a,q;vec2 t;${map==='tri'?`vec3 w=pow(abs(G),vec3(5.));w/=w.x+w.y+w.z;${tap('W.zy*uSizes.x','w.x','vec3(0.,t.y,t.x)')}${tap('W.xz*uSizes.x+.31','w.y','vec3(t.x,0.,t.y)')}${tap('W.xy*uSizes.x+.67','w.z','vec3(t.x,t.y,0.)')}`:map==='flat'?`tap(W.xz*uSizes.x,a,t,q);c=a;N=vec3(t.x,0.,-t.y);q0=q;tap(mat2(.8,.6,-.6,.8)*W.xz*uSizes.y+.4,a,t,q);float k=smoothstep(.35,.65,wn(W*uSizes.z));c=mix(c,a,k*.6);N+=vec3(t.x,0.,-t.y)*k*.7;q0=mix(q0,q,k*.5);`:`tap(vT*uSizes.x,a,t,q);c=a;vec3 e1=dFdx(W),e2=dFdy(W);vec2 d1=dFdx(vT),d2=dFdy(vT);vec3 X=normalize(e1*d2.y-e2*d1.y+1e-9),Y=normalize(e2*d1.x-e1*d2.x+1e-9);N=X*t.x+Y*t.y;q0=q;`}
+c*=uTint*(1.+uLooks.y*(wn(W*uSizes.w+vK*9.)*2.-1.));float o=q0.y,h=q0.z,rough=q0.x*uLooks.z;vec3 n=normalize(G+N);${extra}
 sN=n;sP=vec4(rough,o,h,0.);return c;}`,
 )
 .replace(
@@ -660,7 +665,7 @@ sN=n;sP=vec4(rough,o,h,0.);return c;}`,
 )
 .replace(
 '#include <roughnessmap_fragment>',
-`float roughnessFactor=clamp(mix(sP.x,.08,clamp(${f(wet)}*(1.15-sP.z),0.,1.)),.03,1.);`,
+'float roughnessFactor=clamp(mix(sP.x,.08,clamp(uLooks.w*(1.15-sP.z),0.,1.)),.03,1.);',
 )
 .replace(
 '#include <normal_fragment_maps>',
@@ -678,22 +683,6 @@ local
 );
 };
 m.defines={...m.defines,USE_UV:''};
-m.customProgramCacheKey=()=>
-[
-'stuff',
-map,
-scale,
-metal,
-rough,
-bump,
-wet,
-vary,
-local,
-extra.length,
-head.length,
-vert.length,
-vhead.length,
-key,
-].join();
+m.customProgramCacheKey=()=>['stuff',map,local,key,extra,head,vert,vhead].join('\n');
 return m;
 }

@@ -60,7 +60,11 @@ export async function prepared(gl, programs) {
 // separate 10 ms timer. Submit the same materials while the renderer still
 // has the right lighting and render target. Wait for the programs it chose
 // for this pass, even if the next pass will use the same material again.
+// On the way it asks each program for its faults, and the page stands still until the card has answered. Faults are found
+// where a world is made and tested. A visitor has the time for something better.
+const made = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(globalThis.location?.hostname ?? '');
 export async function compileScene(renderer, scene, camera, lights = null) {
+  renderer.debug.checkShaderErrors = made;
   const materials = renderer.compile(scene, camera, lights);
   const gl = renderer.getContext();
   if (gl.getExtension('KHR_parallel_shader_compile')) {

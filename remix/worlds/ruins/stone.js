@@ -147,7 +147,7 @@ extra:(o.plain?'':WEAR(o.moss,o.grime))+(o.extra||'')+(o.far?FAR:''),
 const WIN=
 'if(vT.x>900.){float k=lit(W),fl=.75+.25*sin(uTime*1.7+vT.y*50.);c=vec3(.012,.012,.016);rough=.25;o=1.;n=normalize(G);glow+=mix(vec3(1.9,.80,.24),vec3(1.5,1.05,.62),fract(vT.y*7.))*k*fl*(1.+3.*crest(W))*step(.22,fract(vT.y*13.7));}';
 
-const NUM='uniform float uS,uV;uniform vec2 uMg;uniform vec3 uGa,uGb,uGc;',
+const NUM='uniform vec2 uMg;uniform vec3 uGa,uGb,uGc;',
 LIT=
 'glow+=c*vec3(1.9,1.02,.42)*crest(W)+(c*uGa+uGb*mix(1.,h,uGc.y))*max(lit(W),uFeed*uGc.x);glow+=mix(c*vec3(1.5,1.7,1.6),vec3(1.6,.50,.07)*(.5+2.4*dot(c,vec3(.3,.5,.2))),smoothstep(24.,8.,length(vec2(W.x*.5,W.y-9.))))*uGate*uGc.z*smoothstep(uFill+.7,uFill-.7,W.y);',
 v3=(a=[0,0,0])=>({value:new T.Vector3(...a)}),
@@ -167,31 +167,21 @@ shine={},
 )=>{
 const m=stuff(get(tile),{
 map,
-scale:0.5123,
-vary:0.7321,
+scale,
+vary,
 side,
 head:HEAD+NUM,
 key:'stone'+far,
 uniforms:{
 ...U,
-uS:{value:scale},
-uV:{value:vary},
 uMg:{value:new T.Vector2(moss,grime)},
 uGa:v3(shine.c),
 uGb:v3(shine.add),
 uGc:{value:new T.Vector3(shine.fed||0,shine.high||0,shine.gate||0)},
 },
 extra:WEAR('uMg.x','uMg.y')+WIN+LIT+(far?FAR:''),
-}),
-first=m.onBeforeCompile;
+});
 m.metalness=metal;
-m.onBeforeCompile=(sh,r)=>{
-first(sh,r);
-sh.fragmentShader=sh.fragmentShader
-.replaceAll('0.5123','uS')
-.replaceAll('0.4611','uS*.9')
-.replaceAll('0.7321','uV');
-};
 return m;
 };
 const gilt={add:[0.1,0.062,0.022],fed:1},
