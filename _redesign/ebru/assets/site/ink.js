@@ -84,7 +84,7 @@ vec4 tulip(inout vec2 p, float k, float who) {
   }
   float d = length(b);
   p = p - b + b * sqrt(max(0.0, 1.0 - R * R / (d * d) * (1.0 - smoothstep(1.4, 3.0, d / max(R, 1e-3)))));
-  p.x -= sign(x) * 0.05 * grown * exp(-abs(x) / 0.06) * smoothstep(-0.55, -0.4, p.y) * smoothstep(0.2, 0.0, p.y);
+  p.x -= sign(x) * 0.05 * grown * exp(-abs(x) / 0.06) * smoothstep(0.0, 0.14, p.y - mix(0.1, y0, grown)) * smoothstep(0.2, 0.0, p.y);
   return vec4(0.0);
 }
 
@@ -113,6 +113,17 @@ vec4 lettered(float dot1) {
   if (g < 0.004) return vec4(0.0);
   vec3 c = mix(vec3(0.90, 0.40, 0.03), vec3(0.012, 0.03, 0.075), r);
   return vec4(mix(c, vec3(1.0, 0.90, 0.68), a) * g, g);
+}
+
+// where one ink ends and the next begins: a row of large drops of the next one has been pressed into the last
+float border(vec2 q) {
+  float x = q.x / 0.3, y = q.y, best = 9.0;
+  for (float i = -1.0; i < 2.0; i++) {
+    float id = floor(x) + i, r = 0.15 + 0.11 * hash1(vec2(id, 3.0));
+    vec2 a = vec2((x - id - 0.5) * 0.3 + 0.1 * (hash1(vec2(id, 5.0)) - 0.5), 0.0);
+    best = min(best, abs(a.x) < r ? -sqrt(r * r - a.x * a.x) - 0.09 * hash1(vec2(id, 9.0)) : 9.0);
+  }
+  return y + (best < 9.0 ? best : 0.0);
 }
 
 vec4 sheet(sampler2D t, vec2 p) {
@@ -173,18 +184,18 @@ vec4 inked(float z) {
     }
     // the garden
     if (z < -2.5 && z > -7.2) {
-      const vec2 S = vec2(0.56, 0.86);
+      const vec2 S = vec2(0.56, 1.0);
       vec2 cell = q / S;
       cell.x += 0.5 * mod(floor(cell.y), 2.0);
       vec2 id = floor(cell);
       vec2 mid = (id + 0.5) * S;
       mid.x -= 0.5 * S.x * mod(id.y, 2.0);
-      float who = hash1(id + 11.0), big = 0.72 + 0.2 * hash1(id + 2.0);
-      mid += (vec2(hash1(id), hash1(id + 7.0)) - 0.5) * vec2(0.09, 0.12);
+      float who = hash1(id + 11.0), big = 0.72 + 0.14 * hash1(id + 2.0);
+      mid += (vec2(hash1(id), hash1(id + 7.0)) - 0.5) * vec2(0.09, 0.07);
       float k = smoothstep(0.0, 1.0, (mid.y - comb - 0.2 - 0.4 * hash1(id + 4.0)) / 1.0) * step(-6.75, mid.y) * step(mid.y, -2.9);
       if (k > 0.0) {
         vec2 p = (q - mid) / big;
-        p.y = -p.y;
+        p.y = 0.07 - p.y; // it reaches further up than down
         // drawn finer than one dot, so that no stalk breaks
         vec4 sum = vec4(0);
         vec2 kept = p;
@@ -200,7 +211,9 @@ vec4 inked(float z) {
         sum = t;
         kept = p;`
         }
-        if (sum.a < 1.0) q = mid + vec2(kept.x, -kept.y) * big;
+        // half way to the next flower nothing is pushed any more, so that the ink of two of them meets
+        vec2 room = smoothstep(vec2(0.0), vec2(0.2, 0.16), 0.5 - abs(fract(cell) - 0.5));
+        if (sum.a < 1.0) q = mix(q, mid + vec2(kept.x, 0.07 - kept.y) * big, room.x * room.y);
         c = sum;
         done = sum.a > 0.99;
       }
@@ -219,7 +232,7 @@ vec4 inked(float z) {
       if (!done) {
         vec4 word = afloat > 0.0 && q.y > -2.4 ? lettered(max(length(gx), length(gy)) * page.y / (2.0 * length(up0) * length(eye0))) : vec4(0);
         if (word.a < 0.996) {
-          float soil = q.y + 0.18 * sin(q.x * 2.3) + 0.09 * sin(q.x * 5.1 + 1.0);
+          float soil = border(q);
           vec2 p = q + vec2(0.3, 0.2);
           if (soil > ${SOILS[0].toFixed(2)}) c = still > 0.5 ? sheet(feast, p) : falling(p, now);
           else if (soil > ${SOILS[1].toFixed(2)}) c = sheet(garden, p);

@@ -4,6 +4,7 @@
   "cola": { "warm": 160 },
   "colony": { "warm": 90 },
   "culture": { "warm": 160 },
+  "ebru": { "warm": 270 },
   "exhibit": { "warm": 90 },
   "garden": { "still": true },
   "goldleaf": { "warm": 150 },

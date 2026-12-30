@@ -148,7 +148,7 @@ export function inks(kit, { dots }) {
       gl.texStorage2D(gl.TEXTURE_2D, Math.log2(dots) + 1, gl.RGBA8, dots, dots);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      if (any) gl.texParameterf(gl.TEXTURE_2D, any.TEXTURE_MAX_ANISOTROPY_EXT, dots > 1024 ? 8 : 4);
+      if (any) gl.texParameterf(gl.TEXTURE_2D, any.TEXTURE_MAX_ANISOTROPY_EXT, dots > 1024 ? 8 : 2);
       const f = gl.createFramebuffer(),
         strip = 128;
       for (let y = 0; y < dots; y += strip) {
