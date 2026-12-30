@@ -399,6 +399,7 @@ parent?.append(el);
 return el;
 };
 const rows = [];
+const turns = {};
 for (const [near, side, ...words] of PLACES) {
 const spot = make(
 'div',
@@ -415,7 +416,9 @@ seen: -1,
 }));
 const line = make('canvas', 'line', holder);
 const says = make('div', 'says', holder, SAYS[word]);
+turns[word] = (turns[word] ?? 0) + 1;
 rows.push({
+turn: turns[word],
 word,
 holder,
 big,
@@ -646,17 +649,18 @@ line(row);
 }
 function measure() {
 for (const row of rows) {
-row.big.style.fontSize = '100px';
 const c = row.line.getContext('2d');
-c.setTransform(1, 0, 0, 1, 0, 0);
-c.font = `900 100px ${getComputedStyle(row.big).fontFamily || '"Lexora Fraunces"'}`;
-const across = [...row.word].reduce((sum, letter) => sum + c.measureText(letter).width, 0); // single letters keep no company
+const face = getComputedStyle(row.big).fontFamily || '"Lexora Fraunces"';
 const wide = box(row.holder.parentNode).w;
-const beside = wide > 760;
 const many = row.holder.parentNode.querySelectorAll('.row').length;
-row.size = Math.floor(
-Math.min((wide / across) * 98, innerHeight * (beside ? [0, 0.3, 0.2, 0.16, 0, 0.13][many] : 0.3)),
-);
+const high = innerHeight * (wide > 760 ? [0, 0.3, 0.2, 0.16, 0, 0.13][many] : 0.3);
+c.setTransform(1, 0, 0, 1, 0, 0);
+row.size = 90;
+for (let k = 0; k < 3; k++) {
+c.font = `900 ${row.size}px ${face}`;
+const across = [...row.word].reduce((sum, letter) => sum + c.measureText(letter).width, 0);
+row.size = Math.max(20, Math.floor(Math.min(((wide * 0.985) / across) * row.size, high)));
+}
 row.big.style.fontSize = `${row.size}px`;
 }
 for (const row of rows) {
@@ -669,19 +673,7 @@ row.c = at.w ? surface(row.line, at.w, at.h).c : null;
 if (power.level === 'still') {
 Object.assign(row, {
 is: 'holds',
-n: row.last
-? 4
-: Math.min(
-4,
-1 +
-PLACES.slice(
-0,
-PLACES.findIndex(
-(p) =>
-p.includes(row.word, 2) && row.holder.parentNode.previousElementSibling?.matches(p[0]),
-),
-).filter((p) => p.includes(row.word, 2)).length,
-),
+n: row.last ? 4 : row.turn,
 t: 0,
 });
 weigh(row, WEIGHT[row.n]);
