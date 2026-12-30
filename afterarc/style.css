@@ -174,6 +174,43 @@ h3 { font-size: 1.16rem; line-height: 1.3; }
   .data-table td::before { display: block; margin-bottom: 4px; color: var(--mint); content: attr(data-label); font: 600 .86rem/1.3 var(--display); }
   .site-footer { padding-top: 22px; }
 }
+/* The arena. Only when the script runs: without it the page is as it was, with every word in view. */
+.ring, .hero-words { grid-column: 1; }
+.ring { align-self: end; }
+.hero-words { align-self: start; }
+.hero .orbital-mark { grid-column: 2; grid-row: 1 / 3; }
+.hero { row-gap: 0; }
+.hint { display: none; }
+.finish { margin: 44px 0 0; }
+.alive .arena { position: fixed; z-index: 3; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.alive .hero { min-height: 0; grid-template-columns: 560px minmax(0, 1fr); gap: 0 56px; padding: 36px 0 64px; }
+.alive .hero .orbital-mark { display: none; }
+.alive .hero-words { grid-column: 2; align-self: center; }
+.alive .ring { position: relative; display: flex; width: 560px; height: 560px; flex-direction: column; justify-content: center; align-self: center; text-align: center; }
+.alive .ring h1 { font-size: 4.9rem; line-height: 1.02; }
+.alive .hint { display: block; margin: 16px 0 0; color: var(--amber); font: 600 1rem/1.4 var(--display); }
+.alive .hero-platform { margin-top: 0; }
+.alive .finish { display: flex; width: 460px; height: 460px; align-items: center; justify-content: center; margin: 72px auto 0; }
+.alive .availability { text-align: center; }
+.alive .questions { margin: 0 auto; }
+.whole { display: inline-block; white-space: nowrap; }
+.letter { display: inline-block; }
+.said { position: absolute; font-size: 1rem; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 1120px) {
+  .alive .hero { grid-template-columns: 1fr; padding: 16px 0 56px; }
+  .alive .ring { width: 540px; max-width: 100%; margin: 0 auto; }
+  .alive .hero-words { grid-column: 1; margin-top: 28px; }
+}
+@media (max-width: 620px) {
+  .hero .orbital-mark { grid-column: 1; grid-row: 3; margin-top: 42px; }
+  .alive .ring { width: 92vw; height: 92vw; max-width: none; margin: 0 0 0 calc(4vw - 18px); }
+  .alive .ring h1 { font-size: 13.2vw; }
+  .alive .hint { margin-top: 10px; font-size: .92rem; }
+  .alive .hero-words { margin-top: 18px; }
+  .alive .hero-copy { margin-top: 10px; }
+  .alive .finish { width: 86vw; height: 86vw; margin-top: 40px; }
+  .alive .finish .button { width: auto; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .button { transition: none; }
