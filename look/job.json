@@ -1,1 +1,1 @@
-{"mode": "trace", "machines": 2, "most": 400, "slot": "-tr3", "ref": "master", "card": true, "longest": 120000, "names": ["tide", "planisphere"]}
+{"mode": "both", "machines": 3, "most": 600, "slot": "-bo3", "ref": "master", "card": true, "longest": 90000, "times": 2, "names": ["planisphere", "tide", "longcount"]}
