@@ -194,8 +194,10 @@ async function start() {
     }
     drops.numbers();
     parts.solids.begin(eye.at, canvas.height / (2 * eye.high));
-    const b = beam(u),
-      car = two.draw(b, { u, t: time, lamp: light.lamp, eye: eye.at, wide: aspect > 1 });
+    const b = beam(u);
+    // when the page opens there is nothing but water. The two roll in from below while the first drops fall
+    b.z += 1.3 * (1 - ease((since - 0.25) / 1.15));
+    const car = two.draw(b, { u, t: time, lamp: light.lamp, eye: eye.at, wide: aspect > 1 });
     const on = played(s);
     if (on) show.draw(time);
     // the paper: first white, then it drinks the ink, then it takes it along

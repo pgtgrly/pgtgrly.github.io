@@ -87,8 +87,13 @@ export function through(list, u, pick) {
 }
 export function way(u, aspect) {
   const three = (n) => [0, 1, 2].map((i) => through(WAY, u, (w) => w[n][i]));
-  const wide = clip((aspect - 0.6) / 0.9);
-  return { at: three(1), look: three(2), high: through(WAY, u, (w) => w[3]) * mix(1, 0.94, wide) };
+  const wide = clip((aspect - 0.6) / 0.9),
+    at = three(1),
+    look = three(2);
+  // from less far to the side where the window is narrow, or the two are cut off
+  at[0] *= mix(0.5, 1, wide);
+  look[0] *= mix(0.1, 1, wide);
+  return { at, look, high: through(WAY, u, (w) => w[3]) * mix(1, 0.94, wide) };
 }
 export const comb = (u) => through(COMB, u, (w) => w[1]);
 // the beam with the two on it: z and height, and how far the teeth are drawn up

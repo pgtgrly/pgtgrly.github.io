@@ -53,7 +53,9 @@ export function crew(d) {
       at.fetch[0] = 0.205 * spread;
       // they look at whoever looks at them, or at the drop
       const to = (x, high) => {
-        const goal = seen ? [mix(eye[0], seen[0], look), mix(eye[1], 0, look), mix(eye[2], seen[1], look)] : eye;
+        // a glance: they never turn their backs on whoever is looking
+        const part = 0.45 * look,
+          goal = seen ? [mix(eye[0], seen[0], part), mix(eye[1], 0, part), Math.max(b.z + 0.25, mix(eye[2], seen[1], part))] : eye;
         const a = goal[0] - x,
           c = goal[2] - b.z,
           e = goal[1] - (b.high + high);
