@@ -215,7 +215,7 @@
     api.on = true;
     root.setAttribute('data-loading', '');
     // Beside the loader there can be room for a scroll bar, and only the root's own colour gets there
-    if (!own && root.clientWidth < innerWidth) {
+    if (!own && view.clientWidth < innerWidth) {
       var shade = getComputedStyle(view);
       root.style.backgroundColor = /^rgba\(.*, 0\)$/.test(shade.backgroundColor) ? shade.getPropertyValue('--paper') : shade.backgroundColor;
     }
