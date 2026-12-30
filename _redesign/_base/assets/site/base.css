@@ -813,7 +813,12 @@ html[data-starting] .exits.exits.exits button {
     visibility: visible;
   }
 }
-/* a short phone: a name that needs two lines leaves room for the way out below it */
+/* a phone: below a drawing the name keeps to one line, so that the way out below it stays on the screen */
+@media (max-width: 600px) {
+  #first-view:has(.l-art) strong {
+    font-size: min(12.4vw, 16svh);
+  }
+}
 @media (max-height: 700px) and (max-width: 600px) {
   #first-view:has(.l-art) strong {
     margin-bottom: 1.2svh;

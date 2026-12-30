@@ -3,7 +3,8 @@ title: "Banknote"
 says: "One engraved note, cut in live line work, with an octopus reaching through the name." # both are for the page with all the worlds
 kit: true
 early: js
-theme_color: "#12241f"
+theme_color: "#ece2cb"
+first_ink: "#f6edd6"
 og_alt: "An engraved note that fills the picture. PRANAV GARG is cut in large chiselled letters, and an octopus made of fine lines reaches its arms round them, over lace that runs from sea green to red."
 pair: 10
 apps: sweep # how one of the studio’s apps gives way to the next: see _base/assets/site/changes.js
