@@ -144,12 +144,12 @@
   width: min-content;
   margin: 0;
   translate: -50% -50%;
-  font: 400 calc(var(--plate) * 0.168) / 1.04 var(--head);
+  font: 400 calc(var(--plate) * 0.168) / 1.09 var(--head);
   text-transform: uppercase;
   text-wrap: initial;
   overflow-wrap: normal;
   scale: 0.7 1;
-  color: #22409c;
+  color: #3546ab;
 }
 #first-view .name-first > span {
   position: absolute;
@@ -176,12 +176,22 @@
 }
 #first-view .name-first + .first-note {
   position: absolute;
-  inset: auto auto calc(2.2svh + env(safe-area-inset-bottom)) calc(50% - 8.5rem);
+  inset: auto auto calc(2.2svh + env(safe-area-inset-bottom)) 50%;
   margin: 0;
+  transform: translateX(-50%);
 }
+/* after a long wait the button takes the place of the note */
 #first-view .name-first + .first-note button {
-  inset: 50% auto auto calc(100% + 0.6rem);
-  transform: translateY(-50%);
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+}
+#first-view .name-first + .first-note span {
+  animation: waited 0s 8s both;
+}
+@keyframes waited {
+  to {
+    visibility: hidden;
+  }
 }
 .smash .words {
   position: relative;

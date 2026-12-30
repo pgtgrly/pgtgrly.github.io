@@ -15,7 +15,8 @@ const ORANGE = 0,
   WOOD = 6,
   LAMP = 7,
   DARK = 8,
-  CREAM = 9;
+  CREAM = 9,
+  BLUE = 10;
 // what it hangs on
 export const JOINTS = ['botch', 'head', 'eyeL', 'eyeR', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'fetch', 'nose', 'lookL', 'lookR', 'ear', 'tail', 'legA', 'legB', 'jaw', 'bench', 'wheel', 'lamp', 'cord']; // prettier-ignore
 const J = Object.fromEntries(JOINTS.map((n, i) => [n, i]));
@@ -68,6 +69,14 @@ function build(fine) {
   s.box([-820, -26, -620], [820, 0, 0], WOOD, J.bench);
   s.box([-780, -62, -600], [780, -26, -26], WOOD, J.bench);
   for (const x of [-520, 520]) s.box([x - 30, -400, -80], [x + 30, -62, -30], WOOD, J.bench);
+  // the bowl of cobalt, and the brush in it: the plate was painted while the page was loading
+  const bowl = (t) => 7 + 11 * Math.sqrt(t),
+    b = fine ? 32 : 16;
+  s.pipe(Array.from({ length: 9 }, (_, i) => [-71, 17 * (i / 8) ** 1.6, -20]), (t) => bowl(t ** 1.6), IVORY, J.bench, { round: b, ends: false });
+  for (const y of [7, 9.5]) s.ring([-71, y, -20], bowl(y / 17) + 0.1, 0.5, BLUE, J.bench);
+  s.ring([-71, 17, -20], 17.8, 0.8, CREAM, J.bench);
+  s.egg([-71, 16, -20], [17, 0.7, 17], BLUE, J.bench, { fine: g });
+  s.pipe([[-70, 14, -18], [-98, 76, -26]], 1.9, WIRE, J.bench, { round: 7 });
   // the wheel that a plate is painted and mended on
   s.pipe([[0, 0, 0], [0, 3, 0], [0, 16, 0], [0, 18, 0]], (t) => (t < 0.05 ? 60 : t > 0.95 ? 82 : 85), DARK, J.wheel, { round: fine ? 72 : 36, ends: false });
   // the lamp
@@ -77,13 +86,15 @@ function build(fine) {
   return { data: s.data, index: s.index };
 } // prettier-ignore
 
-const VERTEX = `${VERT}
+const VERTEX = (fine) => `${VERT}
 ${TURN}
+${fine ? '' : AROUND}
 in vec4 at, more;
 uniform sampler2D joints;
 out vec3 p;
 out vec3 n;
 out vec4 rest;
+${fine ? '' : 'out vec3 soft1;'}
 void main() {
   int i = int(more.w + 0.5);
   vec4 a = texelFetch(joints, ivec2(0, i), 0), b = texelFetch(joints, ivec2(1, i), 0), c = texelFetch(joints, ivec2(2, i), 0);
@@ -92,12 +103,14 @@ void main() {
   p = turned(a, q * b.w) + b.xyz;
   n = turned(a, more.xyz / c.xyz);
   rest = at;
+  ${fine ? '' : 'soft1 = room(p, normalize(n), 7.0);'}
   gl_Position = seen(p);
 }`;
 const FRAGMENT = (fine) => `${FRAG}
 in vec3 p;
 in vec3 n;
 in vec4 rest;
+${fine ? '' : 'in vec3 soft1;'}
 out vec4 o;
 uniform vec3 eye;
 uniform sampler2D tile;
@@ -132,19 +145,20 @@ void main() {
     own = lampCol * glare * (0.16 + 0.5 * rim1) * mix(vec3(1.0), vec3(0.12, 0.2, 0.55), hill * 0.85) * 0.5;
     body = vec3(0.4);
   } else if (of < 8.5) body = vec3(0.035, 0.03, 0.032);
-  else body = vec3(0.8, 0.7, 0.5);
+  else if (of < 9.5) body = vec3(0.8, 0.7, 0.5);
+  else body = vec3(0.012, 0.03, 0.3);
   N.xy += t * 0.03 * gloss;
   N = normalize(N);
   vec3 l = lamp - p;
   float ll = length(l), k = 90000.0 / (ll * ll);
   l /= ll;
-  float s = shaded(p + N * 2.0), nl = max(0.0, dot(N, l));
+  float s = ${fine ? 'shaded(p + N * 2.0)' : '1.0'}, nl = max(0.0, dot(N, l));
   vec3 day = sky(0.35);
-  vec3 light = lampCol * k * nl * s + day * 0.36 * smoothstep(-0.35, 1.0, dot(N, vec3(0.0, 0.2, 0.98))) + room(p, N, 7.0) * 1.1 + bounce * (0.6 - 0.4 * N.y);
+  vec3 light = lampCol * k * nl * s + day * 0.36 * smoothstep(-0.35, 1.0, dot(N, vec3(0.0, 0.2, 0.98))) + ${fine ? 'room(p, N, 7.0)' : 'soft1'} * 1.1 + bounce * (0.6 - 0.4 * N.y);
   // the gold lights their faces from below when nothing else does
   light += gleam * vec3(1.0, 0.56, 0.2) * (0.62 - 0.38 * N.y) * smoothstep(0.7, -0.9, N.z);
   vec3 m = reflect(d, N);
-  float f = gloss * (base + (1.0 - base) * pow(1.0 - clamp(dot(N, -d), 0.0, 1.0), 5.0));
+  float f = gloss * (base + (1.0 - base) * pow5(1.0 - clamp(dot(N, -d), 0.0, 1.0)));
   vec3 mirrored = room(p, m, mix(3.0, 0.8, gloss)) + lampSeen(p, m, 0.014) * mix(0.3, 1.0, s) * gloss;
   vec3 c = mix(body * light * (1.0 - f) + mirrored * f, body * (mirrored * 1.2 + light * 0.25), metal1) + own;
   o = give(c, 1.0);
@@ -156,8 +170,8 @@ void main() { o = vec4(1.0); }`;
 export function figures(kit, { fine }) {
   const { gl } = kit,
     { data, index } = build(fine),
-    look = kit.program(FRAGMENT(fine), VERTEX, ['at', 'more']),
-    only = fine ? kit.program(ONLY, VERTEX, ['at', 'more']) : null;
+    look = kit.program(FRAGMENT(fine), VERTEX(fine), ['at', 'more']),
+    only = fine ? kit.program(ONLY, VERTEX(fine), ['at', 'more']) : null;
   const all = gl.createVertexArray();
   gl.bindVertexArray(all);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());

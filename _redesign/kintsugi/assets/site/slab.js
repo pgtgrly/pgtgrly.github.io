@@ -34,6 +34,7 @@ uniform sampler2D tile, band;
 uniform vec2 half1;
 uniform vec3 right1, up1, front;
 uniform vec4 hits[3]; // where a finger was: x, y, seconds since, which star
+uniform float many; // how many of them there are, the last ones
 uniform vec4 line1; // the mended corner: a place on the line, and the way it runs
 uniform float which;
 const float THICK = ${THICK.toFixed(1)};
@@ -78,15 +79,15 @@ void main() {
     // the window in the glaze. It slides over it while the page goes by
     vec3 m = reflect(d, normalize(n + up1 * 0.16 - right1 * 0.1));
     float f = 0.05 + 0.6 * smoothstep(16.0, 0.0, in1);
-    c += min(mirror(p, m, 1.2) * f * 0.5, vec3(0.16) + 0.5 * smoothstep(9.0, 2.0, in1)) + min(lampSeen(p, m, 0.03) * f, vec3(0.6));
+    c += min(mirror(p, m, 1.2) * f * 0.5, vec3(0.16) + 0.5 * smoothstep(9.0, 2.0, in1))${fine ? ' + min(lampSeen(p, m, 0.03) * f, vec3(0.6))' : ''};
     c = mix(c, vec3(0.86, 0.82, 0.75) * card * (0.62 + 0.4 * g2.r), chip);
     // gold where a corner came off
     vec2 r = q - line1.xy;
-    float along = dot(r, line1.zw), off = dot(r, vec2(-line1.w, line1.z)) + (texture(tile, vec2(along * 0.0016, which * 0.2)).r - 0.5) * 44.0 + (texture(tile, vec2(along * 0.007, which * 0.3)).g - 0.5) * 6.0;
-    float v = off / (2.3 + 1.4 * (texture(tile, vec2(along * 0.004, 0.7)).g - 0.5)), old = 1.0;
+    float along = dot(r, line1.zw);
+    vec2 w1 = texture(tile, vec2(along * 0.0016, which * 0.2)).rg - 0.5;
+    float v = (dot(r, vec2(-line1.w, line1.z)) + w1.r * 44.0 + w1.g * 6.0) / (2.3 + 1.4 * w1.g), old = 1.0;
     // and where a finger was: dark for a moment, then the gold comes
-    for (int i = 0; i < 3; i++) {
-      if (hits[i].z < 0.0) continue;
+    for (int i = 3 - int(many); i < 3; i++) {
       vec2 s = star(q, hits[i]);
       float run = smoothstep(0.0, 24.0, hits[i].z * 1900.0 - s.y), gold = smoothstep(0.0, 30.0, (hits[i].z - 0.5) * 260.0 - s.y);
       float w = s.x / mix(0.7, 1.9, gold);
@@ -94,7 +95,7 @@ void main() {
     }
     if (abs(v) < 1.4) {
       vec3 n2 = normalize(N + (right1 * -line1.w + up1 * line1.z) * v * 0.9 + (g2 - 0.5) * 0.4);
-      vec3 au = metal(p, n2, d, 0.3) * 0.5 + vec3(0.66, 0.36, 0.08) * card * (0.5 + 0.7 * sqrt(max(0.0, 1.0 - v * v)));
+      vec3 au = ${fine ? 'metal(p, n2, d, 0.3) * 0.5' : 'vec3(0.3, 0.2, 0.06) * (0.4 + n2.y)'} + vec3(0.66, 0.36, 0.08) * card * (0.5 + 0.7 * sqrt(max(0.0, 1.0 - v * v)));
       c = mix(c, mix(vec3(0.05, 0.04, 0.05), au, old), smoothstep(1.15, 0.85, abs(v)));
     }
   } else {
@@ -225,6 +226,7 @@ export function slabs(kit, { fine }) {
         right1: eye.right,
         up1: eye.up,
         line1: s.w > 300 ? [s.w / 2 - 44, s.h / 2 - 10, 0.6, -0.8] : [9e3, 0, 1, 0],
+        many: s.hits.filter((h) => h[2] < 1e8).length,
         hits: s.hits.flatMap(([a, b, born, star]) => [a, b, v.now - born, star]),
       });
       gl.bindVertexArray(s.all);

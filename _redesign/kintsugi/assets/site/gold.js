@@ -11,7 +11,7 @@ const KEPT = 40, // cracks from a finger that stay
 export const METAL = `
 const vec3 GOLD = vec3(1.0, 0.71, 0.29);
 vec3 metal(vec3 p, vec3 n, vec3 d, float rough) {
-  float f = pow(1.0 - clamp(dot(n, -d), 0.0, 1.0), 5.0);
+  float f = pow5(1.0 - clamp(dot(n, -d), 0.0, 1.0));
   vec3 tint = mix(GOLD, vec3(1.0, 0.93, 0.78), f), m = reflect(d, n), l = lamp - p;
   float k = 90000.0 / dot(l, l);
   // it makes everything that it mirrors golden, a blue window as well

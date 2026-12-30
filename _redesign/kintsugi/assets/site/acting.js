@@ -106,7 +106,7 @@ export function acting(joints) {
   const blink = (t, more = 0) => 1 - 0.92 * clip(1 - abs(((t + more) % 3.7) - 3.5) * 14);
 
   // gives back where Fetch holds a piece, if he holds one
-  return function act({ t, u, lamp, plate, raise, spin }) {
+  return function act({ t, u, lamp, plate, raise, spin, wide = 0 }) {
     joints.set('bench', [0, 0, 0, 1], [0, BENCH, -100], u < 0.7 ? 1 : 0);
     joints.set('wheel', [0, 0, 0, 1], [0, 0, 60], u > 0.7 ? 1 : 0);
     joints.set('lamp', axis(Y, 0.4), lamp, 1);
@@ -163,7 +163,7 @@ export function acting(joints) {
       // from the bottom of the crack: the dog jumps over it, as large as a cloud
       const k = clip((u - 2.24) / 0.22),
         x = mix(-190, 190, k);
-      const on = fetch({ at: [x * 1.1, 24 + 26 * sin(k * PI), 226], yaw: PI / 2, lean: 0.25 - 0.5 * k, trot: 1, nod: -0.05, look: 0.35, wag: sin(t * 9), jaw: 0.5, ear: 0.6, wide: blink(t) }); // prettier-ignore
+      const on = fetch({ at: [x * 1.1, 24 - 16 * wide + 26 * sin(k * PI), 226], yaw: PI / 2, lean: 0.25 - 0.5 * k, trot: 1, nod: -0.05, look: 0.35, wag: sin(t * 9), jaw: 0.5, ear: 0.6, wide: blink(t) }); // prettier-ignore
       botch({ at: [0, BENCH, 0], size: 0 });
       return { at: on([0, -6, 56]), q: times(axis(Y, PI / 2), axis(X, -1.3)) };
     }

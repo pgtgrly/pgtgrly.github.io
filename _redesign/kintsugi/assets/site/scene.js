@@ -259,7 +259,15 @@ async function start() {
     const raise = during(u, 3.25, 3.8),
       spin = during(u, 3.3, 3.86),
       home = during(u, 1.02, 1.46);
-    const holds = act({ t, u, lamp: light.lamp, plate: all.whole(Math.min(t, HIT)), raise, spin });
+    const holds = act({
+      t,
+      u,
+      lamp: light.lamp,
+      plate: all.whole(Math.min(t, HIT)),
+      raise,
+      spin,
+      wide: clip((W / H - 0.6) / 0.9),
+    });
     // small bits of the plate go down the river like boats
     const afloat = u > 1.45 && u < 2.62 && ((i, p) => {
       if (!p.flake) return null;
@@ -275,7 +283,8 @@ async function start() {
     all.pose({
       t,
       home,
-      gap: light.gap * (1 - during(u, 2.5, 2.76)),
+      // inside, the walls of the gorge stand in front of the plain edges of the pieces
+      gap: light.gap * (1 - during(u, 2.5, 2.76)) + 5 * during(u, 1.36, 1.5) * (1 - during(u, 2.56, 2.8)),
       raise,
       spin,
       held: holds && { ...holds, much },
@@ -317,11 +326,10 @@ async function start() {
     const inside = u > 1.3 && u < 3.25;
     const scene = (v) => {
       gl.disable(gl.BLEND);
-      gl.disable(gl.DEPTH_TEST);
-      gl.depthMask(false);
-      parts.room.back(v);
       gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
       gl.depthMask(true);
+      parts.clay.first(v);
       parts.cast.draw(v);
       parts.clay.draw(v);
       if (inside) {
@@ -329,8 +337,8 @@ async function start() {
         parts.gorge.walls(g);
         parts.gorge.river(g);
       }
-      if (u > 2.2) parts.gold.draw(v);
-      else parts.gold.draw(v, false);
+      parts.gold.draw(v, u > 2.2);
+      parts.room.back(v);
     };
     const air = (v) => {
       gl.enable(gl.BLEND);
@@ -384,16 +392,25 @@ async function start() {
       kit.onto(null);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       const v = from(eye, 1);
+      // the words first, nearer than all: what lies behind them costs nothing then
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.ALWAYS);
+      gl.depthRange(0, 0);
+      words(v, true, false);
+      gl.depthRange(0, 1);
       scene(v);
       air(v);
     }
     gl.disable(gl.DEPTH_TEST);
-    const v = from(eye, 1);
-    for (const c of cards) {
-      const y = c.y - scrollY;
-      if (!s.gone && (y - c.piece.h / 2 > H + 60 || y + c.piece.h / 2 < -60)) continue;
-      parts.slabs.draw(c.piece, { x: c.x, y, W, H, eye, v });
-      if (c.show) show.draw({ x: c.show.x, y: c.show.y - scrollY, W, H, eye, v });
+    words(from(eye, 1), !!parts.film, true);
+    // the pieces with words, and the toys on them
+    function words(v, shards, toys) {
+      for (const c of cards) {
+        const y = c.y - scrollY;
+        if (!s.gone && (y - c.piece.h / 2 > H + 60 || y + c.piece.h / 2 < -60)) continue;
+        if (shards) parts.slabs.draw(c.piece, { x: c.x, y, W, H, eye, v });
+        if (toys && c.show) show.draw({ x: c.show.x, y: c.show.y - scrollY, W, H, eye, v });
+      }
     }
   }
   const s1 = await drive(gl, canvas, plan);

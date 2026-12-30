@@ -181,9 +181,12 @@ export function room(kit, { fine }) {
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     },
+    // as far away as can be, and only where nothing stands before it
     back(v) {
       kit.use(back, v);
+      gl.depthRange(1, 1);
       kit.fill();
+      gl.depthRange(0, 1);
     },
     floor(v) {
       kit.use(floor, v);
