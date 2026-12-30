@@ -1,8 +1,8 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Pneumatic"
 says: "A brass city sends its letters through glass tubes. Switch the mail, sound the horns and turn the rooftop bird."
-theme_color: "#102d39"
-first_ink: "#ffefba"
+theme_color: "#63c5b5"
+first_ink: "#101d24"
 name_first: true
 pair: 110
 type: [josefin-sans.woff2, karla.woff2]

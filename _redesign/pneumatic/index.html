@@ -12,85 +12,67 @@ layout: null
 <a class="skip" href="#floors">Skip to the words</a>
 {% include exits.html %}
 <canvas class="world" aria-hidden="true"></canvas>
-<header class="stop booking" data-stop="name">
-  <nav aria-label="Site">
+<header class="stop board" data-stop="name">
+  <nav class="menu" aria-label="Site">
     {% include site-links.html %}
   </nav>
-  <h1 data-view>{{ t.name }}</h1>
-  <div class="counter">
+  <h1>{{ t.name }}</h1>
+  <div class="words">
     <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-push="name">Switch the mail</button></p>
+    <p class="aside live"><button type="button" data-tap>Pinch the pipe</button></p>
   </div>
 </header>
 <main id="floors">
-  <section class="stop floor" data-stop="talks" aria-labelledby="talks">
-    <div class="lift" data-view></div>
-    <div class="form">
-      <div class="headline">
-        <h2 id="talks">Talks</h2>
-        <p class="aside live"><button type="button" data-push="talks">Blow the horns</button></p>
-      </div>
+  <section class="stop horns" data-stop="talks" aria-labelledby="talks">
+    <div class="words">
+      <h2 id="talks">Talks</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ol class="ledger">
-        {% for k in t.talks %}<li><a href="{{ k.url }}"><b>{{ k.short }}</b> <span>{{ k.event }} <span>· {{ k.place }}</span></span></a></li>{% endfor %}
+        {% for k in t.talks %}<li><a href="{{ k.url }}"><b>{{ k.short }}</b> <span>{{ k.event }} <span>· {{ k.place }}</span></span></a></li>
+        {% endfor %}
       </ol>
+      <p class="aside live"><button type="button" data-tap>Give them some air</button></p>
     </div>
   </section>
-  <section class="stop floor" data-stop="studio" aria-labelledby="studio">
-    <div class="lift" data-view></div>
-    <div class="form">
+  <section class="stop office" data-stop="studio" aria-labelledby="studio">
+    <div class="picture"></div>
+    <div class="words">
       <h2 id="studio">{{ t.studio.name }}</h2>
       <p>{{ t.studio.line | join: " " }}</p>
-      <div class="outgoing">
-        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-        <p class="aside live"><button type="button" data-push="studio">Stamp the post</button></p>
-      </div>
       {% if game %}{% include apps-start.html %}{% for game in apps %}{% include app.html %}
       <div class="app">
-        <h3>{% if game.mark and game.mark != empty %}<svg class="postage" aria-hidden="true" viewBox="-14 -14 128 128" fill-rule="evenodd" stroke-linejoin="round"><rect x="-7" y="-7" width="114" height="114" fill="#0e5157" stroke="#a74027" stroke-width="6" stroke-dasharray="9 3"/><path d="{{ game.mark | escape }}" fill="#ffe6a4"/></svg>{% endif %}{{ game.name }}</h3>
+        <h3>{{ game.name }}</h3>
         <p>{{ game_line }}</p>
         <a href="{{ game.link }}">{{ game.when }}</a>
       </div>
       {% endfor %}{% include apps-end.html %}{% endif %}
-      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      <p class="about">{{ t.studio.about }} {{ cast_line }}</p>
+      <p class="outgoing"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
     </div>
   </section>
-  <section class="stop floor" data-stop="writing" aria-labelledby="writing">
-    <div class="lift" data-view></div>
-    <div class="form">
-      <div class="headline">
-        <h2 id="writing">Writing</h2>
-        <p class="aside live"><button type="button" data-push="writing">Draw a card</button></p>
-      </div>
+  <section class="stop desk" data-stop="writing" aria-labelledby="writing">
+    <div class="words">
+      <h2 id="writing">Writing</h2>
       <ol class="ledger">
-        {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+        {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>
+        {% endfor %}
       </ol>
-      <div class="send">
-        <a href="/blog/">{{ t.say.posts }}</a>
-      </div>
+      <p class="outgoing"><a href="/blog/">{{ t.say.posts }}</a></p>
+      <p class="aside live"><button type="button" data-tap>One more card</button></p>
     </div>
   </section>
 </main>
-<footer class="stop floor" data-stop="end">
-  <div class="lift" data-view></div>
-  <div class="form">
-    <div class="headline">
-      <h2>Find me</h2>
-      <p class="aside live"><button type="button" data-push="end">Turn the weather vane</button></p>
-    </div>
-    <div class="address">
-      <ul class="routes">
-        {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
-      </ul>
-      <ul class="routes">
-        <li><a href="/blog/">{{ t.say.blog }}</a></li>
-        <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
-      </ul>
-    </div>
-    <p class="outs">
-      <span class="routes">{% for e in ways_out limit: 2 %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}</span>
-      <span class="routes">{% for e in ways_out offset: 2 %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}<a href="#top">Back to the station</a></span>
-    </p>
+<footer class="stop city" data-stop="end">
+  <div class="picture"></div>
+  <div class="words">
+    <h2>Find me</h2>
+    <ul class="routes">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="/blog/">{{ t.say.blog }}</a></li>
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+    </ul>
+    <p class="routes more">{% for e in ways_out %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}<a href="#top">Back up the pipe</a></p>
+    <p class="aside live"><button type="button" data-tap>Send it again</button></p>
   </div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>
