@@ -635,7 +635,7 @@ html[data-starting] .exits.exits.exits button {
   isolation: isolate;
   transition: --q var(--pt) var(--pe);
 }
-#first-view .goes {
+#first-view .l-goes {
   transition:
     transform var(--pt) var(--pe),
     opacity var(--pt) var(--pe);
@@ -714,14 +714,14 @@ html[data-starting] .exits.exits.exits button {
   pointer-events: none;
 }
 /* A loader that parts, burns or folds away brings its own paper as .back and moves that, while the words go first */
-#first-view[data-open]:has(.back) {
+#first-view[data-open]:has(.l-back) {
   background: none;
   animation: none;
 }
-#first-view[data-open]:has(.back) :is(.name-first, .first-note) {
+#first-view[data-open]:has(.l-back) :is(.name-first, .first-note) {
   animation: loader-out 0.2s both;
 }
-#first-view .back {
+#first-view .l-back {
   position: absolute;
   inset: 0;
 }
