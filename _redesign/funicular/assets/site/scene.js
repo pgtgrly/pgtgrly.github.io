@@ -373,6 +373,7 @@ async function start() {
       night: now > 3,
       big: big[0],
       near: how[0].near,
+      last: max(...stands.flat().map((p) => eye.dot(p.o)[2])),
     });
     solid.draw(built.ground);
     const top = place(LONG + 1);

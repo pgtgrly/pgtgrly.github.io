@@ -2,38 +2,46 @@
 // Where two hands meet: a star between them, and behind the cars the rays of an old travel poster, over the whole sky. They
 // open as the cars draw level, and close again as soon as those are past each other.
 import { loose } from './loose.js';
-import { cos, ease, PI, sin, TAU } from './paintbox.js';
+import { cos, ease, max, min, PI, sin, TAU } from './paintbox.js';
 
 const RAYS = 9,
   GOLD = 0xffad2b,
   PALE = 0xffe3a6,
-  BEHIND = 8; // metres from the cars
+  BEHIND = 11; // metres from the middle of the cabin that is further away
 
 export function burst(gl) {
   const behind = loose(gl, RAYS * 2 + 2),
     front = loose(gl, 40);
   return {
-    // `clapped`: { since, at }, `level`: how near the two cars are to each other, 0 to 1
-    draw(solid, eye, { since, at }, level, t, { firm, night, big, near }) {
+    // `clapped`: { since, at }, `level`: how near the two cars are to each other, 0 to 1, `last`: how far away the further one is
+    draw(solid, eye, { since, at }, level, t, { firm, night, big, near, last }) {
       if (!at || level < 0.5) return;
       const { right, up, front: ahead } = eye,
         face = ahead.map((v) => -v),
         place = (o, x, y) => [0, 1, 2].map((i) => o[i] + right[i] * x + up[i] * y);
       const open = night ? 0 : ease((level - 0.62) / 0.36);
       if (open > 0) {
-        const o = at.map((v, i) => v + ahead[i] * BEHIND),
-          far = eye.dot(o)[2],
-          long = 1.7 * far * Math.hypot(eye.across, eye.high) * open ** 1.6;
-        // the tips lean towards us, or in a wide window the side of the valley cuts the lowest ones off
-        const tip = o.map((v, i) => v - ahead[i] * far * 0.4 * open);
+        const here = eye.dot(at)[2],
+          far = max(here, last) + BEHIND,
+          // the same point of the window, further back
+          o = at.map((v, i) => eye.at[i] + ((v - eye.at[i]) * far) / here),
+          whole = 1.7 * far * Math.hypot(eye.across, eye.high),
+          long = whole * open ** 1.6,
+          flat = min(long, 0.3 * whole),
+          tip = 1 - (0.6 * (long - flat)) / (0.7 * whole);
+        // behind the cars they are flat. From there on they come towards us along our line of sight, which nobody can see, or in
+        // a wide window the side of the valley would cut the lowest ones off
+        const point = (w, r, k) =>
+          place(o, cos(w) * r, sin(w) * r).map((v, i) => eye.at[i] + (v - eye.at[i]) * k);
         behind.start();
         for (let i = 0; i < RAYS; i++) {
           const w = 0.26 + ((i + 0.5) / RAYS) * (PI - 0.52) + 0.05 * sin(t * 0.21),
             half = (PI / RAYS) * 0.27 * (0.35 + 0.65 * open);
           behind.ink(i % 2 ? GOLD : PALE, { glow: 1 });
-          const p = place(tip, cos(w - half) * long, sin(w - half) * long),
-            q = place(tip, cos(w + half) * long, sin(w + half) * long);
+          const p = point(w - half, flat, 1),
+            q = point(w + half, flat, 1);
           behind.quad(o, p, q, o, face);
+          behind.quad(p, point(w - half, long, tip), point(w + half, long, tip), q, face);
         }
         behind.send();
         solid.draw(behind.piece, undefined, { near: 5, shade: 0, big: 6, lamp: 0.55 });
