@@ -56,6 +56,9 @@ export function river({ yard, land, air, tall, noise, rings }) {
     mirror: false,
     more: { open: 0 },
   });
+  // they come up when somebody drives by, and have seen enough very soon
+  const hippos = (tall ? [[18.7, -36.4, 0.5], [21.4, -34.6, 0.9]] : [[18, -39, 0.4], [21.6, -34, 1], [16.4, -36.4, 0.2]]).map(([x, z, yaw], i) =>
+    yard.add('hippo', { x, z, yaw: yaw - PI / 2, up: WATER - 0.8, mirror: true, size: 1 - 0.12 * i, more: { shake: 0 }, from: 1.2 + 0.05 * i, till: 1.44 + 0.07 * i })); // prettier-ignore
   let bite = 0,
     splashed = 0,
     horn = 99, // seconds since
@@ -196,6 +199,22 @@ export function river({ yard, land, air, tall, noise, rings }) {
           const [a] = [on([0.7, 0, -1.4])];
           air.puff(a[0], a[1], a[2], { n: 2, wide: 0.6, size: 0.7, alpha: 0.3 });
         }
+      }
+
+      for (const h of hippos) {
+        h.on = u > 1.08 && u < 1.72;
+        const up = u > h.from && u < h.till,
+          y = WATER + (up ? 0.015 * sin(t * 1.4 + h.seed * 9) : -0.62);
+        if (up !== h.is) {
+          h.is = up;
+          h.since = 0;
+          if (h.on) rings.add(h.x + sin(h.yaw) * 0.6, h.z + cos(h.yaw) * 0.6, 1);
+          if (up && h.on)
+            air.splash(h.x + sin(h.yaw) * 0.7, WATER + 0.1, h.z + cos(h.yaw) * 0.7, { n: 9, power: 0.55 });
+        }
+        h.since = (h.since ?? 9) + dt;
+        h.more.shake = up ? ease((h.since - 0.3) / 0.1) * (1 - ease((h.since - 0.9) / 0.3)) : 0;
+        h.up = soft(h.up, y, dt, up ? 5 : 2.5);
       }
 
       /* ---- the log ---- */

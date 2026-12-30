@@ -412,6 +412,15 @@ export function cards(glass, most) {
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       sheet.width = sheet.height = 1;
     },
+    // another picture of 256 by 256 for one field, for something that changes. Nothing larger goes over while the page runs
+    renew(field, sheet) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, atlas);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, (field % 4) * CELL, Math.floor(field / 4) * CELL, gl.RGBA, gl.UNSIGNED_BYTE, sheet); // prettier-ignore
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    },
     begin() {
       n = 0;
     },

@@ -118,7 +118,7 @@ export function yard(stage, land, from = 0) {
         if (!seen) continue;
         k.pose(turns, { t: a.t, go: clip(a.go), see: a.see, time: a.time, seed: a.seed, ...a.more });
         a.at ??= {};
-        Object.assign(a.at, { x: a.x, y, z: a.z, yaw: a.yaw, size: a.size, lean: a.lean ?? 0, roll: a.roll ?? 0, sink: a.sink ?? k.sink?.(a) ?? 0 }); // prettier-ignore
+        Object.assign(a.at, { row: a.row, x: a.x, y, z: a.z, yaw: a.yaw, size: a.size, lean: a.lean ?? 0, roll: a.roll ?? 0, sink: a.sink ?? k.sink?.(a) ?? 0 }); // prettier-ignore
         bones.set(a.row, k.bones, turns, a.at);
         solids.put(k.mesh, a.row, {
           tint: a.tint,

@@ -11,10 +11,10 @@ import { mound } from './mounds.js';
 import { log, dung, beetle, ring, horns, tower } from './wild/props.js';
 import { model as gnu } from './wild/gnu.js';
 import { FIELD, FLIES, BURNS, AIRY } from './cards.js';
-import { sin, cos, max, min, atan2, PI, ease } from './paintbox.js';
+import { sin, cos, max, min, atan2, PI, ease, random } from './paintbox.js';
 import { soft } from './yard.js';
 
-const SANDS = [[0.72, 0.29, 0.13], [0.93, 0.68, 0.34], [0.46, 0.4, 0.42], [0.86, 0.45, 0.2]]; // prettier-ignore
+const SANDS = [[214, 92, 44], [250, 196, 104], [120, 74, 96], [240, 136, 58]]; // prettier-ignore
 const FROM = 1.93, // where on the way it is played
   TILL = 2.32,
   HERD = 1.62; // metres: how high one of the crowd is
@@ -35,9 +35,10 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
     mood = 0, // of the lioness: 0 hidden, 1 has heard something, 2 is up
     since = 0,
     time = 0,
+    mouth = 9, // how high the end of the trunk is
     look = null;
   const lady = yard.add('lioness', { x: 0, z: 0, up: -9, more: {} }),
-    bather = yard.add('elephant', { x: 0, z: 0, size: 0.86, more: {} }),
+    bather = yard.add('elephant', { x: 0, z: 0, size: 1.02, tint: [1.5, 1.35, 1.35], more: {} }),
     birds = [0, 1].map((i) =>
       yard.add('egret', { up: 5, more: { fly: 1 }, seed: i * 0.4 + 0.1, shades: false }),
     );
@@ -67,7 +68,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
     solids.put(m, r, how);
   }
 
-  function letters(b, i, was) {
+  function letters(b, i) {
     const is = Math.round(b[i + 4]),
       h = b[i + 3] * box.h * k * deep,
       p = spot(b[i], b[i + 1]);
@@ -84,8 +85,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
     } else {
       const c = toy.letters[is],
         glow = b[i + 5];
-      put(char(c), p, h / 5, { roll: -b[i + 2], off: 2.5, tint: glow > 0.05 ? [1 + glow * 1.2, 1 + glow * 0.75, 1 + glow * 0.3] : [1.35, 1.25, 1.15], alpha: 1 }); // prettier-ignore
-      if (was) return;
+      put(char(c), p, h / 5, { roll: -b[i + 2], off: 2.5, tint: glow > 0.05 ? [2 + glow, 1.75 + glow * 0.6, 1.4 + glow * 0.3] : [2, 1.75, 1.4], alpha: 1 }); // prettier-ignore
       look = p;
     }
   }
@@ -109,7 +109,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
         time: time + who,
         seed: (who * 0.37) % 1,
       });
-      const s = (h * k * far * 1.5) / 1.5;
+      const s = h * k * far * 1.45;
       bones.set(r, kind.bones, turns, { x: p[0], y: p[1] - s * 0.55, z: p[2], yaw: facing() + 0.25 * sin(who * 7), size: s / 1.45, roll: fly ? -b[i + 2] : -b[i + 2] * 0.4 }); // prettier-ignore
       solids.put(m, r, { tint: who % 5 ? [1.35, 1.2, 1.1] : [1.7, 1.3, 1] });
       if (who === 0) look = p;
@@ -124,10 +124,10 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
         size = h * k * far,
         p = spot(b[i], b[i + 1], far),
         wide = g.wide * box.w * k * far,
-        tint = g.good ? [1.5 + b[i + 5], 1.3 + b[i + 5] * 0.5, 0.95] : [0.75, 0.8, 1.1];
+        tint = g.good ? [2.5 + b[i + 5], 2.3 + b[i + 5] * 0.5, 1.7] : [1.1, 1.25, 2];
       // two posts with a rail, and the number on it
       const text = [...String(g.text).replace('×', 'x')],
-        each = min(size * 0.75, (wide * 0.8) / text.length);
+        each = min(size * 1.05, (wide * 0.92) / text.length);
       text.forEach((c, j) =>
         put(char(c), shift(p, (j - (text.length - 1) / 2) * each), (each * 1.15) / 5, {
           off: 2.5,
@@ -151,45 +151,63 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
       look = p;
     } else if (is === TRAIL) cards.put(FIELD.dust, AIRY, p[0], p[1], p[2], s * 3, s * 3, [0.75, 0.42, 0.22, 0.4 * b[i + 5]], { turn: who }); // prettier-ignore
     else if (is === CRYSTAL)
-      put(mesh('tower', tower), p, s * (b[i + 5] < 0.75 ? 1.75 : 2), { roll: b[i + 5] < 0.75 ? 0.22 * sin(time * 30) * 0.3 : 0, yaw: who, tint: b[i + 5] < 0.75 ? [2, 1.1, 0.8] : [1.25, 1.15, 1.1] }); // prettier-ignore
+      put(mesh('tower', tower), p, s * (b[i + 5] < 0.75 ? 1.75 : 2), { roll: b[i + 5] < 0.75 ? 0.22 * sin(time * 30) * 0.3 : 0, yaw: who, tint: b[i + 5] < 0.75 ? [2.2, 1.5, 1] : [1.5, 1.6, 1.5] }); // prettier-ignore
     else if (is !== PADDLE) put(mesh('tower', tower), p, s * 1.1, { roll: b[i + 2] * 3, lean: b[i + 2], tint: [1.4, 1.1, 0.9], alpha: 1 }); // prettier-ignore
   }
 
-  function sands() {
-    // every column is a few pieces of one colour, one on top of the other
-    const { field, cols, rows } = toy,
-      w = (box.w / cols) * k * deep,
-      h = (box.h / rows) * k * deep;
-    for (let x = 0; x < cols; x++) {
-      let from = -1,
-        ink = 0;
-      for (let y = 0; y <= rows; y++) {
-        const is = y < rows ? field[x + y * cols] : 0;
-        if (is === ink) continue;
-        if (ink > 0 && ink < 200) {
-          const n = y - from,
-            p = spot((x + 0.5) / cols, (from + n / 2) / rows);
-          cards.put(
-            FIELD.sand,
-            FLIES,
-            p[0],
-            p[1],
-            p[2],
-            w * 1.25,
-            h * (n + 0.35),
-            [...SANDS[(ink - 1) % 4], 1],
-            { own: 0.05 },
-          );
-        }
-        from = y;
-        ink = is;
+  /* ---- a heap: painted small, one dot for each cell, and made soft by its enlargement ---- */
+  let heap = null;
+  function pile() {
+    const { field, cols, rows } = toy;
+    if (!heap) {
+      const [sheet, low, dust] = [0, 1, 2].map(() => document.createElement('canvas'));
+      Object.assign(sheet, { width: 256, height: 256 });
+      Object.assign(dust, { width: 256, height: 256 });
+      const d = dust.getContext('2d'),
+        r = random(14);
+      for (let i = 0; i < 5200; i++) {
+        d.fillStyle = r() < 0.5 ? 'rgba(20,0,10,0.3)' : 'rgba(255,235,190,0.22)';
+        d.fillRect(r() * 256, r() * 256, 1 + r() * 1.6, 1 + r());
       }
+      heap = { sheet, low, dust, c: sheet.getContext('2d'), l: low.getContext('2d'), last: -1 };
     }
+    if (heap.last >= 0 && time - heap.last < 0.06 && time >= heap.last && heap.toy === toy) return;
+    heap.last = time;
+    heap.toy = toy;
+    if (heap.low.width !== cols || heap.low.height !== rows || !heap.dots) {
+      Object.assign(heap.low, { width: cols, height: rows });
+      heap.dots = heap.l.createImageData(cols, rows);
+    }
+    const { data } = heap.dots;
+    for (let i = 0; i < field.length; i++) {
+      const is = field[i],
+        k = i * 4;
+      data[k + 3] = is && is < 200 ? 255 : 0;
+      if (is && is < 200) for (let j = 0; j < 3; j++) data[k + j] = SANDS[(is - 1) % 4][j];
+    }
+    heap.l.putImageData(heap.dots, 0, 0);
+    const { c } = heap;
+    c.globalCompositeOperation = 'source-over';
+    c.clearRect(0, 0, 256, 256);
+    c.imageSmoothingEnabled = true;
+    // twice: what is half there gets a firmer edge
+    for (let i = 0; i < 2; i++) c.drawImage(heap.low, 0, 0, 256, 256);
+    c.globalCompositeOperation = 'source-atop';
+    c.drawImage(heap.dust, 0, 0);
+    cards.renew(FIELD.sand, heap.sheet);
+  }
+  function sands() {
+    pile();
+    const mid = spot(0.5, 0.5);
+    cards.put(FIELD.sand, FLIES, mid[0], mid[1], mid[2], box.w * k * deep, box.h * k * deep, [1.15, 1.1, 1.05, 1], { own: 0.03 }); // prettier-ignore
     const b = toy.bodies;
     for (let i = 0; i < b.length; i += NUMBERS) {
-      const p = spot(b[i], b[i + 1]),
-        s = b[i + 3] * box.h * k * deep;
-      cards.put(FIELD.dust, FLIES, p[0], p[1], p[2], s * 3.4, s * 3.8, [...SANDS[(Math.round(b[i + 4]) - 1) % 4], 1], { own: 0.12 }); // prettier-ignore
+      const p = spot(b[i], b[i + 1], deep * 0.995),
+        s = b[i + 3] * box.h * k * deep,
+        ink = SANDS[(Math.round(b[i + 4]) - 1) % 4];
+      // it comes out of his trunk, not out of the sky
+      if (p[1] > mouth + 0.05) continue;
+      cards.put(FIELD.dust, FLIES, p[0], p[1], p[2], s * 4, s * 5, [(ink[0] / 255) ** 1.6, (ink[1] / 255) ** 1.6, (ink[2] / 255) ** 1.6, 1], { own: 0.1 }); // prettier-ignore
     }
   }
 
@@ -289,17 +307,18 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
       });
       if (name === 'grains') {
         // the end of his trunk is where it comes from
-        const p = spot(0.5, 0, deep),
-          side = shift(spot(0.5, 1, deep * 1.02), 2.75 * bather.size);
-        bather.x = side[0];
-        bather.z = side[2];
-        bather.yaw = facing() - PI / 2 + 0.12;
-        bather.more.reach = soft(bather.more.reach ?? 0.6, 0.62 + 0.06 * sin(time * 1.1), dt, 3);
+        const p = spot(0.5, 0.2, deep);
+        bather.yaw = facing() - PI / 2 + 0.3;
+        bather.more.reach = soft(bather.more.reach ?? 1.1, 1.1 + 0.05 * sin(time * 1.1), dt, 3);
         bather.more.ears = 0.4 + 0.4 * sin(time * 0.8);
-        if (bather.at) {
+        bather.look = eye.at;
+        if (!bather.x) Object.assign(bather, { x: p[0], z: p[2] + 4.4 });
+        if (bather.at?.row === bather.row) {
           const tip = bones.point(bather.row, 5, [0, 0.3, 3.05]);
-          bather.up = soft(bather.up ?? 0, (bather.up ?? 0) + (p[1] - tip[1]) * 0.6, dt, 8);
-          bather.slide = 0;
+          bather.x += (p[0] - tip[0]) * min(1, dt * 9);
+          bather.z += (p[2] - tip[2]) * min(1, dt * 9);
+          mouth = tip[1];
+          bather.at.row = -1; // until it has been drawn again
         }
         look = p;
       }
@@ -337,7 +356,7 @@ export function studio({ st, yard, land, air, next, noise, full, tall }) {
       if (name === 'grains') return;
       const d = toy.bodies;
       for (let i = 0; i < d.length; i += NUMBERS) {
-        if (name === 'fall') letters(d, i, false);
+        if (name === 'fall') letters(d, i);
         else if (name === 'crowd') crowd(d, i, toy.who[i / NUMBERS]);
         else rim(d, i, toy.who[i / NUMBERS]);
       }

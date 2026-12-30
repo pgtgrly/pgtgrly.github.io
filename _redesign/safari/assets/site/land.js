@@ -115,7 +115,7 @@ export function ground(glass, level) {
   let count = 0;
   return {
     *make(land) {
-      const [nx, nz] = level === 'full' ? [92, 210] : [58, 128];
+      const [nx, nz] = level === 'full' ? [92, 210] : [70, 160];
       // close together in the middle, where the way is
       const X = (i) => {
           const k = (i / nx) * 2 - 1;

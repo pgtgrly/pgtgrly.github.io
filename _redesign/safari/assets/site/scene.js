@@ -27,6 +27,7 @@ import * as impala from './wild/impala.js';
 import * as lion from './wild/lion.js';
 import * as croc from './wild/croc.js';
 import * as egret from './wild/egret.js';
+import * as hippo from './wild/hippo.js';
 import * as jeep from './wild/jeep.js';
 import * as tree from './wild/tree.js';
 import { botch, fetch, fizz } from './wild/crew.js';
@@ -72,6 +73,7 @@ async function start() {
     ['impala', impala, () => impala.model(0.05 * fine), 0],
     ['giraffe', giraffe, () => giraffe.model(0.105 * fine), 0.7],
     ['gnu', gnu, () => gnu.model(0.07 * fine), 0.8],
+    ['hippo', hippo, () => hippo.model(0.055 * fine), 1.1],
     ['croc', croc, () => croc.model(0.08 * fine), 1.4],
     ['jeep', jeep, () => jeep.model(), 1.3],
     ['botch', botch, () => botch.model(), 1.35],
@@ -135,7 +137,7 @@ async function start() {
     });
     wood = (
       tall
-        ? [[-14.6, -3.5, 1.1, 0], [15.4, -9, 1.2, 2], [-7.4, -26, 0.8, 1], [15, -30.5, 0.9, 4], [31, -29.6, 0.9, 1], [47.5, -80, 1.1, 0.4], [40, -72, 0.9, 3], [66, -93, 1.2, 2], [51, -47, 1, 1]]
+        ? [[-14.6, -3.5, 1.1, 0], [15.4, -9, 1.2, 2], [-7.4, -26, 0.8, 1], [18.4, -26.2, 0.9, 4], [31, -29.6, 0.9, 1], [47.5, -80, 1.1, 0.4], [40, -72, 0.9, 3], [66, -93, 1.2, 2], [51, -47, 1, 1]]
         : [[-25, 3, 1.25, 0], [27, -4, 1.3, 2], [-10, -25.6, 0.9, 1], [17, -29, 1, 4], [33, -28.6, 0.9, 1], [47, -82, 1.1, 0.4], [40, -74, 0.9, 3], [72, -92, 1.2, 2], [53, -46, 1, 1], [-37, 12, 1.1, 5], [40, 6, 1, 3]]
     ).map(([x, z, size, yaw]) => yard.add('tree', { x, z, size, yaw, mirror: z < -24 && z > -50 })); // prettier-ignore
     stand = { W: s.W, H: s.H, tall };

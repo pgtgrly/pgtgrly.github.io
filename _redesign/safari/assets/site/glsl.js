@@ -84,12 +84,12 @@ float mild(vec3 p, vec2 dot2) {
   vec3 s = vec3(dot(dark0, q), dot(dark1, q), dot(dark2, q));
   vec2 wide = vec2(length(dark0.xyz) * 0.34, length(dark1.xyz) * 0.17);
   float a = speck(dot2) * 6.283, sum = 0.0;
-  for (int i = 0; i < 7; i++) {
-    float r = sqrt((float(i) + 0.5) / 7.0), t = a + float(i) * 2.4;
+  for (int i = 0; i < 12; i++) {
+    float r = sqrt((float(i) + 0.5) / 12.0), t = a + float(i) * 2.4;
     sum += textureLod(dark, vec3(s.xy + vec2(cos(t), sin(t)) * r * wide, min(s.z, 1.0)), 0.0);
   }
   vec2 e = abs(s.xy - 0.5);
-  return mix(sum / 7.0, 1.0, smoothstep(0.4, 0.495, max(e.x, e.y)));
+  return mix(sum / 12.0, 1.0, smoothstep(0.4, 0.495, max(e.x, e.y)));
 }
 float given = -1.0; // how much light there is here, where that is known already
 vec3 body = vec3(0.0); // which way a thing faces without its small dents: only that has a rim of light

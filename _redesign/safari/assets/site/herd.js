@@ -25,15 +25,16 @@ export function herd({ yard, land, air, tall, dice, noise, full }) {
 
   /* ---- on the ridge, between the letters and the sun ---- */
   const line = tall
-    ? [[7, 1, 0], [2.6, 0.46, 1.2], [-1.6, 0.92, 0], [-6.4, 0.56, 0.9], [-9.6, 0.98, 0], [-15, 0.86, 0.5]]
+    ? [[7.4, 1, 0], [2.6, 0.5, 0.9], [-4.4, 0.95, 0], [-11, 0.62, 0.9]]
     : [[17, 1, 0], [11.5, 0.46, 1.2], [6, 0.92, 0], [0, 0.56, 0.9], [-5, 0.98, 0], [-13, 0.86, 0.5], [-18, 0.5, 1]]; // prettier-ignore
-  const ridge = tall ? -9.4 : -9;
+  const ridge = tall ? -12.6 : -9;
   const family = line.map(([x, size, back]) =>
     place('elephant', 0, 0.86, {
       x,
       z: ridge - back,
       yaw: PI / 2,
       size,
+      tint: tall ? [1.7, 1.35, 1.2] : null, // the light in the air is between them and the name
       want: 0.8,
       speed: 0.42 / Math.sqrt(size),
     }),
