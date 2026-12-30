@@ -1,9 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // From the last ridge: the whole valley as far as one can see, dark, waiting. On one beat all of it flashes, and the name
-// stands on the slope and in the water. On the next one, only the stars do it. Then there is one spark, in the wrong
-// place, and then all of them answer. Everybody who tapped on the way sits here among them, in gold.
+// stands on the slope and in the water. On the next one, only the stars do it. Then the valley without a
+// word, then one spark in the wrong place, and it begins again. Everybody who tapped on the way sits here among them, in gold.
 import { nameRows } from '../words.js';
-import { random, mix, sin, clip, max, min, ease } from '../paintbox.js';
+import { random, mix, sin, clip, max, min, ease, PI } from '../paintbox.js';
 import { WATER, specks } from '../paint/hill.js';
 import { written } from '../lettering.js';
 import { flies } from '../flies.js';
@@ -14,7 +14,7 @@ import { BODY, GOLD, WARM } from '../moods.js';
 const Z = -318, // the ridge they sit on
   LAKE = -372,
   SLOPE = -470,
-  ROUND = 4, // beats, and it begins again
+  ROUND = 3, // beats, and it begins again
   NAME = { full: 340, light: 170, still: 170 },
   MANY = { full: 140, light: 46, still: 46 },
   STAR = [0.8, 0.9, 1];
@@ -217,7 +217,7 @@ export function valley(tools) {
       };
     });
     // on a narrow window it is one line up there, under the menu and above the hills
-    const line = tall ? { x: W * 0.09, w: W * 0.82, y: 66, h: horizon } : { ...box, y: horizon * 0.86 - tallest * 0.8, h: tallest * 0.8 }; // prettier-ignore
+    const line = tall ? { x: W * 0.09, w: W * 0.82, y: 56, h: 44 } : { ...box, y: horizon * 0.86 - tallest * 0.8, h: tallest * 0.8 }; // prettier-ignore
     stars = written([nameRows.filter(Boolean).join(' ')], line, NAME[level()], { seed: 4 }).dots.map(([x, y], i) => ({ x, y, big: mix(0.9, 1.15, r()), turn: i })); // prettier-ignore
     const [ox, oy] = stuff.at(W * (tall ? 0.8 : 0.64), near - 46 * k, Z - 3);
     wrong = { x: ox, y: oy, z: Z - 3 };
@@ -241,7 +241,7 @@ export function valley(tools) {
   }
 
   // how much of a beat's flash the whole valley gives
-  const all = () => [1, 0.3, 0, 0.8][beats % ROUND];
+  const all = () => [1, 0.3, 0.8][beats % ROUND];
 
   const place = {
     from: 3.61,
@@ -323,34 +323,23 @@ export function valley(tools) {
           });
         }
       // the stars only do it once, and slowly
-      if (n === 1 || (n === 0 && x > 0.6 && x < 1)) {
-        const s = n === 1 ? x : x - 1,
-          b = ease(clip((s + 0.02) / 0.3)) * (1 - ease(clip((s - 0.66) / 0.3)));
-        if (n === 1 && b > 0.01)
+      if (n === 1 && u > 3.7) {
+        const b = ease(clip((x + 0.02) / 0.22)) * (1 - ease(clip((x - 0.62) / 0.3)));
+        if (b > 0.01)
           for (const p of stars) {
             const py = p.y - (e.y + 13) * 2;
-            S.spark(
-              p.x,
-              py,
-              (e.W < e.H ? 3.4 : 4.6) * p.big,
-              STAR,
-              b * (0.72 + 0.28 * sin(t * 5 + p.turn)) * T.hush(p.x, py),
-              {
-                far: 1,
-                z: 1500,
-              },
-            );
+            S.spark(p.x, py, (e.W < e.H ? 8.5 : 12) * p.big, STAR, b * (0.95 + 0.3 * sin(t * 5 + p.turn)) * T.hush(p.x, py), { far: 1, z: 9 }); // prettier-ignore
           }
       }
-      // one, in the wrong place
-      const lone = n === 2 ? flash(x, every) : 0;
-      if (lone) T.light(wrong.x, wrong.y, wrong.z, 0.3, BODY, lone, { throws: 2.4, power: 0.9 });
+      // and before it all begins again there is one, in the wrong place
+      const lone = (n === 2 && x > 0.3 && x < 0.5) || (n === 0 && x >= 0.5 && x < 0.76) ? sin((PI * (x - 0.3)) / 0.46) : 0; // prettier-ignore
+      if (lone) T.light(wrong.x, wrong.y, wrong.z, 0.42, BODY, lone, { throws: 3, power: 0.9 });
       T.swarm(host, u > 3.9 ? max(0.25, much) : 1);
       if (u > 3.5) {
         mine.list.forEach((_, i) => {
           const p = gold[i % gold.length],
             far = p.z < Z - 20;
-          T.light(p.x, p.y, p.z, far ? 1.5 : 0.24, GOLD, max(on, 0.22), {
+          T.light(p.x, p.y, p.z, far ? 1.9 : 0.34, GOLD, max(on, 0.34), {
             warm: true,
             throws: far ? 5 : 1.6,
             power: 0.7,
@@ -358,6 +347,10 @@ export function valley(tools) {
           });
         });
         robots.back(him, her, t, { nod: 0.05 * sin(t * 0.7), wag: 0.5 + 0.5 * on });
+        // the lantern has come along
+        const lx = her.x + 74 * her.m, ly = her.y - 46 * her.m; // prettier-ignore
+        T.put(robots.q.lantern, lx, ly, Z + 0.06, her.m, { ...her.how, glow: 0.6 });
+        T.light(lx, ly + 30 * her.m, Z + 0.07, 60 * her.m, GOLD, 0.5, { warm: true, throws: 250 * her.m, power: 1.1 }); // prettier-ignore
         // one of them has sat down on him
         T.light(him.x + 6 * him.m, him.y - 189 * him.m, Z + 0.1, 0.2, BODY, max(0.24, on), {
           throws: 1.7,

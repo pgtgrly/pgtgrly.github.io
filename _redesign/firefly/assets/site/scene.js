@@ -49,7 +49,7 @@ async function start() {
       side: full ? 2048 : 1024,
       pages: full ? 3 : 6,
       most: full ? 2600 : 1100,
-      fine: full ? 1.7 : 1.15,
+      fine: full ? 1.52 : 1.15,
       deep: full,
     }),
     L = light({ cells: CELLS[level.now] }),

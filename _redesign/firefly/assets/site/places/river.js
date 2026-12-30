@@ -73,8 +73,8 @@ export function river(tools) {
     gate = [];
     for (let j = 0; j < 7; j++)
       for (let i = 0; i < cols; i++) {
-        const px = gx + (i - (cols - 1) / 2) * 3.4 + (j % 2 ? 0.9 : -0.9) + r() * 0.5,
-          p = { x: px, y: gy + (j - 3) * 2.25 + r() * 0.8, z: GATE - r() * 0.9, m: mix(0.019, 0.023, r()), side: px < gx ? -1 : 1, how: { haze: 0.02, close: 2, big: 9, turn: (r() - 0.5) * 0.5, flip: r() < 0.5 } }; // prettier-ignore
+        const px = gx + (i - (cols - 1) / 2) * 3.4 + (j % 2 ? 0.9 : -0.9) + (r() - 0.5) * 2.2,
+          p = { x: px, y: gy + (j - 3) * 2.25 + (r() - 0.5) * 1.9, z: GATE - r() * 0.9, m: mix(0.017, 0.026, r()), side: px < gx ? -1 : 1, how: { haze: 0.02, close: 2, big: 9, turn: (r() - 0.5) * 0.5, flip: r() < 0.5 } }; // prettier-ignore
         const q0 = (i + j) % 2;
         gate.push({ ...p, q: 'clump' + q0 });
         if ((i + j) % 2) glow.add({ q: q['glow' + (i % 3)], x: p.x, y: p.y, z: p.z + 0.3, m: p.m, throws: 3, power: 1.2, big: 9, side: p.side, gate: true, late: 0 }); // prettier-ignore

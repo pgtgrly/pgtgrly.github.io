@@ -77,7 +77,7 @@ float quiet(vec2 p) {
   float m = 0.0;
   for (int i = 0; i < 2; i++) {
     vec2 d = max(words[i].xy - p, p - words[i].zw);
-    m = max(m, 1.0 - smoothstep(-6.0, 34.0, max(d.x, d.y)));
+    m = max(m, 1.0 - smoothstep(-4.0, 84.0, length(max(d + 4.0, 0.0))));
   }
   return 1.0 - hush * m;
 }
@@ -372,8 +372,6 @@ export function cuts(kit, { side = 1024, pages: many = 4, most = 900, fine = 1, 
       a[k + 19] = 0;
     },
     draw(W, H, values) {
-      globalThis.cutsN = Math.max(globalThis.cutsN ?? 0, n);
-      globalThis.cutsUsed = sheets.map((p) => +(p.y / side).toFixed(2));
       if (!n) return;
       const list = order.subarray(0, n).sort((a, b) => deepness[b] - deepness[a] || a - b);
       for (let i = 0; i < n; i++) {

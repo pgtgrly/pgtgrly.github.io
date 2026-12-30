@@ -43,6 +43,8 @@ export function tree(tools) {
     glow.clear();
     // the water it stands in, and behind it the dark
     stuff.stand('sheet', 0, FOOT - 0.4, Z - 3, 90 / 24, { lit: -1, haze: 0, tint: [0, 1.05, 0.7], tall: 0.4, close: 1, big: 1e4, mirror: 0 }); // prettier-ignore
+    for (let i = 0; i < 7; i++)
+      stuff.stand('copse' + (i % 4), (i - 3) * 11 + r() * 3, FOOT - 1 - r() * 2, Z - 15 - (i % 2), 0.084, { haze: 0.46, close: 8, big: 9, flip: i % 2 > 0, tint: [0.36, 0.42, 0.6] }); // prettier-ignore
     for (let i = 0; i < 9; i++)
       stuff.stand('copse' + (i % 4), (i - 4) * 5.6 + r() * 2, FOOT + 0.2, Z - 4 - (i % 3), 0.036, { haze: 0.3, close: 6, flip: r() < 0.5, tint: [0.4, 0.46, 0.62] }); // prettier-ignore
     stuff.stand('giant', x, FOOT + 0.3, Z, M, { haze: 0.02, close: 3, big: 9, tint: [0.92, 0.9, 1] });
