@@ -19,6 +19,8 @@ A huge ruined gate stands in dark water, with the name in blue and gold tile ove
 
 **What was lost since 26 December, and what to give back:** This world lost most: the real city no longer loads on any iPhone, the view no longer breathes, and the walk is a third shorter. The engraving is handsome but it is another world. Load the city for everybody through the new light level, and take back the slow sway of 0.55: 0c1b145d, ruins/scene.js.
 
+**Given back on 30 December, on the branch `claude/give-back`:** The view breathes again (`breathe` in `scene.js`): it turns slowly about the stone in front of you, so the words stay put and the city behind them moves. It rests with reduced motion. The walk is about one screen long between stops and one and a half in through the gate (`LEG`, `site.css`). **For iPhones:** `threshold.js` stays as it is. Line 5, `if (lowPower)`, lets them into the city as soon as `_base/_includes/site-head.html` stops setting `data-low-power` for them; the line there to change is `cores <= 2 || (cores <= 4 && !(memory > 4))`. **Left out:** steering the view by hand. **Not tested:** a browser, a real phone, the letters on the stones.
+
 ## The idea
 
 **The caged star wakes. Its light runs outward through the drowned city, window by window, street by street, until the horizon is lit.**
