@@ -62,6 +62,8 @@ export function bench(kit, { side, layers }) {
 
   return {
     side,
+    // nothing to see, but whatever is behind it need not be worked out
+    screen: (shape, m) => put(shape, m, {}, 'screen'),
     shape({ corners, faces }, old) {
       const s = old ?? {
         vao: gl.createVertexArray(),
@@ -103,8 +105,10 @@ export function bench(kit, { side, layers }) {
       let now = null;
       for (const { shape, flat, first, many } of runs) {
         if (flat !== now) {
-          kit.use(flat ? thin : solid, all);
-          gl.depthMask(!flat);
+          const see = flat !== 'screen';
+          kit.use(flat === true ? thin : solid, all);
+          gl.colorMask(see, see, see, see);
+          gl.depthMask(flat !== true);
           (flat ? gl.disable : gl.enable).call(gl, gl.CULL_FACE);
           now = flat;
         }
@@ -114,6 +118,7 @@ export function bench(kit, { side, layers }) {
         gl.drawElementsInstanced(gl.TRIANGLES, shape.n, gl.UNSIGNED_SHORT, 0, many);
       }
       gl.bindVertexArray(null);
+      gl.colorMask(true, true, true, true);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       gl.disable(gl.CULL_FACE);

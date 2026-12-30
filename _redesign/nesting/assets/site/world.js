@@ -3,6 +3,7 @@
 import { clip, ease, mix, min, max } from './paintbox.js';
 import { level } from './stage/levels.js';
 import { bench } from './bench.js';
+import { sheet } from './lathe.js';
 import { easel, LAYERS } from './skins.js';
 import { view } from './view.js';
 import { outline } from './dolls.js';
@@ -38,6 +39,7 @@ const root = document.documentElement;
 export function world(kit, next, held) {
   const full = level.now === 'full',
     b = bench(kit, { side: full ? 1536 : 1024, layers: 9 }),
+    board = b.shape(sheet()),
     paint = easel(b),
     around = full ? 96 : 56;
   const crew = crewOf(b, full),
@@ -134,6 +136,26 @@ export function world(kit, next, held) {
     b.put(d.upper, upper, { ...look, marks: 6 });
     return { lower, upper };
   }
+  // Boards inside her that nobody sees. They go first, and what is behind her need not be worked out
+  function boards(i, o) {
+    const { line, R } = dolls[i],
+      eye = -v.low;
+    for (const top of [false, true]) {
+      const half = top ? o.lid : o.cup;
+      const rim = -half.y,
+        y = (h) => rim + (h - line.seam) * half.tall,
+        // once she is open one can look into her over the near edge
+        edge = o.cup === o.lid ? rim : eye + (rim - eye) * (1 + half.r / max(1, v.D - half.z - half.r));
+      const put = (from, to, w) =>
+        from - to > 1 &&
+        b.screen(board, wide(at(0, (from + to) / 2, half.z), (w * half.r) / R, from - to, 1));
+      if (!top) put(min(rim, edge), y(line.foot + 0.16 * R), 1.76 * R);
+      else {
+        put(y(line.full), max(rim, edge), 1.76 * R);
+        put(y(0.28 * line.neck), y(0.88 * line.neck), 1.64 * line.head);
+      }
+    }
+  }
   function person(s, i, o, look, sway, m = halvesOf(i, o, look.hall, look.far ?? 0, sway)) {
     const outer = { ...look, hall: look.hall === 2 ? 0 : look.hall };
     const f = s.finger && s.t - s.finger.t < 6 ? s.finger : null,
@@ -220,6 +242,11 @@ export function world(kit, next, held) {
       ],
     });
     clear(s, values.behind);
+    const near = coming && p > 0.02 && !(i + 1 === last && p < 0.3),
+      upright = (k) => Math.abs(knocks.lean(k)) < 0.002;
+    if (i && p <= 0.42 && upright(i)) boards(i, now ?? whole(dolls[i], dolls[i].crown + gone));
+    if (near && upright(i + 1) && !(i + 1 === last && raised(p)))
+      boards(i + 1, whole(coming, pose.crown, pose.g));
     // The nearest walls come first and hide what is behind them, so none of that is worked out in vain
     const within = now && p > 0.42 && halvesOf(i, now, 2, 0, null, 0);
     const hazes = old.map(({ away }) => clip(0.42 * away) * 0.75);
@@ -233,7 +260,7 @@ export function world(kit, next, held) {
       shell(s, i, now, { q: p, hall: 1, far: 0, run: s.t + i * 2.2 });
       inside.air(now, v, { q: p, t: s.t, look: { hall: 1 }, day: values.day });
     }
-    if (coming && p > 0.02 && !(i + 1 === last && p < 0.3))
+    if (near)
       person(s, i + 1, whole(coming, pose.crown, pose.g), { hall: 1 }, { lean: knocks.lean(i + 1), up: i + 1 === last ? raised(p) : 0 }); // prettier-ignore
     if (coming && i + 1 === last) {
       end.grain(p, coming, H, s.W, s.t, { hall: 1 }, values.day);
@@ -378,6 +405,7 @@ export function world(kit, next, held) {
     gl.canvas.style.visibility = 'hidden';
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(0, 0, 64, 64);
+    b.screen(board, wide(at(0, 0, -20 * v.D), 60 * v.D, 60 * v.D, 1)); // drawing without colours is a program of its own
     draw(s);
     gl.disable(gl.SCISSOR_TEST);
     const drawn = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);

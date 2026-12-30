@@ -369,6 +369,7 @@ html:not(.developing, .lit) :is(.head, .room, .seam, .front .live) {
   --aside-ink: #3a1206;
   --aside-mark: #7a1f0c;
   color: var(--ink);
+  background: #e3c08c; /* without a picture there is no pale wood behind her words */
 }
 
 /* here the ten with their letters stand */
@@ -395,4 +396,5 @@ html.again .landing :is(.menu, .lip) {
 }
 :is(.lit, .developing) .writing {
   --way: 165svh; /* room for a grain to open */
+  background: none;
 }
