@@ -52,7 +52,7 @@ jobs:
       - name: Browser
         run: |
           mkdir built out && tar -xzf built.tgz -C built && rm built.tgz && mv built/tools look/tools
-          cd look && npm install --no-audit --no-fund playwright@latest && npx playwright install --with-deps chromium && (command -v ffmpeg || sudo apt-get install -y -q ffmpeg)
+          cd look && npm install --no-audit --no-fund playwright@latest && { timeout 150 npx playwright install --with-deps chromium || timeout 200 npx playwright install --with-deps chromium; } && (command -v ffmpeg || sudo apt-get install -y -q ffmpeg)
       - name: Look
         run: cd look && ln -s ../out out && ln -s ../built built && timeout 80m node run.mjs '${{ matrix.part }}' || true
       - uses: actions/upload-artifact@v4

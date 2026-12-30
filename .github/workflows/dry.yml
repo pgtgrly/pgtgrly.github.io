@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v6
         with: { node-version: '24' }
       - run: |
-          cd look && mkdir -p out && cp dry.json job.json && (npm install --no-audit --no-fund playwright@latest && npx playwright install --with-deps chromium >/dev/null && (command -v ffmpeg || sudo apt-get install -y -q ffmpeg >/dev/null)) 
+          cd look && mkdir -p out && cp dry.json job.json && (npm install --no-audit --no-fund playwright@latest && { timeout 150 npx playwright install --with-deps chromium || timeout 200 npx playwright install --with-deps chromium; } >/dev/null && (command -v ffmpeg || sudo apt-get install -y -q ffmpeg >/dev/null)) 
           python3 dry.py site dry $(python3 -c "import json;print(' '.join(json.load(open('job.json'))['names']))")
           timeout 25m node run.mjs "$(python3 -c "import json;print(' '.join(json.load(open('job.json'))['names']))")"
       - run: |
