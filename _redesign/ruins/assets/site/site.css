@@ -199,6 +199,9 @@ html.js:not(.whole, .free) body {
   font-size: 1.12rem;
   line-height: 1.36;
 }
+.hero .words > * {
+  pointer-events: auto;
+}
 /* a shade that comes and goes with them, so that they can be read over anything */
 .words::before {
   content: '';

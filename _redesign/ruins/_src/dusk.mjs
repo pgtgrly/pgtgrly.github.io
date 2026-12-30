@@ -1,9 +1,10 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Makes the first picture of the page out of two pictures of the living gate: one without the star's fire behind the name, one with it.
 //
-//     ?quality=full&u=0&fire=0      take the canvas, 936 x 1560 upright or 2300 x 1000 wide
+//     ?quality=full&u=0&fire=0      take the canvas, 936 x 1560 upright, 1323 x 1477 for a tablet or 2300 x 1000 wide
 //     ?quality=full&u=0&fire=1      the same again
-//     node _redesign/ruins/_src/dusk.mjs dark.png lit.png dusk fire          (dusk-wide fire-wide for the wide ones)
+//     node _redesign/ruins/_src/dusk.mjs dark.png lit.png dusk fire          (dusk-wide fire-wide for the wide ones,
+//                                                                              dusk-mid fire-mid for a tablet held upright)
 //
 // The second file holds only the light, black where there is none. `mix-blend-mode: screen` puts it back exactly.
 // Take them again when the gate, the hour of the first stop or the name has changed.
