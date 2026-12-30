@@ -121,12 +121,12 @@ export function tray({ s, noise, wave, stamp, press }) {
 
   const RUN = [0.72, 1.05]; // when he starts, and how long it takes him
   const size_ = () => clamp(room.h * 0.32, 78 * s.e, 140 * s.e);
+  const home = () => Math.min(s.W - size_() * 0.4, room.x + room.w + size_() * 0.16);
   // how far the roller has come
   function place() {
     if (!room) return -1e4;
-    const q = clamp((life - RUN[0]) / RUN[1]),
-      home = room.x + room.w + size_() * 0.16;
-    return mix(-size_() * 1.2, home, 1 - (1 - q) ** 1.5) + size_() * mix(0.62, 2.2, clamp(q * 6 - 5));
+    const q = clamp((life - RUN[0]) / RUN[1]);
+    return mix(-size_() * 1.2, home(), 1 - (1 - q) ** 1.5) + size_() * mix(0.62, 2.2, clamp(q * 6 - 5));
   }
   // the two of them stand at the sides, hold something, and jump when it bangs
   function hands(b, e, time) {
@@ -134,8 +134,8 @@ export function tray({ s, noise, wave, stamp, press }) {
       since = time - blow.at,
       up = jump(since - 0.03, size * 0.22 * (blow.power > 1 ? 1.6 : 1)),
       shock = since < 0.9 && since > 0;
-    const right = room.x + room.w + size * 0.16,
-      left = room.x - size * 0.2;
+    const right = home(),
+      left = Math.max(size * 0.34, room.x - size * 0.2);
     const pull = smooth(since * 7) * (1 - smooth((since - 0.5) * 2));
     const q = clamp((life - RUN[0]) / RUN[1]),
       runs = q < 1;

@@ -308,7 +308,7 @@ html:not(.lit) .live {
   --main: #0b5a45;
 }
 .talks .play {
-  height: 34svh;
+  height: 47svh;
 }
 .ledger {
   list-style: none;
@@ -334,7 +334,7 @@ html:not(.lit) .live {
   text-decoration-color: var(--extra);
 }
 .writing .play {
-  height: 26svh;
+  height: 30svh;
 }
 
 /* ---- 5, the drying room: the words are on the ticket that goes with the job ---- */

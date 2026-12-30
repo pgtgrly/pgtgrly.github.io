@@ -39,16 +39,16 @@ export function left({ s, noise, wave }) {
       letters ??= heap(level.now === 'full' ? 150 : 74, 31);
       if (fitted !== forme) {
         fitted = forme;
-        letters.fit(play.x, floor, play.w, Math.min(play.h * 0.6, 190 * e), e);
+        letters.fit(play.x, floor, play.w, Math.min(play.h * 0.34, 160 * e), e);
       }
-      const size = clamp(play.h * 0.46, 84 * e, 140 * e),
+      const size = clamp(play.h * 0.34, 84 * e, 140 * e),
         hit = time - knock.at,
         looks = hit > 0 && hit < 2.4,
         up = jump(hit - 0.08, size * 0.3);
       // he is in it up to his neck and only looks out when something bangs
       const dig = looks ? smooth(hit * 5) * (1 - smooth((hit - 1.9) * 3)) : 0;
       const fx = play.x + play.w * 0.36,
-        mound = floor - Math.min(play.h * 0.42, 130 * e);
+        mound = floor - Math.min(play.h * 0.24, 110 * e);
       b.save();
       b.move(fx, mound + down + (1 - dig) * size * 0.1, -14 * e);
       b.turn('z', (1 - dig) * 0.5 + 0.03 * Math.sin(time * 9) * (1 - dig));

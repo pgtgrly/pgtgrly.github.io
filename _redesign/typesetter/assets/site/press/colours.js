@@ -6,7 +6,7 @@ export const LAMP = {
   warm: [0.79, 0.68, 0.52],
   cool: [0.25, 0.275, 0.34],
   stock: [1.0, 0.955, 0.87],
-  haze: [0.05, 0.1, 0.115],
+  haze: [0.06, 0.135, 0.145],
 };
 // three inks for each page: its own, black, and the red that thumbs and paws bring along. The same as --main, --text and --extra in
 // site.css, since the page's own letters lie on top
@@ -25,7 +25,7 @@ export const PAINT = {
   iron: [0.11, 0.3, 0.31],
   wheel: [0.62, 0.1, 0.05],
   brass: [0.96, 0.72, 0.36],
-  lead: [0.64, 0.67, 0.7],
+  lead: [0.74, 0.77, 0.8],
   orange: [0.98, 0.36, 0.06],
   ivory: [1.0, 0.93, 0.8],
   teal: [0.03, 0.5, 0.5],

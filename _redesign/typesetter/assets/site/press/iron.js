@@ -1,10 +1,9 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The machine: what the paper sees when nothing lies on it, and the slab that has just hit it. All of it out of the blocks of solids.js.
-import { TAU, random } from '../paintbox.js';
+import { random } from '../paintbox.js';
+import { TAU, clamp, mix } from './ease.js';
 import { PAINT } from './colours.js';
 
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const mix = (a, b, t) => a + (b - a) * t;
 const ease = (v) => v * (2 - v);
 
 const STEEL = { tint: PAINT.steel, metal: 1, gloss: 0.82, wear: 0 },
@@ -152,21 +151,34 @@ export function slab(k, W, H) {
 export function lift(b, k, W, H, e, ink) {
   const { lean, long, top } = slab(k, W, H),
     deep = 74 * e,
-    wide = W * 1.7;
+    wide = W * 1.7,
+    back = { ...IRON, free: true };
   b.save();
   b.move(W / 2, top, 0);
   b.turn('x', -lean);
   b.move(0, long / 2, -deep / 2);
-  b.block(0, 0, 0, wide, long, deep, { ...IRON, r: 16 * e, free: true });
-  // ribs on its back, and the lip that the lamp gets to first
-  for (let i = 0; i < 5; i++)
-    b.block(0, long * (0.36 - i * 0.17), -deep * 0.62, wide, 26 * e, 30 * e, {
-      ...IRON,
-      r: 10 * e,
-      free: true,
-    });
-  for (let i = -3; i <= 3; i++)
-    b.block((i * W) / 4.2, 0, -deep * 0.6, 30 * e, long, 26 * e, { ...IRON, r: 10 * e, free: true });
+  b.block(0, 0, 0, wide, long, deep, { ...back, r: 16 * e });
+  // its back is ribbed like a leaf: a spine, and arms that run out from it to where the press takes hold
+  const beam = 46 * e,
+    up = -deep * 0.62;
+  b.block(0, 0, up, beam * 1.7, long, beam * 1.3, { ...back, r: 15 * e });
+  for (let i = 0; i < 6; i++) {
+    const y = long * (0.41 - i * 0.155);
+    for (const side of [-1, 1]) {
+      const [x1, y1] = [side * W * 0.66, y - W * 0.2];
+      b.save();
+      b.move((side * beam + x1) / 2, (y + y1) / 2, up);
+      b.turn('z', Math.atan2(y1 - y, x1 - side * beam));
+      b.block(0, 0, 0, Math.hypot(x1 - side * beam, y1 - y), beam * 0.8, beam, { ...back, r: 13 * e });
+      b.block(0, 0, -beam * 0.52, Math.hypot(x1, y1 - y) * 0.9, 5 * e, 4 * e, simple(BRASS, { free: true }));
+      b.restore();
+    }
+    // a wheel with a screw through it, where the arms meet
+    b.rod(0, y, up, 0, y, up - beam * 1.05, beam * 1.15, { ...RED, r: 6 * e, butt: true, free: true });
+    b.rod(0, y, up, 0, y, up - beam * 1.3, beam * 0.62, { ...BRASS, butt: true, free: true });
+    b.block(0, y, up - beam * 1.34, beam * 0.8, 6 * e, 6 * e, { tint: PAINT.dark, free: true, r: 1 });
+  }
+  // the lip, with the ink that has been squeezed out along it
   b.block(0, long / 2 + 3 * e, deep * 0.28, wide, 15 * e, 22 * e, {
     tint: ink,
     gloss: 1,
@@ -174,8 +186,9 @@ export function lift(b, k, W, H, e, ink) {
     r: 7 * e,
     free: true,
   });
+  b.block(0, long / 2 - 26 * e, -deep * 0.62, wide, 40 * e, 26 * e, { ...back, r: 10 * e });
   for (let i = -4; i <= 4; i++)
-    b.rod((i * W) / 6, long * 0.455, -deep * 0.5, (i * W) / 6, long * 0.455, -deep * 0.78, 13 * e, {
+    b.rod((i * W) / 6, long / 2 - 26 * e, -deep * 0.6, (i * W) / 6, long / 2 - 26 * e, -deep * 1.02, 10 * e, {
       ...BRASS,
       butt: true,
       free: true,
@@ -189,7 +202,7 @@ export function threads(b, k, points, W, H, e, ink) {
   for (const [x, at] of points) {
     const snap = 0.6 + r() * 0.34,
       lean = (r() - 0.5) * 30 * e,
-      size = (2.2 + r() * 3.2) * e;
+      size = (1.6 + r() ** 2 * 3.8) * e;
     // the iron has to have left this place before there is a thread
     const gone = clamp((at - y + 30 * e) / (H * 0.42));
     if (gone <= 0.01) continue;
@@ -197,12 +210,12 @@ export function threads(b, k, points, W, H, e, ink) {
       soft = { tint: ink, gloss: 1, wear: 0, free: true };
     if (k < snap) {
       const thin = size * Math.max(0.16, 1 - gone * 1.35);
-      const sag = 14 * e * (1 - gone);
+      const sag = 22 * e * (1 - gone);
       let was = [x, at, 0];
-      for (let i = 1; i <= 3; i++) {
-        const t = i / 3,
+      for (let i = 1; i <= 5; i++) {
+        const t = i / 5,
           to = [mix(x, top[0], t), mix(at, top[1], t) + Math.sin(t * 3.1) * sag, mix(0, top[2], t)];
-        b.rod(...was, ...to, thin * (1 + 0.9 * Math.abs(t - 0.5)), soft);
+        b.rod(...was, ...to, thin * (0.55 + 2.6 * Math.abs(t - 0.5) ** 1.6), soft);
         was = to;
       }
     } else {

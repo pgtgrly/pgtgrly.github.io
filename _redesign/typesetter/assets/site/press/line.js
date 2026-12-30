@@ -10,10 +10,18 @@ import { botch, fetch } from './cast.js';
 import { INKS, LAMP, PAINT } from './colours.js';
 import { level } from '../stage/levels.js';
 
+const PLANKS = [
+  [0.27, 0.165, 0.105],
+  [0.2, 0.12, 0.08],
+  [0.32, 0.2, 0.125],
+  [0.235, 0.135, 0.09],
+  [0.29, 0.185, 0.12],
+];
 const EYE = 900,
   ROWS = [0, 330, 700, 1150, 1700, 2400, 3300, 4400],
   WOOD = { tint: [0.4, 0.22, 0.11], gloss: 0.3, wear: 0, r: 4 },
   ROPE = { tint: [0.62, 0.5, 0.34], gloss: 0.1, wear: 0, free: true },
+  BRASS = { tint: PAINT.brass, metal: 0.9, gloss: 0.7, wear: 0 },
   PEG = { tint: [0.86, 0.62, 0.34], gloss: 0.35, wear: 0, r: 2.5 };
 
 export function line({ s, noise }) {
@@ -131,6 +139,25 @@ export function line({ s, noise }) {
       return part && { page: part.page, x: q[0] - part.x, y: q[1] - part.y - sheet.pad };
     },
     put({ R, B, back, glow, blank }, look, k, down, there, act) {
+      // two pegs for a sheet. The two on ours are orange
+      const clip = ([a, b, z, own_], w, unit) => {
+        const first = z === 0 && own_ === 0.5;
+        for (const side of [-1, 1]) {
+          B.save();
+          B.move(a + side * w * 0.42, b, z - 7 * unit);
+          B.turn('z', 0.05 * Math.sin(s.time * 1.3 + (own_ + side) * 5));
+          B.block(
+            0,
+            2 * unit,
+            0,
+            8 * unit,
+            25 * unit,
+            8 * unit,
+            first ? { ...PEG, tint: PAINT.orange } : { ...PEG, simple: true, free: true },
+          );
+          B.restore();
+        }
+      };
       const { W, H, e: unit, time } = s,
         { x, y, f, whole, parts, pad } = sheet;
       const at = (own.last = moved(k, down)),
@@ -143,16 +170,45 @@ export function line({ s, noise }) {
       /* ---- the room ---- */
       B.save();
       B.move(dx, dy, dz);
-      const planks = level.now === 'full' ? 15 : 9;
+      const rich = level.now === 'full',
+        planks = rich ? 66 : 24;
       for (let i = 0; i < planks; i++) {
-        const wide = (W * 7) / planks;
-        B.block(W / 2 + (i - (planks - 1) / 2) * wide, floor + 10 * unit, 2300, wide - 3, 20 * unit, 5200, {
-          ...WOOD,
-          tint: [0.3 + 0.07 * (i % 3), 0.165 + 0.035 * (i % 2), 0.09],
-          gloss: 0.5,
-          free: true,
-        });
+        const wide = 88 * unit,
+          joint = 300 + ((i * 0.618) % 1) * 1500;
+        for (const [a, b] of [
+          [-700, joint],
+          [joint + 5, 4900],
+        ])
+          B.block(
+            W / 2 + (i - (planks - 1) / 2) * wide,
+            floor + 10 * unit,
+            (a + b) / 2,
+            wide - 2.4 * unit,
+            20 * unit,
+            b - a,
+            {
+              tint: PLANKS[(i * 7 + (a < 0 ? 0 : 2)) % PLANKS.length],
+              gloss: 0.62,
+              wear: 0.25,
+              r: 3,
+              free: true,
+              simple: true,
+            },
+          );
       }
+      // tall windows in the far wall, and the evening behind them
+      for (let i = -2; i <= 2; i++)
+        for (let k = 0; k < 6; k++)
+          B.block(
+            W / 2 + i * 1700 * unit + (k % 2 ? 1 : -1) * 215 * unit,
+            H / 2 - (250 + 620 * (k >> 1)) * unit,
+            4700,
+            400 * unit,
+            580 * unit,
+            20,
+            { tint: [0.5, 0.98 - k * 0.05, 1.12 - k * 0.03], r: 4, glow: 1, free: true, simple: true },
+          );
+      stores(B, W, floor, unit, rich, s.phone ? 0.66 : 1);
       for (const [n, z] of ROWS.entries()) {
         if (level.now !== 'full' && n > 4) break;
         B.rod(-W * 3, y - 3 * unit, z, W * 4, y - 3 * unit, z, 1.9 * unit, ROPE);
@@ -175,8 +231,9 @@ export function line({ s, noise }) {
         free: true,
       });
       B.block(W / 2, H / 2, 9000, 90000, 90000, 10, { tint: PAINT.dark, free: true });
+      for (const at of pegs.slice(1)) clip(at, w, unit);
       B.restore();
-      B.draw({ ...look, deep: 5200, hall: 0 });
+      B.draw({ ...look, deep: 5200, second: [...bulb, 0.95] });
       if (clean)
         R.hang(
           clean,
@@ -185,7 +242,7 @@ export function line({ s, noise }) {
           {
             ...look,
             deep: 5200,
-            bulb: [...bulb, 1.25],
+            bulb: [...bulb, 1.0],
             air: [swing * 1.25, time * 1.25, 26 * unit * Math.max(0, draught - 0.4), 0],
           },
         );
@@ -195,7 +252,7 @@ export function line({ s, noise }) {
           size: (3.4 * unit) / g,
           add: 1,
           lit: 0,
-          alpha: 0.62,
+          alpha: 0.46,
         });
         back.draw(W, H);
       }
@@ -213,24 +270,7 @@ export function line({ s, noise }) {
       }
       B.save();
       B.move(dx, dy, dz);
-      const lean = (n) => 0.05 * Math.sin(time * 1.3 + n * 5);
-      pegs.forEach(([a, b, z, own_], n) => {
-        for (const side of [-1, 1]) {
-          B.save();
-          B.move(a + side * w * 0.42, b, z - 5 * unit);
-          B.turn('z', lean(own_ + side));
-          B.block(
-            0,
-            2 * unit,
-            0,
-            8 * unit,
-            25 * unit,
-            8 * unit,
-            n ? { ...PEG, simple: true, free: true } : { ...PEG, tint: [0.98, 0.36, 0.06] },
-          );
-          B.restore();
-        }
-      });
+      clip(pegs[0], w, unit);
       B.restore();
       own.crew(B, act, unit);
       // the lamp stands by the window, and what is in the window can be a long way in front of it
@@ -310,6 +350,95 @@ export function line({ s, noise }) {
     },
   };
   return own;
+}
+// what stands about on the floor: paper that is still white, tins of ink, and a box of letters
+function stores(b, W, floor, e, rich, near) {
+  const dark = { tint: [0.1, 0.05, 0.035], gloss: 0.1, wear: 0, free: true, butt: true };
+  const reams = (x, z, many, turned) => {
+    b.save();
+    b.move(x, floor, z);
+    b.turn('y', turned);
+    b.block(0, -1 * e, 0, 262 * e, 3 * e, 196 * e, { ...dark, r: 1 });
+    for (const side of [-1, 0, 1])
+      b.block(side * 92 * e, -11 * e, 0, 30 * e, 20 * e, 170 * e, { ...WOOD, free: true });
+    for (let i = 0; i < many; i++) {
+      b.save();
+      b.move(Math.sin(i * 5.1) * 5 * e, -(35 + i * 27) * e, Math.cos(i * 3.7) * 4 * e);
+      b.turn('y', Math.sin(i * 9.7) * 0.07);
+      b.block(0, 0, 0, 226 * e, 25 * e, 158 * e, {
+        tint: i % 3 ? [1, 0.94, 0.82] : [0.95, 0.85, 0.7],
+        gloss: 0.08,
+        wear: 0,
+        r: 4 * e,
+        free: true,
+      });
+      b.block(0, 1 * e, 0, 229 * e, 9 * e, 40 * e, {
+        tint: PAINT.wheel,
+        gloss: 0.2,
+        wear: 0,
+        r: 1,
+        simple: true,
+        free: true,
+      });
+      b.restore();
+    }
+    b.restore();
+  };
+  const tin = (x, z, ink, open) => {
+    b.rod(x, floor - 1.5 * e, z, x, floor - 1 * e, z, 47 * e, dark);
+    b.rod(x, floor, z, x, floor - 62 * e, z, 38 * e, {
+      tint: PAINT.steel,
+      metal: 0.95,
+      gloss: 0.6,
+      wear: 0,
+      butt: true,
+      free: true,
+    });
+    b.rod(x, floor - 11 * e, z, x, floor - 48 * e, z, 39 * e, {
+      tint: ink,
+      gloss: 0.5,
+      wear: 0.4,
+      butt: true,
+      free: true,
+    });
+    b.rod(
+      x,
+      floor - 60 * e,
+      z,
+      x,
+      floor - 67 * e,
+      z,
+      (open ? 33 : 39.5) * e,
+      open ? { tint: ink, gloss: 1, wear: 0, butt: true, free: true } : { ...BRASS, butt: true, free: true },
+    );
+  };
+  reams(W * 0.5 - 330 * near * e, 250, 5, 0.25);
+  reams(W * 0.5 + 420 * near * e, 900, 7, -0.3);
+  tin(W * 0.5 + 170 * near * e, 170, INKS[1][0], true);
+  tin(W * 0.5 + 262 * near * e, 230, INKS[0][0], false);
+  tin(W * 0.5 + 205 * near * e, 330, INKS[2][0], false);
+  if (rich) {
+    reams(W * 0.5 - 900 * e, 1100, 8, 0.1);
+    reams(W * 0.5 + 1000 * e, 500, 4, -0.2);
+  }
+  // he has been here with his red feet as well
+  for (let i = 0; i < 15; i++) {
+    const z = 60 + i * 74,
+      x = W * 0.5 + (120 * Math.sin(i * 0.42) - 60 + (i % 2 ? 13 : -13)) * e;
+    for (const [px, pz, r] of [
+      [0, 0, 9],
+      [-8, 13, 4],
+      [0, 17, 4],
+      [8, 13, 4],
+    ])
+      b.rod(x + px * e, floor - 1 * e, z + pz * e, x + px * e, floor + 1 * e, z + pz * e, r * e, {
+        tint: INKS[3][2],
+        gloss: 0.7,
+        wear: 0,
+        butt: true,
+        free: true,
+      });
+  }
 }
 function peg(b) {
   b.save();

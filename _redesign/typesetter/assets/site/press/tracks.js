@@ -40,12 +40,12 @@ function line(places) {
   return out;
 }
 
-export function tracks({ s, touch, noise }) {
+export function tracks({ s, pages, touch, noise }) {
   let walk = null, // { line, from: seconds, gone: px, prints }
     page = null,
     rest = null; // where he is when he has got there
-  const free = (x, y, r) =>
-    !page.forme.lines.some((l) => x + r > l.x && x - r < l.x + l.wide && y + r > l.y && y - r < l.y + l.high);
+  const free = (x, y, r, on = page) =>
+    !on.forme.lines.some((l) => x + r > l.x && x - r < l.x + l.wide && y + r > l.y && y - r < l.y + l.high);
   function go(places, wait = 0) {
     walk = { line: line(places), gone: -wait * PACE, prints: 0 };
   }
@@ -63,6 +63,42 @@ export function tracks({ s, touch, noise }) {
       if (free(px, py, r))
         touch(page, px, py, { across: r * 2, turn: a + Math.PI / 2, paw: true, much: 0.96 });
     }
+  }
+  // he has come over the first sheet and the third on his way. They are all one sheet, as is seen later
+  function before() {
+    const { W, e } = s,
+      over = (on, places) => {
+        if (!on.forme) return;
+        const way = line(places);
+        for (let n = 0; n * 18 * e < way.length * 4; n++) {
+          const [x, y, a] = way[Math.min(way.length - 1, Math.floor((n * 18 * e) / 4))],
+            side = n % 2 ? 1 : -1,
+            [px, py] = [x - Math.sin(a) * side * 12 * e, y + Math.cos(a) * side * 12 * e];
+          const inside = px > 16 * e && px < W - 16 * e && py > 16 * e && py < on.stop.high - 16 * e;
+          if (inside && free(px, py, 13 * e, on))
+            touch(on, px, py, { across: 27 * e, turn: a + Math.PI / 2, paw: true, much: 0.94 });
+        }
+      };
+    const [one, , three] = pages,
+      a = one.forme?.play,
+      b = three.forme?.play;
+    if (a)
+      over(one, [
+        [-20, a.y + a.h * 0.7],
+        [W * 0.3, a.y + a.h * 0.42],
+        [W * 0.62, a.y + a.h * 0.86],
+        [W * 0.8, one.stop.high + 60 * e],
+      ]);
+    if (b)
+      over(three, [
+        [W * 0.8, -70 * e],
+        [W * 0.94, b.y * 0.3],
+        [W * 0.95, b.y * 0.7],
+        [W * 0.72, b.y + 20 * e],
+        [W * 0.24, b.y + b.h * 0.3],
+        [W * 0.5, b.y + b.h * 0.72],
+        [W + 30, b.y + b.h * 0.5],
+      ]);
   }
   function start() {
     const { W, H } = s,
@@ -107,6 +143,7 @@ export function tracks({ s, touch, noise }) {
       page = its;
       if (t < 3 && page.touched.length) return; // it has been printed once more, and he is there already
       start();
+      before();
       if (t < 3) return;
       walk.gone = 1e5;
       print();

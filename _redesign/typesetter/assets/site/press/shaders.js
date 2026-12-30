@@ -150,7 +150,7 @@ export const METAL = `${HEAD}
 in vec2 p, g, lean;
 uniform sampler2D relief, grain;
 uniform vec2 size;
-uniform vec4 inked; // from here down it has ink on it, up to there, how thick, how much is left
+uniform vec4 inked; // from here to the right it has ink on it, up to there, how thick, how much is left
 uniform vec4 calm; // a piece of the window where words stand: hardly any light there
 uniform float sweep, fog, dark, chase, fine;
 ${AIR}${INKS}${GLOSS}
@@ -196,8 +196,8 @@ void main() {
   vec2 skin = lay * 0.5 + (t.xy - 0.5) * 0.22 + (wide.xy - 0.5) * 0.4;
   float q = (p.x - view.x * 0.5) / view.x * 0.9 + (p.y - view.y * 0.5) / view.y * 0.5 + skin.x * 0.8 + skin.y * 0.5 - sweep;
   float shine = gloss(q);
-  vec3 top = steel * (0.74 + 0.3 * (t.z - 0.5) + 0.2 * (wide.z - 0.5)) * (cool * 1.1 + warm * pool * (0.5 + max(-0.3, side) * 0.9)) + (warm * 0.8 + 0.12) * shine * pool * 0.5;
-  float y = g.y + (t.z - 0.5) * 16.0;
+  vec3 top = steel * (0.98 + 0.3 * (t.z - 0.5) + 0.2 * (wide.z - 0.5)) * (cool * 1.1 + warm * pool * (0.5 + max(-0.3, side) * 0.9)) + (warm * 0.8 + 0.12) * shine * pool * 0.5;
+  float y = g.x + (t.z - 0.5) * 16.0;
   float on = smoothstep(inked.x - 3.0, inked.x + 3.0, y) * smoothstep(inked.y + 3.0, inked.y - 3.0, y) * inked.w;
   vec3 k = inkOf(r.a) * (cool * 1.7 + warm * pool * (0.7 + max(-0.5, side) * 1.2)) + (warm * 0.75 + 0.2) * shine * (0.3 + 0.7 * pool) * inked.z;
   top = mix(top, k, on);
@@ -266,7 +266,8 @@ in vec3 P, N, l, ln;
 flat in vec4 colour, how, inks_; // colour and how much it is bare metal; how much it shines, its letter, how worn, whether it glows
 flat in vec3 big;
 uniform sampler2D grain, letters;
-uniform float fine, sheet, deep, hall; // deep: how far one can see; hall: how bright the bulbs in the shaft are
+uniform float fine, sheet, deep; // deep: how far one can see
+uniform vec4 second; // another lamp: where, and how strong. With a z under -9000 it stands for all the bulbs in the shaft
 ${AIR}
 // what a polished thing sees around it: the lamp, long and warm, a cold window on the other side, and iron in the dark
 vec3 around(vec3 r, vec3 to, float sharp) {
@@ -302,7 +303,7 @@ void main() {
     float raised = fract(how.y) < 0.25 ? 1.0 : 0.0;
     rough -= s * 0.75 * raised;
     // round the letter the lead is lower and dark
-    base *= mix(1.0, mix(0.42, 1.12, on), raised);
+    base *= mix(1.0, mix(0.55, 1.2, on), raised);
     if (inks_.w >= 0.0) {
       base = mix(base, inks_.rgb, on);
       bare = mix(bare, 0.0, on);
@@ -320,8 +321,9 @@ void main() {
   vec3 sky = cool * (0.95 - n.y * 0.4 - n.z * 0.3) + warm * pool * 0.2 * max(0.0, n.z) + warm * lamp.w * 0.16 * max(0.0, -n.z);
   vec3 c = base * (sky + warm * pool * light * 1.75);
   // the bulbs in the shaft: together they are a light that is always a little nearer than what it falls on
-  vec3 down = vec3(view.z, view.w - view.y * 0.16, P.z - 300.0) - P;
-  float bulbs = hall * smoothstep(-40.0, 220.0, P.z) * exp(-max(0.0, P.z) / 3400.0);
+  bool all_ = second.z < -9000.0;
+  vec3 down = (all_ ? vec3(second.xy, P.z - 300.0) : second.xyz) - P;
+  float bulbs = second.w * (all_ ? smoothstep(-40.0, 220.0, P.z) * exp(-max(0.0, P.z) / 3400.0) : 1.0 / (1.0 + dot(down, down) / (reach * reach * 0.55)));
   down = normalize(down);
   c += base * vec3(1.0, 0.72, 0.42) * bulbs * (0.16 + 1.25 * max(0.0, dot(n, down)));
   vec3 r = reflect(-eye, n);
@@ -396,7 +398,7 @@ void main() {
   float front = max(0.0, dot(n, to)), through = max(0.0, -dot(n, to));
   // light comes through a sheet that hangs before the lamp, warmer than it was, and print is dark in it
   vec3 c = base * (cool * (0.85 + 0.5 * n.x) + warm * pool * (front * 1.3 + 0.12));
-  c += base * base * vec3(1.0, 0.66, 0.36) * pool * (0.35 + 0.65 * through) * (0.92 + 0.16 * t.z) * 1.1;
+  c += base * base * vec3(1.0, 0.7, 0.44) * min(1.0, pool * (0.35 + 0.65 * through)) * (0.92 + 0.16 * t.z) * 0.8;
   c += warm * 0.12 * pool * smoothstep(0.012, 0.0, edge);
   float fog = 1.0 - exp(-max(0.0, P.z) / deep);
   o = vec4(mix(c, air(view.zw + (P.xy - view.zw) * ${FOCUS}.0 / (${FOCUS}.0 + P.z)), fog), 1.0);

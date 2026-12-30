@@ -125,7 +125,7 @@ export function solids(kit, { most = 900 } = {}) {
     if (set.n >= most) return;
     const a = set.numbers,
       k = set.n++ * SIZE,
-      r = Math.min((o.r ?? 2) * size, (w * size) / 2, (h * size) / 2, (d * size) / 2),
+      r = Math.min((o.r ?? 2) * size, (w * size) / 2, (h * size) / 2, o.butt ? 1e9 : (d * size) / 2),
       [X, Y, Z] = place(x, y, z);
     for (let i = 0; i < 3; i++) {
       a[k + i * 4] = turn[i * 4];

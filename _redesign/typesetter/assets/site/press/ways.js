@@ -179,4 +179,30 @@ function dark(b, { W, H, e, time, k, z, knock }) {
   });
 }
 
+// iron that is hit gives sparks: `t` seconds ago, at x, y of the window
+export function sparks(b, { x, y }, t, W, H, e) {
+  if (t < 0 || t > 0.95) return;
+  const z = 120 * e,
+    near = (900 + z) / 900,
+    [X, Y] = [W / 2 + (x - W / 2) * near, H / 2 + (y - H / 2) * near];
+  for (let i = 0; i < 22; i++) {
+    const a = i * 2.399 + x,
+      v = (150 + 330 * ((i * 0.618) % 1)) * e,
+      long = 0.45 + 0.5 * ((i * 0.381) % 1),
+      k = 1 - t / long;
+    if (k <= 0) continue;
+    const at = (q) => [
+      X + Math.cos(a) * v * q,
+      Y + Math.sin(a) * v * q - 160 * e * q + 900 * e * q * q,
+      z - 160 * e * q * Math.sin(i),
+    ];
+    b.rod(...at(Math.max(0, t - 0.028)), ...at(t), (0.6 + 1.7 * k) * e, {
+      tint: [1, 0.62 + 0.3 * k, 0.26 + 0.4 * k],
+      glow: 1,
+      free: true,
+      simple: true,
+    });
+  }
+}
+
 export const ways = [lever, drawer, dark];

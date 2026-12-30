@@ -89,6 +89,7 @@ export function relief(kit) {
         gl.disable(gl.SCISSOR_TEST);
         if (i < STRIPS - 1) yield;
       }
+      finer(page);
       return page;
     },
     paper: (page, box, part, how) =>

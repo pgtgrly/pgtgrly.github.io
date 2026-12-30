@@ -4,13 +4,11 @@
 //   rain(b, { W, H, e, time, went, wall, home })     all through the way to the third stop
 //   const h = heap(letters, many, seed);             a heap that keeps its order. h.fit(x, floor, w, high), h.knock(x, y, power),
 //   h.tick(dt); h.put(b, down, e)                    `down` is where its page begins in the window
-import { TAU, random } from '../paintbox.js';
+import { random } from '../paintbox.js';
+import { TAU, mix } from './ease.js';
 import { PAINT } from './colours.js';
 import { sign } from './solids.js';
 
-const mix = (a, b, t) => a + (b - a) * t;
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const smooth = (v) => ((v = clamp(v)), v * v * (3 - 2 * v));
 const COMMON = 'ETAOINSHRDLUCMFWYPVBGKQJXZ&!?';
 
 // lead is dull and dark, and every piece a little different. Some still have old ink on them
@@ -47,9 +45,10 @@ export function rain(b, { W, H, e, time, went, many, letters = COMMON, ink, wall
     if (ink && size > 0.62) Object.assign(o, { ink, wet: 0.7 });
     b.save();
     b.move(W / 2 + (px - 0.5) * W * near * 1.15, H / 2 + (fall - 0.5) * tall, z);
+    // they tumble, but their faces stay turned to you more or less
     b.turn('z', (a0 - 0.5) * 2.2 + (time * 0.5 + went * 5) * (va - 0.5) * 2);
-    b.turn('x', (b0 - 0.5) * TAU + (time * 0.9 + went * 7) * (vb - 0.5) * 2.4);
-    b.turn('y', (c0 - 0.5) * 2 + (time * 0.6 + went * 4) * (vc - 0.5) * 2);
+    b.turn('x', Math.sin(b0 * TAU + (time * 1.1 + went * 8) * (0.4 + vb)) * 0.85);
+    b.turn('y', Math.sin(c0 * TAU + (time * 0.8 + went * 6) * (0.4 + vc)) * 0.95);
     sort(b, w, h, d, o);
     b.restore();
   }
@@ -125,4 +124,3 @@ export function heap(many, seed = 5, letters = COMMON) {
     },
   };
 }
-export { clamp, mix, smooth };
