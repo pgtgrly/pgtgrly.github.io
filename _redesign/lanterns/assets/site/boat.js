@@ -123,7 +123,7 @@ export function boat() {
           const y = a < 4 ? 0.17 * a * a : 1.36 * a - 2.72,
             s = k * 2.4;
           put(
-            hands[0] + (k % 2 ? 1 : -1) * 0.05 * a * a + 0.1 * sin(t + s),
+            hands[0] + (k % 2 ? 1 : -1) * 0.09 * a * a + 0.1 * sin(t + s),
             hands[1] + y,
             hands[2] - 0.12 * a * a, 0.98 * (1 - ease((a - FLY + 5) / 5)) * busy, 1.05, 0.08 * sin(t * 0.8 + s), 0.05, 0.31 + k * 0.137);
         }

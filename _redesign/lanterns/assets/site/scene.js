@@ -63,6 +63,7 @@ async function start() {
     again = document.querySelector('[data-again]'),
     papers = [...document.querySelectorAll('[data-paper]')].map((e) => ({ e, stage: e.querySelector('[data-show]') }));
   let since = 0, // seconds since the first flame
+    s0 = null, // the page, as drive.js measured it
     dt1 = 0;
 
   function measure(s) {
@@ -136,11 +137,19 @@ async function start() {
 
   const plan = {
     *size(s) {
+      s0 = s;
       parts.film?.size(canvas.width, canvas.height);
       yield;
       measure(s);
     },
-    warm() {},
+    // every kind of picture once, one dot large: a card builds what it needs on the first use, and that is better done now
+    warm() {
+      const s = { ...s0, calm: true, gone: true };
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, 0, 1, 1);
+      for (const u of [1.1, 2.4, 4]) draw({ ...s, u });
+      gl.disable(gl.SCISSOR_TEST);
+    },
     level(now) {
       // a card that turns out to be too slow keeps what it has, on a smaller picture and with fewer of them
       parts.film?.size(canvas.width, canvas.height);
@@ -303,8 +312,10 @@ async function start() {
       sky(v);
       parts.land.draw({ ...v, cut: -99 });
       if (lake) parts.water.draw({ ...v, lake: f.lake, size: [wide, high], calm: 1, dayl: light.day });
-      parts.solids.draw({ ...v, cut: -99 }, lake);
+      // the clouds are a smaller picture, so the boat comes after them and keeps its edge
       if (u > 0.72) parts.clouds(f, v);
+      gl.disable(gl.BLEND);
+      parts.solids.draw({ ...v, cut: -99 }, lake);
       over();
       parts.lanterns.draw(n, v, lake);
       paper(s, v);
@@ -351,7 +362,7 @@ async function start() {
       const y = p.y - scrollY,
         k = p.w * m,
         size = k / 0.86;
-      if (y - p.h / 2 > s.H * 1.3 || y + p.h / 2 < -s.H * 0.4) continue;
+      if (!s.gone && (y - p.h / 2 > s.H * 1.3 || y + p.h / 2 < -s.H * 0.4)) continue;
       const tall = (p.h * m) / size;
       const at = eye.place((p.x / s.W) * 2 - 1, 1 - ((y + p.h / 2) / s.H) * 2, PAPER);
       gl.disable(gl.DEPTH_TEST);
