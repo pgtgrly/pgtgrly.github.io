@@ -186,6 +186,7 @@ html.js:not(.whole, .free) body {
   flex-direction: column;
   justify-content: flex-end;
   pointer-events: none;
+  overflow-x: clip; /* the shade of the words is wider than the page */
 }
 .words {
   position: sticky;
@@ -308,6 +309,9 @@ html.js:not(.whole, .free) body {
   text-wrap: pretty;
   line-height: 1.24;
   padding: 0.16em 0;
+}
+.words li + li {
+  margin-top: 0.3em;
 }
 .words li a b {
   text-decoration: underline;
