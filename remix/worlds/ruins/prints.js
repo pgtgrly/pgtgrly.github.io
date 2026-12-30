@@ -157,6 +157,8 @@ else if(!star.k)star.wave=0;
 
 
 const tall=()=>innerWidth/innerHeight<0.9;
+
+const breath=(ms=0)=>new Promise((go)=>setTimeout(go,ms));
 async function picture(url){
 const answer=await fetch(url);
 if(!answer.ok)throw new Error(`${url} ${answer.status}`);
@@ -321,35 +323,38 @@ const dusk=matchMedia('(min-aspect-ratio: 9/10)').matches
 :'';
 const all=(await places(now)).filter((p)=>p.u||(p.name==='mid')===(dusk==='-mid'));
 if(mine!==turn)return;
-const made=all.map((p)=>{
+const made=[];
+const asks=[
+[`/remix/worlds/ruins/dusk${dusk}.webp`,(t)=>(made[0].dim=t)],
+[`/remix/worlds/ruins/fire${dusk}.webp`,(t)=>(fire=t)],
+[`${HERE}fetch.webp`,(t)=>(pup=t),gl.RGBA],
+...all.slice(1).map((p,i)=>{
+const[state]=p.states;
+return[`${HERE}${now}-${p.name}-${state}.webp`,(t)=>(made[i+1][state]=t)];
+}),
+[`${HERE}${now}-5-lit.webp`,(t)=>(made.find((p)=>p.u===5).lit=t)],
+];
+const coming=asks.map(([url])=>picture(url));
+for(const image of coming)image.catch(()=>{});
+for(const p of all){
 const{data,index,middle}=relief(p);
-return{
+made.push({
 ...p,
 far:null,
 middle,
 data:buffer(data),
 index:buffer(index,gl.ELEMENT_ARRAY_BUFFER),
 n:index.length,
-};
 });
-const asks=[
-[`/remix/worlds/ruins/dusk${dusk}.webp`,(t)=>(made[0].dim=t)],
-[`/remix/worlds/ruins/fire${dusk}.webp`,(t)=>(fire=t)],
-[`${HERE}fetch.webp`,(t)=>(pup=t),gl.RGBA],
-...made
-.slice(1)
-.map((p)=>[`${HERE}${now}-${p.name}-${p.states[0]}.webp`,(t)=>(p[p.states[0]]=t)]),
-[`${HERE}${now}-5-lit.webp`,(t)=>(made.find((p)=>p.u===5).lit=t)],
-];
-await Promise.all(
-asks.map(async([url,put,format])=>{
-const image=await picture(url);
+await breath();
+}
 if(mine!==turn)return;
-put(texture(image,format));
+for(const[i,[,put,format]]of asks.entries()){
+put(texture(await coming[i],format));
 done(asks.length);
-}),
-);
+await breath();
 if(mine!==turn)return;
+}
 for(const p of walls)for(const t of[p.dim,p.lit])if(t)gl.deleteTexture(t);
 [walls,way]=[made,now];
 
@@ -358,8 +363,7 @@ for(const p of made){
 if(p.lit||mine!==turn)continue;
 const image=await picture(`${HERE}${now}-${p.name}-lit.webp`);
 
-for(let n=0;n<12&&u!==null&&abs(where()-u)>0.003;n++)
-await new Promise((go)=>setTimeout(go,150));
+for(let n=0;n<12&&u!==null&&abs(where()-u)>0.003;n++)await breath(150);
 if(mine===turn)p.lit=texture(image);
 ask();
 }
@@ -394,7 +398,8 @@ return[across*k,k];
 }
 
 
-const bears=(u,way)=>(!u?0.62:u>2&&u<4&&u%1?0.05:way<0?(u===5?0.05:0.1):0.22);
+const bears=(u,way)=>
+!u?0.62:u>2&&u<4&&u%1?0.05:way<0?(u===5?0.05:0.1):0.22;
 
 
 function stand(p,s,to,way){

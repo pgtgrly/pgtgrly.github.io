@@ -157,6 +157,8 @@ const star = {
 
 /* ---- what has to come from the network ---- */
 const tall = () => innerWidth / innerHeight < 0.9;
+// one thing at a time, so that the page never stands still
+const breath = (ms = 0) => new Promise((go) => setTimeout(go, ms));
 async function picture(url) {
   const answer = await fetch(url);
   if (!answer.ok) throw new Error(`${url} ${answer.status}`);
@@ -321,35 +323,38 @@ export async function hang() {
         : '';
     const all = (await places(now)).filter((p) => p.u || (p.name === 'mid') === (dusk === '-mid'));
     if (mine !== turn) return;
-    const made = all.map((p) => {
+    const made = [];
+    const asks = [
+      [`/assets/site/dusk${dusk}.webp`, (t) => (made[0].dim = t)],
+      [`/assets/site/fire${dusk}.webp`, (t) => (fire = t)],
+      [`${HERE}fetch.webp`, (t) => (pup = t), gl.RGBA],
+      ...all.slice(1).map((p, i) => {
+        const [state] = p.states;
+        return [`${HERE}${now}-${p.name}-${state}.webp`, (t) => (made[i + 1][state] = t)];
+      }),
+      [`${HERE}${now}-5-lit.webp`, (t) => (made.find((p) => p.u === 5).lit = t)],
+    ];
+    const coming = asks.map(([url]) => picture(url));
+    for (const image of coming) image.catch(() => {}); // it is heard of below
+    for (const p of all) {
       const { data, index, middle } = relief(p);
-      return {
+      made.push({
         ...p,
         far: null,
         middle,
         data: buffer(data),
         index: buffer(index, gl.ELEMENT_ARRAY_BUFFER),
         n: index.length,
-      };
-    });
-    const asks = [
-      [`/assets/site/dusk${dusk}.webp`, (t) => (made[0].dim = t)],
-      [`/assets/site/fire${dusk}.webp`, (t) => (fire = t)],
-      [`${HERE}fetch.webp`, (t) => (pup = t), gl.RGBA],
-      ...made
-        .slice(1)
-        .map((p) => [`${HERE}${now}-${p.name}-${p.states[0]}.webp`, (t) => (p[p.states[0]] = t)]),
-      [`${HERE}${now}-5-lit.webp`, (t) => (made.find((p) => p.u === 5).lit = t)],
-    ];
-    await Promise.all(
-      asks.map(async ([url, put, format]) => {
-        const image = await picture(url);
-        if (mine !== turn) return;
-        put(texture(image, format));
-        done(asks.length);
-      }),
-    );
+      });
+      await breath();
+    }
     if (mine !== turn) return;
+    for (const [i, [, put, format]] of asks.entries()) {
+      put(texture(await coming[i], format));
+      done(asks.length);
+      await breath();
+      if (mine !== turn) return;
+    }
     for (const p of walls) for (const t of [p.dim, p.lit]) if (t) gl.deleteTexture(t);
     [walls, way] = [made, now];
     // the way back, with the lights on, can come later
@@ -358,8 +363,7 @@ export async function hang() {
         if (p.lit || mine !== turn) continue;
         const image = await picture(`${HERE}${now}-${p.name}-lit.webp`);
         // not while somebody is walking: handing a picture over takes a moment
-        for (let n = 0; n < 12 && u !== null && abs(where() - u) > 0.003; n++)
-          await new Promise((go) => setTimeout(go, 150));
+        for (let n = 0; n < 12 && u !== null && abs(where() - u) > 0.003; n++) await breath(150);
         if (mine === turn) p.lit = texture(image);
         ask();
       }
@@ -394,7 +398,8 @@ export async function hang() {
   }
   // how far into a picture you can walk, in parts of its middle distance, before it stretches: in at the gate more than half way,
   // hardly at all where you only look over at the star in passing
-  const bears = (u, way) => (!u ? 0.62 : u > 2 && u < 4 && u % 1 ? 0.05 : way < 0 ? (u === 5 ? 0.05 : 0.1) : 0.22);
+  const bears = (u, way) =>
+    !u ? 0.62 : u > 2 && u < 4 && u % 1 ? 0.05 : way < 0 ? (u === 5 ? 0.05 : 0.1) : 0.22;
   // Where the eye is. s: from 0, at the place of this picture, to 1, gone from there. You always walk ahead, out of the last
   // picture and up to the next, and lean a little to where the other one lies, as far as the relief bears it.
   function stand(p, s, to, way) {
