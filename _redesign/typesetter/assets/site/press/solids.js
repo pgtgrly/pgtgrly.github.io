@@ -206,7 +206,7 @@ export function solids(kit, { most = 900 } = {}) {
       kit.use(seen, { ...values, letters });
       gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.CULL_FACE);
-      gl.cullFace(gl.FRONT); // y goes down here, so front and back change places
+      gl.cullFace(gl.BACK);
       each();
       gl.disable(gl.CULL_FACE);
       gl.disable(gl.DEPTH_TEST);
