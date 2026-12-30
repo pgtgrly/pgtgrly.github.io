@@ -7,15 +7,7 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<script>
-// The page waits at the gate until the city behind it is there (site.css). If something never comes, it lets go.
-(function (root) {
-  root.classList.add('js');
-  function free() { root.classList.add('free'); }
-  setTimeout(free, 25000);
-  addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT') free(); }, true);
-})(document.documentElement);
-</script>
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preload" as="image" href="/assets/site/dusk.webp" media="(max-aspect-ratio: 3/5)" fetchpriority="high">
 <link rel="preload" as="image" href="/assets/site/dusk-mid.webp" media="(min-aspect-ratio: 3/5) and (max-aspect-ratio: 9/10)" fetchpriority="high">
 <link rel="preload" as="image" href="/assets/site/dusk-wide.webp" media="(min-aspect-ratio: 9/10)" fetchpriority="high">

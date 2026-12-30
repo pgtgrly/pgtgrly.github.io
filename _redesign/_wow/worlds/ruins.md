@@ -23,7 +23,7 @@ A huge ruined gate stands in dark water, with the name in blue and gold tile ove
 
 ## What came of it, 30 December
 
-- **Opening:** a picture of the gate, made by the city's own code, is there with the page. The name on it fills with light from below while the city loads, and the page stays at the gate until then. Then the living gate takes over in the same place.
+- **Opening:** a picture of the gate, made by the city's own code, is there with the page. The name on it fills with light from below while the city loads, and the page stays at the gate until then (`loading: own`, `kindle.js`, and the lock that every world has). Then the living gate takes over in the same place.
 - **Loading:** the stones come ready-made (`_src/quarry.mjs`, `assets/site/baked/`), and nothing is carved on the phone.
 - **The walk:** no more slabs. The words stand on the picture, with a shade that moves with them. Between two stops you turn past the star, nearer every time. Fetch trots ahead with a lantern.
 - **The star** wakes by itself when you stand in front of it, and its light runs out window by window. At the end you rise round it, over the roofs.

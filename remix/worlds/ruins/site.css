@@ -149,14 +149,6 @@ visibility: hidden;
 animation-play-state: paused;
 }
 
-html.js:not(.whole, .free) {
-overflow: hidden;
-overscroll-behavior: none;
-}
-html.js:not(.whole, .free) body {
-touch-action: none;
-}
-
 .lit .front:has(.world.wait) .dusk {
 opacity: 1;
 visibility: visible;
@@ -169,8 +161,20 @@ padding: 0;
 font-size: 1rem;
 animation-delay: 0.6s;
 }
-.js:not(.whole, .free) .hero .aside {
+[data-loading] .hero .aside {
 visibility: hidden;
+}
+
+[data-loading] #first-view[data-own] {
+display: block;
+}
+#first-view[data-own] .loader {
+display: none;
+}
+#first-view[data-own] .first-note button {
+inset: 50% auto auto 100%;
+transform: translateY(-50%);
+margin-left: 0.9em;
 }
 
 
@@ -258,6 +262,11 @@ clip-path: inset(50%);
 .end {
 min-height: 260svh;
 padding-top: 120svh;
+}
+@media (max-aspect-ratio: 9/10) {
+.end {
+padding-top: 95svh;
+}
 }
 .words :where(p, ul) {
 margin: 0;

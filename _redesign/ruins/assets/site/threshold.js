@@ -2,13 +2,13 @@
 // The way in: the city itself, or, where that would be too much, the same walk through pictures of it.
 import { lowPower, painted } from './surface.js';
 import { load } from './load.js';
-import { kindle } from './kindle.js';
+import { kindle, leave } from './kindle.js';
 kindle(0.12);
 if (lowPower) {
   await painted();
   await import('./prints.js').catch((error) => {
     console.info('The walk could not be shown. The words are still here, in front of the gate.', error);
-    document.documentElement.classList.add('free');
+    leave();
   });
 } else {
   // Everything the first picture needs is asked for in one go, not one file after another as each names the next.
@@ -27,6 +27,7 @@ if (lowPower) {
   ]);
   walk.then(() => kindle(0.24)).catch(() => {}); // scene.js asks again, and says so when it isn't there
   await import('/assets/site/kit/start.js');
+  if (!document.documentElement.classList.contains('js')) leave();
   // held still at one place, for the checks, no first frame comes along that would take the picture of the gate away
   if (new URLSearchParams(location.search).has('u')) document.documentElement.classList.add('drawn');
 }

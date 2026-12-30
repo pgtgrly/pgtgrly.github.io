@@ -2,13 +2,13 @@
 
 import{lowPower,painted}from'/remix/parts/surface.js';
 import{load}from'./load.js';
-import{kindle}from'./kindle.js';
+import{kindle,leave}from'./kindle.js';
 kindle(0.12);
 if(lowPower){
 await painted();
 await (["/remix/worlds/ruins/prints.js","/remix/worlds/ruins/pace.js","/remix/parts/kit/shape.js","/remix/worlds/ruins/place.js","/remix/parts/visible.js","/remix/worlds/ruins/fetch.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('./prints.js')).catch((error)=>{
 console.info('The walk could not be shown. The words are still here, in front of the gate.',error);
-document.documentElement.classList.add('free');
+leave();
 });
 }else{
 
@@ -27,6 +27,7 @@ const walk=Promise.all([
 ]);
 walk.then(()=>kindle(0.24)).catch(()=>{});
 await import('/remix/worlds/ruins/start-kit.js');
+if(!document.documentElement.classList.contains('js'))leave();
 
 if(new URLSearchParams(location.search).has('u'))document.documentElement.classList.add('drawn');
 }

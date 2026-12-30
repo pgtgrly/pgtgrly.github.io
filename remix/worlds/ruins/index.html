@@ -1,8 +1,8 @@
 ---
-weight: 35737
+weight: 289374
 layout: null
 sitemap: false
-look: {"name": "ruins", "first_ink": "#fff", "title": "Ruined city", "says": "A flooded dead city, many building traditions grown together, around a caged star that is nearly out.", "theme_color": "#1b1712", "og_alt": "A colossal ruined gate in evening shade, mixing Egyptian, Moorish, Gothic and Indian building. The name Pranav Garg is cut into it and filled with tile, lit from behind by a small dying star in a cage beyond the door.", "pair": 62, "apps": "smoke", "music": "along", "type": ["philosopher-400.woff2", "philosopher-700.woff2"]}
+look: {"name": "ruins", "first_ink": "#fff", "title": "Ruined city", "says": "A flooded dead city, many building traditions grown together, around a caged star that is nearly out.", "loading": "own", "theme_color": "#1b1712", "og_alt": "A colossal ruined gate in evening shade, mixing Egyptian, Moorish, Gothic and Indian building. The name Pranav Garg is cut into it and filled with tile, lit from behind by a small dying star in a cage beyond the door.", "pair": 62, "apps": "smoke", "music": "along", "type": ["philosopher-400.woff2", "philosopher-700.woff2"]}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -10,15 +10,7 @@ look: {"name": "ruins", "first_ink": "#fff", "title": "Ruined city", "says": "A 
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
-<script>
-// The page waits at the gate until the city behind it is there (site.css). If something never comes, it lets go.
-(function (root) {
-  root.classList.add('js');
-  function free() { root.classList.add('free'); }
-  setTimeout(free, 25000);
-  addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT') free(); }, true);
-})(document.documentElement);
-</script>
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preload" as="image" href="/remix/worlds/ruins/dusk.webp" media="(max-aspect-ratio: 3/5)" fetchpriority="high">
 <link rel="preload" as="image" href="/remix/worlds/ruins/dusk-mid.webp" media="(min-aspect-ratio: 3/5) and (max-aspect-ratio: 9/10)" fetchpriority="high">
 <link rel="preload" as="image" href="/remix/worlds/ruins/dusk-wide.webp" media="(min-aspect-ratio: 9/10)" fetchpriority="high">

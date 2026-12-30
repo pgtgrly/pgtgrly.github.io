@@ -3,7 +3,7 @@
 // once with the star asleep and once awake (_src/prints.mjs). Each knows how far away everything in it is, so it is hung up as a
 // relief in the very place it shows. You can walk into it, the light of the star runs across it from house to house, and the
 // water moves. A frame is two such reliefs, some dust, and Fetch.
-import { kindle } from './kindle.js';
+import { kindle, leave } from './kindle.js';
 import { pace } from './pace.js';
 import { mix, smooth } from './kit/shape.js';
 import { STAR } from './place.js';
@@ -669,7 +669,7 @@ export async function hang() {
       r = ((9 * p.p[5]) / -e[2]) * z[1] * 0.5 * canvas.clientHeight;
     if (hypot(x - at[0], y - at[1]) < r * (p.u ? 1.5 : 2.6)) (star.toggle(), ask());
   });
-  canvas.addEventListener('webglcontextlost', () => root.classList.add('free'));
+  canvas.addEventListener('webglcontextlost', leave);
   if (still) {
     let due = 0;
     ask = () => (due ||= requestAnimationFrame(() => ((due = 0), step(1))));
@@ -695,4 +695,4 @@ if (await hang()) {
   // the light in the first picture has to reach the top of the name before that picture goes
   setTimeout(() => root.classList.add('drawn'), still || pin !== null ? 0 : 750);
   if (pin !== null) document.title += ' ready';
-} else root.classList.add('free');
+} else leave();
