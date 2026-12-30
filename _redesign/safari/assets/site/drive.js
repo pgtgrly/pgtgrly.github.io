@@ -242,21 +242,25 @@ export async function drive(gl, canvas, plan) {
   function frame(now) {
     if (lost) return false;
     if (dirty) measure();
-    if (level.now !== 'full' && now - last < APART) return;
+    // behind the loader a few pictures a second keep the scene warm, and the rest of the time goes into making things
+    const making = window.loading?.on;
+    if (now - last < (making ? 250 : level.now === 'full' ? 0 : APART)) return;
     if (fence) {
       if (now - sent < LATE && gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED)
-        return window.loading?.on ? undefined : drawn(now, true);
+        return making ? undefined : drawn(now, true);
       gl.deleteSync(fence);
       fence = null;
     }
     const dt = Math.min(0.1, last ? (now - last) / 1000 : 1 / 60);
     // while the lions are still being made, a late picture says nothing about the card
-    const making = window.loading?.on;
     if (!making) thinner(last ? now - last : 0);
     last = now;
-    position(where());
-    s.speed += ((scrollY - was) / s.H / Math.max(dt, 1e-3) - s.speed) * Math.min(1, dt * 12);
-    was = scrollY;
+    // the page can't move yet, and to ask it where it is would mean a layout for each step of the loader
+    if (!making) {
+      position(where());
+      s.speed += ((scrollY - was) / s.H / Math.max(dt, 1e-3) - s.speed) * Math.min(1, dt * 12);
+      was = scrollY;
+    }
     s.t += dt;
     plan.step(s, dt);
     paint();
