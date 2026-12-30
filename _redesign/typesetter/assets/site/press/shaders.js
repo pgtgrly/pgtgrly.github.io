@@ -102,8 +102,9 @@ uniform vec3 tint; // the flat colour that is printed under the letters, and its
 uniform vec4 field;
 uniform vec2 lid; // the iron above it ends at this height, and its shade that far below
 uniform vec3 warm, cool, stock;
-uniform vec3 front; // what is not printed yet: everything on one side of this line, and inside that box
-uniform vec4 later;
+uniform vec3 front; // what is not printed yet: everything on one side of this line
+uniform vec4 words; // the small words of the page, which the browser writes: here is only their dent, in bare paper
+uniform vec2 rest; // or in a flat black, when the first is 1. From the second on, downwards, stands the small print
 uniform float wet, dent, sweep, reach, fade, fine, shine;
 ${INKS}${GLOSS}
 void main() {
@@ -114,7 +115,13 @@ void main() {
   vec4 r = texture(relief, (g - push * 4.0) / size);
   vec4 t = texture(grain, g / 256.0 * fine);
   vec4 wide = texture(grain, g / 1130.0 + 0.37);
-  vec2 lay = (r.xy - 0.5) * dent - lean * 2.2;
+  // where there is something to read, shadows are thin and the letters are not pressed in as deep
+  vec2 inside = min(g - words.xy, words.zw - g);
+  float text = min(inside.x, inside.y);
+  vec2 lay = (r.xy - 0.5) * dent * (text > 0.0 ? 0.5 : 1.0) - lean * 2.2;
+  // the sheet sticks to the type and is pulled up along the edge of the iron, before it comes off
+  float pulled = (p.y - lid.x) / (26.0 + lid.y * 0.12);
+  lay.y -= 1.5 * exp(-pulled * pulled) * step(0.0, pulled);
   vec2 rough = (t.xy - 0.5) * 0.34 + (wide.xy - 0.5) * 0.09;
   vec3 to = vec3(lamp.xy - p, lamp.z);
   float far = length(to);
@@ -124,7 +131,8 @@ void main() {
   float side = dot(lay + rough + push * 0.9, to.xy);
   vec2 at = vec2(p.x / view.x, 1.0 - p.y / view.y), soft = 4.2 / view.xy;
   float shut = texture(veil, at).r * 0.2 + 0.2 * (texture(veil, at + soft * vec2(1.0, 0.4)).r + texture(veil, at + soft * vec2(-0.4, 1.0)).r + texture(veil, at + soft * vec2(-1.0, -0.4)).r + texture(veil, at + soft * vec2(0.4, -1.0)).r);
-  shut = max(shut * 0.86, smoothstep(lid.x + lid.y, lid.x, p.y));
+  shut = max(shut * 0.86 * (1.0 - 0.84 * smoothstep(-30.0, 12.0, max(text, g.y - rest.y))), smoothstep(lid.x + lid.y, lid.x, p.y));
+  text = step(0.0, text);
   float light = pool * max(0.0, 1.0 + side * 1.9) * (1.0 - 0.8 * shut);
   float tone = 0.985 + (t.z - 0.5) * 0.07 + (wide.z - 0.5) * 0.07;
   // a large flat colour never takes everywhere: it is thin on the hills of the paper, and its edge is not quite straight
@@ -135,9 +143,11 @@ void main() {
   // ink: a little thin where the paper is low
   float salt = smoothstep(0.1, 0.3, t.z + wet * 0.08), ink = clamp(r.b * 1.12 - 0.04, 0.0, 1.0) * mix(0.8, 1.0, salt);
   ink *= mix(1.0, smoothstep(over.x + 5.0, over.x - 5.0, g.x + (t.z - 0.5) * 14.0), smoothstep(0.72, 0.8, r.a) * smoothstep(0.985, 0.955, r.a));
-  vec2 inside = min(g - later.xy, later.zw - g);
-  ink *= 1.0 - smoothstep(-1.0, 3.0, dot(vec3(g, 1.0), front) + (t.z - 0.5) * 9.0) * step(0.0, min(inside.x, inside.y)) * step(r.a, 0.985);
-  vec3 lies = inkOf(r.a) * (cool * 1.15 + warm * light) * (1.0 - 0.1 * wet);
+  float left = step(0.985, r.a) * step(0.02, r.b); // a thumb was here
+  text *= 1.0 - left;
+  ink = mix(ink, rest.x * mix(0.95, 1.0, salt) * step(0.0, min(f.x, f.y)), text);
+  ink *= 1.0 - (1.0 - left) * smoothstep(-1.0, 3.0, dot(vec3(g, 1.0), front) + (t.z - 0.5) * 9.0);
+  vec3 lies = mix(inkOf(r.a), inks[1], text) * (cool * 1.15 + warm * light) * (1.0 - 0.1 * wet);
   if (wet > 0.004) {
     vec2 skin = (r.xy - 0.5) * 1.5 + (t.xy - 0.5) * 0.2 + (wide.xy - 0.5) * 0.5 + push * 1.3;
     float q = (p.x - view.x * 0.5) / view.x * 0.95 + (p.y - view.y * 0.5) / view.y * 0.55 + skin.x * 0.55 + skin.y * 0.4 - sweep;

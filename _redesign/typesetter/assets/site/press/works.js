@@ -20,11 +20,11 @@ export function works(b, { W, H, e, time, went, ink }) {
     ry = H * 0.55;
   b.save();
   b.move(lx, ly, -70 * e);
-  cog(b, big, run, { teeth: 26, deep: 34 * e, paint: RED, spokes: 6, ring: 0.17, bolts: true });
+  cog(b, big, run, { teeth: 26, deep: 34 * e, paint: RED, spokes: 6, ring: 0.17, near: true });
   b.restore();
   b.save();
   b.move(rx, ry, -40 * e);
-  cog(b, low, -run * 1.6, { teeth: 16, deep: 34 * e, paint: BRASS, spokes: 5, ring: 0.2, bolts: true });
+  cog(b, low, -run * 1.6, { teeth: 16, deep: 34 * e, paint: BRASS, spokes: 5, ring: 0.2, near: true });
   b.restore();
   // a crank on the right wheel pushes a rod up and down
   const a = -run * 1.6,

@@ -136,7 +136,7 @@ html:has(> .front) {
   --text: #1b1412;
   --main: #c8200f;
   --extra: #c8200f;
-  --focus: #123a9c;
+  --focus: #0f3089;
   --aside-size: 1.02rem;
   --aside-gap: 1.1rem;
   --edge: clamp(1.4rem, 6.4vw, 7rem);
@@ -283,7 +283,7 @@ html:not(.lit) .live {
 
 /* ---- 2, the studio ---- */
 .studio {
-  --main: #123a9c;
+  --main: #0f3089;
 }
 .studio .play {
   height: 52svh;
@@ -300,6 +300,7 @@ html:not(.lit) .live {
 .apps {
   margin-top: 1.3rem;
   padding-top: 1rem;
+  box-shadow: inset 0 3px 0 var(--main);
   --app-dot: 0.7rem;
 }
 .studio .app p {
@@ -324,6 +325,7 @@ html:not(.lit) .live {
 }
 .ledger li {
   padding: 0.5rem 0 0.62rem;
+  box-shadow: inset 0 1px 0 var(--text);
 }
 .ledger a {
   text-decoration-thickness: 0.09em;

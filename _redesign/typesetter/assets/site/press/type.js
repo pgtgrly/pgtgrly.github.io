@@ -20,7 +20,7 @@ function* spoken(stop, top, bare) {
     range = document.createRange();
   for (let node; (node = walk.nextNode());) {
     const e = node.parentElement;
-    if (!node.data.trim() || !e || e.closest('h1, h2[data-painted], nav, .vh, .exits')) continue;
+    if (!node.data.trim() || !e || e.closest('h1, h2[data-painted], nav, .foot, .vh, .exits')) continue;
     if (e.closest('.app') && (bare || !e.closest('.app[data-on], .apps:not(.one-by-one) .app'))) continue;
     const style = getComputedStyle(e),
       which = +style.getPropertyValue('--which') || 0;
@@ -105,11 +105,12 @@ export function set(stop, top, bare = false) {
       ...at(e),
       thick: e.matches('li') ? 1 : 3,
     })),
-    words_ = at(stop.querySelector('.words')),
+    box = stop.querySelector('.words'),
+    words_ = at(box),
+    text = at([...box.children].find((e) => !e.matches('h1, h2'))),
     wide = innerWidth,
     high = stop.offsetHeight;
-  const bio = stop.querySelector('.bio'),
-    play = at(stop.querySelector('.play'));
+  const play = at(stop.querySelector('.play'));
   const inks = night ? ['#000', '#000', PARTS[2]] : PARTS;
   const pictures = { studio: medal, talks: talk, writing: pot }[stop.dataset.stop]?.(play, apps.app) ?? [];
   return {
@@ -122,8 +123,10 @@ export function set(stop, top, bare = false) {
     big: titles.map((t) => ({ ...t, rows: t.rows.length })),
     play,
     source: speaker(play),
-    // from the first line on, for a page that has the name above it
-    words: { ...words_, under: bio ? at(bio).y : words_.y, foot: words_.y + words_.h },
+    words: words_,
+    // where the small words are, without the large ones above them. Ink there is the browser's: see page() in world.js
+    foot: at(stop.querySelector('.foot')).y,
+    text: [words_.x - 30, text.y - 6, words_.x + words_.w + 30, words_.y + words_.h + 14],
     lines,
     paint(c, y0, y1) {
       c.fillStyle = '#000';

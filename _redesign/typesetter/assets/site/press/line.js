@@ -45,8 +45,9 @@ export function line({ s, noise }) {
       pad = H * 0.09,
       rows = [0, 2].map((a) => Math.max(pages[a].stop.high, pages[a + 1].stop.high) + pad * 2),
       whole = [W * 2, rows[0] + rows[1]];
-    const f = Math.min((ticket * (phone ? 0.93 : 0.86)) / whole[1], (W * (phone ? 0.62 : 0.4)) / whole[0]),
-      left = phone ? W * 0.5 - W * f : W * 0.36 - W * f;
+    // on a wide screen the ticket lies beside it, and it can be as large as it likes
+    const f = Math.min((phone ? ticket * 0.93 : H * 0.8) / whole[1], (W * (phone ? 0.62 : 0.53)) / whole[0]),
+      left = phone ? W * 0.5 - W * f : W * 0.305 - W * f;
     sheet = {
       pad,
       f,
@@ -331,7 +332,7 @@ export function line({ s, noise }) {
       const { W, time, phone } = s,
         top = from + 2;
       if (top > s.H + 40) return;
-      const size = clamp(sheet.ticket * 0.2, 84 * unit, 150 * unit),
+      const size = clamp(sheet.ticket * (phone ? 0.2 : 0.26), 84 * unit, 150 * unit),
         since = time - gust.at,
         drop = (wait) =>
           s.still ? 0 : -s.H * 0.9 * (1 - clamp((life - wait) / 0.42)) - jump(life - wait - 0.42, size * 0.1),

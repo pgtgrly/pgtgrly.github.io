@@ -3,6 +3,7 @@
 import { random } from '../paintbox.js';
 import { TAU, clamp, mix } from './ease.js';
 import { PAINT } from './colours.js';
+import { level } from '../stage/levels.js';
 
 const ease = (v) => v * (2 - v);
 
@@ -17,14 +18,14 @@ export function cog(
   b,
   r,
   turn,
-  { teeth = 18, deep = 34, paint = RED, spokes = 5, ring = 0.2, bolts = false } = {},
+  { teeth = 18, deep = 34, paint = RED, spokes = 5, ring = 0.2, near = false } = {},
 ) {
   b.save();
   b.turn('z', turn);
   // the ring is made of straight pieces that are cut off sharp, so many that it looks round
   const wide = (TAU * r) / teeth,
     plain = simple(paint, { r: 0.4, wear: 0 }),
-    many = Math.max(teeth, 34);
+    many = near ? (level.now === 'full' ? 60 : 36) : teeth;
   for (let i = 0; i < many; i++) {
     b.save();
     b.turn('z', ((i + 0.5) / many) * TAU);
@@ -34,7 +35,7 @@ export function cog(
   for (let i = 0; i < teeth; i++) {
     b.save();
     b.turn('z', (i / teeth) * TAU);
-    if (bolts) b.rod(0, -r, 0, 0, -r, -deep * 0.62, wide * 0.09, { ...BRASS, butt: true });
+    if (near) b.rod(0, -r, 0, 0, -r, -deep * 0.62, wide * 0.09, { ...BRASS, butt: true });
     b.block(0, -r * (1 + ring * 0.75), 0, wide * 0.46, r * ring * 0.8, deep * 0.86, simple(STEEL));
     b.restore();
   }
@@ -51,7 +52,7 @@ export function cog(
 
 // four pillars, frames of iron behind each other, and the wheels at the sides
 // It returns where the bulbs are, so that somebody can put a glow round them: [x, y, z, how bright]
-export function shaft(b, { W, H, e, time, went, rich, hall }) {
+export function shaft(b, { W, H, e, z: wall, time, went, rich, hall }) {
   const [A, B, far] = [W / 2 + 36 * e, H / 2 + 30 * e, 5200],
     [cx, cy] = [W / 2, H / 2],
     r = 27 * e;
@@ -60,7 +61,9 @@ export function shaft(b, { W, H, e, time, went, rich, hall }) {
       b.rod(cx + x * A, cy + y * B, -260, cx + x * A, cy + y * B, far, r, { ...STEEL, butt: true });
     }
   const frames = [360, 1060, 1900, 2950, 4200];
+  // whatever is behind the wall of type is not to be seen
   frames.forEach((z, i) => {
+    if (z > wall + 200 * e) return;
     const w = 92 * e,
       d = 120 * e;
     for (const x of [-1, 1]) {
@@ -92,7 +95,8 @@ export function shaft(b, { W, H, e, time, went, rich, hall }) {
   });
   // two bulbs hang from every beam, and two look up from below. The light runs through them towards you
   const bulbs = [];
-  frames.slice(0, rich ? 5 : 4).forEach((z, i) => {
+  frames.forEach((z, i) => {
+    if (z > wall) return;
     for (const y of [-1, 1])
       for (const x of [-1, 1]) {
         const bright = hall * (0.62 + 0.38 * Math.sin(time * 2.1 + i * 1.3 + (y + x) * 0.4)),
@@ -121,6 +125,7 @@ export function shaft(b, { W, H, e, time, went, rich, hall }) {
     [1, 0.4, 2450, 260, -0.77],
   ];
   for (const [side, y, z, size, way] of wheels) {
+    if (z > wall + 200 * e) continue;
     b.save();
     b.move(cx + side * (A + 8 * e), H * y, z);
     b.turn('y', Math.PI / 2 - side * 0.12);

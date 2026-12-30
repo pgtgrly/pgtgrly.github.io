@@ -45,6 +45,18 @@ A poster with the name in red and black wood type, held in a dark green iron pre
 - **rim** (AFTERARC): A drop of ink bounces on the round ink plate, a bent piece of roller catches it, the crystals are flakes of dry ink.
 - **grains** (Drizzl): Four hundred loose letters pour like gravel, heap up and slide when you scroll.
 
+## Three ideas, and the one that was built
+
+Written on 30 December 2026, after the owner's word that nothing of the old one has to stay.
+
+1. **You are the paper.** An iron press comes down on you, and whatever it leaves behind is the page you read.
+2. **A town made of lead letters at night.** You fly through its streets, and only from high above can the name be read in its roofs.
+3. **A composing stick that never ends.** You ride along one line of type, and the letters under you jump up into words as you pass.
+
+The first one. "You're the paper, and the press hits you" is a sentence that somebody says to a friend, the hit can be felt, and it turns every place into an event. In the second one the name is far away, and the third is a train ride: there is a train already.
+
+What was added to the plan while it was built: every sheet is made in another way. The name is hit into the paper. The studio is blue on mint, with the robot at the lever. The talks are spoken: letters fly out of the microphone by the dozen, land face down on the sheet and jump off again, and where they were there are words. The posts are what a black roller leaves out. The four sheets hang together at the end.
+
 ## Levels
 
 - **light**, build this one first: The wall of type is one baked picture that only grows, which any phone can do. The print is a second picture under it, with one shine that fades: about 0.4 million dots, one pass, and then nothing is drawn until the next hit. Threads go first, then the sheets behind. A dark thing that fills the screen and hits it needs no power, only timing.

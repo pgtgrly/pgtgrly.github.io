@@ -4,7 +4,7 @@
 //
 //   const words = spoken({ s, noise });
 //   words.begin(page, done);  words.tick(dt);  words.put(b, down)
-//   words.front               what is not printed yet, for the paper: { front, later }, or null when everything is there
+//   words.front               what is not printed yet, for the paper, or null when everything is there
 import { clamp, mix, smooth } from './ease.js';
 import { lead } from './loose.js';
 import { sign } from './solids.js';
@@ -94,11 +94,8 @@ export function spoken({ s, noise }) {
     },
     get front() {
       if (!parts.length) return null;
-      const { x, y, w, h } = words();
-      return {
-        front: [SLOPE / w, 1, -down_ - (SLOPE / w) * x],
-        later: [x - 20, y - 6, x + w + 20, y + h + 30],
-      };
+      const { x, w } = words();
+      return [SLOPE / w, 1, -down_ - (SLOPE / w) * x];
     },
     put(b, down) {
       if (!parts.length) return;

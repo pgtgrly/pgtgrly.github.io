@@ -47,9 +47,12 @@ export async function world(canvas, s) {
     powerPreference: level.now === 'full' ? 'high-performance' : 'low-power',
   });
   if (!gl) return null;
+  // in small steps, so that the page can go on in between
+  const breath = () => new Promise((go) => setTimeout(go));
   const kit = card(gl),
-    R = relief(kit),
-    back = sheets(kit, { pages: 2 }),
+    R = relief(kit);
+  await breath();
+  const back = sheets(kit, { pages: 2 }),
     B = solids(kit),
     next = ahead(),
     one = (dot) => {
@@ -68,11 +71,13 @@ export async function world(canvas, s) {
     opening = -1, // seconds since the start, while it lasts
     lifted = 1,
     ran = 0;
+  await breath();
   await kit.ready();
   const root = document.documentElement;
   const noise = (name) => !s.still && document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 
   /* ---- who is on which page ---- */
+  const marks = []; // thumbs and paws that are not on their pages yet
   const stamps = new Map(); // words that have been printed in passing
   let stamped = null,
     knock = { at: -9, x: 0, y: 0 };
@@ -104,11 +109,27 @@ export async function world(canvas, s) {
     c.fillStyle = g;
     c.fillRect(-100, -100, 200, 200);
   });
+  await breath();
   const open = opened({ gl, canvas, R, B, back, glow, s, pages, blank });
   function touch(page, x, y, how) {
     page.touched.push([x, y, how]);
-    if (page.ready) R.touch(page.relief, x, y, how);
-    page.stale = true;
+    if (page.ready) marks.push([page, x, y, how]);
+  }
+  // some at a time, for a dog that comes over three sheets leaves a lot of them
+  function press(many) {
+    for (const [page, ...mark] of marks.splice(0, many)) {
+      if (page.ready) R.touch(page.relief, ...mark);
+      page.stale = true;
+    }
+  }
+  // what was left on a page has to be seen from far away as well
+  function finer(all) {
+    for (const page of pages) {
+      if (!page.stale || !page.ready || marks.some((m) => m[0] === page)) continue;
+      page.stale = false;
+      R.finer(page.relief);
+      if (!all) return;
+    }
   }
   function print_(word) {
     if (!stamps.has(word))
@@ -138,8 +159,8 @@ export async function world(canvas, s) {
     page.relief = yield* R.bake(mask, forme.wide, forme.high, dots, page.relief);
     back.drop(mask);
     page.forme = forme;
-    for (const t of page.touched) R.touch(page.relief, ...t);
-    page.stale = page.touched.length > 0;
+    for (let i = marks.length; i--;) if (marks[i][0] === page) marks.splice(i, 1);
+    for (const t of page.touched) marks.push([page, ...t]);
     page.ready = true;
     scenes[i]?.fit?.(forme);
     if (page.printed && !page.begun) begin(page);
@@ -395,6 +416,7 @@ export async function world(canvas, s) {
     },
     show() {
       next.go(s.u);
+      press(s.still ? 1e4 : 14);
       const { W, H, e } = s;
       const lifting = hit ? clamp((hit.t - FALL - BLACK) / LIFT) : 1,
         black = hit && hit.t >= FALL && hit.t < FALL + BLACK;
@@ -425,7 +447,7 @@ export async function world(canvas, s) {
         grain: fibres,
         fine: 1,
         lamp,
-        reach: Math.hypot(W, H) * 0.95,
+        reach: Math.hypot(W, H) * (s.phone ? 1 : 1.35),
         view: [W, H, W / 2, H / 2],
         deep: 2600,
         second: [
@@ -442,12 +464,7 @@ export async function world(canvas, s) {
       // from the last page on there is no press any more
       const room = s.u > pages.length - 1 && !hit;
       if (room) {
-        // what was left on a page is seen from far away now
-        for (const page of pages)
-          if (page.stale && page.ready) {
-            page.stale = false;
-            R.finer(page.relief);
-          }
+        finer(s.still);
         const seen_ = hall.put(
           { R, B, back, glow, blank },
           look,
@@ -519,14 +536,13 @@ export async function world(canvas, s) {
       for (const page of seen) {
         const { high } = page.stop,
           wet = clamp(1 - page.age / DRY),
-          // what the roller has not been over yet, or what has not been said yet
-          rolled =
-            edge && page === hit.page && page.i === 3
-              ? {
-                  front: [0, -1, rolls(lifting, W, H, e) - page.stop.from + s.y],
-                  later: [-1e4, -1e4, 1e5, 1e5],
-                }
-              : null;
+          // what has not been said yet, or what the roller has not been over yet. The rest of the small words is the browser's
+          said = scenes[page.i].front?.() ?? null,
+          front =
+            said ??
+            (edge && page === hit.page && page.i === 3
+              ? [0, -1, rolls(lifting, W, H, e) - page.stop.from + s.y]
+              : ALL.front);
         R.paper(
           page.ready ? page.relief : { ...blank, wide: W, high },
           [-20, page.y - 10, W + 40, page.tall + 20],
@@ -540,7 +556,9 @@ export async function world(canvas, s) {
             inks: INKS[page.i].flat(),
             tint: TINTS[page.i],
             field: field(page),
-            ...(rolled ?? scenes[page.i].front?.() ?? ALL),
+            front,
+            words: said || !page.ready ? ALL.words : page.forme.text,
+            rest: [page.forme?.night ? 1 : 0, page.forme?.foot ?? 1e6],
             shine: SHINE[page.i],
             over: [(page.ready && scenes[page.i].over?.(page.forme)) || 1e5, 0],
             wet: wetness(page),

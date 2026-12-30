@@ -26,8 +26,8 @@ export function opened({ gl, canvas, R, B, back, glow, s, pages, blank }) {
   const things = float(back);
   // the first line can be read all the while, so it is kept dark behind it
   const calm = () => {
-    const w = pages[0].forme?.words;
-    return w ? [w.x - 30, w.under - s.y - 6, w.x + w.w + 30, w.foot - s.y + 14] : FLAT;
+    const [x, y, to, foot] = pages[0].forme?.text ?? FLAT;
+    return [x, y - s.y, to, foot - s.y];
   };
   return (n, { look, from, to, hit, opening, k, knock }) => {
     const coming = pages[n],

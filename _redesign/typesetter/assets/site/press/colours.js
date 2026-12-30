@@ -14,7 +14,7 @@ const BLACK = c('#1b1412'),
   RED = c('#c8200f');
 export const INKS = [
   [RED, BLACK, RED],
-  [c('#123a9c'), BLACK, RED],
+  [c('#0f3089'), BLACK, RED],
   [c('#0b4a3a'), BLACK, RED],
   [BLACK, BLACK, RED],
   [RED, BLACK, RED],
@@ -23,12 +23,12 @@ export const INKS = [
 export const FIELD = 11;
 export const TINTS = [
   [1, 0.985, 0.95],
-  [0.5, 0.83, 0.79],
-  [1.0, 0.76, 0.3],
+  [0.66, 0.95, 0.89],
+  [1.0, 0.8, 0.36],
   [1, 1, 1],
 ];
 // everything on the page is printed: see PAPER in shaders.js
-export const ALL = { front: [0, 0, -1], later: [0, 0, 0, 0] };
+export const ALL = { front: [0, 0, -1], words: [1, 1, 0, 0], rest: [0, 1e6] };
 // what the machine is painted with
 export const PAINT = {
   steel: [0.78, 0.83, 0.86],
