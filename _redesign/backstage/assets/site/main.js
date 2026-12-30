@@ -734,13 +734,39 @@ apps.onFrame(({ app, d }) => {
     if (app === apps.app) world.run(1);
   });
 });
+async function rehearse() {
+  const before = v,
+    ajar = S.ajar,
+    all = [0.6, 1.4];
+  for (const a of acts) all.push(a.k - 0.5, a.k);
+  for (let i = 0; i < all.length; i++) {
+    v = was = all[i];
+    for (const a of acts) a.g.visible = Math.abs(v - a.k) < 0.97;
+    place(0);
+    scene.updateMatrixWorld(true);
+    await house.warm(scene, cam);
+    window.loading?.to((i + 1) / all.length);
+    if (!window.loading?.on) break;
+  }
+  for (const a of acts) a.g.visible = false;
+  v = was = before;
+  S.ajar = ajar;
+  place(0);
+}
 root.classList.add('developing');
 fit();
 root.classList.remove('live');
 if (house.r.getContext().getExtension('KHR_parallel_shader_compile')) {
   // The measured boards are ready but the lights are still warming up.
   // Leave the paper page in place and keep its links and selector live.
+  if (hero.peep?.hatch) hero.glimmer();
   await house.warm(scene, cam);
+  // While the page is held, set every scene of the evening once, so its
+  // paint and lamps are ready before anybody walks in on them.
+  if (window.loading?.on && !still)
+    await rehearse().catch((e) => {
+      console.error('Backstage: the rehearsal stopped', e);
+    });
 }
 const restore = bookmark('.face');
 root.classList.add('live');

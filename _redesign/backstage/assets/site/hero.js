@@ -616,7 +616,7 @@ export class Hero {
     const h = this.peep?.hatch;
     if (h) {
       h.g.rotation.y = 1.95 * this.open;
-      const g = (this.glim ||= this.ctx.scene.add(new T.PointLight('#ffd2a0', 0, 4, 1.6)).children.at(-1));
+      const g = this.glimmer();
       g.intensity = 5 * this.open;
       g.position.set(h.cx + 0.35, h.cy + 0.3, 0.75);
     }
@@ -625,6 +625,10 @@ export class Hero {
       q = Math.cos(this.flip || 0);
     this.sheet.rotation.z = this.flip || 0;
     this.sheet.position.set(c * k, c - c * q, 0);
+  }
+  // the little light behind the peephole. It is there from the start: every lamp more means that all shaders are made anew
+  glimmer() {
+    return (this.glim ||= this.ctx.scene.add(new T.PointLight('#ffd2a0', 0, 4, 1.6)).children.at(-1));
   }
   // seen from the front, nothing behind may show, not even as a hair of light between two boards. true when the page is shut and still: then it is only a page
   tidy(th) {
