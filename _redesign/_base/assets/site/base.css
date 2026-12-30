@@ -563,7 +563,7 @@ html[data-starting][data-starting][data-starting] .exits.exits.exits {
     max(0.45rem, env(safe-area-inset-top))
   ); /* --exits-first: for a loader with its menu at the top */
   --exits-ink: var(--opening-ink);
-  --exits-chip: transparent;
+  --exits-chip: var(--first-chip, transparent); /* for a loader in which something passes behind them */
   --exits-halo: none;
   --exits-face: var(--body);
 }
