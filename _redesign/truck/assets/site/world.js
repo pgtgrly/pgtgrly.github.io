@@ -229,7 +229,9 @@ export async function open(fail) {
       loop(look, { step, draw, signal, resize: () => measure(w) });
       // The smaller budget makes only the trucks and gates the rider
       // asks for. Full quality can paint the others in idle slices.
-      if (!look.low && !soft) trucks.rest();
+      if (look.low || soft) return;
+      window.loading?.wait(trucks.whole(() => look.warm(w.scene, w.cam)));
+      trucks.rest();
     },
   };
 }
