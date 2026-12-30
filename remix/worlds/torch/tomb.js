@@ -257,7 +257,7 @@ return true;
 let slow=0;
 let quick=0;
 function pace(ms){
-if(frozen||pinned!==null||ms>1500)return;
+if(frozen||pinned!==null||ms>1500||window.loading?.busy)return;
 slow=ms>34?slow+1:Math.max(0,slow-0.5);
 quick=ms<15?quick+1:0;
 const next=slow>14?Math.max(0.42,scale*0.8):quick>400?Math.min(1,scale*1.12):scale;
@@ -357,6 +357,19 @@ step(0);
 draw();
 });
 
+
+
+async function dig(){
+const pause=()=>new Promise((go_)=>requestAnimationFrame(go_));
+const many=lowPower?Math.min(2,ROOMS.length):ROOMS.length;
+for(let k=0;k<many&&html.classList.contains('js');k++){
+room(k);
+window.loading.to((k+0.5)/many);
+await pause();
+}
+await look.warm(scene,cam);
+while(sharpen(now,true))await pause();
+}
 async function go(){
 if(!innerWidth||!innerHeight)return addEventListener('resize',go,{once:true});
 const restore=bookmark();
@@ -376,6 +389,7 @@ while(sharpen(now,true));
 for(let k=0;k<40;k++)step(0.05);
 }
 draw();
+if(window.loading?.on&&pinned===null&&!frozen)window.loading.wait(dig());
 html.classList.add('ready');
 html.classList.remove('developing');
 const resized=new ResizeObserver(measure);

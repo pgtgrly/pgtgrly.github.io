@@ -568,7 +568,7 @@ width: 46vw;
 bottom: 1rem;
 }
 }
-html:not(.lit) .front .name {
+html:not(.lit, [data-loading]) .front .name {
 padding: 0;
 background: url(/remix/worlds/exhibit/og.jpg) 50% 0 / 100% auto no-repeat #1a0f09;
 }

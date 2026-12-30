@@ -10,7 +10,7 @@ live.calm=0;
 const STEPS=[1,0.84,0.7,0.58,0.48,0.4];
 live.step=slowCard?4:0;
 export function pace(ms){
-if(ms>1500)return;
+if(ms>1500||window.loading?.busy)return;
 live.sum+=ms;
 if(++live.frames<24)return;
 const m=live.sum/live.frames;

@@ -376,6 +376,8 @@ awake=true;
 addEventListener('scroll',wake,{passive:true});
 wake();
 }
+
+if(!lowPower&&pin===null)window.loading?.wait(all());
 D.documentElement.classList.add('ready');
 
 
@@ -387,6 +389,14 @@ await new Promise((r)=>setTimeout(r,i<3?60:500));
 if(document.hidden)await whenVisible();
 await show.prepare(i);
 }
+}
+
+async function all(){
+while(window.loading.on&&!show.whole){
+await show.prepareFan();
+await new Promise((go)=>setTimeout(go,30));
+}
+note('all');
 }
 addEventListener('resize',resize);
 begin();

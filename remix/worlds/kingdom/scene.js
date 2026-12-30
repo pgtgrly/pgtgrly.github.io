@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{compileScene}from'/remix/parts/linking.js';
+import{compileScene,early}from'/remix/parts/linking.js';
 import{clamp,mix,smooth}from'/remix/parts/kit/shape.js';
 import{T,U,Eye,sea,measured,touched,hex,VIEW}from'./kingdom/engine.js';
 import{build}from'./kingdom/land.js';
@@ -514,7 +514,7 @@ step(0);
 }
 paint();
 }
-if(eye.r.getContext().getExtension('KHR_parallel_shader_compile'))await compileScene(eye.r,scene,eye.cam);
+if(early(eye.r.getContext()))await compileScene(eye.r,scene,eye.cam);
 addEventListener('resize',again);
 addEventListener('load',again);
 document.fonts?.ready.then(again);

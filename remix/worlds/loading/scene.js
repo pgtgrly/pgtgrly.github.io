@@ -72,7 +72,7 @@ if(!state.w){
 fit();
 return;
 }
-if(gap>1500)return;
+if(gap>1500||window.loading?.busy)return;
 if(gap>27){
 slow++;
 fast=0;

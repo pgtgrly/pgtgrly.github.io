@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{early}from'/remix/parts/linking.js';
 import{whileVisible}from'/remix/parts/visible.js';
 import{bookmark}from'/remix/parts/reader.js';
 import*as T from'/remix/parts/kit/three.min.js';
@@ -167,7 +168,7 @@ build();
 measure();
 jump();
 place();
-if(w.look.r.getContext().getExtension('KHR_parallel_shader_compile'))await w.look.warm(w.scene,w.cam);
+if(early(w.look.r.getContext()))await w.look.warm(w.scene,w.cam);
 const restore=bookmark('.slab');
 hands();
 keys();

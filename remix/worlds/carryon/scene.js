@@ -399,6 +399,18 @@ lit=true;
 s.making=true;
 wake(650);
 }
+
+async function whole(){
+await loaded;
+if(!warming)await dawn().catch((e)=>console.info('No daylight today.',e));
+const all=show.all().flatMap((g)=>(lit||!sunny(g)?g.things.map((t)=>[t,sunny(g)]):[]));
+for(const[i,[t,light]]of all.entries()){
+if(!window.loading.on)return;
+forge(t,light);
+window.loading.to((i+1)/all.length);
+await new Promise((go)=>setTimeout(go));
+}
+}
 async function start(){
 await m.ready();
 if(m.weak&&!PINNED)Object.assign(s,{over:1,scale:0.6});
@@ -457,6 +469,7 @@ ahead(now);
 step(0.001);
 carry();
 draw();
+if(!m.weak)window.loading?.wait(whole());
 page.classList.add('lit');
 let last=0;
 for(const name of['scroll','click'])addEventListener(name,()=>wake(1200),{passive:true});

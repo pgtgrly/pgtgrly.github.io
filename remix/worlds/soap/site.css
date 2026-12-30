@@ -643,7 +643,7 @@ margin-top: 2.6rem;
 }
 }
 
-.js:not(.lit) .front .first .photo-front {
+.js:not(.lit, [data-loading]) .front .first .photo-front {
 position: absolute;
 inset: 0;
 height: 100vh;
@@ -795,7 +795,7 @@ display: none;
 html:not(.js) .front h1 span {
 display: none;
 }
-html:not(.js) .front h1 .silver {
+html:not(.js, [data-loading]) .front h1 .silver {
 display: block;
 height: auto;
 width: 100%;

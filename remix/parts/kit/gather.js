@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 import*as T from'./three.min.js';
+import{hypot}from'./shape.js';
 
 
 class Rows{
@@ -101,7 +102,7 @@ if(!g.attributes[name])continue;
 const{array,itemSize:wide}=g.attributes[name],
 l=sum(array,which,sides.size,wide);
 for(let p=0;p<sides.size;p++){
-const long=name==='normal'?Math.hypot(l[p*3],l[p*3+1],l[p*3+2])||1:count[p];
+const long=name==='normal'?hypot(l[p*3],l[p*3+1],l[p*3+2])||1:count[p];
 for(let i=0;i<wide;i++)l[p*wide+i]/=long;
 }
 out.setAttribute(name,new T.BufferAttribute(l,wide));

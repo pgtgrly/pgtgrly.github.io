@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{compileScene}from'/remix/parts/linking.js';
+import{compileScene,early}from'/remix/parts/linking.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{NOISE}from'./stone/noise.js';
 import{sampleLimit}from'/remix/parts/surface.js';
@@ -28,7 +28,7 @@ fragmentShader:`${HEAD}in vec2 q;out vec4 o;${NOISE}${fragment}`,
 );
 m.frustumCulled=false;
 const s=new T.Scene().add(m);
-if(gl.getContext().getExtension('KHR_parallel_shader_compile'))warming.push(compileScene(gl,s,eye));
+if(early(gl.getContext()))warming.push(compileScene(gl,s,eye));
 return(to)=>{
 gl.setRenderTarget(to);
 gl.render(s,eye);
