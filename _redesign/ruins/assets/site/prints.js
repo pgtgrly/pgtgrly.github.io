@@ -26,33 +26,35 @@ const SPARE = 1.14, // how much more than the window a picture shows, in height
 const VERTEX = `
 attribute vec3 at; attribute vec2 uv; attribute float far, water;
 uniform mat4 view; uniform vec4 lens; uniform vec2 zoom;
-varying vec3 W; varying vec2 P; varying float D, B;
+uniform vec4 star; // awake, how far its light has come, how much it stirs, the flash
+varying vec3 W; varying vec2 P; varying float D, B, On, Crest;
 void main() {
   W = at; P = uv; D = far; B = water;
+  // worked out at the knots, so that between a near edge and the far sky nothing stays dark for longer than both
+  float d = length(at.xz), e = d - star.y;
+  On = star.x * (d + abs(at.y) > 900. ? 1. : smoothstep(star.y + 14., star.y - 6., d));
+  Crest = star.x * step(star.y, 850.) * step(d, 850.) * exp(-e * e * .011);
   vec4 v = view * vec4(at, 1.);
   gl_Position = vec4((v.x * lens.x + v.z * lens.z) * zoom.x, (v.y * lens.y + v.z * lens.w) * zoom.y, -v.z - .8, -v.z);
 }`;
 // `out`: how much of the picture has gone already, what is near first
 const FRAGMENT = `
 precision highp float;
-varying vec3 W; varying vec2 P; varying float D, B;
+varying vec3 W; varying vec2 P; varying float D, B, On, Crest;
 uniform sampler2D dim, lit, fire;
-uniform vec4 star; // awake, how far its light has come, how much it stirs, the flash
+uniform vec4 star;
 uniform float t, gate, gone, calm;
 void main() {
   vec2 p = P;
   float wet = B * calm;
   p += wet * vec2(sin(W.z * 1.3 + W.x * .5 + t * 1.5) + .6 * sin(W.z * 3.1 - t * 2.1), .7 * sin(W.x * .9 + W.z * .7 - t * 1.2)) * .0016;
   vec3 a = texture2D(dim, p).rgb, b = texture2D(lit, p).rgb;
-  float d = length(W.xz), sky = step(900., d + abs(W.y));
-  float on = star.x * mix(smoothstep(star.y + 14., star.y - 6., d), 1., sky);
-  float e = d - star.y, crest = star.x * (1. - sky) * step(star.y, 850.) * exp(-e * e * .011);
   if (gate > 0.) {
     vec3 f = texture2D(fire, p).rgb * (.86 + .14 * sin(t * 1.1) * sin(t * .37 + 1.)) * gate;
     a = 1. - (1. - a) * (1. - f);
   }
-  vec3 c = mix(a, b, on);
-  c += crest * vec3(1., .56, .24) * (.12 + 1.1 * max(a, b));
+  vec3 c = mix(a, b, On);
+  c += Crest * vec3(1., .56, .24) * (.12 + 1.1 * max(a, b));
   // the star breathes, and so does whatever is lit by a flame
   float heart = smoothstep(15., 6., length(W - vec3(0., ${STAR[1].toFixed(1)}, 0.)));
   c *= 1. + heart * (.13 * sin(t * 1.1) * sin(t * .37 + 1.) * (1. - star.x) + .9 * star.z * (1. - star.x));
