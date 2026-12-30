@@ -91,8 +91,8 @@ export function* bench(shop, full) {
     tube(
       [
         [lx - 7.4, 9.2, lz - 5.4],
-        [lx - 2, ly + 5.4, lz - 1.6],
-        [lx, ly + 3.6, lz],
+        [lx - 3.4, ly + 5.8, lz - 1.6],
+        [lx - 1.7, ly + 3.8, lz + 0.35],
       ],
       0.2,
       8,
@@ -104,6 +104,7 @@ export function* bench(shop, full) {
   l.put(
     lathe(
       [
+        [0, 4.05],
         [0.5, 3.9],
         [0.9, 3.6],
         [1.15, 2.6],
@@ -129,6 +130,7 @@ export function* bench(shop, full) {
     tilt,
     { dye: [1, 0.78, 0.42], kind: LAMP },
   );
+  l.put(ball(0.55, 14, 10), on(tilt, at(0, 4.1, 0)), BRASS);
   l.put(ball(1.05, 16, 10), on(tilt, at(0, 0.3, 0)), { dye: [1, 0.95, 0.75], kind: LAMP });
 
   /* what lies about */
@@ -234,8 +236,9 @@ export function* bench(shop, full) {
 
   /* light in the air, and the picture behind everything */
   const air = gather();
-  const halo = spot(17, { lies: false, dark: 0.62 });
-  air.put(halo.shape, on(at(lx + 1, ly, lz + 3), spin(-0.5, 0, 0)), {
+  const halo = spot(18, { lies: false, dark: 0.7 });
+  // behind the shade, which stays dark before it
+  air.put(halo.shape, on(at(lx + 1.5, ly - 2, lz - 5.5), spin(-0.5, 0, 0)), {
     dye: [1, 0.55, 0.2],
     kind: GLOW,
     shade: halo.shade,
