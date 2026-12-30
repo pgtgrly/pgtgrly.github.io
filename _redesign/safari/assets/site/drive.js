@@ -58,7 +58,7 @@ export async function drive(gl, canvas, plan) {
     slow = 0;
   function thinner(gap) {
     if (level.now !== 'light' || held || thin < 0.5) return;
-    slow = clip(slow + (gap > 58 ? 0.12 : -0.08));
+    slow = clip(slow + (gap > 90 ? 0.3 : gap > 58 ? 0.12 : -0.08));
     if (slow < 1) return;
     slow = 0;
     thin *= 0.7;

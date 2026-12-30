@@ -237,7 +237,9 @@ async function start() {
       const { u } = s;
       pose = path.at(u, s.calm ? 0 : dt);
       const up = u < LAND ? 'day' : u >= BACK ? 'night' : null;
-      if (up && stand.fit !== up) gather(s, up);
+      // nobody sees them while you are in the land by the river: that is when they take their next places
+      const soon = up ?? (u > 2.7 ? 'night' : u < 1.5 ? 'day' : null);
+      if (soon && stand.fit !== soon) gather(s, soon);
       open.step(up === 'night' ? 0 : flock.slide, Boolean(up));
       for (const w of wood) w.on = !up;
       if (up) flock.step(dt, { loose: up === 'day' ? ease((u - 0.1) / 0.2) : 0, still: up === 'night' });
