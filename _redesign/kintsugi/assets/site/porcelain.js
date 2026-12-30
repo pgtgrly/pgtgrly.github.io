@@ -46,14 +46,24 @@ float cobalt(vec2 q, float a, vec2 spots) {
     vec2 s = vec2(0.5 - atan(q.x, -q.y) * 0.15915494, (r - 70.0) / 30.0);
     vec2 gx = dFdx(q), gy = dFdy(q);
     float lod = log2(max(length(gx), length(gy)) * ${fine ? '17.0' : '8.5'} + 1e-6);
-    float b = textureLod(band, s, max(0.0, lod)).r;
+    float b = textureLod(band, s, ${fine ? 'max(0.0, lod)' : 'floor(max(0.0, lod) + 0.5)'}).r;
     ${fine ? 'b = mix(b, textureLod(band, s, 3.6).r, 0.24);' : ''}
     a = max(a, b);
   }
   float n = dot(spots, vec2(0.55, 0.45));
   return a * (0.62 + 0.76 * n) + a * smoothstep(0.62, 0.8, n) * 0.35;
 }
-vec3 through(float ink) { return exp(-ink * vec3(5.6, 3.7, 1.15)); }
+${
+  fine
+    ? 'vec3 through(float ink) { return exp(-ink * vec3(5.6, 3.7, 1.15)); }'
+    : // the same to the third digit, without the three powers
+      `vec3 through(float ink) {
+  vec3 x = ink * vec3(5.6, 3.7, 1.15);
+  x = 1.0 / (1.0 + x * (0.2507213 + x * (0.0292732 + x * 0.0038278)));
+  x *= x;
+  return x * x;
+}`
+}
 `;
 const FRAGMENT = (fine) => `${FRAG}
 in vec3 p;

@@ -64,7 +64,7 @@ async function start() {
   sofar(0.15);
   const parts = {};
   for (const [name, make] of Object.entries({
-    tile: () => tile(kit),
+    tile: () => tile(kit, { fine }),
     film: () => (fine ? film(kit) : null),
     room: () => room(kit, { fine }),
     clay: () => porcelain(kit, { fine, clay: made.clay, most: made.pieces.length }),
@@ -84,8 +84,11 @@ async function start() {
   sofar(0.35);
   await Promise.all([kit.ready(), loaded]);
   sofar(0.7);
+  await breath();
   parts.tile.make();
+  await breath();
   parts.room.make(parts.tile.t);
+  await breath();
 
   // the painting goes up once
   const sheet = (e, round) => {
@@ -95,7 +98,11 @@ async function start() {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, e);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_MIN_FILTER,
+      fine ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST,
+    );
     e.width = e.height = 0;
     return t;
   };

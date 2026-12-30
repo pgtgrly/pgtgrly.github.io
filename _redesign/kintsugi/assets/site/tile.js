@@ -26,7 +26,7 @@ void main() {
   }
   o = vec4(soft * 0.62 + 0.5, fine * 0.62 + 0.5, clamp(cells(v * 12.0, 12.0), 0.0, 1.0), hash1(gl_FragCoord.xy));
 }`;
-export function tile(kit) {
+export function tile(kit, { fine }) {
   const { gl } = kit,
     make = kit.program(MAKE),
     t = kit.target(256, 256, { round: true });
@@ -40,7 +40,11 @@ export function tile(kit) {
       kit.fill();
       gl.bindTexture(gl.TEXTURE_2D, t.t);
       gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(
+        gl.TEXTURE_2D,
+        gl.TEXTURE_MIN_FILTER,
+        fine ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST,
+      );
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
     },
   };

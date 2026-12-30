@@ -73,6 +73,7 @@ export function* middle(rows, seams, size) {
       }
       c.restore();
     }
+    yield look(c);
   }
   wipe(c, () => {
     c.lineWidth = 1.7;

@@ -86,7 +86,9 @@ export function way(u, aspect, crack) {
   }
   // a narrow window sees the two of them only when it sees more
   high *= 1 + 0.24 * (1 - wide) * during(u, 2.45, 2.6) * (1 - during(u, 3.3, 3.5));
-  // and only when it turns a little to the dog
+  // a wide window has the pieces on its right, beside the words that come. A narrow one has them in the middle
+  turn += 0.13 * (1 - wide) * during(u, 0.28, 0.5) * (1 - during(u, 0.6, 0.95));
+  // and the dog only when it turns a little to him
   turn += 0.1 * (1 - wide) * during(u, 2.42, 2.52) * (1 - during(u, 2.6, 2.75));
   // beside the words there is room for both of them in a wide one
   turn -= 0.085 * wide * during(u, 2.76, 2.96) * (1 - during(u, 3.1, 3.3));

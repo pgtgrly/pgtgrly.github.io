@@ -179,7 +179,11 @@ export function room(kit, { fine }) {
       kit.fill();
       gl.bindTexture(gl.TEXTURE_2D, around.t);
       gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(
+        gl.TEXTURE_2D,
+        gl.TEXTURE_MIN_FILTER,
+        fine ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST,
+      );
     },
     // as far away as can be, and only where nothing stands before it
     back(v) {
