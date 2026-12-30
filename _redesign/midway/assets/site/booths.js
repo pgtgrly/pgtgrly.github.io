@@ -85,7 +85,8 @@ export function organ(y, joint) {
   return PIPES.map((p) => {
     const c = cos(turn),
       d = sin(turn);
-    return [at[0] + p[0] * c + p[2] * d, p[1] + 0.05, at[2] - p[0] * d + p[2] * c];
+    // a little in front of the wall
+    return [at[0] + p[0] * c + (p[2] + 0.4) * d, p[1] + 0.05, at[2] - p[0] * d + (p[2] + 0.4) * c];
   });
 }
 // one of the wooden band. It stands at 0, 0, and hangs on a joint of its own

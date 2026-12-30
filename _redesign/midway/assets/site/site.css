@@ -261,6 +261,22 @@
     margin-left: 7vw;
     width: 26rem;
   }
+  /* the ride has the middle of a wide window, from edge to edge. What there is to say stands beside it */
+  :is(.lit, .developing) :is(.ride, .top) .words {
+    justify-self: start;
+    box-sizing: border-box;
+    width: 27rem;
+    max-width: 31vw;
+    padding: 0 0 5svh 4vw;
+    text-align: left;
+  }
+  :is(.lit, .developing) :is(.ride, .top) .words::before {
+    inset: -30svh -16vw 0 0;
+    background: radial-gradient(ellipse at 0 100%, #160b1ce6 30%, #160b1c00 70%);
+  }
+  :is(.lit, .developing) .top .words :is(.places, .ways) {
+    justify-content: start;
+  }
   :is(.lit, .developing) .talks .view,
   :is(.lit, .developing) .studio .view,
   :is(.lit, .developing) .writing .view {
@@ -316,4 +332,10 @@
 }
 .inner .mast {
   border-bottom: 1px solid var(--line);
+}
+.inner .frieze {
+  display: block;
+  width: 100%;
+  height: clamp(6.8rem, 14vw, 13.7rem);
+  background: #55335c;
 }

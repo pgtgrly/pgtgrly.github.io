@@ -4,6 +4,7 @@
 import { FRAG, VERT, JOINT, SKY, out } from './glsl.js';
 import { max, hypot } from './paintbox.js';
 
+const MOST = 1.6;
 export const WIDE = 150; // metres across on the map
 // how a lamp behaves
 export const STEADY = 0,
@@ -70,7 +71,7 @@ void main() {
   vec3 s = (right1 * at.x + up1 * at.y * (puddle > 0.5 ? 3.0 : 1.0)) * wide * halo * c.w / dots;
   gl_Position = seen(p + s);
   // a lamp right in front of the eye melts away
-  light = hue * on * k * mirrored * exp(-l * thick * 0.8) * smoothstep(0.25, 1.4, l);
+  light = hue * on * k * mirrored * exp(-l * thick * 0.8) * smoothstep(0.7, 3.0, l);
   if (on * mirrored < 0.004 || c.w < 0.05) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const FRAGMENT = (fine) => `${FRAG}
@@ -126,6 +127,8 @@ export function glowMap(list, shades, n) {
         map[at + 2] += c[2] * w;
       }
   }
+  // where very many hang together it doesn't get brighter without end
+  for (let i = 0; i < map.length; i++) if (i % 4 < 3) map[i] = (map[i] * MOST) / (MOST + map[i]);
   // what stands on the ground takes the light of the sky away from it: [x, z, half wide, half deep, turned, how dark]
   for (const [x, z, a, b, turn, dark] of shades) {
     const r = hypot(a, b) + 2.2,

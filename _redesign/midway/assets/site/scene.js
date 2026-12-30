@@ -38,6 +38,18 @@ import { playing } from './playing.js';
 import { ORGAN_AT, ENGINE, OFFICE, CHIMNEY } from './booths.js';
 
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
+// where people stroll: under the ways of the eye, so that there is somebody below it
+const WAYS = [
+  [-8, -15.5, -21, -21],
+  [-9, -23, -18, -15.5],
+  [-8.5, -19.5, -2.5, -34],
+  [-3, -30.6, 20, -33],
+  [-4, -34, 23, -38],
+  [3, -28.6, 14, -31],
+  [32, -13, 45, -27],
+  [30, -25, 47, -29],
+  [27, -9, 30, 14],
+];
 const BEAT = 0.26, // seconds, an eighth of the waltz
   ROUND = [4, 9, 11, 8, 11, 9, 5, 10, 12, 9, 12, 10, 3, 8, 11, 13, 11, 8, 4, 9, 7, 5, null, null]; // which pipe
 const PAINTS = [
@@ -83,16 +95,21 @@ async function start() {
   const rows = nameRows.filter(Boolean),
     hung = hangers(rows),
     round = chairs(hung);
-  const people = crowd(fine ? 340 : 160, dice, [
-    [ORGAN_AT.at[0] + 0.7, ORGAN_AT.at[2] + 5.5, Math.PI + ORGAN_AT.turn, 7],
-    [ENGINE.at[0] + 1.4, ENGINE.at[2] + 5.4, Math.PI + ENGINE.turn, 5],
-    [36.4, -18.6, 1.7, 3],
-    [28.6, -14.4, 2.2, 4],
-    [2.6, -34.4, 3.1, 6],
-    [15, 27, 3.6, 5],
-    [-13, 28, 2.7, 6],
-    [-20, 26, 2.4, 6],
-  ]);
+  const people = crowd(
+    fine ? 340 : 160,
+    dice,
+    [
+      [ORGAN_AT.at[0] + 0.7, ORGAN_AT.at[2] + 5.5, Math.PI + ORGAN_AT.turn, 7],
+      [ENGINE.at[0] + 1.4, ENGINE.at[2] + 5.4, Math.PI + ENGINE.turn, 5],
+      [36.4, -18.6, 1.7, 3],
+      [28.6, -14.4, 2.2, 4],
+      [2.6, -34.4, 3.1, 6],
+      [15, 27, 3.6, 5],
+      [-13, 28, 2.7, 6],
+      [-20, 26, 2.4, 6],
+    ],
+    WAYS,
+  );
   const horses = [];
   for (const [r, n] of [[5.75, 12], [4.15, 9]]) for (let i = 0; i < n; i++) horses.push({ r, a: ((i + (r > 5 ? 0 : 0.5)) / n) * TAU, step: i * 2.1 + r, size: r > 5 ? 1.02 : 0.9 }); // prettier-ignore
 
@@ -127,8 +144,8 @@ async function start() {
     seats: () => seats,
     horse: () => horse(fine ? 1 : 0),
     leader: () => horse(fine ? 2 : 1),
-    walker: () => walker(false),
-    neighbour: () => walker(fine),
+    walker: () => walker(0),
+    neighbour: () => walker(fine ? 2 : 1),
     cabin: () => { const y = { s: solids(), fine }; cabin(y); return y.s; },
     pair: () => pairShape(fine, at('pair')),
   })) {
@@ -396,7 +413,7 @@ async function start() {
     beat = 1;
     if (!close) return;
     const all = loud ? fair.steam.filter((_, i) => i % 2 === n % 2) : [fair.steam[pipe]];
-    for (const p of all) parts.steam.blow(p, loud ? { size: 0.24, speed: 4.6, life: 2.2, thick: 0.9 } : {});
+    for (const p of all) parts.steam.blow(p, loud ? { size: 0.36, speed: 4.6, life: 2.4, thick: 1 } : {});
     if (n % 6 === 0)
       parts.steam.blow(inside(ENGINE, CHIMNEY), { size: 0.3, speed: 1.6, life: 2.6, thick: 0.5 });
   }
@@ -418,9 +435,9 @@ async function start() {
   function draw(s) {
     const { u } = s,
       light = hour(u);
+    const w = look(s);
     cast.act({ t: s.t, u, dt: dt1, on, lever, beat, wave: u > 3.7, eye: eye.at });
     dt1 = 0;
-    const w = look(s);
     joints.send();
     // letters light up one after the other while they fly out
     const lit = ease((since - 0.2) / 1.1) * 1.05,
@@ -437,7 +454,7 @@ async function start() {
     };
     const warm = [1, 0.55, 0.22];
     // from above, the crown would outshine the name
-    one(0, [0, 9.2, 0], 8, warm, (fine ? 1.35 : 2.3) * crownOn * (1 - 0.6 * during(u, 3.3, 3.8)));
+    one(0, [0, 9.2, 0], 8, warm, (fine ? 0.85 : 2.3) * crownOn * (1 - 0.6 * during(u, 3.3, 3.8)));
     one(1, [WHEEL_AT.at[0], WHEEL_AT.at[1], WHEEL_AT.at[2]], 10, warm, 1.1);
     one(2, [CAROUSEL.at[0], 4, CAROUSEL.at[2]], 6, [1, 0.6, 0.27], 2.2);
     one(3, [ORGAN_AT.at[0] - 0.3, 2.4, ORGAN_AT.at[2] + 2.6], 4, [1, 0.62, 0.3], 1.9);

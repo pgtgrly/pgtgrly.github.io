@@ -4,7 +4,7 @@
 import { solids } from './solids.js';
 import { OF } from './stuff.js';
 import { CHAIN } from './lines.js';
-import { sin, cos, max, TAU, mix } from './paintbox.js';
+import { sin, cos, max, hypot, TAU, mix } from './paintbox.js';
 
 const LANES = [
   [15, 20],
@@ -12,11 +12,12 @@ const LANES = [
 ]; // the road round the chair ride, and one behind the stalls // prettier-ignore
 
 function top(s, y, fine, { hat = true, arms = true } = {}) {
-  const f = fine ? 8 : 3,
-    n = fine ? 12 : 5;
+  if (fine === true) fine = 2;
+  const f = [3, 5, 8][+fine],
+    n = [5, 8, 12][+fine];
   // coat, collar, head, hair, hat
   s.lathe([[0.2, y - 0.1], [0.19, y + 0.12], [0.16, y + 0.3], [0.2, y + 0.5], [0.17, y + 0.6], [0.06, y + 0.66]], OF.tint, { round: n, hard: false }); // prettier-ignore
-  if (fine) s.egg([0, y + 0.66, 0.0], [0.09, 0.06, 0.09], OF.cream, { fine: 5 });
+  if (fine > 1) s.egg([0, y + 0.66, 0.0], [0.09, 0.06, 0.09], OF.cream, { fine: 5 });
   s.egg([0, y + 0.8, 0.01], [0.092, 0.118, 0.1], OF.skin, { fine: f });
   s.egg([0, y + 0.84, -0.02], [0.103, 0.105, 0.103], OF.hoof, { fine: f });
   if (hat) {
@@ -27,12 +28,14 @@ function top(s, y, fine, { hat = true, arms = true } = {}) {
     s.marked(
       ([, h]) => [x * 0.17 * max(0, y + 0.52 - h), 0],
       () => {
-        s.pipe([[x * 0.2, y + 0.53, 0], [x * 0.27, y + 0.24, -0.01], [x * 0.25, y, 0.06]], 0.05, OF.tint, { round: fine ? 6 : 3 }); // prettier-ignore
-        if (fine) s.egg([x * 0.25, y - 0.04, 0.07], [0.045, 0.06, 0.045], OF.skin, { fine: 5 });
+        s.pipe([[x * 0.2, y + 0.53, 0], [x * 0.27, y + 0.24, -0.01], [x * 0.25, y, 0.06]], 0.05, OF.tint, { round: [3, 5, 6][+fine] }); // prettier-ignore
+        if (fine)
+          s.egg([x * 0.25, y - 0.04, 0.07], [0.045, 0.06, 0.045], OF.skin, { fine: fine > 1 ? 5 : 3 });
       },
     );
 }
 // they look along z
+// fine: 0 from afar, 1 close by for a weak card, 2 with hands and shoes
 export function walker(fine) {
   const s = solids();
   s.at([0, 0.08, 0], 0, 1, () => top(s, 0.86, fine));
@@ -40,8 +43,8 @@ export function walker(fine) {
     s.marked(
       ([, h]) => [-x * 0.34 * max(0, 0.86 - h), 0],
       () => {
-        s.pipe([[x * 0.09, 0.9, 0], [x * 0.1, 0.45, 0.01], [x * 0.1, 0.05, 0]], (t) => 0.085 - 0.025 * t, OF.tint2, { round: fine ? 7 : 3 }); // prettier-ignore
-        if (fine) s.egg([x * 0.1, 0.045, 0.05], [0.055, 0.045, 0.12], OF.hoof, { fine: 6 });
+        s.pipe([[x * 0.09, 0.9, 0], [x * 0.1, 0.45, 0.01], [x * 0.1, 0.05, 0]], (t) => 0.085 - 0.025 * t, OF.tint2, { round: [3, 5, 7][fine] }); // prettier-ignore
+        if (fine) s.egg([x * 0.1, 0.045, 0.05], [0.055, 0.045, 0.12], OF.hoof, { fine: 3 + fine });
       },
     );
   return s;
@@ -141,24 +144,32 @@ const COATS = [
 export const coat = (dice) => COATS[Math.floor(dice() * COATS.length)].map((v) => v * mix(0.7, 1.25, dice()));
 
 // Where everybody is. Some go round the ride, others stand and look: at the ride, at a stall, at the organ
-export function crowd(many, dice, looks) {
+// `looks`: who watches something there [x, z, facing, how wide they stand]. `ways`: who strolls from one end to the other
+export function crowd(many, dice, looks, ways) {
   const all = [];
   for (let i = 0; i < many; i++) {
     const size = dice() < 0.2 ? 0.66 : mix(0.92, 1.08, dice()),
-      walks = i % 5 < 2;
-    const base = { size, coat: coat(dice), t0: dice() * 9 };
-    if (walks)
-      all.push({ ...base, r: mix(...LANES[i % 2], dice()), a: dice() * TAU, way: dice() < 0.5 ? -1 : 1, pace: mix(0.75, 1.15, dice()) }); // prettier-ignore
-    else if (i % 5 < 4) {
+      kind = i % 10;
+    const base = { size, coat: coat(dice), t0: dice() * 9 },
+      way = dice() < 0.5 ? -1 : 1,
+      pace = mix(0.75, 1.15, dice());
+    if (kind < 3) all.push({ ...base, r: mix(...LANES[i % 2], dice()), a: dice() * TAU, way, pace });
+    else if (kind < 5) {
       // at the fence, in twos and threes
       const a = (Math.floor(dice() * 26) / 26) * TAU + dice() * 0.12,
         r = mix(12.4, 13.6, dice());
       all.push({ ...base, x: r * sin(a), z: r * cos(a), face: a + Math.PI + (dice() - 0.5) * 0.9 });
-    } else {
+    } else if (kind < 7) {
       const [x, z, face, wide] = looks[Math.floor(dice() * looks.length)],
         side = (dice() - 0.5) * wide,
         back = dice() * 1.6;
       all.push({ ...base, x: x + side * cos(face) - back * sin(face), z: z - side * sin(face) - back * cos(face), face: face + (dice() - 0.5) * 0.7 }); // prettier-ignore
+    } else {
+      const [x0, z0, x1, z1] = ways[i % ways.length],
+        long = hypot(x1 - x0, z1 - z0),
+        side = (dice() - 0.5) * 2.6;
+      const line = [x0 + (side * (z1 - z0)) / long, z0 - (side * (x1 - x0)) / long, (x1 - x0) / long, (z1 - z0) / long, long]; // prettier-ignore
+      all.push({ ...base, line, from: dice() * 2 * long, way, pace });
     }
   }
   return all;

@@ -91,18 +91,32 @@ export function directions(poses, { ride, people, horses }) {
         p.now = p.a + (p.way * p.pace * t) / p.r;
         p.x = p.r * sin(p.now);
         p.z = p.r * cos(p.now);
+        p.face = p.now + (p.way * PI) / 2;
+      } else if (p.line) {
+        // there and back again
+        const [x, z, dx, dz, long] = p.line,
+          k = (((p.from + p.way * p.pace * t) % (2 * long)) + 2 * long) % (2 * long),
+          back = k > long;
+        p.x = x + dx * (back ? 2 * long - k : k);
+        p.z = z + dz * (back ? 2 * long - k : k);
+        p.face = Math.atan2(dx, dz) + (back === p.way > 0 ? PI : 0);
       }
       p.far = (p.x - eye[0]) ** 2 + (p.z - eye[2]) ** 2;
+      // everybody makes room for whoever flies by at the height of their heads
+      const room = 2.9 - max(0, eye[1] - 2.6) * 0.9;
+      p.aside = p.far < room * room ? room / Math.sqrt(p.far + 0.01) : 1;
     }
     people.sort((a, b) => a.far - b.far);
     people.forEach((p, i) => {
-      const j = poses.of('people', i);
-      if (p.r) {
-        poses.set(j, round(p.now + (p.way * PI) / 2), [p.x, 0, p.z], p.size);
+      const j = poses.of('people', i),
+        x = eye[0] + (p.x - eye[0]) * p.aside,
+        z = eye[2] + (p.z - eye[2]) * p.aside;
+      if (p.pace) {
+        poses.set(j, round(p.face), [x, 0, z], p.size);
         poses.tint(j, p.coat, (((t + p.t0) * p.pace * 4.6) / p.size) % TAU || 0.01);
       } else {
         const q = times(round(p.face + 0.16 * sin(t * 0.7 + p.t0 * 3)), axis([0, 0, 1], 0.03 * sin(t * 1.3 + p.t0 * 5))); // prettier-ignore
-        poses.set(j, q, [p.x, 0.02 * max(0, sin(t * 2.2 + p.t0 * 7)), p.z], p.size);
+        poses.set(j, q, [x, 0.02 * max(0, sin(t * 2.2 + p.t0 * 7)), z], p.size);
         poses.tint(j, p.coat, 0);
       }
     });

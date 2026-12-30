@@ -62,7 +62,7 @@ export function puffs(kit, { fine, most }) {
   }
   gl.bindVertexArray(null);
   return {
-    blow(at, { size = 0.16, speed = 2.6, life = 1.9, thick = 0.8 } = {}) {
+    blow(at, { size = 0.24, speed = 2.9, life = 2.1, thick = 1 } = {}) {
       if (list.length >= most) list.shift();
       list.push({ p: [...at], v: [0.25 * (dice() - 0.5), speed, 0.25 * (dice() - 0.5)], size, age: 0, life: life * (0.8 + 0.4 * dice()), thick, id: dice() * 9 }); // prettier-ignore
     },

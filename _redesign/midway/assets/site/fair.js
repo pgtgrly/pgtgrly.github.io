@@ -42,16 +42,16 @@ export function fairground(joints, fine) {
   for (const [a, r, k] of STALLS)
     stall(y, [r * sin(a), 0, r * cos(a)], a + PI, k, { wide: 4.2 + (k % 3) * 0.5 });
   // a second row looks the other way, at the lane between the organ and the engine
-  for (const [x, z, k] of [[4.6, -23.4, 4], [10.2, -22.6, 0], [22.4, -24.6, 1]]) stall(y, [x, 0, z], PI + x * 0.012, k, { wide: 4.4 }); // prettier-ignore
+  for (const [x, z, k] of [[4.6, -23.4, 4], [10.2, -22.6, 0], [22.4, -24.6, 1], [22.6, -48.4, 2], [34, -51.5, 3]]) stall(y, [x, 0, z], z < -40 ? -0.4 : PI + x * 0.012, k, { wide: 4.4 }); // prettier-ignore
   helter(y, [-34, 0, 12]);
-  for (const [x, z, r, k] of [[-26, 40, 9.5, 0], [34, 40, 7, 1], [-46, -34, 8.5, 3], [27, -36, 4.2, 3], [34.6, -31, 4, 1], [42.5, -35.5, 5, 0], [35, -43, 4.6, 2], [52, -44, 6, 1]]) bigTop(y, [x, 0, z], r, k); // prettier-ignore
+  for (const [x, z, r, k] of [[-26, 40, 9.5, 0], [34, 40, 7, 1], [-46, -34, 8.5, 3], [27, -36, 4.2, 3], [34.6, -31, 4, 1], [42.5, -35.5, 5, 0], [35, -43, 4.6, 2], [52, -44, 6, 1], [28, -52, 5.4, 0], [40, -56, 6.4, 2]]) bigTop(y, [x, 0, z], r, k); // prettier-ignore
   balloon(y, [55, 10, -27], 5);
 
   // masts in a ring round the ride, a rope of lamps from one to the next, and more ropes out over the road
   const mast = (a, r, h) => [r * sin(a), h, r * cos(a)];
   for (let i = 0; i < MASTS; i++) {
-    const a = ((i + 0.5) / MASTS) * TAU,
-      b = ((i + 1.5) / MASTS) * TAU,
+    const a = ((i + 0.7) / MASTS) * TAU, // none of them in the way of the eye
+      b = ((i + 1.7) / MASTS) * TAU,
       p = mast(a, RING, 0);
     y.post(p, 6.4, 0.08, i % 2 ? OF.crimson : OF.cream);
     s.egg([p[0], 6.5, p[2]], [0.16, 0.16, 0.16], OF.gold, { fine: fine ? 8 : 5 });
@@ -69,7 +69,7 @@ export function fairground(joints, fine) {
     const x = -5 + i * 3.3;
     y.rope([x, 5.3, -23.2], [x + 1.6, 5.9, -39.5], { sag: 0.9, every: 0.7, how: { hue: [0, 0, 1, 0, 2, 0, 4][i], as: i % 2 ? CHASE : undefined }, flags: fine && i % 2 ? 0.8 : 0 }); // prettier-ignore
   }
-  for (const [a, r] of [[2.86, 26], [2.5, 27], [2.1, 28], [1.7, 27], [1.1, 27], [0.75, 27], [0.3, 28], [-0.2, 27], [-0.6, 27], [-1.1, 27], [-1.55, 27], [-2.05, 27], [2.2, 37], [1.95, 33]]) lantern(y, [r * sin(a), 0, r * cos(a)], a); // prettier-ignore
+  for (const [a, r] of [[2.86, 26], [2.5, 27], [2.1, 28], [1.7, 27], [1.1, 27], [0.75, 27], [0.3, 28], [-0.2, 27], [-0.6, 27], [-1.1, 27], [-1.55, 27], [-2.05, 27], [2.2, 37], [1.95, 33], [2.62, 49]]) lantern(y, [r * sin(a), 0, r * cos(a)], a); // prettier-ignore
   gate(y, [6, 0, 50]);
   trees(y);
   town(y);

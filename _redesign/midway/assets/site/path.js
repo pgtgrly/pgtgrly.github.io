@@ -20,7 +20,7 @@ const ENDING = [
 // on its own: [u, x, y, z, right, up, how much is seen]
 const FREE = [
   [0.5, 2, 8.4, -10, 6, -20, 0.86],
-  [0.7, -5.5, 6.6, -15.6, -24, -19, 0.86],
+  [0.7, -5.5, 5.6, -15.6, -24, -12, 0.86],
   [0.84, -13.4, 3.5, -21, 2, -6, 0.84],
   [0.94, -11.6, 2.5, -25, 14, -2, 0.82],
   [1, -8.8, 2.35, -28, -4, -19, 0.8],
@@ -34,7 +34,7 @@ const FREE = [
   [3, 30.8, 2.8, -18.2, 81, -18, 0.8],
   [3.2, 32.4, 8.2, -14, 136, 8, 0.84],
   [3.42, 29.6, 17.6, -4.4, 170, -2, 0.86],
-  [3.6, 25, 28.4, -1, 236, -34, 0.86],
+  [3.6, 25, 28.4, -1, 250, -34, 0.86],
   [3.8, 12, 31, 5, 268, -60, 0.84],
   [4, 4, 32, 12, 270, -75, 0.82],
 ];
@@ -59,6 +59,9 @@ function along(table, u, n) {
   return (2 * k3 - 3 * k2 + 1) * a[n] + (k3 - 2 * k2 + k) * s + (3 * k2 - 2 * k3) * b[n] + (k3 - k2) * t;
 }
 export const during = (u, a, b) => ease((u - a) / (b - a));
+// in a wide window the words hang on one side: look past them, so that nothing behind them is missed
+const side = (u) => 9 * at1(u, 1) - 9 * at1(u, 2) + 4 * at1(u, 3);
+const at1 = (u, stop) => ease(1 - Math.abs(u - stop) / 0.3);
 const near = (a, to) => a - TAU * Math.round((a - to) / TAU);
 
 // where the visitor's head is in the chair, and what it looks at
@@ -95,7 +98,9 @@ export function way(u, aspect, { turn, chair, start = 1 }) {
   const wide = clip((aspect - 0.6) / 0.9);
   const ridden = (table) => {
     const [round, out, y, right, up, high] = [1, 2, 3, 4, 5, 6].map((n) => along(table, u, n));
-    return { round: round * RAD - turn, out, y, turn: right * RAD + turn, lift: up * RAD, roll: 0, high };
+    // a wide window has room for all of it: the words stand at the side there
+    const lower = wide * (table === ENDING ? 17 : 4);
+    return { round: round * RAD - turn, out, y, turn: right * RAD + turn, lift: (up + lower) * RAD, roll: 0, high }; // prettier-ignore
   };
   let on = ridden(u < 2 ? RIDING : ENDING);
   if (u < 0.3 && start < 1) {
@@ -109,13 +114,15 @@ export function way(u, aspect, { turn, chair, start = 1 }) {
     on = blend(on, c, seat);
   }
   const x = along(FREE, u, 1),
-    z = along(FREE, u, 3);
+    z = along(FREE, u, 3),
+    up = along(FREE, u, 5),
+    level = wide * 0.55 * during(u, 0.84, 1) * (1 - during(u, 3, 3.2));
   const free = {
     round: atan2(x, z),
     out: hypot(x, z),
     y: along(FREE, u, 2),
-    turn: along(FREE, u, 4) * RAD,
-    lift: along(FREE, u, 5) * RAD,
+    turn: (along(FREE, u, 4) + wide * side(u)) * RAD,
+    lift: up * (up < 0 ? 1 - level : 1) * RAD,
     roll: 0,
     high: along(FREE, u, 6),
   };
@@ -124,7 +131,7 @@ export function way(u, aspect, { turn, chair, start = 1 }) {
   const lap = free.round + laps * TAU,
     gone = lap - on.round;
   const o = blend(on, { ...free, round: lap, turn: near(free.turn, on.turn - gone) }, k);
-  // a wide window sees less up and down, and stands further back where that matters
-  o.high *= mix(1, 0.62, wide);
+  // a wide window sees less up and down
+  o.high *= mix(1, 0.61 + 0.15 * (1 - during(u, 0.24, 0.5)), wide);
   return { ...o, at: [o.out * sin(o.round), o.y, o.out * cos(o.round)], near: 0.12, wide };
 }
