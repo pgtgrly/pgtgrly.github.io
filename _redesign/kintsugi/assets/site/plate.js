@@ -2,26 +2,27 @@
 // The plate as things with thickness: its pieces, some hundred chips that fly off along the cracks, and the bands of gold that
 // will run through them. Numbers only. The plate lies in x and y with the painted name upright, z is how high the glaze is.
 //
-//   const p = plate(rows, { chips: 260 });
+//   const p = yield* plate(rows, { chips: 260 });
 //   p.pieces   { at, middle, reach, side, chip, from }   what can move by itself, chips last. `from`: how far from the blow
 //   p.clay     { data, index }   vertices: x, y, z, depth in the clay from 0 to 1, kind (GLAZE …), the edge's way out, piece
 //   p.gold     { data, index }   vertices: x, y, z, across from -1 to 1, the way across, bold, piece, order, from, born, 0
 import { broken, R } from './cracks.js';
 import { dish } from './glsl.js';
-import { random, cos, sin, hypot, TAU, PI, max } from './paintbox.js';
+import { random, cos, sin, TAU, PI, max } from './paintbox.js';
 
 export const GLAZE = 0,
   FOOT = 1, // the underside
   CLAY = 2, // where it broke
   RIM = 3;
 export const TILT = (98 * PI) / 180; // the cracks lie across the painting, so nobody reads them too early
+const hypot = (x, y) => Math.sqrt(x * x + y * y);
 const LONGEST = 9, // of an edge on the glaze
   LIFT = 0.05;
 const turn = ([x, y]) => [x * cos(TILT) - y * sin(TILT), x * sin(TILT) + y * cos(TILT)];
 export const BLOW = turn([-R, 0]); // where it hits the floor
 
-export function plate(rows, { chips = 260, seed = 5 } = {}) {
-  const { pieces: parts, seams, beads } = broken(rows),
+export function* plate(rows, { chips = 260, seed = 5 } = {}) {
+  const { pieces: parts, seams, beads } = yield* broken(rows),
     dice = random(seed),
     data = [],
     index = [],
@@ -36,7 +37,9 @@ export function plate(rows, { chips = 260, seed = 5 } = {}) {
     const onRim = ring.map(([x, y]) => hypot(x, y) > R - 0.05);
     const { points, faces } = chip ? fan(ring) : finer(ears(ring), ring, LONGEST);
     const high = (x, y) => dish(hypot(x, y));
-    const top = points.map(([x, y]) => point(x, y, high(x, y)[0] - from * high(x, y)[2], from, from ? CLAY : GLAZE, 0, 0, id));
+    const top = points.map(([x, y]) =>
+      point(x, y, high(x, y)[0] - from * high(x, y)[2], from, from ? CLAY : GLAZE, 0, 0, id),
+    );
     const foot = points.map(([x, y]) => {
       const [z, , t] = high(x, y);
       return point(x, y, z - t * (from + thick), from + thick, from + thick > 0.99 ? FOOT : CLAY, 0, 0, id);
@@ -55,7 +58,8 @@ export function plate(rows, { chips = 260, seed = 5 } = {}) {
       index.push(at[0], at[1], at[2], at[2], at[1], at[3]);
     });
   }
-  parts.forEach(({ ring, middle }, id) => {
+  for (const [id, { ring, middle }] of parts.entries()) {
+    if (id % 6 === 5) yield;
     const r = ring.map(turn),
       m = turn(middle);
     solid(r, id);
@@ -68,7 +72,8 @@ export function plate(rows, { chips = 260, seed = 5 } = {}) {
       chip: false,
       from: hypot(m[0] - BLOW[0], m[1] - BLOW[1]),
     });
-  });
+  }
+  yield;
   const lines = seams.flatMap((s) => s.line.slice(1).map((p, i) => [s.line[i], p]));
   for (let n = 0; n < chips; n++) {
     const [a, b] = lines[Math.floor(dice() * lines.length)],
@@ -89,6 +94,7 @@ export function plate(rows, { chips = 260, seed = 5 } = {}) {
     pieces.push({ middle: [...m, dish(hypot(...m))[0] - 1.5], reach: size, wide: size, side: 0, chip: true, flake, from: hypot(m[0] - BLOW[0], m[1] - BLOW[1]) }); // prettier-ignore
   }
 
+  yield;
   // the piece that a crack belongs to: the one whose middle is nearest
   const owner = (x, y) => {
     let best = 0,
@@ -107,12 +113,21 @@ export function plate(rows, { chips = 260, seed = 5 } = {}) {
       mid = line[line.length >> 1];
     ribbon(gold, line, { bold: s.bold, order: s.order, from: s.from, id: owner(...mid) });
   }
+  yield;
   const knobs = beads.map((b) => ({ ...b, at: turn(b.at) }));
   for (const b of knobs) dome(gold, b.at, { ...b, id: owner(...b.at) });
   const fault = seams.filter((s) => s.fault).map((s) => ({ line: s.line.map(turn), order: s.order }));
-  const main = fault.sort((a, b) => a.line[0][1] - b.line[0][1]).flatMap((s, i) => (i ? s.line.slice(1) : s.line));
+  const main = fault
+    .sort((a, b) => a.line[0][1] - b.line[0][1])
+    .flatMap((s, i) => (i ? s.line.slice(1) : s.line));
   const cracks = seams.map((s) => ({ ...s, line: s.line.map(turn) }));
-  return { pieces, clay: { data: new Float32Array(data), index: new Uint16Array(index) }, gold, lines: cracks, fault: main };
+  return {
+    pieces,
+    clay: { data: new Float32Array(data), index: new Uint16Array(index) },
+    gold,
+    lines: cracks,
+    fault: main,
+  };
 }
 
 // Gold across a crack: five points from side to side, so that it stands up a little
@@ -189,7 +204,10 @@ function finer(faces, ring, longest) {
   const mid = (a, b) => {
     const key = a < b ? a * 65536 + b : b * 65536 + a;
     if (!between.has(key))
-      between.set(key, points.push([(points[a][0] + points[b][0]) / 2, (points[a][1] + points[b][1]) / 2]) - 1);
+      between.set(
+        key,
+        points.push([(points[a][0] + points[b][0]) / 2, (points[a][1] + points[b][1]) / 2]) - 1,
+      );
     return between.get(key);
   };
   const out = [],

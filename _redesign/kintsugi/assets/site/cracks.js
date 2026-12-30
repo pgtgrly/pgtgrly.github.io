@@ -2,10 +2,10 @@
 // How the plate breaks. Its cracks are the strokes of the name in a jagged hand, and thin ones that run on from them to the
 // rim, so that by day it looks like any broken plate. Everything is flat here: a round plate of radius 100, the name upright.
 //
-//   const { pieces, seams } = broken(['PRANAV', 'GARG']);
+//   const { pieces, seams } = yield* broken(['PRANAV', 'GARG']);   in steps, so that a weak phone can answer between them
 //   pieces   { ring: [[x, y], …], middle: [x, y], size }     what falls apart, each as its outline
 //   seams    { line: [[x, y], …], bold, order, row }        what gold will run through. bold: 1 for the name, less for the rest
-import { random, cos, sin, hypot, atan2, TAU, min, max, abs } from './paintbox.js';
+import { random, cos, sin, atan2, TAU, min, max, abs } from './paintbox.js';
 
 export const R = 100;
 const STEP = 3.2, // between two places on a crack
@@ -46,6 +46,7 @@ const HAND = {
 }; // prettier-ignore
 const SLIM = { I: 0.3, M: 1.24, W: 1.3, J: 0.84, L: 0.86, E: 0.9, F: 0.86, P: 0.96 };
 
+const hypot = (x, y) => Math.sqrt(x * x + y * y); // many times faster than the one that browsers have
 const gap = (a, b) => hypot(a[0] - b[0], a[1] - b[1]);
 
 // Where two pieces of line meet: how far along each, or null
@@ -58,7 +59,7 @@ function meet(a, b, c, d) {
   return [t, u];
 } // prettier-ignore
 
-export function broken(rows, { seed = 11 } = {}) {
+export function* broken(rows, { seed = 11 } = {}) {
   const dice = random(seed),
     between = (a, b) => a + (b - a) * dice(),
     lines = []; // { a, b, bold, order, row }
@@ -113,7 +114,8 @@ export function broken(rows, { seed = 11 } = {}) {
       // what is meant to touch does
       strokes.forEach((s, n) => {
         for (const other of strokes.slice(0, n))
-          for (let j = 1; j < other.length; j++) for (const e of [0, s.length - 1]) nail(s, e, other[j - 1], other[j]);
+          for (let j = 1; j < other.length; j++)
+            for (const e of [0, s.length - 1]) nail(s, e, other[j - 1], other[j]);
       });
       for (const s of strokes)
         for (let j = 1; j < s.length; j++) {
@@ -138,7 +140,11 @@ export function broken(rows, { seed = 11 } = {}) {
   const on = (p, l) => {
     const long = gap(l.a, l.b);
     const t = ((p[0] - l.a[0]) * (l.b[0] - l.a[0]) + (p[1] - l.a[1]) * (l.b[1] - l.a[1])) / (long * long);
-    return t > -0.001 && t < 1.001 && gap(p, [l.a[0] + (l.b[0] - l.a[0]) * t, l.a[1] + (l.b[1] - l.a[1]) * t]) < NEAR;
+    return (
+      t > -0.001 &&
+      t < 1.001 &&
+      gap(p, [l.a[0] + (l.b[0] - l.a[0]) * t, l.a[1] + (l.b[1] - l.a[1]) * t]) < NEAR
+    );
   };
   for (const { low, strokes, up } of letters) {
     const done = { top: [], foot: [] };
@@ -179,25 +185,27 @@ export function broken(rows, { seed = 11 } = {}) {
     if (first) crack([l.x - 0.01, l.low + TALL * between(0.35, 0.6)], [-1, between(-0.3, 0.1) * l.up]);
   }
   // what is still too large breaks once more
-  let all = graph(lines, dice, written);
+  yield;
+  let all = yield* graph(lines, dice, written);
   for (let round = 0; round < 2; round++) {
     for (const { ring, middle, size } of all.pieces) {
       if (size < LARGE) continue;
       let far = 0,
         way;
-      for (const p of ring) for (const q of ring) if (gap(p, q) > far) [far, way] = [gap(p, q), [q[0] - p[0], q[1] - p[1]]];
+      for (const p of ring)
+        for (const q of ring) if (gap(p, q) > far) [far, way] = [gap(p, q), [q[0] - p[0], q[1] - p[1]]];
       const cross = [-way[1] + way[0] * between(-0.35, 0.35), way[0] + way[1] * between(-0.35, 0.35)];
       const a = run(middle, cross, 0),
         b = run(middle, [-cross[0], -cross[1]], 0);
       line(a.slice(0, 2), b.slice(0, 2), 0.2);
     }
-    all = graph(lines, dice, written);
+    all = yield* graph(lines, dice, written, round === 1);
   }
   return all;
 }
 
 // The lines are cut where they meet, bent a little as cracks are, and what they go round are the pieces
-function graph(lines, dice, written) {
+function* graph(lines, dice, written, last) {
   const knots = [];
   const knot = (p) => {
     let i = knots.findIndex((q) => gap(p, q.p) < NEAR * 3);
@@ -209,8 +217,14 @@ function graph(lines, dice, written) {
   // everything is pushed about by the same soft wind, so lines that met still meet
   const bent = ([x, y]) => {
     const k = min(1, max(0, (R - hypot(x, y)) / 12)),
-      a = sin(x * 0.11 + phase[0]) * 0.9 + sin(y * 0.16 + phase[1]) * 0.9 + sin((x + y) * 0.31 + phase[2]) * 0.4,
-      b = sin(y * 0.12 + phase[3]) * 0.8 + sin(x * 0.17 + phase[4]) * 0.9 + sin((x - y) * 0.29 + phase[5]) * 0.4;
+      a =
+        sin(x * 0.11 + phase[0]) * 0.9 +
+        sin(y * 0.16 + phase[1]) * 0.9 +
+        sin((x + y) * 0.31 + phase[2]) * 0.4,
+      b =
+        sin(y * 0.12 + phase[3]) * 0.8 +
+        sin(x * 0.17 + phase[4]) * 0.9 +
+        sin((x - y) * 0.29 + phase[5]) * 0.4;
     return [x + a * k, y + b * k];
   };
   const edges = [];
@@ -220,6 +234,7 @@ function graph(lines, dice, written) {
     edges.push(e);
   }
   for (const [n, l] of lines.entries()) {
+    if (n % 24 === 23) yield;
     const long = gap(l.a, l.b),
       cuts = [0, 1];
     for (const [m, o] of lines.entries()) {
@@ -284,6 +299,7 @@ function graph(lines, dice, written) {
     return atan2(b[1] - a[1], b[0] - a[0]);
   };
   for (const k of knots) k.ways = k.ways.filter((w) => live.has(w.e)).map((w) => ({ ...w, a: out(w) })).sort((a, b) => a.a - b.a); // prettier-ignore
+  yield;
   const used = new Set(),
     pieces = [];
   const name = (w) => w.e * 2 + (w.back ? 1 : 0);
@@ -315,6 +331,8 @@ function graph(lines, dice, written) {
       });
       if (area > 0.5) pieces.push({ ring: ring2, middle: [x / area, y / area], size: area });
     }
+  if (!last) return { pieces };
+  yield;
   // the gold comes from the crack that goes through: how far each place is from it, along the cracks
   const seams = edges.filter((e) => !e.rim),
     from = knots.map(() => Infinity);

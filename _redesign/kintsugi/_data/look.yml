@@ -3,6 +3,7 @@ title: "Kintsugi"
 says: "Botch drops a plate and it breaks in your face. Fly through the crack, watch gold mend it, and read what the cracks say when the lamp goes out."
 theme_color: "#140b0f"
 first_ink: "#f6ead9"
+name_first: true
 gl: true
 og_alt: "Pranav Garg in gold in the centre of a blue and white porcelain plate with gold seams."
 pair: 103

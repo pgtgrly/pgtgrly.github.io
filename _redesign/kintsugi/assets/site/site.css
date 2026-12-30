@@ -23,7 +23,10 @@
   --exits-gap: clamp(1.1rem, 2.6vw, 3.4rem);
   --aside-w: 36ch;
   --way: 130svh;
-  --plate: min(39svh, 84vw);
+  --aside-side: auto;
+  /* as large as the real one, and at the same place: the lens sees a little less up and down in a wide window */
+  --plate: clamp(40.3svh, 40.3svh + (100vw - 60svh) * 0.11, 50.2svh);
+  --plate-y: clamp(56.5svh, 56.5svh + (100vw - 60svh) * 0.021, 58.4svh);
   background: #140b0f;
   color: var(--ink);
   font: 400 clamp(1.06rem, 1rem + 0.3vw, 1.26rem)/1.46 var(--body);
@@ -84,23 +87,16 @@
   height: 100svh;
   min-height: 34rem;
   grid-template-rows: auto minmax(7rem, 1fr) auto;
-  overflow: clip;
 }
 .smash .menu {
   position: relative;
   z-index: 1;
   background: linear-gradient(#140b0fb0, #140b0f80 68%, transparent);
 }
-/* Until the scene is there the plate is painted here, at the same place. The blue line of its rim goes round while things load */
-@property --so-far {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0.08;
-}
+/* Without a scene the name still stands on a plate */
 .smash h1 {
-  transition: --so-far 0.5s ease-out;
   position: absolute;
-  top: 56.4svh;
+  top: var(--plate-y);
   left: 50%;
   box-sizing: border-box;
   display: grid;
@@ -114,25 +110,78 @@
   font: 400 calc(var(--plate) * 0.168) / 1.04 var(--head);
   color: #22409c;
   border-radius: 50%;
-  background:
-    radial-gradient(closest-side, #eceef0 56%, #22409c 56.4% 57%, #eceef0 57.6% 59%, #22409c 59.4% 60.6%, #dfe4ec 61% 68%, #22409c 68.6% 69.4%, #e6e9ee 70% 93%, #0000 93.4%),
-    conic-gradient(#22409c calc(var(--so-far) * 1turn), #c9cfdd 0);
+  background: radial-gradient(
+    closest-side,
+    #eceef0 56%,
+    #22409c 56.4% 57%,
+    #eceef0 57.6% 59%,
+    #22409c 59.4% 60.6%,
+    #dfe4ec 61% 68%,
+    #22409c 68.6% 69.4%,
+    #e6e9ee 70% 95%,
+    #22409c 96% 98%,
+    #e6e9ee
+  );
 }
 .smash h1 span {
   display: block;
   width: min-content;
 }
-.lit .smash h1 {
+:is(.lit, .developing) .smash h1 {
   color: transparent;
   background: none;
-  transition:
-    color 0.2s,
-    background 0.2s;
 }
-@media (min-aspect-ratio: 105/100) {
-  .front {
-    --plate: 48svh;
+/* While it loads the words stand where they will stand: the name on the plate, the line under it, the menu on top */
+#first-view .name-first {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+}
+#first-view strong {
+  position: absolute;
+  top: var(--plate-y);
+  left: 50%;
+  width: min-content;
+  margin: 0;
+  translate: -50% -50%;
+  font: 400 calc(var(--plate) * 0.168) / 1.04 var(--head);
+  text-transform: uppercase;
+  text-wrap: initial;
+  overflow-wrap: normal;
+  scale: 0.7 1;
+  color: #22409c;
+}
+#first-view .name-first > span {
+  position: absolute;
+  inset: auto 4vw calc(2.6svh + 4.1rem + env(safe-area-inset-bottom));
+  max-width: 40em;
+  font: 400 clamp(1.06rem, 1rem + 0.3vw, 1.26rem)/1.46 var(--body);
+}
+#first-view .first-links {
+  position: absolute;
+  inset: 1.1rem 4vw auto;
+  justify-content: flex-start;
+  gap: 0 var(--exits-gap);
+  margin: 0;
+}
+#first-view .first-links a {
+  font: 400 1.02rem/1.26 var(--body);
+}
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+  #first-view .first-links {
+    inset: 0.49rem 0 auto;
+    justify-content: center;
+    gap: 0 min(var(--exits-gap), 4.8vw);
   }
+}
+#first-view .name-first + .first-note {
+  position: absolute;
+  inset: auto auto calc(2.2svh + env(safe-area-inset-bottom)) calc(50% - 8.5rem);
+  margin: 0;
+}
+#first-view .name-first + .first-note button {
+  inset: 50% auto auto calc(100% + 0.6rem);
+  transform: translateY(-50%);
 }
 .smash .words {
   position: relative;
@@ -145,8 +194,8 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -3.2rem 0 0;
-  background: linear-gradient(transparent, #140b0fc4 4.4rem);
+  inset: -3.2rem 0 -7rem;
+  background: linear-gradient(transparent, #140b0fc4 4.4rem calc(100% - 7.5rem), transparent);
 }
 .smash .lead {
   max-width: 40em;
@@ -264,9 +313,6 @@
   z-index: -1;
   inset: -1.4rem 0 0;
   background: linear-gradient(transparent, #0b081094 5rem);
-}
-.front .aside {
-  margin-inline: auto;
 }
 .dark h2 {
   margin: 0;

@@ -43,7 +43,11 @@ export function shapes() {
           e = square,
           p = [bend(cos(v), e) * bend(sin(u), e), bend(sin(v), e), bend(cos(v), e) * bend(cos(u), e)],
           k = 2 - e,
-          n = [(bend(cos(v), k) * bend(sin(u), k)) / a, bend(sin(v), k) / b, (bend(cos(v), k) * bend(cos(u), k)) / c],
+          n = [
+            (bend(cos(v), k) * bend(sin(u), k)) / a,
+            bend(sin(v), k) / b,
+            (bend(cos(v), k) * bend(cos(u), k)) / c,
+          ],
           l = hypot(...n) || 1,
           w = turn([p[0] * a, p[1] * b, p[2] * c]);
         put([x + w[0], y + w[1], z + w[2]], turn(n.map((m) => m / l)), of, joint);
@@ -67,12 +71,23 @@ export function shapes() {
         if (hypot(...s) < 0.1) s = [0, t[2], -t[1]];
         const sl = hypot(...s);
         side = s.map((v) => v / sl);
-        const up = [t[1] * side[2] - t[2] * side[1], t[2] * side[0] - t[0] * side[2], t[0] * side[1] - t[1] * side[0]],
+        const up = [
+            t[1] * side[2] - t[2] * side[1],
+            t[2] * side[0] - t[0] * side[2],
+            t[0] * side[1] - t[1] * side[0],
+          ],
           r = wide(i / n);
         const cap = (from, to, way) => {
           for (let k = from; k !== to; k += Math.sign(to - from)) {
             const a = (k / steps) * (PI / 2);
-            rows.push([line[i].map((v, j) => v + way * t[j] * r * sin(a)), side, up, r * cos(a), t.map((v) => v * way * sin(a)), cos(a)]);
+            rows.push([
+              line[i].map((v, j) => v + way * t[j] * r * sin(a)),
+              side,
+              up,
+              r * cos(a),
+              t.map((v) => v * way * sin(a)),
+              cos(a),
+            ]);
           }
         };
         if (!i && steps) cap(steps, 0, -1);
@@ -83,7 +98,12 @@ export function shapes() {
         const [at, s, u, r, more, k] = rows[Math.round(i * (rows.length - 1))],
           a = j * TAU,
           n = s.map((v, q) => (v * cos(a) + u[q] * sin(a)) * k + more[q]);
-        put(at.map((v, q) => v + (s[q] * cos(a) + u[q] * sin(a)) * r), n, of, joint);
+        put(
+          at.map((v, q) => v + (s[q] * cos(a) + u[q] * sin(a)) * r),
+          n,
+          of,
+          joint,
+        );
       });
     },
     ring([x, y, z], wide, thick, of, joint, nod = 0) {

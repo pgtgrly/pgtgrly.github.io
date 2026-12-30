@@ -1,0 +1,35 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The plate is still being painted. Botch and Fetch go round the rim with a brush each, he to the right and the dog to the left, and when they meet at the foot it is ready to be dropped. It lies where the real one stands. {% endcomment -%}
+<style>
+#first-view { background: #140b0f; --words: 0; --blue: #2747ab; }
+.back { background: radial-gradient(90% 44% at 50% 52svh, #7a3318, #41170f 55%, #0000), linear-gradient(#140b0f, #2c110e 40svh, #35150f 66svh, #140b0f 82svh); }
+.dish { position: absolute; left: 50%; top: var(--plate-y); width: var(--plate); height: var(--plate); margin: calc(var(--plate) / -2); }
+.dish > * { position: absolute; }
+.shade { inset: 6% -6% -8%; border-radius: 50%; background: radial-gradient(closest-side, #000a 70%, #0000); }
+.head { left: 28%; top: -13%; width: 40%; height: 34%; animation: peeks 1.9s infinite alternate ease-in-out; will-change: transform; }
+@keyframes peeks { from { transform: translateY(5%) rotate(-2deg); } to { transform: translateY(-3%) rotate(2deg); } }
+.face { inset: 0; border-radius: 50%; background: radial-gradient(closest-side, #f3f5f8 57%, #dbe2ee 58% 69%, #f1f4f8 70% 92%, #cfd8e6); }
+.half { top: -1%; bottom: -1%; left: 50%; right: -1%; overflow: hidden; }
+.half.left { left: -1%; right: 50%; }
+.raw { position: absolute; inset: 0; border-radius: 0 100% 100% 0 / 0 50% 50% 0; transform-origin: 0 50%; background: radial-gradient(100% 50% at 0 50%, #0000 57%, #d3c8ba 57.6% 69%, #e9e2d8 70.4% 93%, #c9bdae); transform: rotate(calc(var(--p) * 180deg)); }
+.left .raw { border-radius: 100% 0 0 100% / 50% 0 0 50%; transform-origin: 100% 50%; background-position: 100% 50%; background-image: radial-gradient(100% 50% at 100% 50%, #0000 57%, #d3c8ba 57.6% 69%, #e9e2d8 70.4% 93%, #c9bdae); transform: rotate(calc(var(--p) * -180deg)); }
+.round { inset: 0; transform: rotate(calc(var(--p) * 180deg)); }
+.round.left { transform: rotate(calc(var(--p) * -180deg)); }
+.hand { position: absolute; left: 50%; bottom: 90%; width: 20%; height: 38%; margin-left: -10%; transform-origin: 50% 100%; transform: rotate(calc(24deg - var(--p) * 116deg)); }
+.left .hand { transform: rotate(calc(-24deg + var(--p) * 116deg)); }
+.dab { position: absolute; inset: 0; transform-origin: 50% 100%; animation: dabs 0.46s infinite alternate ease-in-out; will-change: transform; }
+.left .dab { animation-duration: 0.37s; }
+@keyframes dabs { from { transform: translateY(1%) rotate(-5deg); } to { transform: translateY(-5%) rotate(5deg); } }
+.art svg { position: absolute; width: 100%; height: 100%; }
+#first-view[data-open] .dab { animation: leaves 0.36s both ease-in; }
+@keyframes leaves { to { transform: translateY(-120%); opacity: 0; } }
+#first-view[data-open] :is(.back, .dish) { animation: loader-out 0.5s 0.12s both; }
+</style>
+<div class="back"></div><div class="art"><div class="dish"><div class="shade"></div>
+<div class="head"><svg viewBox="0 0 100 85"><path fill="none" stroke="#d8c9b0" stroke-width="3" d="M58 12Q58-6 72-10"/><circle cx="73" cy="-11" r="5" fill="#f3e6cf"/><rect x="6" y="8" width="88" height="90" rx="38" fill="#e8702a"/><path fill="none" stroke="#ffb27a" stroke-width="4" stroke-linecap="round" d="M20 26Q30 14 48 14"/><rect x="17" y="24" width="66" height="70" rx="22" fill="#120d16"/><rect x="31" y="32" width="11" height="24" rx="5.5" fill="#f4f7ef"/><rect x="58" y="32" width="11" height="24" rx="5.5" fill="#f4f7ef"/></svg></div>
+<div class="face"></div>
+<svg viewBox="-100 -100 200 200" fill="none" stroke="#2747ab" stroke-linecap="round" stroke-linejoin="round"><defs><g id="fan"><path fill="#e9eef6" d="M-3-61A3 3 0 0 1 3-61M-1.7-61A1.7 1.7 0 0 1 1.7-61M-3-65A3 3 0 0 1 3-65M-1.7-65A1.7 1.7 0 0 1 1.7-65"/><path d="M0-68A3 3 0 0 1 6-67.7M0-63A3 3 0 0 1 6-62.7"/></g><g id="fans"><use href="#fan"/><use href="#fan" transform="rotate(6)"/><use href="#fan" transform="rotate(12)"/><use href="#fan" transform="rotate(18)"/><use href="#fan" transform="rotate(24)"/></g><g id="land"><path fill="#7f9bdc" stroke="none" opacity=".55" d="M38-68A78 78 0 0 0-38-68L-30-82-24-79-15-91-8-83 0-95 9-84 17-89 26-79 31-81Z"/><path fill="#3f62c2" stroke="none" opacity=".7" d="M38-66A76 76 0 0 0-30-70L-21-82-14-79-6-87 3-79 12-82 24-75Z"/><path d="M-30-73L-21-83-14-80-6-88 3-80M-6-88L-4-80M-21-83L-20-77M0-95L4-87"/><path fill="#2747ab" d="M22-73Q24-80 21-86M16-85Q21-90 27-86ZM18-81Q24-85 29-80Z"/><path d="M-33-90l3 1 3-2M-27-93l2 1 3-2"/></g><g id="side"><use href="#fans"/><use href="#fans" transform="rotate(30)"/><use href="#fans" transform="rotate(60)"/><use href="#fans" transform="rotate(90)"/><use href="#land" transform="rotate(26)"/><use href="#land" transform="scale(-1 1) rotate(-86)"/></g></defs><use href="#side"/><use href="#side" transform="rotate(120)"/><use href="#side" transform="rotate(240)"/><circle r="59" stroke-width="1.6"/><circle r="70.4" stroke-width="1.3"/><circle r="97.5" stroke-width="1.8"/></svg>
+<div class="half"><div class="raw goes"></div></div><div class="half left"><div class="raw goes"></div></div>
+<div class="round goes"><div class="hand goes"><div class="dab"><svg viewBox="-24 -92 48 92"><path fill="#c9953f" d="M-2.6-22L-2-92H2L2.6-22Z"/><path fill="#7a4b1c" d="M-3.4-24H3.4L4-15H-4Z"/><path fill="#1d3489" d="M-4-15H4Q4-6 0 0Q-4-6-4-15Z"/><circle cx="1" cy="-46" r="13" fill="#e8702a"/><path fill="none" stroke="#a84410" stroke-width="2.4" stroke-linecap="round" d="M-11-42Q-2-38 9-41M-11-49Q-2-45 10-48"/></svg></div></div></div>
+<div class="round left goes"><div class="hand goes"><div class="dab"><svg viewBox="-24 -92 48 92"><path fill="#c9953f" d="M-2.6-22L-2-92H2L2.6-22Z"/><path fill="#7a4b1c" d="M-3.4-24H3.4L4-15H-4Z"/><path fill="#1d3489" d="M-4-15H4Q4-6 0 0Q-4-6-4-15Z"/><rect x="-11" y="-60" width="22" height="24" rx="10" fill="#efe9dd"/><path fill="#1f6f69" d="M-12-46H12V-43Q11-34 0-34T-12-43Z"/></svg></div></div></div>
+</div></div>

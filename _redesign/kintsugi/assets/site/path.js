@@ -80,10 +80,12 @@ export function way(u, aspect, crack) {
   const last = during(u, 3.42, 4);
   if (last > 0) {
     const all = Math.max(92 / aspect / 370, 0.47 / mix(1, 0.8, wide));
-    at = at.map((v, i) => mix(v, [0, 119 - 370 * all * mix(0.24, 0.15, wide), -330][i], last));
+    at = at.map((v, i) => mix(v, [0, 119 - 370 * all * mix(0.225, 0.15, wide), -330][i], last));
     lift = mix(lift, 0, last);
     high = mix(high, all, last);
   }
+  // a narrow window sees the two of them only when it sees more
+  high *= 1 + 0.24 * (1 - wide) * during(u, 2.45, 2.6) * (1 - during(u, 3.3, 3.5));
   // a wide window sees less up and down
   return { at, turn, lift, near, high: high * mix(1, mix(0.8, 0.62, inside), wide) };
 }

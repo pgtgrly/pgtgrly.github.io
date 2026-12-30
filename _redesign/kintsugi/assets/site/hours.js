@@ -22,7 +22,7 @@ const HOURS = [
     bright: 0.92,
     soft: 1.6,
     focus: 392,
-    open: 0.0065,
+    open: 0.0045,
     glow: 0.05,
     gap: 7,
     level: -14.4,
@@ -57,6 +57,7 @@ export function hour(u) {
     b = HOURS[i + 1],
     k = ease((u - a.u) / (b.u - a.u)),
     out = {};
-  for (const n in a) out[n] = Array.isArray(a[n]) ? a[n].map((v, j) => mix(v, b[n][j], k)) : mix(a[n], b[n], k);
+  for (const n in a)
+    out[n] = Array.isArray(a[n]) ? a[n].map((v, j) => mix(v, b[n][j], k)) : mix(a[n], b[n], k);
   return out;
 }

@@ -50,7 +50,11 @@ vec3 dish(float r) {
 export const dish = (r) => {
   const t = Math.min(1, Math.max(0, (r - 58) / 16)),
     m = Math.max(0, r - 64);
-  return [2e-4 * r * r + 8 * t * t * (3 - 2 * t) + 0.0055 * m * m, 4e-4 * r + 3 * t * (1 - t) + 0.011 * m, 5.4 - 0.022 * r];
+  return [
+    2e-4 * r * r + 8 * t * t * (3 - 2 * t) + 0.0055 * m * m,
+    4e-4 * r + 3 * t * (1 - t) + 0.011 * m,
+    5.4 - 0.022 * r,
+  ];
 };
 
 // The room as it is seen from its middle, kept on one square: what the lamp lights in it (rgb) and how much window (a)

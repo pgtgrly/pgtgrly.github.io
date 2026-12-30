@@ -2,7 +2,7 @@
 // What is painted on the plate, in cobalt: the name in the middle, waves on the step, and a country with hills, pines and
 // boats round the rim. Two sheets. Only the red of them is ink, 0 to 1, and a second stroke over a first one makes it darker.
 // On the sheet of the middle, green says how near a crack is, and blue how near one of the name's own.
-import { random, sin, cos, PI, TAU, mix, max, min, hypot } from './paintbox.js';
+import { random, sin, cos, PI, TAU, mix, max, min } from './paintbox.js';
 import { font } from './faces.js';
 
 const ink = (t) => `rgb(${Math.round(255 * min(1, t))} 0 0)`;
@@ -57,7 +57,11 @@ export function* middle(rows, seams, size) {
         c.arc(0, 0, 3.1, PI, TAU);
         c.fill();
       });
-      for (const [q, w, t] of [[3.05, 0.42, 0.75], [2.2, 0.3, 0.55], [1.3, 0.3, 0.5]]) {
+      for (const [q, w, t] of [
+        [3.05, 0.42, 0.75],
+        [2.2, 0.3, 0.55],
+        [1.3, 0.3, 0.5],
+      ]) {
         c.lineWidth = w;
         c.strokeStyle = ink(t);
         c.beginPath();
@@ -166,7 +170,10 @@ export function* rim(w, h) {
     for (let i = 0; i <= n; i++) {
       const t = i / n,
         s = 1 - Math.abs(t * 2 - 1);
-      top.push([(t - 0.5) * wide, y - tall * s ** 0.8 * (1 + rough * (dice() - 0.5) * 1.4 * s) - rough * 16 * sin(t * 23) * s]);
+      top.push([
+        (t - 0.5) * wide,
+        y - tall * s ** 0.8 * (1 + rough * (dice() - 0.5) * 1.4 * s) - rough * 16 * sin(t * 23) * s,
+      ]);
     }
     round(x, wide / 2, () => {
       const path = () => {
@@ -209,7 +216,8 @@ export function* rim(w, h) {
       }
     });
   };
-  for (let i = 0; i < 13; i++) hill((i + dice() * 0.6) * (W / 13), 330, mix(500, 900, dice()), mix(110, 210, dice()), 0.24, 0.35);
+  for (let i = 0; i < 13; i++)
+    hill((i + dice() * 0.6) * (W / 13), 330, mix(500, 900, dice()), mix(110, 210, dice()), 0.24, 0.35);
   yield;
   // mist between them
   wipe(c, () => {
@@ -263,10 +271,12 @@ export function* rim(w, h) {
       c.fill();
     });
     const trees = 1 + Math.floor(dice() * 3);
-    for (let n = 0; n < trees; n++) pine(c, round, dice, x + (dice() - 0.5) * long * 0.6, y - 14, mix(90, 200, dice()));
+    for (let n = 0; n < trees; n++)
+      pine(c, round, dice, x + (dice() - 0.5) * long * 0.6, y - 14, mix(90, 200, dice()));
     if (i % 4 === 3) yield;
   }
-  for (let i = 0; i < 6; i++) boat(c, round, (i + 0.2 + 0.6 * dice()) * (W / 6), mix(440, 480, dice()), mix(0.7, 1.25, dice()));
+  for (let i = 0; i < 6; i++)
+    boat(c, round, (i + 0.2 + 0.6 * dice()) * (W / 6), mix(440, 480, dice()), mix(0.7, 1.25, dice()));
   // birds, in a loose line
   for (let i = 0; i < 5; i++) {
     const x = (i + dice()) * (W / 5),
@@ -295,7 +305,13 @@ export function* rim(w, h) {
 function pine(c, round, dice, x, y, tall) {
   const lean = (dice() - 0.5) * 0.5,
     twigs = [];
-  for (let i = 0; i < 9; i++) twigs.push([0.35 + 0.65 * (i / 8), (i % 2 ? 1 : -1) * (0.3 + 0.5 * dice()) * (1.15 - i / 9), dice(), 8 + 7 * dice()]);
+  for (let i = 0; i < 9; i++)
+    twigs.push([
+      0.35 + 0.65 * (i / 8),
+      (i % 2 ? 1 : -1) * (0.3 + 0.5 * dice()) * (1.15 - i / 9),
+      dice(),
+      8 + 7 * dice(),
+    ]);
   const at = (t) => [lean * tall * t * t + 6 * sin(t * 5), y - tall * t];
   round(x, tall, () => {
     c.strokeStyle = ink(0.85);

@@ -82,19 +82,60 @@ void main() {
   else c = vec4(vec3(0.02, 0.009, 0.008) * lit(p, vec3(0, 1, 0)), 0.0);
   o = vec4(sqrt(clamp(c.rgb, 0.0, 1.0)), c.a);
 }`;
+// the floor: red lacquer under black, polished until it comes through
+const LACQUER = (fine) => `
+uniform sampler2D tile;
+${fine ? 'uniform sampler2D under;\nuniform vec2 size;' : ''}
+${NOISE}
+vec3 lacquer(vec3 p, vec3 d, float far) {
+  float c = -d.y, f = 0.09 + 0.91 * pow(1.0 - c, 4.0);
+  ${
+    fine
+      ? `vec2 wave = (texture(tile, p.xz * 0.0021).rg - 0.5) * 0.012 + (texture(tile, p.xz * 0.017).rg - 0.5) * 0.002;
+  vec2 at = gl_FragCoord.xy / size + wave * vec2(1.0, 0.8);
+  vec3 m = texture(under, at).rgb * 0.4;
+  float w = 0.0016 + 0.0016 * texture(tile, p.xz * 0.005).r;
+  m += (texture(under, at + vec2(w, w * 0.3)).rgb + texture(under, at - vec2(w, w * 0.3)).rgb + texture(under, at + vec2(-w * 0.3, w * 1.6)).rgb + texture(under, at + vec2(w * 0.3, -w * 1.6)).rgb) * 0.15;`
+      : `vec3 m = room(p, vec3(d.x, -d.y, d.z), 2.0);`
+  }
+  vec3 l = lamp - p;
+  float k = 90000.0 / dot(l, l);
+  vec3 c3 = vec3(0.034, 0.0085, 0.007) * (0.7 + 0.7 * texture(tile, p.xz * 0.0013).r) * (lampCol * k * max(0.0, normalize(l).y) + bounce + 0.2 * skyLow) + m * f;
+  // gold dust, sprinkled while it was wet. Each flake lies a little differently
+  vec2 g = p.xz * 0.42, i = floor(g), h = hash2(i);
+  float near = smoothstep(900.0, 120.0, far), many = smoothstep(0.42, 0.7, texture(tile, p.xz * 0.0026).r);
+  vec3 n = normalize(vec3(h.x - 0.5, 1.6, h.y - 0.5));
+  float s = pow(max(0.0, dot(reflect(d, n), normalize(l))), 90.0);
+  float fleck = smoothstep(0.17, 0.05, length(fract(g) - 0.3 - 0.4 * h)) * step(hash1(i + 5.0), 0.1 + 0.5 * many) * near;
+  return c3 + fleck * vec3(1.0, 0.62, 0.22) * (0.05 * k * lampCol + s * 7.0 * k * lampCol + 0.04 * skyLow);
+}`;
+// Without a mirror the floor needs no pass of its own: it is painted together with what lies behind
 const BACK = (fine) => `${FRAG}
 in vec2 v;
 out vec4 o;
 uniform vec3 eye, front, right, up;
 uniform float soft;
 ${AROUND}
+${fine ? '' : LACQUER(false)}
 ${out(fine)}
 void main() {
   vec2 q = v * 2.0 - 1.0;
   vec3 d = normalize(front + right * q.x + up * q.y);
+  ${
+    fine
+      ? ''
+      : `if (d.y < -0.001) {
+    float far = eye.y / -d.y;
+    vec3 p = eye + d * far;
+    if (p.z > LOW.z && p.z < TOP.z && abs(p.x) < TOP.x) {
+      o = give(lacquer(p, d, far), 1.0);
+      return;
+    }
+  }`
+  }
   o = give(room(eye, d, soft), 1.0);
 }`;
-const FLOOR = (fine) => `#version 300 es
+const FLOOR = `#version 300 es
 precision highp float;
 in vec2 at;
 uniform vec4 rows[4];
@@ -110,48 +151,23 @@ ${FRAG}
 in vec3 p;
 out vec4 o;
 uniform vec3 eye;
-uniform vec2 size;
-uniform sampler2D under, tile;
-${NOISE}
 ${AROUND}
-${out(fine)}
+${LACQUER(true)}
+${out(true)}
 void main() {
   vec3 to = p - eye;
   float far = length(to);
-  vec3 d = to / far;
-  float c = -d.y, f = 0.09 + 0.91 * pow(1.0 - c, 4.0);
-  vec2 wave = (texture(tile, p.xz * 0.0021).rg - 0.5) * 0.012 + (texture(tile, p.xz * 0.017).rg - 0.5) * 0.002;
-  vec2 at = gl_FragCoord.xy / size + wave * vec2(1.0, 0.8);
-  ${
-    fine
-      ? `vec3 m = texture(under, at).rgb * 0.4;
-  float w = 0.0016 + 0.0016 * texture(tile, p.xz * 0.005).r;
-  m += (texture(under, at + vec2(w, w * 0.3)).rgb + texture(under, at - vec2(w, w * 0.3)).rgb + texture(under, at + vec2(-w * 0.3, w * 1.6)).rgb + texture(under, at + vec2(w * 0.3, -w * 1.6)).rgb) * 0.15;`
-      : `vec3 m = room(p, vec3(d.x, -d.y, d.z), 2.0);`
-  }
-  // red lacquer under black, polished until it comes through
-  vec3 l = lamp - p;
-  float k = 90000.0 / dot(l, l);
-  vec3 base = vec3(0.034, 0.0085, 0.007) * (0.7 + 0.7 * texture(tile, p.xz * 0.0013).r) * (lampCol * k * max(0.0, normalize(l).y) + bounce + 0.2 * skyLow);
-  vec3 c3 = base + m * f;
-  // gold dust, sprinkled while it was wet. Each flake lies a little differently
-  vec2 g = p.xz * 0.42, i = floor(g), h = hash2(i);
-  float near = smoothstep(900.0, 120.0, far), many = smoothstep(0.42, 0.7, texture(tile, p.xz * 0.0026).r);
-  vec3 n = normalize(vec3(h.x - 0.5, 1.6, h.y - 0.5));
-  float s = pow(max(0.0, dot(reflect(d, n), normalize(l))), 90.0);
-  float fleck = smoothstep(0.17, 0.05, length(fract(g) - 0.3 - 0.4 * h)) * step(hash1(i + 5.0), 0.1 + 0.5 * many) * near;
-  c3 += fleck * vec3(1.0, 0.62, 0.22) * (0.05 * k * lampCol + s * 7.0 * k * lampCol + 0.04 * skyLow);
-  // the floor ends at the walls
-  if (p.z < LOW.z || p.z > TOP.z || abs(p.x) > TOP.x) c3 = room(eye, d, 2.0);
-  o = give(c3, 1.0);
+  // it ends at the walls
+  bool on = p.z > LOW.z && p.z < TOP.z && abs(p.x) < TOP.x;
+  o = give(on ? lacquer(p, to / far, far) : room(eye, to / far, 2.0), 1.0);
 }`;
 
 export function room(kit, { fine }) {
   const { gl } = kit;
   const paint = kit.program(PAINT),
     back = kit.program(BACK(fine));
-  const [v, f] = FLOOR(fine).split('//--\n');
-  const floor = kit.program(f, v);
+  const [v, f] = FLOOR.split('//--\n');
+  const floor = fine ? kit.program(f, v) : null;
   const around = kit.target(fine ? 1024 : 512, fine ? 1024 : 512);
   return {
     around: around.t,

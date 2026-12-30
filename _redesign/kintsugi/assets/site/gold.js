@@ -16,15 +16,15 @@ vec3 metal(vec3 p, vec3 n, vec3 d, float rough) {
   float k = 90000.0 / dot(l, l);
   // it makes everything that it mirrors golden, a blue window as well
   vec3 e = room(p, m, 1.5 + rough * 4.0) * 1.35 + lampSeen(p, m, 0.05 + rough * 0.3);
-  vec3 c = tint * vec3(1.0, 0.88, 0.66) * mix(e, vec3(dot(e, vec3(0.3, 0.55, 0.15))), 0.75);
-  return c + tint * tint * lampCol * k * (0.1 + 0.3 * max(0.0, dot(n, normalize(l)))) + tint * 0.12 * sky(0.4) * (0.5 + 0.5 * n.z);
+  vec3 c = tint * vec3(1.0, 0.88, 0.66) * mix(e, vec3(dot(e, vec3(0.3, 0.55, 0.15))), 0.75), warm = mix(lampCol, vec3(dot(lampCol, vec3(0.45, 0.45, 0.1))), 0.55);
+  return c + tint * warm * k * (0.12 + 0.34 * max(0.0, dot(n, normalize(l)))) + tint * 0.12 * sky(0.4) * (0.5 + 0.5 * n.z);
 }
 `;
 const VERTEX = `${VERT}
 ${TURN}
 in vec4 at, more, when; // place, across | way across, bold, piece | order in the name, how far the gold has to come, born, drop
 uniform sampler2D poses;
-uniform float fill, night, now;
+uniform float fill, night, now, pen;
 out vec3 p;
 out vec3 n;
 out vec4 how; // across, bold, order, how much gold
@@ -36,7 +36,8 @@ void main() {
   float run = mine > 0.5 ? smoothstep(0.0, 0.05, old * 5.0 - when.y) : 1.0;
   float ahead = mine > 0.5 ? (old - 0.55) * 1.7 - when.y : (fill - when.y) * 0.12;
   float gold = smoothstep(0.0, 0.3, ahead), name = step(0.99, more.z);
-  float wide = mix(0.55 + 0.45 * more.z, mix(0.42, 1.3, name), night);
+  // before the name is written its cracks are thinner than all the others
+  float wide = mix(mix(0.55 + 0.45 * more.z, 0.42 - 0.2 * name, night), 1.3, name * night * smoothstep(0.0, 0.03, pen - when.x));
   wide *= 1.0 + 0.22 * sin(at.x * 0.9 + at.y * 1.3) * sin(at.x * 0.37 - at.y * 0.61) + 0.5 * exp(-ahead * ahead * 30.0) * gold;
   wide = mix(0.16, wide * mix(1.0, 1.15, when.w), gold) * run;
   float v = at.w, up = sqrt(max(0.0, 1.0 - v * v));
@@ -67,7 +68,7 @@ void main() {
   float name = step(0.99, how.y), mine = step(0.7, how.y) * (1.0 - name), written = mix(1.0, smoothstep(0.0, 0.05, pen - how.z), name);
   float core = pow(1.0 - how.x * how.x, 1.6), beaten = 0.5 + 1.0 * texture(tile, p.xy * 0.035 + p.z * 0.02).g;
   float glint = exp(-pow((fract(time * 0.11) * 1.5 - 0.2 - how.z) * 16.0, 2.0)) * name;
-  c += ember * (0.13 + 0.87 * name + 0.6 * mine) * written * beaten * vec3(1.0, 0.52, 0.14) * (0.16 + 1.0 * core + 0.7 * w.x * core + 1.8 * glint);
+  c += ember * (0.2 + 0.8 * name + 0.55 * mine) * written * beaten * vec3(1.0, 0.52, 0.14) * (0.16 + 1.0 * core + 0.7 * w.x * core + 1.8 * glint);
   c = mix(vec3(0.012, 0.009, 0.008), c, smoothstep(0.0, 0.5, how.w));
   o = give(c, 1.0);
 }`;
@@ -105,7 +106,9 @@ export function gold(kit, { fine, band }) {
       dome(g, lines[0][0], { bold: 0.9, order: 0, from: 0, id, born: now });
       for (const { line, bold } of lines.map((l, i) => ({ line: l, bold: i < 3 ? 0.9 : 0.6 }))) {
         let far = 0;
-        const from = line.map((p, i) => (far += i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) * 0.03 : 0));
+        const from = line.map(
+          (p, i) => (far += i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) * 0.03 : 0),
+        );
         if (g.many + line.length * 5 <= ROOM) ribbon(g, line, { bold, order: 0, from, id, born: now });
       }
       while (g.index.length < ROOM * 5) g.index.push(0);

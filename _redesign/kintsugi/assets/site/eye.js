@@ -2,7 +2,11 @@
 // The camera, and turning things in space. y is up. rows: what the shaders multiply a place with. A turn is four numbers.
 import { sin, cos, hypot } from './paintbox.js';
 
-export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const cross = (a, b) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
 export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const unit = (a) => {
   const l = hypot(...a) || 1;
@@ -65,10 +69,13 @@ export function camera() {
       return [dot(d, eye.right) / z / eye.across, dot(d, eye.up) / z / eye.high, z];
     },
     // the way of sight through a point of the picture
-    ray: (x, y) => unit(eye.front.map((v, i) => v + eye.right[i] * x * eye.across + eye.up[i] * y * eye.high)),
+    ray: (x, y) =>
+      unit(eye.front.map((v, i) => v + eye.right[i] * x * eye.across + eye.up[i] * y * eye.high)),
     // the place that is seen there, so far in front of the eye
     place: (x, y, far) =>
-      eye.at.map((v, i) => v + far * (eye.front[i] + eye.right[i] * x * eye.across + eye.up[i] * y * eye.high)),
+      eye.at.map(
+        (v, i) => v + far * (eye.front[i] + eye.right[i] * x * eye.across + eye.up[i] * y * eye.high),
+      ),
   };
   return eye;
 }

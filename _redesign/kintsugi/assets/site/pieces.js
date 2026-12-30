@@ -26,6 +26,8 @@ export const FLAT = -(TILT - PI / 2);
 export function pieces(all, data) {
   const dice = random(42),
     n = all.length;
+  // over the middle stay the two faces
+  const free = ([x, y]) => abs(x) > 34 || y < 0;
   const P = all.map((p) => {
     const [x, y] = p.middle,
       r = hypot(x, y) / 100,
@@ -36,11 +38,11 @@ export function pieces(all, data) {
       ...p,
       r,
       // how far towards the eye, 0 to 1 of the way
-      near: p.chip ? 0.9 * dice() ** 1.6 * (dice() < 0.62 ? clip((r - 0.45) / 0.4) : -1.4) : mix(0.1 * (dice() - 0.5), dice() < 0.4 ? -0.6 * dice() : 0.2 + 0.52 * dice(), clip((r - 0.66) / 0.2)),
-      out: p.chip ? 0.2 + 1.5 * dice() : 0.15 + 0.37 * wild * (0.6 + dice()),
+      near: p.chip ? 0.9 * dice() ** 1.6 * (dice() < 0.62 ? clip((r - 0.45) / 0.4) : -1.4) : mix(0.05 * (dice() - 0.5), dice() < 0.4 ? -0.6 * dice() : 0.2 + 0.52 * dice(), clip((r - 0.66) / 0.2)) * (p.chip || free(p.middle) ? 1 : 0.2),
+      out: p.chip ? 0.2 + 1.5 * dice() : 0.09 + 0.43 * wild * (0.6 + dice()),
       way,
       axis: unit3(dice() - 0.5, dice() - 0.5, (dice() - 0.5) * 0.7),
-      turn: p.chip ? 9 * (dice() - 0.5) : mix(0.2, 1.5, wild) * (dice() < 0.5 ? -1 : 1) * (0.5 + 0.7 * dice()),
+      turn: p.chip ? 9 * (dice() - 0.5) : mix(0.13, 1.5, wild) * (dice() < 0.5 ? -1 : 1) * (0.5 + 0.7 * dice()),
       spin: (dice() - 0.5) * (p.chip ? 1.2 : 0.14 + 0.3 * wild),
       phase: dice() * TAU,
       late: dice(),
@@ -82,12 +84,15 @@ export function pieces(all, data) {
   };
 
   // The piece that the dog keeps: one from the far rim, large enough to be missed
-  const lost = P.reduce((best, p, i) => {
-    if (p.chip) return best;
-    const h = turned(lying(0, FLAT).q, p.middle),
-      k = h[2] - abs(h[0]) * 1.4 - abs(p.wide - 18) * 3;
-    return k > best.k ? { k, i } : best;
-  }, { k: -1e9, i: 0 }).i;
+  const lost = P.reduce(
+    (best, p, i) => {
+      if (p.chip) return best;
+      const h = turned(lying(0, FLAT).q, p.middle),
+        k = h[2] - abs(h[0]) * 1.4 - abs(p.wide - 18) * 3;
+      return k > best.k ? { k, i } : best;
+    },
+    { k: -1e9, i: 0 },
+  ).i;
 
   // t: seconds since the start. home: 0 in the air, 1 all are back. gap: how far the great crack stands open
   // held: { at, q, much }, where the dog has it. boats: gives a chip a place on the gold
@@ -99,7 +104,9 @@ export function pieces(all, data) {
       const p = P[i],
         d = max(0, t - p.free),
         s = 1 - exp(-3 * d) + 0.012 * min(d, 12);
-      const k = p.chip ? ease((home - p.late * 0.6) / 0.3) : ease((home - 0.62 * (0.25 + 0.75 * p.late)) / 0.36);
+      const k = p.chip
+        ? ease((home - p.late * 0.6) / 0.3)
+        : ease((home - 0.62 * (0.25 + 0.75 * p.late)) / 0.36);
       const m = p.middle;
       // in the air: outwards, and along the line of sight towards the eye, so that the name stays where it was
       let at = turned(w.q, m).map((v, j) => v + w.at[j]),
@@ -111,7 +118,10 @@ export function pieces(all, data) {
         const f = p.near * s;
         at = at.map((v, j) => v + (EYE[j] - v) * f);
         at[1] = max(at[1] + 1.6 * sin(d * 0.5 + p.phase) * s, 3 + p.reach * 0.35);
-        q = times(axis(p.axis, p.turn * s + p.spin * (p.chip ? d * 0.5 : 3 * sin(d * 0.12 + p.phase) * s)), w.q);
+        q = times(
+          axis(p.axis, p.turn * s + p.spin * (p.chip ? d * 0.5 : 3 * sin(d * 0.12 + p.phase) * s)),
+          w.q,
+        );
       }
       if (k > 0) {
         const h = turned(l.q, m).map((v, j) => v + l.at[j] + aside[j] * p.side * gap * 0.5);
@@ -134,7 +144,16 @@ export function pieces(all, data) {
       const here = at.map((v, j) => v + p.push[j] * (1 - k));
       p.now = here;
       const tw = hypot(...p.twist);
-      p.q = tw > 1e-4 ? times(axis(p.twist.map((v) => v / tw), tw * (1 - k)), q) : q;
+      p.q =
+        tw > 1e-4
+          ? times(
+              axis(
+                p.twist.map((v) => v / tw),
+                tw * (1 - k),
+              ),
+              q,
+            )
+          : q;
       p.size = size;
       put(i, p.q, here, size, 0);
     }
@@ -178,7 +197,10 @@ export function pieces(all, data) {
     P.forEach((p, id) => {
       if (p.chip || !p.size) return;
       const back = [-p.q[0], -p.q[1], -p.q[2], p.q[3]],
-        o = turned(back, from.map((v, j) => v - p.now[j])),
+        o = turned(
+          back,
+          from.map((v, j) => v - p.now[j]),
+        ),
         w = turned(back, way),
         t = -o[2] / w[2];
       if (!(t > 0) || (best && t > best.t)) return;

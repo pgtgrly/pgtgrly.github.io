@@ -59,7 +59,20 @@ export function acting(joints) {
     } // prettier-ignore
     return put;
   }
-  function fetch({ at, yaw = 0, lean = 0, nod = 0, look = 0, tilt = 0, jaw = 0, trot = 0, wag = 0, ear = 0, wide = 1, size = SIZE }) {
+  function fetch({
+    at,
+    yaw = 0,
+    lean = 0,
+    nod = 0,
+    look = 0,
+    tilt = 0,
+    jaw = 0,
+    trot = 0,
+    wag = 0,
+    ear = 0,
+    wide = 1,
+    size = SIZE,
+  }) {
     const q = times(axis(Y, yaw), axis(X, lean)),
       put = (p) =>
         add(
@@ -141,7 +154,10 @@ export function acting(joints) {
       const on = fetch({ at: [x, abs(run) * 4, z], yaw: Math.atan2(cos(a) * 150, -sin(a) * 46), trot: run, nod: 0.12 + 0.05 * run, wag: 0.5 * sin(t * 11), jaw: 0.5, ear: 0.2 * run, wide: blink(t) }); // prettier-ignore
       const at = [-150, 0, 330];
       botch({ at, yaw: PI + 0.5, nod: -0.3, look: -0.2, left: add(at, [18, 150 + 10 * sin(t), -10]), right: add(at, [-4, 124 - 10 * sin(t), -14]), wide: blink(t, 2) }); // prettier-ignore
-      return { at: on([0, -6, 56]), q: times(axis(Y, Math.atan2(cos(a) * 150, -sin(a) * 46)), axis(X, -1.2)) };
+      return {
+        at: on([0, -6, 56]),
+        q: times(axis(Y, Math.atan2(cos(a) * 150, -sin(a) * 46)), axis(X, -1.2)),
+      };
     }
     if (u < 2.5) {
       // from the bottom of the crack: the dog jumps over it, as large as a cloud
@@ -154,9 +170,13 @@ export function acting(joints) {
     // behind the far rim, as large as mountains. Then behind the plate, which the two of them hold up
     const p = lying(raise, FLAT + (-TILT - FLAT) * spin),
       up = ease(raise * 1.4),
-      rim = (a) => add(p.at, turned(times(axis(Y, PI), axis(X, (-PI / 2) * (1 - raise))), [100 * cos(a), 100 * sin(a), 0]));
-    const b = lerp([29, 4, 226], [41, 142, 92], up),
-      f = lerp([-43, 6, 222], [-37, 148, 98], up);
+      rim = (a) =>
+        add(
+          p.at,
+          turned(times(axis(Y, PI), axis(X, (-PI / 2) * (1 - raise))), [100 * cos(a), 100 * sin(a), 0]),
+        );
+    const b = lerp([29, 4, 226], [41, 150, 92], up),
+      f = lerp([-43, 6, 222], [-37, 155, 98], up);
     const bow = ease((u - 2.72) / 0.16) * (1 - ease((u - 3.08) / 0.16));
     const hands = up > 0.5;
     botch({

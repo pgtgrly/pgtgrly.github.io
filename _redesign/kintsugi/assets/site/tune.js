@@ -83,7 +83,10 @@ export const plan = {
     ],
   }),
   effects: {
-    slip: (b, t) => (b.brush(t, { hz: 2400, len: 0.24, gain: 0.12 }), b.whoosh(t + 0.1, { from: 300, to: 900, len: 0.55, gain: 0.1 })),
+    slip: (b, t) => (
+      b.brush(t, { hz: 2400, len: 0.24, gain: 0.12 }),
+      b.whoosh(t + 0.1, { from: 300, to: 900, len: 0.55, gain: 0.1 })
+    ),
     // the floor, the crack, and a great many pieces that ring on
     smash(b, t) {
       b.drum(t, { kind: 'deep', hz: 74, gain: 0.34 });
@@ -102,7 +105,10 @@ export const plan = {
     },
     drop: (b, t) => (b.drip(t, { hz: 260, len: 0.26, gain: 0.24 }), b.drip(t + 0.1, { hz: 390, len: 0.18, gain: 0.12 }), ping(b, t + 0.12, 587.3, 0.07, 2)), // prettier-ignore
     air: (b, t) => b.whoosh(t, { from: 500, to: 1300, len: 0.3, gain: 0.09 }),
-    app: (b, t) => (b.tap(t, { what: 'glass', size: 1.5, hard: 0.4, gain: 0.1 }), ping(b, t + 0.09, 880, 0.07, 1)),
+    app: (b, t) => (
+      b.tap(t, { what: 'glass', size: 1.5, hard: 0.4, gain: 0.1 }),
+      ping(b, t + 0.09, 880, 0.07, 1)
+    ),
     'fall-land': (b, t) => b.tap(t, { what: 'glass', size: 1.8, hard: 0.5, gain: 0.12 }),
     'fall-pop': (b, t) => [1, 1.125, 1.5, 2, 2.25].forEach((k, i) => ping(b, t + 0.05 * i, 587.3 * k, 0.12)),
     'crowd-gate': (b, t) => (ping(b, t, 587.3, 0.1), ping(b, t + 0.08, 880, 0.09)),

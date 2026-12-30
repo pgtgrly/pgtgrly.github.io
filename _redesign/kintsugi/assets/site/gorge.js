@@ -78,8 +78,8 @@ void main() {
   // up from the gold, with the glitter of its waves
   vec2 q = vec2(how.y * 0.05 + time * 0.012, p.y * 0.06 - time * 0.016);
   float net = 1.0 - abs(texture(tile, q).r + texture(tile, q * 1.7 + vec2(0.3, time * 0.013)).r - 1.0) * 5.0;
-  float up = 1.0 / (1.0 + max(0.0, high) * 0.34 + high * high * 0.05);
-  light += vec3(1.0, 0.6, 0.2) * deepCol * up * (0.4 + 0.35 * max(0.0, 0.6 - N.y) + 0.95 * pow(max(0.0, net), 3.0) * exp(-max(0.0, high) * 0.13));
+  float up = 1.0 / (1.0 + max(0.0, high) * 0.22 + high * high * 0.035);
+  light += vec3(1.0, 0.58, 0.18) * deepCol * up * (0.62 + 0.35 * max(0.0, 0.6 - N.y) + 0.95 * pow(max(0.0, net), 3.0) * exp(-max(0.0, high) * 0.13));
   vec3 c = body * light;
   // grains that catch the light
   float grain = hash1(floor(s * 24.0));
@@ -91,7 +91,7 @@ void main() {
     vec3 paintedOn = vec3(0.86, 0.87, 0.85) * through(cobalt(vec3(rest, 0.0), vec3(0.0)));
     vec3 m = reflect(d, N);
     float f = 0.045 + 0.955 * pow(1.0 - clamp(dot(N, -d), 0.0, 1.0), 5.0);
-    vec3 top = paintedOn * (lampCol * k * 0.5 * max(0.0, dot(N, normalize(l))) + sky(0.35) * 0.32 + room(p, N, 7.0) * 1.1 + bounce) * (1.0 - f) + (room(p, m, 1.0) + lampSeen(p, m, 0.012)) * f;
+    vec3 top = paintedOn * (vec3(dot(lampCol, vec3(0.4, 0.5, 0.1))) * k * 0.5 * max(0.0, dot(N, normalize(l))) + sky(0.35) * 0.32 + room(p, N, 7.0) * 1.1 + bounce) * (1.0 - f) + (room(p, m, 1.0) + lampSeen(p, m, 0.012)) * f;
     c = mix(c, top, glaze);
   }
   // where the gold touches the wall it climbs a little
@@ -150,7 +150,7 @@ void main() {
   float f = pow(1.0 - clamp(dot(N, -d), 0.0, 1.0), 5.0);
   mirrored = mix(mirrored, vec3(dot(mirrored, vec3(0.3, 0.55, 0.15))), 0.8);
   // rich where it is dark, pale only where it is dazzling
-  float y = mirrored.g;
+  float y = mirrored.g / (1.0 + 0.4 * mirrored.g);
   vec3 c = mix(vec3(0.62, 0.2, 0.02), vec3(1.0, 0.54, 0.1), smoothstep(0.0, 0.5, y)) * (0.12 + 1.15 * y) + vec3(1.0, 0.8, 0.45) * smoothstep(0.5, 1.2, y) * y * 0.9;
   // and it is warm by itself where it is deep
   c += vec3(1.0, 0.5, 0.1) * deepCol * (0.05 + 0.1 * smoothstep(0.2, -0.5, w.x));

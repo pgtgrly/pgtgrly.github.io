@@ -28,16 +28,29 @@ import { dust } from './dust.js';
 import { middle, rim } from './painting.js';
 
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
-const canvas = document.querySelector('.world'),
-  h1 = document.querySelector('h1');
-// how much is ready, from 0 to 1. The style sheet paints the rim of the plate that far round
-const sofar = (k) => h1.style.setProperty('--so-far', k);
+const canvas = document.querySelector('.world');
+// how much is made, from 0 to 1: the page paints a plate that far while it waits, see _includes/loader.html
+const sofar = (k) => window.loading?.to(k);
+
+// lets the page answer before the next piece of work
+const breath = () => new Promise((go) => setTimeout(go));
+async function slowly(steps) {
+  for (let from = performance.now(); ;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+    if (performance.now() - from < 8) continue;
+    await breath();
+    from = performance.now();
+  }
+}
 
 if (await surface(canvas, { colour: null, depth: true })) await start();
+else document.documentElement.classList.remove('js');
 
 async function start() {
   const gl = canvas.getContext('webgl2');
-  const deepFilm = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+  const deepFilm =
+    gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
   gl.getExtension('OES_texture_float_linear');
   if (!deepFilm && level.now === 'full') level.down('light');
   const fine = level.now === 'full' && !!deepFilm;
@@ -47,18 +60,23 @@ async function start() {
     under = camera(),
     lampEye = camera();
   const rows = nameRows.filter(Boolean),
-    made = plate(rows, { chips: fine ? 300 : 90 });
-  const parts = {
-    tile: tile(kit),
-    film: fine ? film(kit) : null,
-    room: room(kit, { fine }),
-    clay: porcelain(kit, { fine, clay: made.clay, most: made.pieces.length }),
-    gold: gold(kit, { fine, band: made.gold }),
-    gorge: gorge(kit, { fine, fault: made.fault }),
-    cast: figures(kit, { fine }),
-    slabs: slabs(kit, { fine }),
-    dust: dust(kit, { fine, most: fine ? 1400 : 220 }),
-  };
+    made = await slowly(plate(rows, { chips: fine ? 300 : 90 }));
+  sofar(0.15);
+  const parts = {};
+  for (const [name, make] of Object.entries({
+    tile: () => tile(kit),
+    film: () => (fine ? film(kit) : null),
+    room: () => room(kit, { fine }),
+    clay: () => porcelain(kit, { fine, clay: made.clay, most: made.pieces.length }),
+    gold: () => gold(kit, { fine, band: made.gold }),
+    gorge: () => gorge(kit, { fine, fault: made.fault }),
+    cast: () => figures(kit, { fine }),
+    slabs: () => slabs(kit, { fine }),
+    dust: () => dust(kit, { fine, most: fine ? 1400 : 220 }),
+  })) {
+    parts[name] = make();
+    await breath();
+  }
   const all = pieces(made.pieces, parts.clay.data),
     act = acting(parts.cast),
     show = playing(kit, { level: fine ? 'full' : 'light', said: (what, name) => noise(`${name}-${what}`) }),
@@ -92,7 +110,11 @@ async function start() {
   await jobs.hurry((j) => j.at === 0);
   sofar(0.9);
 
-  const cards = [...document.querySelectorAll('[data-shard]')].map((e, i) => ({ e, which: i + 1, stage: e.querySelector('[data-show]') }));
+  const cards = [...document.querySelectorAll('[data-shard]')].map((e, i) => ({
+    e,
+    which: i + 1,
+    stage: e.querySelector('[data-show]'),
+  }));
   let since = 0, // seconds since the plate was first seen
     splash = [0, 0, 99, 0],
     fast = 1,
@@ -133,7 +155,8 @@ async function start() {
       // whoever scrolls at once doesn't wait for the plate: it is on the floor before they are past it
       if (s.u > 0.02 && since < HIT + 0.6) fast = 3;
       const before = since;
-      since += dt * (since < HIT + 0.6 ? fast : 1);
+      // it waits on the bench until somebody can see it
+      if (!window.loading?.on) since += dt * (since < HIT + 0.6 ? fast : 1);
       if (before < SLIP && since >= SLIP) noise('slip');
       if (before < HIT && since >= HIT) noise('smash');
       splash[2] += dt;
@@ -175,7 +198,9 @@ async function start() {
   }
   // A finger cracks what it touches. The gold comes after it, and it is still there at the end
   function touch(s, x, y) {
-    const c = cards.find(({ x: a, y: b, piece: { w, h } }) => Math.abs(x - a) < w / 2 && Math.abs(y + scrollY - b) < h / 2);
+    const c = cards.find(
+      ({ x: a, y: b, piece: { w, h } }) => Math.abs(x - a) < w / 2 && Math.abs(y + scrollY - b) < h / 2,
+    );
     if (c) {
       parts.slabs.hit(c.piece, x - c.x, c.y - scrollY - y, s.t);
       noise('ping');
@@ -186,7 +211,10 @@ async function start() {
     if (s.u > 1.45 && s.u < 2.9 && e.at[1] < 40) {
       // on the gold, or on the wall over it
       const t = (24 + hour(s.u).level - e.at[1]) / way1[1];
-      splash = t > 0 && t < 90 ? [e.at[0] + way1[0] * t, e.at[2] + way1[2] * t, 0, 1] : [e.at[0] + way1[0] * 9, e.at[2] + way1[2] * 9, 0, 1];
+      splash =
+        t > 0 && t < 90
+          ? [e.at[0] + way1[0] * t, e.at[2] + way1[2] * t, 0, 1]
+          : [e.at[0] + way1[0] * 9, e.at[2] + way1[2] * 9, 0, 1];
       noise('drop');
       return mark(s, (x / s.W) * 1.3 - 0.65, 0.5 - y / s.H);
     }
@@ -238,12 +266,20 @@ async function start() {
       const s1 = 40 + ((((j * 53.7 + s.t * 1.1) % 150) + 150) % 150),
         side = Math.sin(j * 9.1),
         b = parts.gorge.way.place(s1, (side + Math.sign(side) * 0.45) * light.gap * 0.26),
-        size = (0.35 + 0.75 * Math.abs(Math.sin(j * 4.7))) / p.wide;
+        size = ((0.16 + 0.44 * Math.abs(Math.sin(j * 4.7)) ** 3) * (1 - during(u, 2.42, 2.56))) / p.wide;
       const q = times(axis([0, 1, 0], j + s.t * 0.12), axis([1, 0, 0], -Math.PI / 2 + 0.22 * Math.sin(s.t * 0.9 + j)));
       return [[b.at[0], b.at[1] + light.level + 0.12 + 0.05 * Math.sin(s.t * 1.3 + j), b.at[2]], q, size];
     }); // prettier-ignore
     const much = during(u, 0.6, 0.72) * (1 - during(u, 2.84, 3));
-    all.pose({ t, home, gap: light.gap * (1 - during(u, 2.5, 2.76)), raise, spin, held: holds && { ...holds, much }, boats: afloat || null });
+    all.pose({
+      t,
+      home,
+      gap: light.gap * (1 - during(u, 2.5, 2.76)),
+      raise,
+      spin,
+      held: holds && { ...holds, much },
+      boats: afloat || null,
+    });
     parts.cast.send();
     parts.clay.send();
     const glaze = lying(0, FLAT).at[1];
@@ -338,13 +374,16 @@ async function start() {
       // sharp is what matters: the plate while it falls, later what the hour says
       const c = all.whole(Math.min(t, HIT)).at,
         focus = u < 1.3 || t < HIT ? Math.hypot(...c.map((v, i) => v - w.at[i])) : light.focus;
-      f.show({ much: light.glow, time: s.t, lens: { near: eye.near, far: eye.far, focus, open: light.open } });
+      f.show({
+        much: light.glow,
+        time: s.t,
+        lens: { near: eye.near, far: eye.far, focus, open: light.open },
+      });
     } else {
       kit.onto(null);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       const v = from(eye, 1);
       scene(v);
-      if (!inside) parts.room.floor({ ...v, size: [wide, high] });
       air(v);
     }
     gl.disable(gl.DEPTH_TEST);

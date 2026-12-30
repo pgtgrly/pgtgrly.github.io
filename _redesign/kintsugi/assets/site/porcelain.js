@@ -79,7 +79,7 @@ void main() {
     n = normalize(vec3(-way * h.y, 1.0));
     n.xy += (t1.rg - 0.5) * 0.05;
     // in the dark only the country round the rim is left of the painting
-    float ink = cobalt(rest.xyz, v) * (1.0 - night * step(r, 56.0));
+    float ink = cobalt(rest.xyz, v) * (1.0 - min(1.0, night * 2.0) * step(r, 56.0));
     wash = through(ink);
     // the glaze has jumped off here and there along the break
     float chip = smoothstep(0.82, 0.86, near + (texture(tile, rest.xy * 0.11).g - 0.5) * 0.34);

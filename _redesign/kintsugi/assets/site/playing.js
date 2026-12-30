@@ -253,7 +253,11 @@ export function playing(kit, { level, said }) {
       size *= Math.min(1, (CELL * 0.86) / pen.measureText(text).width);
       pen.font = font(size, 400);
       const m = pen.measureText(text);
-      pen.fillText(text, (i + 0.5) * CELL, CELL / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+      pen.fillText(
+        text,
+        (i + 0.5) * CELL,
+        CELL / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+      );
     });
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.activeTexture(gl.TEXTURE0);
@@ -263,7 +267,10 @@ export function playing(kit, { level, said }) {
   }
   const put = (x, y, size, turn, what, letter = 0, life = 1, who = 0, wider = 1, half = 0) => {
     if (many >= MOST || size <= 0) return;
-    data.set([(x - 0.5) * w, (0.5 - y) * h, size, turn, what, letter, life, who, wider, half, 0, 0], many++ * 12);
+    data.set(
+      [(x - 0.5) * w, (0.5 - y) * h, size, turn, what, letter, life, who, wider, half, 0, 0],
+      many++ * 12,
+    );
   };
   function gather() {
     many = 0;

@@ -136,7 +136,10 @@ function outline(w, h, seed) {
     return Array.from({ length: many }, (_, k) => {
       const t = k / many,
         j = k ? (dice() - 0.5) * 1.6 + bow * 4 * t * (1 - t) : 0;
-      return [a[0] + (b[0] - a[0]) * t - ((b[1] - a[1]) / long) * j, a[1] + (b[1] - a[1]) * t + ((b[0] - a[0]) / long) * j];
+      return [
+        a[0] + (b[0] - a[0]) * t - ((b[1] - a[1]) / long) * j,
+        a[1] + (b[1] - a[1]) * t + ((b[0] - a[0]) / long) * j,
+      ];
     });
   });
 }
@@ -191,7 +194,17 @@ export function slabs(kit, { fine }) {
         gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16);
       }
       gl.bindVertexArray(null);
-      return Object.assign(s, { w, h, which, hits: old?.hits ?? [[0, 0, 1e9, 0], [0, 0, 1e9, 0], [0, 0, 1e9, 0]], many: sides.length + top.length });
+      return Object.assign(s, {
+        w,
+        h,
+        which,
+        hits: old?.hits ?? [
+          [0, 0, 1e9, 0],
+          [0, 0, 1e9, 0],
+          [0, 0, 1e9, 0],
+        ],
+        many: sides.length + top.length,
+      });
     },
     // a finger, so many px from the middle
     hit(s, x, y, now) {
