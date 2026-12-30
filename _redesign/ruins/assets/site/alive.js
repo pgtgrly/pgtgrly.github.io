@@ -31,6 +31,7 @@ export class Waking {
     this.on = this.k > 0.5;
     this.feed = 0;
     this.auto = false;
+    this.here = 0;
     this.t = 0;
     this.flash = 0;
     this.ears = [];
@@ -64,9 +65,6 @@ export class Waking {
     this.words();
     for (const f of this.ears) f(true);
     this.w.shake = 0.4;
-    try {
-      localStorage['ruins-woke'] = Date.now();
-    } catch {}
     if (this.w.still) this.set(1);
   }
   sleep() {
@@ -74,9 +72,6 @@ export class Waking {
     this.say('The star has gone back to sleep.');
     this.words();
     for (const f of this.ears) f(false);
-    try {
-      delete localStorage['ruins-woke'];
-    } catch {}
     if (this.w.still) this.set(0);
   }
   set(k) {
@@ -95,6 +90,14 @@ export class Waking {
     this.on ? this.sleep() : this.w.still ? this.wake() : (this.auto = true);
   }
   update(dt) {
+    // It wakes by itself, once, when somebody has come all the way and stands in front of it.
+    if (this.here < 9 && !this.on) {
+      this.here = Math.abs(this.w.u - 5) < 0.12 ? this.here + dt : 0;
+      if (this.here > 0.7) {
+        this.here = 9;
+        this.auto = true;
+      }
+    }
     const f = this.feed;
     this.feed = this.on ? Math.max(0, f - dt * 0.8) : clamp(f + (this.auto ? dt / 2.3 : -dt * 0.7));
     if (this.auto) this.w.shake = Math.max(this.w.shake, this.feed * 0.25);
@@ -104,7 +107,10 @@ export class Waking {
     this.k = this.on ? Math.min(1, this.k + dt / 2.6) : Math.max(0, this.k - dt / 2.6);
     U.uWake.value = this.on ? smooth(0, 1, this.k) : smooth(0, 1, this.k);
     if (this.on)
-      U.uWave.value = Math.min(900, this.k < 1 && U.uWave.value > 899 ? 0 : U.uWave.value + dt * 58);
+      U.uWave.value = Math.min(
+        900,
+        this.k < 1 && U.uWave.value > 899 ? 0 : U.uWave.value + dt * Math.min(60, 9 + this.t * 8),
+      );
     else if (!this.k) U.uWave.value = 0;
     U.uFeed.value = smooth(0, 1, this.feed);
     this.w.star.u.uFlash.value = this.flash * this.flash;
@@ -328,7 +334,7 @@ export function beasts(w, r, water) {
 }
 
 /* the studio's corner of the foundry: a bomb in a cradle, letters on a hoist, and two who are not careful */
-export function* studio(w, r, M, say, tall, compact) {
+export function* studio(w, r, M, say, tall) {
   const fixtures = (upright) =>
     upright
       ? {
@@ -351,21 +357,7 @@ export function* studio(w, r, M, say, tall, compact) {
           light: [9.6, -2.5, 4.4],
           k: 1,
         };
-  const layout = (up) => {
-    const set = fixtures(up);
-    if (compact) {
-      // Room for the whole brass emblem to the left of a wide plaque.
-      // In portrait the automaton shares the short span above the cornice.
-      const dx = up ? 0 : -2.45;
-      for (const key of ['seat', 'wheel', 'hang', 'light', 'crew']) {
-        set[key][1] += dx;
-        if (key === 'crew') set[key][2] += up ? 0.33 : 0.72;
-        else if (key !== 'hang') set[key][2] += up ? 0.25 : 0.75;
-      }
-    }
-    return set;
-  };
-  let at2 = layout(tall);
+  let at2 = fixtures(tall);
   const g = new T.Group();
   w.part({ from: 3.35, to: 4.75, group: g, into: w.scene });
   const en = (c, o = {}) =>
@@ -538,11 +530,10 @@ export function* studio(w, r, M, say, tall, compact) {
     idle = 0;
   const st = {
     bomb: B,
-    move(up, small) {
-      if (up === tall && small === compact) return;
-      compact = small;
+    move(up) {
+      if (up === tall) return;
       tall = up;
-      at2 = layout(up);
+      at2 = fixtures(up);
       seat.copy(q(...at2.seat));
       top.copy(q(...at2.hang));
       wheel.position.copy(q(...at2.wheel));
@@ -699,6 +690,7 @@ export function* studio(w, r, M, say, tall, compact) {
       return;
     }
     const t = w.t;
+    flash.position.copy(q(...at2.light));
     idle += dt;
     if (!casting.group.visible && !w.still && u > 3.75 && u < 4.3 && fuse < 0 && !gone && idle > 9) {
       idle = 0;

@@ -3,6 +3,8 @@
 // negotiate a graphics context until we know the city needs one.
 import { lowPower, painted } from './surface.js';
 import { load } from './load.js';
+import { kindle } from './kindle.js';
+kindle(0.12);
 if (lowPower) {
   await painted();
   await import('./etching.js').catch((error) => {
@@ -11,7 +13,10 @@ if (lowPower) {
   });
 } else {
   // Everything the first picture needs is asked for in one go, not one file after another as each names the next.
-  load('gate').then(() => load('street'));
+  load('gate').then(() => {
+    kindle(0.3);
+    load('street');
+  });
   const walk = Promise.all([
     import('./walk.js'),
     import('./kit/look.js'),
@@ -21,6 +26,6 @@ if (lowPower) {
     import('./shapes.js'),
     import('./casting.js'),
   ]);
-  walk.catch(() => {}); // scene.js asks again, and says so when it isn't there
+  walk.then(() => kindle(0.24)).catch(() => {}); // scene.js asks again, and says so when it isn't there
   await import('/assets/site/kit/start.js');
 }
