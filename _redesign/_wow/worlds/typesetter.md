@@ -86,7 +86,7 @@ Numbers of 29 December, phone size: first picture 1161 ms; script 1.2 / 128 ms, 
 - [x] Paw prints and thumb prints are all on the sheet at the end.
 - [x] The words can be read half a second after every hit.
 - [x] The counter (SPEED.md, S0) passes at the light level.
-- [ ] `worlds check typesetter` finds nothing.
+- [x] `worlds check typesetter` finds nothing.
 
 **On a Mac, a phone, or with a person**
 
@@ -100,13 +100,15 @@ Numbers of 29 December, phone size: first picture 1161 ms; script 1.2 / 128 ms, 
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | 2 | 1 | 2 | 2 | 1 | 2 | 2 | 2 | 2 |
 
-- **Opening:** A red roller inks the name in mirrored type, the iron falls, everything is black for a moment, and when it lifts, threads of ink tear and the name is there the right way round. Two seconds.
+- **Opening:** A red roller inks the name in mirrored type while the world is made. Then the iron falls, everything is black for a moment, and when it lifts, threads of ink tear and the name is there the right way round. One second from the moment the page opens.
 - **Journey, 1:** It is one sheet that runs through one machine, but it goes past the same wheels three times, and on a phone two of the four sheets have a picture above a list.
 - **Alive, 1:** Letters rain, the lamp swings, sheets sway. When everybody has arrived and the ink is dry, little happens on the first sheet.
 - **Believed least:** Light, for on dry paper it does little, and Payoff, for the end is a sight and not an event.
 
-**The roller shows how much is ready.** It goes over the name as far as the first way down has been made, and takes 1.3 seconds at the most. `made` in `press/world.js` gives the same as a number from 0 to 1, for the lock that is to come from `_base`.
+**The loader is the first half of the opening.** `_includes/loader.html`: the name lies in the press, mirrored, and the roller inks it as far as things are ready. It lies where the scene draws it, so the page opens on the same picture and the iron falls. Behind it all sheets are made, and every way is drawn once. A full machine that needs more than 55 ms for a picture steps down to light there, before anybody sees it.
 
-**Counter, light level:** nothing over. Words 0.4 s, picture 1.5 s, longest standstill 165 ms while loading, 114 while scrolling, 134 while tapping, script 6.8 ms, 9 programs, 0 late, 0.39 million dots, 0 sent, canvases of 0.34 million dots, 45 pictures in three seconds of rest.
+**Counter, light level (18:24):** nothing over. Words 0.4 s, picture 2.1 s, longest standstill 250 ms while loading, 137 while scrolling, 119 while tapping, script 9.1 ms, 9 programs, 0 late, 0.34 million dots, 0 sent, canvases of 0.34 million dots, 28 pictures in three seconds of rest.
 
-**Not tested:** a real graphics card, a real phone, Safari, the M2, the sound by ear. The counter's times move by half when the machine is busy: about 115 ms for a standstill when little else runs, over 150 when four others build beside it.
+**Check:** no faults (18:32), with two warnings: on a phone there are two stretches between the sheets, a sixth of the way each, without a whole line of words. The press is seen there. Three full checks earlier the same day did find standstills of 173 to 339 ms at the light level, before the sheets were made behind the loader. The lock's own test: 14 of 14.
+
+**Not tested:** a real graphics card, a real phone, Safari, the M2, the sound by ear. How long a real device waits at the loader isn't known either: here, on a software card with other work beside it, it was 4 to 12 seconds.
