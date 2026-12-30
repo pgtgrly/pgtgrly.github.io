@@ -1,0 +1,15 @@
+Fetching Jekyll. This happens once.
+Building morphogen ...
+Building morphogen with other words and long lists ...
+Building morphogen with one of everything ...
+Building morphogen without any app ...
+    morphogen: opened after 23.3 s on a phone, with its scripts held back for 4
+    morphogen: phone  took 95 s
+    morphogen: plain without a script took 14 s
+    morphogen: plain without a script on a phone took 4 s
+    morphogen: plain without 3D took 6 s
+    morphogen: still  took 6 s
+    morphogen: keyboard  took 37 s
+✓ morphogen (162 s)
+
+1 world in 3.4 minutes: no faults.

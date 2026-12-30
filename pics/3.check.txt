@@ -1,0 +1,15 @@
+Fetching Jekyll. This happens once.
+Building longcount ...
+Building longcount with other words and long lists ...
+Building longcount with one of everything ...
+Building longcount without any app ...
+    longcount: opened after 18.2 s on a phone, with its scripts held back for 4
+    longcount: phone  took 66 s
+    longcount: plain without a script took 7 s
+    longcount: plain without a script on a phone took 5 s
+    longcount: plain without 3D took 5 s
+    longcount: still  took 4 s
+    longcount: keyboard  took 28 s
+✓ longcount (114 s)
+
+1 world in 2.5 minutes: no faults.

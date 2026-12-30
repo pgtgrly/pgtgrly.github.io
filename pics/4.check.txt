@@ -1,0 +1,15 @@
+Fetching Jekyll. This happens once.
+Building truck ...
+Building truck with other words and long lists ...
+Building truck with one of everything ...
+Building truck without any app ...
+    truck: opened after 23.6 s on a phone, with its scripts held back for 4
+    truck: phone  took 54 s
+    truck: plain without a script took 7 s
+    truck: plain without a script on a phone took 4 s
+    truck: plain without 3D took 4 s
+    truck: still  took 15 s
+    truck: keyboard  took 77 s
+✓ truck (162 s)
+
+1 world in 3.1 minutes: no faults.

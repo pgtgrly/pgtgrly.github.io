@@ -1,0 +1,19 @@
+Fetching Jekyll. This happens once.
+Building ruins ...
+Building ruins with other words and long lists ...
+Building ruins with one of everything ...
+Building ruins without any app ...
+    ruins: opened after 12.6 s on a phone, with its scripts held back for 4
+    ruins: phone  took 26 s
+    ruins: plain without a script took 177 s
+    ruins: plain without a script on a phone took 22 s
+    ruins: plain without 3D took 194 s
+    ruins: still  took 11 s
+    ruins: keyboard  took 31 s
+✗ ruins: 4 faults (460 s)
+    files: assets/site/prints/up.bin is not code
+    files: assets/site/prints/wide.bin is not code
+    files: assets/site/baked/gate.bin is not code
+    files: assets/site/baked/street.bin is not code
+
+1 world in 8.1 minutes: faults in 1 (ruins).
