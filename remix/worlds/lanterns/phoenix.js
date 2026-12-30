@@ -1,149 +1,283 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{oval,brush,line,bloom,wash,place,ease,sin,cos,abs,PI,clip}from'/remix/parts/paintbox.js';
-import{plumage}from'./feathers.js';
-import{panel,light}from'./silk.js';
-const deep='#481430',
-gold='#ffcf39',
-pale='#fff7af';
-function breast(c){
-c.translate(102,128);
-const shape='M-48 -93Q-95 -47 -57 27Q-44 61 -11 86Q-6 103 0 111Q43 71 63 18Q92 -70 47 -83L16 -112Z';
-brush(c,shape,bloom(c,12,-33,131,pale,'#ffbc32','#ff521d','#d51531','#671942'),deep,6);
-line(c,shape,gold,3);
-for(let i=0;i<5;i++){
-const y=-58+i*26;
-line(c,'M'+(-51+i*5)+' '+y+'Q-2 '+(y+55)+' '+(56-i*6)+' '+y,deep,4.8);
-line(
-c,
-'M'+(-51+i*5)+' '+(y-4)+'Q-2 '+(y+49)+' '+(56-i*6)+' '+(y-4),
-gold,
-3.4,
-);
+
+import{PI,cos,max,mix,sin,wash,bloom}from'/remix/parts/paintbox.js';
+import{
+CARD,
+FILM,
+card,
+curl,
+cut,
+drop,
+film,
+hang,
+knot,
+outline,
+piece,
+round,
+sickle,
+within,
+}from'./knife.js';
+
+const LINKS=13;
+
+const BODY=outline([[66,-40],[82,-18],[72,8],[42,25],[2,27],[-38,18],[-68,4],[-88,-12],[-58,-22],[-20,-32],[28,-44]]);
+function body(c){
+film(c,BODY,wash(c,80,-20,-80,20,FILM.gold,FILM.amber,FILM.crimson,FILM.rose),6);
+within(c,BODY,()=>{
+c.strokeStyle=CARD;
+c.lineWidth=3.2;
+
+for(let row=0;row<8;row++)
+for(let k=-3;k<4;k++){
+const x=66-row*18,
+y=k*17+(row%2)*8.5-4+row*1.2;
+c.beginPath();
+c.arc(x,y,10,PI/2,PI*1.5);
+c.stroke();
+cut(c,()=>c.fill(sickle(x-4,y-4,x-4,y+4,2,1.3)));
 }
-const scale='M3 -78Q44 -59 20 -37Q-2 -12 -5 12Q-11 -24 -27 -41Q-40 -64 3 -78Z';
-brush(c,scale,bloom(c,0,-55,57,'#ffffbd','#56e5ba','#067c85','#13365d'),deep,4.9);
-line(c,scale,gold,3.7);
-oval(c,0,-54,10,14,pale);
-}
-function crest(c){
-c.translate(181,122);
-const neck=
-'M-66 127Q-104 63 -38 7Q-40 -27 -13 -31Q25 -47 51 0Q12 7 11 19C0 50 -48 61 -33 115Q-61 79 -66 127Z';
-brush(c,neck,wash(c,-63,93,16,15,'#f03c1e','#ffcc38','#fe6223','#bb1431'),deep,5);
-line(c,neck,gold,2.61);
-const plume=
-'M-5 -5Q-62 -70 -143 -58Q-105 -36 -79 -29Q-124 -14 -161 -31Q-116 18 -41 9Q-74 22 -98 23Q-78 40 -42 33Z';
-brush(c,plume,wash(c,-71,-61,-81,24,'#fffea3','#f99016','#df2b29','#a00839'),deep,6.2);
-line(c,plume,gold,3.1);
-line(c,'M-9 0Q-82 -35 -105 -47 M-24 4Q-93 -9 -128 -15 M-25 18Q-40 23 -59 22',deep,2.44);
-for(let i=0;i<3;i++){
-const x=-35-32*i,
-y=-79+i*13;
-const sprig='M-5 -9Q-6 -55 '+x+' '+y;
-line(c,sprig,deep,6.68);
-line(c,sprig,gold,3.1);
-oval(c,x,y,6.2,11,bloom(c,x-3,y-3,13,pale,'#40e1bd','#13777b'),-1,gold,2.1);
-}
-const crown='M-62 31Q-37 -4 -45 -36Q16 -58 43 -10Q28 17 5 29Q-30 54 -70 61L-98 54Z';
-brush(c,crown,bloom(c,-4,-10,77,'#fffab4','#ffb32a','#cf1c35'),deep,5.27);
-line(c,crown,gold,2.4);
-brush(
-c,
-'M26 -12C94 -39 80 3 105 12Q54 3 11 15Q35 0 26 -12',
-wash(c,40,-21,53,18,pale,'#ffaa32','#d33b28'),
-deep,
-4.25,
-);
-brush(c,'M27 -9Q51 -14 81 -1Q57 -3 28 0',deep);
-brush(c,'M-56 -27Q-12 1 26 -13Q3 14 -22 6Z',deep,gold,2);
-oval(c,-3,-4,10,11,bloom(c,-7,-2,11,'#cafc9d','#1dbd83','#126351'),0,gold,1.8);
-oval(c,-1,-5,5,8,deep);
-oval(c,-2,-8,2.8,2.8,pale);
-line(c,'M-52 33Q-18 33 6 18 M-44 21Q-27 24 -14 14',pale,2.6);
-}
-function wing(c,s,t,side,open,flap){
-c.save();
-c.scale(side,1);
-const lift=0.119*cos(t*1.83)+0.087*open-0.27*flap;
-c.translate(33,-86);
-c.rotate(-lift);
-for(let i=0;i<11;i++){
-const angle=0.62-i*0.106-0.114*cos(t*1.83+i*0.24)-0.24*open;
-const size=0.66+i*0.027;
-const feather=s.feathers[(i+2)%3];
-place(c,7+i*12,-4-i*4,angle,size,()=>{
-c.drawImage(feather,-31,-56,402,116);
 });
 }
-place(c,1,-21,-0.18,1,()=>c.drawImage(s.shoulder,-34,-82,276,182));
-c.restore();
-}
-function spread(c,s,t,open,pulse){
-const width=0.82+0.78*open+0.07*pulse;
-for(let j=7;j>=0;j--){
-for(let d=-1;d<=1;d+=2){
-if(j===0&&d===1)continue;
-const i=j*d;
-const a=PI*0.5+(i*width)/7+0.058*sin(t*2.41+j*0.56);
-const size=0.93+0.05*cos(i*1.9)+sin(t*2.17+i*0.72)*0.024;
-const feather=s.tail[j%3];
-place(c,i*3,-23+abs(i)*3,a,size,()=>{
-if(i<0)c.scale(1,-1);
-c.scale(1,1-0.31*open);
-c.drawImage(feather,-31,-56,402,116);
+function neck(c){
+const p=outline([[-24,24],[-22,-10],[-2,-40],[14,-66],[10,-96],[-2,-118],[18,-126],[34,-102],[38,-70],[28,-36],[28,-4],[34,22]]);
+film(c,p,wash(c,0,-124,0,22,FILM.blue,FILM.sea,FILM.jade,FILM.leaf,FILM.gold),5.4);
+within(c,p,()=>{
+for(let i=0;i<9;i++)card(c,sickle(-26+i*4,10-i*14,40,2-i*14,6,2));
 });
-if(open>0.17){
-const tip=357*size;
-light(c,tip*cos(a),tip*sin(a),71,j%3===2?0:1,0.74*open);
-const flicker=(i*0.17+t*0.77+3)%1;
-const r=tip+49*flicker;
-oval(c,r*cos(a),r*sin(a)-17-38*flicker,open*4,open*1.71,pale,a+0.67);
 }
+function head(c){
+
+for(const[a,l,f]of[
+[-2.35,54,FILM.rose],
+[-1.95,64,FILM.gold],
+[-1.55,50,FILM.rose],
+]){
+film(c,drop(2,-12,l,7,a),f,3.8);
+film(c,round(2+cos(a)*(l+5),-12+sin(a)*(l+5),7),FILM.blue,3.4);
 }
+const p=outline([
+[-20,4],
+[-18,-14],
+[0,-24],
+[18,-18],
+[24,-6],
+[16,10],
+[0,18],
+[-14,16],
+]);
+film(
+c,
+outline([
+[14,-14],
+[34,-10],
+[54,4,1],
+[34,4],
+[16,8],
+]),
+FILM.gold,
+4.4,
+);
+c.strokeStyle=CARD;
+c.lineWidth=2.4;
+c.beginPath();
+c.moveTo(22,-2);
+c.lineTo(44,1);
+c.stroke();
+film(c,p,bloom(c,4,-4,24,FILM.gold,FILM.amber),5);
+film(c,drop(12,8,26,7,1.75),FILM.crimson,3.6);
+
+card(
+c,
+outline([
+[-14,-2,1],
+[0,-11],
+[14,-6,1],
+[4,2],
+]),
+);
+film(c,round(3,-5,4.6,4.4),'#fffce8',0);
+card(c,round(4,-5,2));
 }
+const plume=(one,two,long,wide)=>(c)=>{
+
+const p=outline([[0,-4],[long*0.35,-wide*0.8],[long*0.78,-wide],[long,0],[long*0.8,wide*0.72],[long*0.35,wide*0.6],[0,5]]);
+film(c,p,wash(c,0,0,long,0,one,one,two),4.6);
+c.strokeStyle=CARD;
+c.lineWidth=3;
+c.beginPath();
+c.moveTo(-4,0);
+c.quadraticCurveTo(long*0.5,-3,long*0.92,0);
+c.stroke();
+cut(c,()=>{
+for(let x=long*0.36;x<long*0.86;x+=11){
+c.fill(sickle(x,-4,x+9,-wide*0.72,1,1.4));
+c.fill(sickle(x,3,x+9,wide*0.5,-1,1.3));
 }
-export function phoenix(){
-let stamp=-12,
-fan=false,
-s,
-face,
-body,
-spreadFrom=0;
-function openAt(page){
-const age=page.t-stamp;
-return page.calm?+fan:(spreadFrom+(1-spreadFrom)*ease(age/0.53))*ease((3.23-age)/1.45);
+});
+};
+function shoulder(c){
+const p=outline([
+[-14,6],
+[-8,-18],
+[14,-24],
+[44,-20],
+[66,-8],
+[60,10],
+[30,18],
+[4,22],
+]);
+film(c,p,wash(c,-10,0,66,0,FILM.gold,FILM.amber),5);
+curl(c,8,-1,15,1.2,1,1,3.4);
+for(const x of[32,45])card(c,sickle(x,-18,x+2,12,-4,2.2));
+knot(c,8,-1,4);
 }
-function prepare(){
-s??=plumage();
-face??=panel(303,257,crest,1.68);
-body??=panel(219,251,breast,1.39);
+
+const link=(colour)=>(c)=>{
+for(const s of[-1,1])
+for(let i=0;i<2;i++)film(c,drop(-4+i*14,0,34,8.4,s*(0.66+0.06*i)),colour,2.8);
+c.strokeStyle=CARD;
+c.lineWidth=4;
+c.beginPath();
+c.moveTo(-6,0);
+c.lineTo(32,0);
+c.stroke();
+};
+function eye(c){
+for(let i=-4;i<=4;i++)film(c,drop(12,0,50-abs2(i)*1.6,7.6,i*0.36),i%2?FILM.leaf:FILM.jade,3.4);
+film(
+c,
+outline([
+[-14,0,1],
+[8,-24],
+[36,-18],
+[46,0],
+[36,18],
+[8,24],
+]),
+FILM.crimson,
+4.6,
+);
+film(c,round(18,0,19,16),FILM.gold,3);
+film(c,round(18,0,12.5,11),FILM.blue,3);
+film(c,round(18,0,6,5.4),'#fffce8',0);
+}
+const abs2=(i)=>i*i;
+function foot(c){
+c.strokeStyle=CARD;
+c.lineWidth=6;
+c.beginPath();
+c.moveTo(0,0);
+c.lineTo(-18,26);
+c.stroke();
+for(const a of[2.6,2.1,1.6])film(c,drop(-18,26,20,3.4,a),FILM.gold,2.6);
+}
+
+export function phoenix(S){
+const P={
+body:piece(S,[-90,-52,90,44],body),
+neck:piece(S,[-30,-132,44,30],neck),
+head:piece(S,[-52,-92,60,42],head),
+long:piece(S,[-8,-22,136,22],plume(FILM.amber,FILM.crimson,130,17)),
+middle:piece(S,[-8,-20,104,20],plume(FILM.gold,FILM.jade,98,15)),
+short:piece(S,[-8,-18,72,18],plume(FILM.cream,FILM.sea,66,13)),
+shoulder:piece(S,[-20,-30,72,28],shoulder),
+red:piece(S,[-10,-32,48,32],link(FILM.crimson)),
+green:piece(S,[-10,-32,48,32],link(FILM.jade)),
+gold:piece(S,[-10,-32,48,32],link(FILM.amber)),
+rose:piece(S,[-10,-32,48,32],link(FILM.rose)),
+eye:piece(S,[-20,-56,68,56],eye),
+foot:piece(S,[-42,-6,8,52],foot),
+};
+const FAR={tint:[0.62,0.44,0.5]},
+NEAR={};
+
+function wing(x,y,up,open,look){
+const a=-PI/2-0.55-up*0.85+0.35,
+row=(q,n,from,wide,size,back)=>{
+for(let i=n-1;i>=0;i--){
+const k=i/(n-1),
+r=from*(0.25+0.75*(1-k));
+hang(S,P[q],x+cos(a)*r,y+sin(a)*r,a-back-k*wide*open,{...look,size:size*(1-0.2*k),bend:-0.28*up});
+}
+};
+row('long',10,88,1.8,1.42,0.12);
+row('middle',8,72,1.75,1.34,0.02);
+row('short',7,58,1.65,1.3,-0.08);
+hang(S,P.shoulder,x,y,a,{...look,size:1.3});
 }
 return{
-prepare,
-tap(page){
-spreadFrom=openAt(page);
-stamp=page.t;
-fan=!fan;
-},
-draw(page,t){
-prepare();
-const age=page.t-stamp;
-const open=openAt(page);
-const pulse=page.calm?0:sin(7.2*clip(age/1.07))*ease(1-age/1.43);
-const c=page.c;
-place(c,0,10*sin(t*2.34)-6*open,0.034*cos(t*1.83),1,()=>{
-light(c,0,-59,374,0,0.57+open*0.32);
-spread(c,s,t,open,pulse);
-for(const d of[-1,1])wing(c,s,t,d,open,pulse);
-c.drawImage(body,-102,-192,219,251);
-place(c,19,-234,-0.114+0.14*cos(t*2.34)+open*0.12,0.95,()=>{
-c.drawImage(face,-181,-122,303,257);
-});
-oval(c,0,-113,13,16,bloom(c,-6,-119,20,'#ffffd9','#67eeb6','#0e6474'),0,gold,3.1);
-light(c,0,-113,29,3,0.57+open*0.3);
-light(c,17,-238,38,3,0.49+open*0.3);
-});
+
+draw({time,flap=0.5,ends,hold=0,open=1,lean=0,alpha=1,eyes=0.66}){
+const beat=time*mix(1.5,5,flap),
+up=sin(beat),
+y=-6*cos(beat-0.5)*(0.4+flap);
+const c=cos(lean),
+d=sin(lean),
+on=(px,py)=>[px*c-py*d,y+px*d+py*c];
+wing(...on(26,-26),up*0.8+0.18,open,FAR);
+const[rx,ry]=on(-70,0),
+links=LINKS+Math.round(11*hold),
+eyesAt=[];
+for(let i=0;i<5;i++){
+const k=i-2;
+const end=[
+-430+34*k*k-40*sin(i*2.2),
+k*62*open+26*sin(beat*0.5-1.4-i*0.7)+26,
+],
+to=ends?.[i],
+held=to?hold:0;
+
+const x1=rx-90,
+y1=ry+k*18*open+18*sin(beat*0.6-i),
+far=[end[0]+130,end[1]+26*sin(time*1.1+i*1.3)-20*k];
+const curve=(t,[a0,b0],[a1,b1],[a2,b2],[a3,b3])=>{
+const u=1-t,
+A=u*u*u,
+B=3*u*u*t,
+C=3*u*t*t,
+D=t*t*t;
+return[A*a0+B*a1+C*a2+D*a3,A*b0+B*b1+C*b2+D*b3];
+};
+const at=(t)=>{
+const p=curve(t,[rx,ry],[x1,y1],far,end);
+if(!held)return p;
+
+const{x,lane,from,y}=to,
+side=Math.hypot(rx-lane,from-ry)*1.15,
+down=max(1,y-from),
+go=t*(side+down);
+const q=
+go<side
+?curve(go/side,[rx,ry],[rx-110,ry-10+12*k],[lane,from-130],[lane,from])
+:[mix(lane,x,max(0,(go-side)/down-0.72)/0.28)+5*sin(time*1.1+i*1.3+go*0.012),from+go-side];
+return[mix(p[0],q[0],held),mix(p[1],q[1],held)];
+};
+let was=at(1);
+const[bx,by]=at(0.97);
+for(let n=links-1;n>=0;n--){
+const now=at(n/links),
+long=Math.hypot(was[0]-now[0],was[1]-now[1]),
+a=Math.atan2(was[1]-now[1],was[0]-now[0]);
+hang(S,i%2?P.green:k?P.red:P.gold,now[0],now[1],a,{wide:max(0.6,long/28)/((0.6+0.5*(n/links))*mix(1,eyes*0.8,held)),size:(0.6+0.5*(n/links))*mix(1,eyes*0.8,held),alpha});
+was=now;
+}
+const[ex,ey]=at(1);
+eyesAt.push([
+ex,
+ey,
+Math.atan2(ey-by,ex-bx)+0.2*sin(time*1.4+i),
+mix(0.92,eyes,held),
+]);
+}
+for(const[ex,ey,a,size]of eyesAt)hang(S,P.eye,ex,ey,a,{size,alpha});
+hang(S,P.foot,...on(-16,32),lean+0.5+0.12*up);
+hang(S,P.foot,...on(4,34),lean+0.35+0.12*up);
+hang(S,P.neck,...on(56,-18),lean+0.42+0.05*sin(time));
+const[nx,ny]=on(120,-113);
+hang(S,P.head,nx,ny,lean*0.4+0.06*sin(time*0.8));
+hang(S,P.body,...on(0,0),lean);
+wing(...on(14,-20),up,open,NEAR);
 },
 };
 }
