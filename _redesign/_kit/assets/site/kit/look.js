@@ -409,7 +409,7 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
       }
       return Promise.all(tasks)
         .then(() => this.fetch(scene, cam))
-        .catch(() => {});
+        .catch((e) => console.info('Not everything could be made ready.', e));
     } finally {
       this.quad.material = before;
       r.setRenderTarget(target);
