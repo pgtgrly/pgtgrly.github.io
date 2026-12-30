@@ -3,7 +3,8 @@
 import { cross, dot, sub, unit } from './sums.js';
 
 // `f` is how long the lens is, in px. `lift` moves the whole picture up, in px, so that what is upright stays upright
-export function camera({ at, to, f, W, H, roll = 0, lift = 0, near = 0.09, far = 110 }) {
+// and `aside` moves it to the right, for when the words stand on the left
+export function camera({ at, to, f, W, H, roll = 0, lift = 0, aside = 0, near = 0.09, far = 110 }) {
   const z = unit(sub(at, to)),
     up = [Math.sin(roll), Math.cos(roll), 0],
     x = unit(cross(up, z)),
@@ -12,11 +13,12 @@ export function camera({ at, to, f, W, H, roll = 0, lift = 0, near = 0.09, far =
     b = (2 * f) / H,
     c = (far + near) / (near - far),
     d = (2 * far * near) / (near - far),
-    l = (2 * lift) / H;
+    l = (2 * lift) / H,
+    r = (2 * aside) / W;
   const w = [-z[0], -z[1], -z[2], dot(z, at)];
   const rows = [
-    ...x.map((q) => q * a),
-    -dot(x, at) * a,
+    ...x.map((q, i) => q * a + w[i] * r),
+    -dot(x, at) * a + w[3] * r,
     ...y.map((q, i) => q * b + w[i] * l),
     -dot(y, at) * b + w[3] * l,
     ...z.map((q) => q * c),
@@ -37,13 +39,13 @@ export function camera({ at, to, f, W, H, roll = 0, lift = 0, near = 0.09, far =
     },
     // the way into the picture at a dot of the window
     ray: (px, py) => {
-      const u = (px - W / 2) / f,
+      const u = (px - W / 2 - aside) / f,
         v = -(py - H / 2 + lift) / f;
       return unit([0, 1, 2].map((i) => x[i] * u + y[i] * v - z[i]));
     },
     // where something has to stand to be seen there, `far` metres away
     put(px, py, deep) {
-      const u = ((px - W / 2) / f) * deep,
+      const u = ((px - W / 2 - aside) / f) * deep,
         v = (-(py - H / 2 + lift) / f) * deep;
       return [0, 1, 2].map((i) => at[i] + x[i] * u + y[i] * v - z[i] * deep);
     },

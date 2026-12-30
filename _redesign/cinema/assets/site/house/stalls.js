@@ -99,7 +99,7 @@ export function stalls(w) {
   own.tick = (dt, v, { place = 'front', cheer = 0, eye } = {}) => {
     own.time += dt;
     own.open += dt;
-    own.lights = own.landed ? 0 : 1 - smooth(own.open / 1.5);
+    own.lights = own.landed ? 0 : 1 - smooth(own.open / 2.2);
     const o = own.open;
     at += dt;
     const film_ = place === 'away' || place === 'end'; // the film starts again when nobody is behind the cloth
@@ -122,6 +122,7 @@ export function stalls(w) {
     if (own.jump) nose = aim;
     else if (v < 0.015 && nose < 0 && nose > rest - 30 && nose < rest + 1) nose = rest;
     else nose += clamp((aim - nose) * Math.min(1, dt * 7), -70 * dt, 62 * dt);
+    if (before < 0 && nose >= 0 && nose < 6 && !own.jump) w.noise('train');
     speed += ((nose - before) / Math.max(dt, 1e-3) - speed) * Math.min(1, dt * 9);
     ran += (nose - before) * (nose < 0 ? near(Math.max(0, -nose)).k : 1);
     own.nose = nose;
@@ -225,8 +226,7 @@ export function stalls(w) {
     const e = own.engineAt(),
       out = nose > -0.3 && nose < 60,
       under = out && nose > 8,
-      lamp = through(e, [0, LAMP[1], 1.6]),
-      glow = 0.4 + 0.6 * smooth(own.open / 2);
+      lamp = through(e, [0, LAMP[1], 1.6]);
     return {
       rows: cam.rows,
       eye: cam.eye,
@@ -244,7 +244,9 @@ export function stalls(w) {
           : [...through(e, [0, -0.7, -6.7]), 11]
         : out
           ? [...lamp, 9]
-          : [-r.a * 0.62, r.stage + 1.9, 3.5, 4.2],
+          : own.lights > 0.004
+            ? [0, r.stage + 0.1, 3.1, 17] // the lamps along the edge of the stage, on the closed curtain
+            : [-r.a * 0.62, r.stage + 1.9, 3.5, 4.2],
       // the fire in it lights everybody that it goes over
       spotK: under
         ? nose > r.eye + 8
@@ -252,9 +254,11 @@ export function stalls(w) {
           : [1, 0.36, 0.1, 5 * lit * step(8, 15, nose) * step(r.eye + 8, r.eye + 5, nose)]
         : out
           ? [1, 0.82, 0.5, 5.5 * lit * step(8.4, 6, nose)]
-          : [1, 0.6, 0.26, 2.4 * glow],
-      above: dye[1].map((q, i) => 0.012 + 0.05 * q + [0.42, 0.27, 0.13][i] * own.lights),
-      below: over([0.12, 0.062, 0.026], dye[1], 0.05).map((q, i) => q + [0.4, 0.2, 0.08][i] * own.lights),
+          : own.lights > 0.004
+            ? [1, 0.62, 0.3, 4.6 * own.lights]
+            : [1, 0.6, 0.26, 2.4 * smooth((own.open - 2.2) / 1.5)],
+      above: dye[1].map((q, i) => 0.012 + 0.05 * q + [0.12, 0.072, 0.05][i] * own.lights),
+      below: over([0.12, 0.062, 0.026], dye[1], 0.05).map((q, i) => q + [0.2, 0.1, 0.045][i] * own.lights),
       haze: [cam.z[2] < 0 && cam.eye[2] > 0.3 ? 0.006 : 0.012, 0.9, 0.35, 0],
       throwA: [...r.lens, 2.6],
       hole: rag.hole(),
@@ -393,15 +397,19 @@ export function stalls(w) {
       k = smooth(v / 0.86),
       f = upright ? Math.min(W * 1.12, H * 0.62) : Math.min(W * 0.62, H * 0.98),
       t = own.time;
-    const from = [0, r.lens[1] - 0.2, r.deep - 3.4],
-      to = [0.05 * Math.sin(t * 0.4), r.stage + 2.15, 1.05],
+    const from = [0, r.lens[1] - 0.5, r.deep - 6.4],
+      to = [0.05 * Math.sin(t * 0.4), r.stage + (upright ? 2.15 : 1.5), 1.05],
       at_ = [to[0] * k, mix(from[1], to[1], k ** 0.8) - 1.2 * Math.sin(k * Math.PI), mix(from[2], to[2], k)];
     const down = 0.42 * (1 - k) * smooth(v * 5);
+    // the lens stays at this height of the window, with the name above it
+    const star = H * (upright ? 0.285 : 0.385),
+      rises = (f * (r.lens[1] - to[1])) / (r.lens[2] - to[2]);
     return {
       at: at_,
       to: [at_[0] * 0.4, at_[1] - down * 10, at_[2] + 10],
       f,
-      lift: mix(0, H * (upright ? 0.09 : 0.06), k),
+      lift: (H / 2 - rises - star) * k,
+      aside: w.aside(4) * k,
       roll: 0,
     };
   };
@@ -444,7 +452,7 @@ export function stalls(w) {
         eye: cam.eye,
         film: w.film,
         bright: 1,
-        how: [0.011, own.time, w.film.fuzz * 0.4, 1],
+        how: [0.011 * (1 - 0.55 * own.shut), own.time, w.film.fuzz * 0.4, 1],
       });
     steam.put(w.P);
     w.P.draw(cam, frame);
@@ -514,6 +522,7 @@ export function stalls(w) {
     own.jump = true;
     at = 8.2;
     rag.heal();
+    if (s.openAt) return own.again();
     if (v > 0.32 && v <= 1)
       for (let i = 0; i < 90; i++) rag.tick(1 / 60, i / 3, i < 50 ? 2.3 : 0, i < 40 ? 0.8 : 0.1);
     steam.clear();

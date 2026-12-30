@@ -23,6 +23,7 @@ import { bench } from './bench.js';
 import { booth } from './booth.js';
 import { strip } from './strip.js';
 import { iris } from './iris.js';
+import { canLook, look } from './look.js';
 import { board } from './board.js';
 import { DARKWOOD, GOLD } from './stuff.js';
 import { clamp, mix, over, smooth, step } from './sums.js';
@@ -41,14 +42,15 @@ export async function world(canvas, s) {
   });
   if (!gl) return null;
   const kit = card(gl),
-    fine = false,
     weak = level.now !== 'full',
+    fine = !weak && canLook(gl),
     next = ahead();
   const noise = (name) => !s.still && document.dispatchEvent(new CustomEvent('noise', { detail: name }));
-  const w = { s, gl, kit, fine, weak, noise, S: solid(kit, { fine, weak }) };
+  const w = { s, gl, kit, fine, weak, noise, S: solid(kit, { fine, weak }) },
+    finish = fine ? look(kit) : null;
   const { S } = w;
   w.P = puffs(kit, weak ? 80 : 150, fine);
-  w.crew = crew(S, !weak);
+  w.crew = crew(S, fine);
   const throw_ = sheet(kit, fine);
   let house,
     set,
@@ -79,7 +81,7 @@ export async function world(canvas, s) {
           up = mix(0, way[1] / far, k);
         const at = over(from.at, q.at, k);
         at[0] += 1.1 * Math.sin(k * Math.PI);
-        q = { at, to: [at[0] + Math.sin(a) * 10, at[1] + up * 10, at[2] - Math.cos(a) * 10], f: mix(from.f, q.f, k), lift: mix(from.lift, q.lift, k), roll: from.roll }; // prettier-ignore
+        q = { at, to: [at[0] + Math.sin(a) * 10, at[1] + up * 10, at[2] - Math.cos(a) * 10], f: mix(from.f, q.f, k), lift: mix(from.lift, q.lift, k), aside: (q.aside ?? 0) * k, roll: from.roll }; // prettier-ignore
       }
     } else if (now === 'bench') q = cutting.view(u - 2);
     else if (now === 'booth') q = room.view((u - 3) / (LEAVES - 3) > 0 ? (u - 3) / (LEAVES - 3) : u - 3);
@@ -102,6 +104,17 @@ export async function world(canvas, s) {
     }
   });
 
+  // the room that the page leaves for the picture: [left, top, width, height] in the window, now. Where the words stand beside
+  // it, it stays in the window for as long as the stop does
+  w.play = (i) => {
+    const stop = s.stops[i],
+      [x, y, W, H] = stop.play,
+      top = stop.from - s.y;
+    if (!s.beside) return [x, top + y, W, H];
+    const stuck = top > 0 ? top : Math.min(0, top + stop.high - s.H);
+    return [x, stuck + s.H * 0.14, W, s.H * 0.72];
+  };
+  w.aside = (i) => (s.beside ? s.stops[i].play[0] + s.stops[i].play[2] / 2 - s.W / 2 : 0);
   const own = {
     gl,
     busy: false,
@@ -167,6 +180,7 @@ export async function world(canvas, s) {
       const { u } = s,
         now = place(u);
       w.cam = eye();
+      if (!ended && now === 'end' && u > 3.72) noise('cheer');
       ended = now === 'end' && u > 3.72 ? ended + dt : 0;
       house.tick(dt, clamp(u), {
         place: now === 'bench' || now === 'booth' ? 'away' : now,
@@ -183,7 +197,8 @@ export async function world(canvas, s) {
         now = place(u),
         cam = (w.cam = eye());
       house.play(name, s.still);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (finish) finish.begin(canvas.width, canvas.height);
+      else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, stamp ? 64 : canvas.width, stamp ? 96 : canvas.height);
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
@@ -225,12 +240,16 @@ export async function world(canvas, s) {
       const k = (u - 1.2) / 0.6;
       if (k > 0 && k < 1) wipe.draw(k, frame);
       const shut = (from, mid, to) => (u < mid ? step(from, mid, u) : 1 - step(mid, to, u));
-      const star = now === 'end' ? cam.see(house.r.lens) : null;
+      const star = now === 'end' ? cam.see(house.r.lens) : null,
+        k1 = star ? step(LEAVES, LEAVES + 0.09, u) : 0;
+      if (star)
+        for (const [i, L] of [s.W, s.H].entries()) star[i] = mix(L / 2, clamp(star[i], L * 0.2, L * 0.8), k1);
       blades.draw(
-        Math.max(shut(2.36, 2.5, 2.64), shut(LEAVES - 0.1, LEAVES, LEAVES + 0.16)),
+        Math.max(shut(2.36, 2.5, 2.64), shut(LEAVES - 0.08, LEAVES, LEAVES + 0.09)),
         frame,
         star ?? undefined,
       );
+      finish?.end(0.16, stand);
     },
     tap(x, y) {
       const now = place(s.u);
@@ -251,6 +270,7 @@ export async function world(canvas, s) {
     leave() {
       if (gl.isContextLost()) return;
       w.P.putAway();
+      finish?.putAway();
       w.beam?.putAway();
       w.film?.putAway();
       S.putAway();
@@ -264,7 +284,7 @@ export async function world(canvas, s) {
     const [x, y, far] = cam.see(house.r.lens);
     if (far < 0.5) return;
     const k = step(LEAVES + 0.16, 3.94, s.u),
-      half = Math.min(s.W * 0.5, s.H * 0.62) * 1.28,
+      half = s.beside ? Math.min(s.stops[4].play[2] * 0.66, s.H * 0.47) : Math.min(s.W * 0.64, s.H * 0.79),
       up = w.rays.shape;
     const where = [(x / s.W) * 2 - 1, 1 - (y / s.H) * 2, (half * 2) / s.W, (half * 2) / up / s.H];
     w.rays.draw(where, {
@@ -322,7 +342,7 @@ export async function world(canvas, s) {
     });
     w.crew.start();
     const k = 1.6 / cam.f,
-      size = Math.min(s.W * 0.27, s.H * 0.17) * k,
+      size = Math.min(at[2] * 0.3, s.H * 0.17) * k,
       low = Math.max(0, Math.sin(stand * 1.4)) ** 2 * 0.7;
 
     w.crew.botch({ matrix: by(on(cam, at[0] + at[2] * 0.15, at[1] + 2, 1.6), 0.35, size), lean: low * 0.8, arms: [[-0.16, 0.1 - low * 0.3, 0.16], [0.12, -0.12, 0.2 * low]], look: [0.2, 0.05], blink: blink(stand) }); // prettier-ignore

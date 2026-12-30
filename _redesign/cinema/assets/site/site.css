@@ -20,13 +20,74 @@ html:has(> .front) {
   --exits-face: var(--body);
   --exits-weight: 400;
   --exits-gap: 1.2rem;
-  --exits-top: 1.1rem;
+  --exits-top: 0rem;
   --exits-side: 5vw;
   --exits-size: 1.06rem;
   --exits-ink: var(--cream);
   --exits-halo: 0 0 0.2em #14080f, 0 0 0.5em #14080f, 0 0 1em #14080fcc;
   --first-face: var(--head);
 }
+/* the inner pages are a printed programme, and the curtain hangs over the top of it */
+.inner {
+  background: radial-gradient(120% 40rem at 50% -6rem, #fff6e2, #fff6e200), var(--bg);
+}
+.drapes {
+  height: clamp(4.6rem, 9vw, 7.5rem);
+  margin-bottom: 1.2rem;
+  background:
+    radial-gradient(
+        56% 84% at 50% -4%,
+        #6e0c1c 0 34%,
+        #b8202f 56%,
+        #d8404a 66%,
+        #8d1424 82%,
+        #f3c063 86% 91%,
+        #8a5518 94%,
+        #0000 95%
+      )
+      50% 0 / clamp(9rem, 20vw, 17rem) 100%,
+    linear-gradient(#3c0812, #7c1021 40%, #0000 41%);
+  filter: drop-shadow(0 0.35rem 0.4rem #2a030844);
+}
+.inner .nav .me {
+  font-family: var(--head);
+}
+.inner h1,
+.inner h2 {
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.inner h1 {
+  color: #7c1021;
+}
+.inner .prose h2::before,
+.inner .year::before {
+  content: '';
+  display: block;
+  width: 7.5rem;
+  height: 0.5rem;
+  margin-bottom: 0.7rem;
+  background:
+    linear-gradient(var(--line), var(--line)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat;
+}
+.inner :is(.nav a, .foot a, .posts li a) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.inner .posts time {
+  color: #6d3b2c;
+}
+.inner .prose :is(pre, table) {
+  border-radius: 0.3rem;
+}
+@media print {
+  .drapes {
+    display: none;
+  }
+}
+
 /* ---- the front page: the house is dark, and every text is printed on something that stands in it ---- */
 .front {
   --paper: #14080f;
@@ -116,6 +177,11 @@ html:not(.lit) .live {
   top: 0.6rem;
   left: var(--edge);
 }
+@media (max-width: 37.99rem) {
+  .front .top {
+    top: 3.4rem;
+  }
+}
 .top a {
   text-shadow: var(--exits-halo);
   min-width: 44px;
@@ -160,6 +226,14 @@ html:not(.lit) .live {
 }
 .studio h2 {
   font-size: clamp(1.7rem, min(8.1vw, 12svh), 4.4rem);
+}
+@media (min-aspect-ratio: 5/6) and (min-width: 44rem) {
+  .lit .stop h2 {
+    font-size: clamp(1.5rem, min(3.7vw, 9svh), 4.6rem);
+  }
+  .lit .studio h2 {
+    font-size: clamp(1.4rem, min(2.95vw, 9svh), 3.7rem);
+  }
 }
 .studio a {
   text-decoration-color: var(--main);
@@ -208,5 +282,24 @@ html:not(.lit) .live {
 @media (min-aspect-ratio: 5/6) {
   .premiere .words {
     max-width: 31rem;
+  }
+}
+/* room enough: the words on the left, and the picture beside them */
+@media (min-aspect-ratio: 5/6) and (min-width: 44rem) {
+  .lit .stop:not(.premiere) {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    gap: 0 clamp(1rem, 2.4vw, 3rem);
+    align-items: center;
+    padding-block: 1.2rem;
+  }
+  .lit .stop:not(.premiere) .play {
+    grid-area: 1 / 2;
+    align-self: stretch;
+    height: auto;
+  }
+  .lit .stop:not(.premiere) .words {
+    grid-area: 1 / 1;
+    max-width: 44rem;
   }
 }

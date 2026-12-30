@@ -5,7 +5,7 @@ import { HEAD } from '../stage/card.js';
 import { NOISE, give } from './glsl.js';
 
 // how large the sheet is, seen from the lens in its middle: the letters are the upper part of it
-export const ROOM = { high: 1.1, name: [0.0, 0.46, 0.68] }; // the middle of the name and half its width, in halves of the sheet
+export const ROOM = { high: 1.1, name: [0.0, 0.43, 0.68] }; // the middle of the name and half its width, in halves of the sheet
 const BAKE = `${HEAD}
 uniform sampler2D name;
 uniform vec4 box; // the name: middle and half its size, from -1 to 1
@@ -74,7 +74,7 @@ export function rays(kit, fine) {
     draw(where, values) {
       gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+      gl.blendFunc(gl.ONE, fine ? gl.ONE : gl.ONE_MINUS_SRC_COLOR);
       kit.use(show, { baked: sheet.t, where, ...values });
       kit.fill();
       gl.enable(gl.DEPTH_TEST);

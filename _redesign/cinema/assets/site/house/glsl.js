@@ -69,7 +69,7 @@ vec3 film1(vec3 c) {
 // `fine`: the light itself, for look.js to finish. Otherwise the finished picture
 export const give = (fine) => `${FILM}
 uniform float bright;
-vec4 give(vec3 c, float a) { return ${fine ? 'vec4(c * bright * a, a)' : 'vec4(film1(c * bright) * a, a)'}; }
+vec4 give(vec3 c, float a) { return ${fine ? 'vec4(clamp(c * bright, 0.0, 40.0) * a, a)' : 'vec4(film1(c * bright) * a, a)'}; }
 `;
 export const NOISE = `
 float hash1(vec2 p) {

@@ -156,6 +156,7 @@ export function bench(w) {
       to: [0.1 * Math.sin(t * 0.7) + 0.3 * v, 2.6 + 1.5 * v, -4],
       f,
       lift: H * (upright ? 0.15 : 0.02),
+      aside: 0.6 * w.aside(2),
     };
   };
   own.values = (cam, base) => ({
@@ -198,9 +199,7 @@ export function bench(w) {
         );
       }
     }
-    const stop = s.stops[2],
-      [x, y0, W, H] = stop.play,
-      y = stop.from + y0 - s.y;
+    const [x, y, W, H] = w.play(2);
     if (y < s.H * 1.2 && y + H > -s.H * 0.4) {
       const deep = 3,
         k = deep / cam.f,

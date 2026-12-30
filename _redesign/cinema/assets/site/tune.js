@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The projectionist's rag, for an upright across the aisle and one
-// clarinetist in the pit. The last eight bars take the road home.
+// The projectionist's rag, for the piano below the cloth and one clarinet in the pit. The last eight bars take the road home.
+// And everything that a visitor can set off: the engine, the burning film, the hats, the scissors.
 import { song } from './sound/score.js';
 
 const changes = `
@@ -60,48 +60,69 @@ function clarinet(b, t, n) {
   });
 }
 
-function turn(b, t) {
-  for (let i = 0; i < 7; i++) {
-    b.tap(t + 0.046 * i + 0.0049 * i * i, {
-      what: i % 3 ? 'wood' : 'metal',
-      size: 0.81 + i * 0.09,
-      gain: 0.14 - i * 0.011,
-    });
+// the engine comes out of the cloth: linen tears, the whistle blows, and thirteen metres of iron go over
+function train(b, t) {
+  for (let i = 0; i < 9; i++)
+    b.tap(t + 0.028 * i, { what: 'cloth', size: 0.7 + 0.12 * i, gain: 0.26 - 0.016 * i, hard: 0.9 });
+  b.whoosh(t, { from: 900, to: 2600, len: 0.34, gain: 0.16, q: 0.7 });
+  for (const hz of [349.23, 440, 523.25]) {
+    b.horn(t + 0.16, { hz, len: 0.16, gain: 0.085, bright: 4.3, attack: 0.024, release: 0.065 });
+    b.horn(t + 0.42, { hz: hz * 0.97, len: 0.62, gain: 0.09, bright: 4, attack: 0.024, release: 0.26 });
   }
-  b.whoosh(t + 0.08, { from: 371, to: 738, len: 0.32, gain: 0.081 });
+  b.whoosh(t + 0.1, { from: 84, to: 320, len: 1.1, gain: 0.26, q: 1.6 });
+  b.whoosh(t + 1.1, { from: 320, to: 70, len: 1.0, gain: 0.22, q: 1.4 });
+  for (let i = 0; i < 9; i++) {
+    b.tap(t + 0.3 + 0.17 * i, { what: 'metal', size: 2.3, gain: 0.11 });
+    b.brush(t + 0.34 + 0.17 * i, { hz: 1500, len: 0.12, gain: 0.12 });
+  }
+}
+// the film sticks before the hot lamp, and a hole eats its way through it
+function burn(b, t) {
+  for (let i = 0; i < 5; i++)
+    b.tap(t + 0.05 * i, { what: 'paper', size: 0.9, gain: 0.16 - 0.02 * i, hard: 0.8 });
+  b.whoosh(t + 0.12, { from: 300, to: 1700, len: 0.9, gain: 0.09, q: 0.5 });
+  for (let i = 0; i < 14; i++)
+    b.tap(t + 0.24 + 0.07 * i + 0.021 * ((i * 5) % 3), {
+      what: i % 2 ? 'paper' : 'wood',
+      size: 0.5 + 0.09 * (i % 4),
+      gain: 0.07,
+    });
+}
+function hat(b, t) {
+  b.whoosh(t, { from: 420, to: 1500, len: 0.3, gain: 0.12 });
+  b.tap(t + 0.82, { what: 'cloth', size: 1.1, gain: 0.2 });
+}
+function snip(b, t) {
+  b.tap(t, { what: 'metal', size: 0.72, gain: 0.17, hard: 0.9 });
+  b.tap(t + 0.09, { what: 'metal', size: 0.62, gain: 0.2, hard: 0.95 });
+  b.whoosh(t + 0.12, { from: 1500, to: 420, len: 0.42, gain: 0.08 });
+  for (let i = 0; i < 4; i++) b.tap(t + 0.4 + 0.06 * i, { what: 'paper', size: 0.8, gain: 0.1 - 0.02 * i });
+}
+// the projector trips over its own film, and runs again
+function stick(b, t) {
+  b.tap(t, { what: 'metal', size: 1.18, gain: 0.2 });
+  for (let i = 0; i < 7; i++)
+    b.tap(t + 0.05 * i, { what: 'paper', hard: 0.8, gain: 0.17 - i * 0.012, size: 0.9 });
+  b.whoosh(t + 0.1, { from: 700, to: 190, len: 0.5, gain: 0.1 });
+  for (let i = 0; i < 9; i++) b.tap(t + 0.9 + 0.12 * i - 0.004 * i * i, { what: i % 2 ? 'wood' : 'metal', size: 0.95, gain: 0.08 }); // prettier-ignore
 }
 function clack(b, t) {
-  b.tap(t + 0.023, { what: 'wood', size: 1.27, gain: 0.32, hard: 0.9 });
-  b.tap(t + 0.041, { what: 'wood', size: 0.82, gain: 0.23, hard: 0.68 });
-  b.tap(t + 0.09, { what: 'cloth', size: 1.27, gain: 0.12 });
+  b.tap(t + 0.02, { what: 'wood', size: 1.27, gain: 0.3, hard: 0.9 });
+  b.tap(t + 0.04, { what: 'wood', size: 0.82, gain: 0.22, hard: 0.68 });
 }
-function encore(b, t) {
-  for (const [i, hz] of [261.63, 392, 523.25].entries()) {
-    b.horn(t + i * 0.081, {
+// two hundred people get up
+function cheer(b, t) {
+  for (const [i, hz] of [261.63, 392, 523.25].entries())
+    b.horn(t + i * 0.09, {
       hz,
-      len: i === 2 ? 0.235 : 0.083,
-      gain: 0.136,
+      len: i === 2 ? 0.5 : 0.09,
+      gain: 0.12,
       bright: 3.4,
-      attack: 0.019,
-      release: 0.143,
+      attack: 0.02,
+      release: 0.2,
     });
-  }
-  b.clap(t + 0.18, { hands: 5, gain: 0.124, loose: 0.036 });
-  b.clap(t + 0.39, { hands: 7, gain: 0.074, loose: 0.032 });
-}
-function rewind(b, t) {
-  b.tap(t, { what: 'metal', size: 1.18, gain: 0.19 });
-  b.brush(t + 0.04, { hz: 3240, len: 0.37, gain: 0.115 });
-  for (let i = 0; i < 6; i++)
-    b.tap(t + 0.069 + i * 0.073, { what: 'paper', hard: 0.78, gain: 0.185 - i * 0.014, size: 0.89 });
-}
-function rush(b, t) {
-  for (const hz of [349.23, 440]) {
-    b.horn(t, { hz, len: 0.12, gain: 0.115, bright: 4.3, attack: 0.024, release: 0.065 });
-    b.horn(t + 0.19, { hz: hz * 0.97, len: 0.26, gain: 0.116, bright: 4, attack: 0.024, release: 0.13 });
-  }
-  b.whoosh(t + 0.12, { from: 104, to: 470, len: 0.94, gain: 0.2, q: 2.5 });
-  b.whoosh(t + 0.97, { from: 314, to: 88, len: 0.66, gain: 0.16, q: 1.73 });
+  for (let i = 0; i < 9; i++) b.clap(t + 0.16 + 0.19 * i, { hands: 8, gain: 0.13 - 0.009 * i, loose: 0.06 });
+  b.whoosh(t + 0.1, { from: 300, to: 900, len: 0.8, gain: 0.1, q: 0.5 });
 }
 function star(b, t) {
   b.tap(t, { what: 'paper', gain: 0.17, size: 0.72 });
@@ -144,6 +165,6 @@ export const plan = {
       },
     ],
   }),
-  effects: { turn, clack, encore, rewind, rush, star },
+  effects: { train, burn, hat, snip, stick, clack, cheer, star },
   on: { app: 'star' },
 };

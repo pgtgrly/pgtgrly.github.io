@@ -4,7 +4,7 @@
 import { shapes } from './mesh.js';
 import { board } from './board.js';
 import { BLACK, BRASS, DARKWOOD, GOLD, STEEL } from './stuff.js';
-import { DAMASK, FRAMES, IRON } from './layers.js';
+import { DAMASK, FRAMES, IRON, SIGNS } from './layers.js';
 import { TAU, chain, clamp, luck, mix, move, scale, turn } from './sums.js';
 
 const CASE = { c: [0.12, 0.26, 0.3], tile: IRON, bump: 0.5, gloss: 0.7, metal: 0.15 },
@@ -65,7 +65,7 @@ export function booth(w) {
           BRASS,
         ),
       );
-    }, 2);
+    }, 3);
     // the film on a reel, a tyre of it
     parts.wound = make((b) => {
       b.at(FLAT, () => {
@@ -102,7 +102,7 @@ export function booth(w) {
       for (let i = 0; i < 5; i++) b.at(chain(turn('z', (i / 5) * TAU), move(0.14, 0, 0.36)), () => b.ball(0, 0, 0, 0.03, STEEL, { seg: 6, rows: 4 })); // prettier-ignore
     }, 6);
     parts.body = make((b) => {
-      const wide = upright ? 3.6 : 7.4;
+      const wide = upright ? 3.6 : 6.2;
       // the case behind everything, with an arch on top and rivets round it
       b.box(0.2, 1.9, -1.5, wide, 6.6, 1.6, CASE, 0.12);
       for (let i = 0; i < 9; i++)
@@ -156,6 +156,47 @@ export function booth(w) {
           b.at(chain(move(x, y, -0.6), turn('z', -0.9 + i * 0.3), move(0, r1 * 0.66, 0)), () =>
             b.box(0, 0, 0, 0.02, 0.07, 0.01, BLACK, 0),
           );
+      }
+      // a plate with the maker's letters, a belt to the flywheel, switches
+      b.at([upright ? 0.2 : 0.5, 4.52, -0.66], () => b.card([[-0.42, -0.42, 0], [0.42, -0.42, 0], [0.42, 0.42, 0], [-0.42, 0.42, 0]], { c: [1, 1, 1], tile: SIGNS, cut: 1, gloss: 0.8 }, [0, 0.5, 0.5, 1])); // prettier-ignore
+      if (!upright) {
+        for (const q of [-1, 1])
+          b.rod(
+            [1.6, 4.7 + q * 0.2, -0.3],
+            [3.55 + q * 0.6, 1.15 + q * 0.5, 0.1],
+            0.045,
+            { ...BLACK, c: [0.3, 0.16, 0.1] },
+            { seg: 6 },
+          );
+        for (let i = 0; i < 5; i++) {
+          b.box(2.0 + i * 0.36, 0.1, -0.64, 0.24, 0.5, 0.06, BRASS, 0.02);
+          b.rod(
+            [2.0 + i * 0.36, 0.1, -0.6],
+            [2.0 + i * 0.36, 0.1 + (i % 2 ? 0.2 : -0.2), -0.42],
+            0.03,
+            BLACK,
+            { seg: 6 },
+          );
+          b.ball(
+            2.0 + i * 0.36,
+            0.55,
+            -0.6,
+            0.07,
+            { c: i % 2 ? [1, 0.3, 0.12] : [0.4, 1, 0.5], glow: 0.7 },
+            { seg: 8, rows: 6 },
+          );
+        }
+        b.tube(
+          [
+            [-2.7, 4.6, -0.5],
+            [-2.7, 2.2, -0.5],
+            [-2.5, 1.7, -0.5],
+            [-2.5, -1.2, -0.5],
+          ],
+          0.09,
+          BRASS,
+          { seg: 8 },
+        );
       }
       // the lens looks out to the left
       // a lamp on a wire, over Botch's shoulder
@@ -237,7 +278,10 @@ export function booth(w) {
     trip = Math.max(0, trip - dt * 0.9);
     ran += dt * (trip > 0.4 ? 0.05 : 1 + push * 1.6);
   };
-  own.tap = () => (trip = 1);
+  own.tap = () => {
+    trip = 1;
+    w.noise('stick');
+  };
   own.view = (v) => {
     const { W, H } = s,
       f = upright ? Math.min(W * 1.95, H * 0.95) : Math.min(W * 0.78, H * 1.15),
@@ -252,6 +296,7 @@ export function booth(w) {
       to: [0.05 - 0.05 * out, (upright ? 3.9 : 3.0) - 1.5 * Math.min(0, v) - 2.1 * out, 0],
       f,
       lift: H * 0.02 * (1 - out),
+      aside: w.aside(3) * (1 - out),
     };
   };
   own.values = (cam, base) => {
@@ -311,6 +356,7 @@ export function booth(w) {
       low = chain(move(...LOW), turn('z', turnB));
     parts.reel.add(top);
     parts.reel.add(low);
+    if (!upright) parts.reel.add(chain(move(3.55, 1.15, 0.1), turn('z', ran * 3.1), scale(0.62, 0.62, 0.7))); // the flywheel
     parts.wound.add(chain(low, scale(0.98, 0.98, 1)));
     for (const [x, y, d] of [[X + 0.36, 4.42, 1], [X + 0.36, 0.2, -1]]) parts.wheel.add(chain(move(x, y, 0), turn('z', d * ran * 4))); // prettier-ignore
     for (let i = 0; i + 4 < line.length; i += 4) {

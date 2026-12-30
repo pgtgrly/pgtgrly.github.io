@@ -153,7 +153,7 @@ void main() {
     // seen from the side a relief would only sparkle
     vec2 px1 = fwidth(where.xy);
     g *= min(1.0, 0.45 * abs(det) / max(length(g), 1e-9)) / (1.0 + 5000.0 * dot(px1, px1));
-    n = normalize(abs(det) * n - g);
+    n = normalize((abs(det) + 1e-9) * n - g);
   }
   float look = dot(n, v);
   if (look < -0.2) { n = -n; look = -look; }

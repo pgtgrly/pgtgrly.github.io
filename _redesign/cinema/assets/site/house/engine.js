@@ -250,6 +250,11 @@ export function engine(b, fine) {
   // coal
   b.box(0, 1.75, -10.9, 2.6, 1.7, 4.4, GREEN, 0.05);
   b.box(0, 2.64, -10.9, 2.7, 0.08, 4.5, BRASS, 0.02);
+  // what everybody sees when it goes over them: beams, a tank, a brake pipe
+  for (const s of [-1, 1]) b.box(s * 0.62, 0.8, -10.9, 0.14, 0.2, 4.4, { ...RED, c: [0.6, 0.1, 0.08] }, 0.02);
+  for (let i = 0; i < 6; i++) b.box(0, 0.86, -9 - i * 0.76, 2.4, 0.12, 0.16, SOOT, 0.02);
+  b.rod([0, 0.72, -9.4], [0, 0.72, -12.2], 0.26, BRASS, { seg: n });
+  pipe([[0.36, 0.7, -8.4], [0.4, 0.6, -9.6], [0.36, 0.6, -12.6]], 0.05, STEEL); // prettier-ignore
   for (let i = 0; i < (fine ? 60 : 26); i++)
     b.ball((luck(i) - 0.5) * 2.1, 2.6 + 0.3 * luck(i + 5), -9 - 3.8 * luck(i + 9), 0.2 + 0.16 * luck(i + 2), { c: [0.1, 0.09, 0.12], gloss: 0.7 }, { seg: 5, rows: 4 }); // prettier-ignore
 }

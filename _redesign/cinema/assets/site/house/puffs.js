@@ -71,6 +71,7 @@ void main() {
 export function puffs(kit, most, fine) {
   const { gl } = kit,
     p = kit.program(fragment(fine), vertex, ['at', 'where', 'what', 'more']),
+    inner = fine ? kit.program(fragment(false), vertex, ['at', 'where', 'what', 'more']) : p, // for the picture on the cloth
     data = new Float32Array(most * 12),
     vao = gl.createVertexArray(),
     quad = gl.createBuffer(),
@@ -95,7 +96,7 @@ export function puffs(kit, most, fine) {
       if (thick > 0.004 && list.length < most * 3)
         list.push([at, size, colour, thick, turn, seed, glow, spark]);
     },
-    draw(cam, values) {
+    draw(cam, values, into) {
       if (!list.length) return;
       const away = ([q]) =>
         (q[0] - cam.eye[0]) * cam.z[0] + (q[1] - cam.eye[1]) * cam.z[1] + (q[2] - cam.eye[2]) * cam.z[2];
@@ -110,7 +111,7 @@ export function puffs(kit, most, fine) {
       gl.depthMask(false);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      kit.use(p, { ...values, right: cam.x, up: cam.y });
+      kit.use(into ? inner : p, { ...values, right: cam.x, up: cam.y });
       gl.bindVertexArray(vao);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, seen.length);
       gl.bindVertexArray(null);

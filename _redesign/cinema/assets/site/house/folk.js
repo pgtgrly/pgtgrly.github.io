@@ -238,7 +238,9 @@ export const HATS = {
     brim(b, n, TOP - 0.105, 0.16, 0.235, 0.05, FELT);
   },
   boater(b, n) {
-    b.lathe([[0.17, TOP - 0.1], [0.17, TOP + 0.048], [0.158, TOP + 0.058], [0.0, TOP + 0.064]], n, STRAW, { squash: 1.06 }); // prettier-ignore
+    // near ones show how the straw is laid, round and round
+    const laid = n > 12 ? [0.128, 0.096, 0.064, 0.032].flatMap((q) => [[q, TOP + 0.066], [q - 0.004, TOP + 0.058]]) : []; // prettier-ignore
+    b.lathe([[0.17, TOP - 0.1], [0.17, TOP + 0.048], [0.158, TOP + 0.06], ...laid, [0.0, TOP + 0.064]], n, STRAW, { squash: 1.06 }); // prettier-ignore
     b.lathe([[0.175, TOP - 0.09], [0.175, TOP - 0.015]], n, { c: [0.62, 0.12, 0.12], gloss: 0.5 }, { squash: 1.06 }); // prettier-ignore
     brim(b, n, TOP - 0.1, 0.16, 0.26, 0, STRAW);
   },

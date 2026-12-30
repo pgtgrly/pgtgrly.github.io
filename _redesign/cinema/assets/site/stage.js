@@ -18,6 +18,7 @@ import { world } from './house/world.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || level.now === 'still'; // the weakest get the same
 const upright = matchMedia('(max-aspect-ratio: 5/6)'); // the same as in site.css
+const beside = matchMedia('(min-aspect-ratio: 5/6) and (min-width: 44rem)'); // the words stand on the left, as in site.css
 const ask = new URLSearchParams(location.search);
 const SETTLED = 40; // pictures after which whatever was begun is there to see
 const root = document.documentElement;
@@ -85,6 +86,7 @@ export async function stage() {
     s.W = root.clientWidth || innerWidth || 390;
     s.H = canvas.clientHeight || innerHeight || 700;
     s.phone = upright.matches;
+    s.beside = beside.matches;
     s.e = s.phone
       ? Math.min(s.W / 390, s.H / 760, 1.8)
       : Math.max(0.62, Math.min(s.W / 1200, s.H / 800, 1.5));
@@ -93,8 +95,10 @@ export async function stage() {
   function fit() {
     const [W, H] = [root.clientWidth, canvas.clientHeight || innerHeight];
     if (!W || !H || (ready && s.W === W && s.H === H)) return;
-    const turn = reading && W !== s.W;
+    const turn = reading && W !== s.W,
+      built = s.phone;
     look();
+    if (ready && built !== s.phone) turned();
     screen.size();
     measure();
     if (turn) {
@@ -184,6 +188,28 @@ export async function stage() {
     screen.settle();
     show();
     run();
+  }
+  // a phone that is turned needs another hall: a wide one, or a tall one
+  let turning = 0;
+  async function turned() {
+    const mine = ++turning,
+      other = canvas.cloneNode(),
+      was = screen;
+    const next = await world(other, s).catch(() => null);
+    if (!next || mine !== turning) return next?.leave();
+    stop?.();
+    canvas.replaceWith(other);
+    canvas = other;
+    screen = next;
+    was.leave();
+    canvas.addEventListener('webglcontextlost', gone, { once: true });
+    look();
+    screen.size();
+    screen.sized();
+    await screen.ready(s.u);
+    screen.settle();
+    if (s.still) s.run(SETTLED);
+    else run();
   }
   function bare() {
     stop?.();

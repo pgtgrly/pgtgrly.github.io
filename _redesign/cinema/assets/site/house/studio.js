@@ -199,13 +199,12 @@ export function studio(w, house) {
       to: [-0.2 + 0.4 * v, 4.9 + 2.2 * smooth(v), 0],
       f,
       lift: H * (upright ? 0.2 : 0.0),
+      aside: w.aside(1),
       roll: 0,
     };
   };
   own.draw = (cam) => {
-    const stop = s.stops[1],
-      [x, y0, W, H] = stop.play,
-      y = stop.from + y0 - s.y;
+    const [x, y, W, H] = w.play(1);
     S.draw(parts.props);
     if (y > s.H || y + H < -s.H * 0.5) return;
     // the little stage: as large as the room that the page leaves for it
@@ -241,10 +240,10 @@ export function studio(w, house) {
     });
   own.change = () => own.toys.change();
   own.tap = (px, py, cam) => {
-    const [x, y0, W, H] = s.stops[1].play,
-      y = s.stops[1].from + y0 - s.y,
+    const [x, y, W, H] = w.play(1),
       w1 = Math.min(W * (upright ? 0.96 : 0.86), H * 1.05);
     clap = 1;
+    w.noise('clack');
     own.toys.tap((px - (x + W / 2 - w1 / 2)) / w1, (py - y - H * 0.18) / (H * 0.72));
     return cam;
   };

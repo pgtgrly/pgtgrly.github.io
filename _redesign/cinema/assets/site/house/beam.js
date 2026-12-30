@@ -95,7 +95,7 @@ export function beam(kit, r, fine) {
     draw(values) {
       gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+      gl.blendFunc(gl.ONE, fine ? gl.ONE : gl.ONE_MINUS_SRC_COLOR);
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.BACK);
       kit.use(p, { lens: r.lens, cloth: [0, (r.low + r.top) / 2, r.a, (r.top - r.low) / 2], ...values });
