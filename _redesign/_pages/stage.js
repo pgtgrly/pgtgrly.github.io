@@ -129,6 +129,12 @@ export function taps(tell, target = document) {
   target.addEventListener('click', (e) => performance.now() - last > 900 && !window.PointerEvent && told(e));
 }
 
+// Browsers from before 2022 draw no rounded corners by themselves.
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect)
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) {
+    this.rect(x, y, w, h);
+  };
+
 // --- a canvas and how many dots it gets. The weak level never has more than half a million, whatever the screen says.
 export function surface(canvas, wide, high, most = 3e6) {
   const cap = power.level === 'full' ? most : 460000;

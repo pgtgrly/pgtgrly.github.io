@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 (() => {
 'use strict';
+try {
 const m1 = (() => {
 const STEP = 1 / 30;
 const NUMBERS = 8;
@@ -293,6 +294,10 @@ down = null;
 });
 target.addEventListener('click', (e) => performance.now() - last > 900 && !window.PointerEvent && told(e));
 }
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect)
+CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) {
+this.rect(x, y, w, h);
+};
 function surface(canvas, wide, high, most = 3e6) {
 const cap = power.level === 'full' ? most : 460000;
 const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(cap / Math.max(1, wide * high)));
@@ -718,4 +723,8 @@ time.wake();
 });
 return {  };
 })();
+} catch (wrong) {
+document.documentElement.classList.remove('alive');
+throw wrong;
+}
 })();

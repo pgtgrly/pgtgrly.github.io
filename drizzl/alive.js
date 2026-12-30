@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 (() => {
 'use strict';
+try {
 const m1 = (() => {
 const STEP = 1 / 30;
 const NUMBERS = 8;
@@ -293,6 +294,10 @@ down = null;
 });
 target.addEventListener('click', (e) => performance.now() - last > 900 && !window.PointerEvent && told(e));
 }
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect)
+CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) {
+this.rect(x, y, w, h);
+};
 function surface(canvas, wide, high, most = 3e6) {
 const cap = power.level === 'full' ? most : 460000;
 const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(cap / Math.max(1, wide * high)));
@@ -625,7 +630,7 @@ awake[y] = 3;
 return true;
 }
 function flow(dt) {
-const here = places.findLast((p) => p.row * cell < scrollY + innerHeight * 0.55) ?? places[0];
+const here = places.filter((p) => p.row * cell < scrollY + innerHeight * 0.55).pop() ?? places[0];
 mouth += clamp(here.x + Math.sin(turns * 0.006) * 0.05 - mouth, -0.5, 0.5) * Math.min(1, dt * 2);
 const top = Math.max(first + 1, start);
 const full = scrollY + innerHeight > (floor - 8) * cell && turns % 4; // the basin is nearly full: only a trickle
@@ -731,7 +736,7 @@ return quiet < IDLE || moved > 0 || air.length > 0;
 function measure() {
 cell = power.level === 'full' ? (innerWidth < 700 ? 3 : 4) : innerWidth < 700 ? 5 : 7;
 cols = Math.ceil(document.documentElement.clientWidth / cell);
-rows = Math.ceil(document.documentElement.scrollHeight / cell) + 1;
+rows = Math.floor(box(document.body).h / cell); // and not one more, or the canvas would make the page longer
 field = new Uint8Array(cols * (rows + 1));
 awake = new Uint8Array(rows + 2);
 canvas.width = cols;
@@ -849,4 +854,8 @@ document.addEventListener(
 );
 return {  };
 })();
+} catch (wrong) {
+document.documentElement.classList.remove('alive');
+throw wrong;
+}
 })();

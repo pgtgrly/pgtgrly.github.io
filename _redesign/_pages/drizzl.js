@@ -263,7 +263,7 @@ function put(x, y, kind) {
 }
 
 function flow(dt) {
-  const here = places.findLast((p) => p.row * cell < scrollY + innerHeight * 0.55) ?? places[0];
+  const here = places.filter((p) => p.row * cell < scrollY + innerHeight * 0.55).pop() ?? places[0];
   mouth += clamp(here.x + Math.sin(turns * 0.006) * 0.05 - mouth, -0.5, 0.5) * Math.min(1, dt * 2);
   const top = Math.max(first + 1, start);
   const full = scrollY + innerHeight > (floor - 8) * cell && turns % 4; // the basin is nearly full: only a trickle
@@ -378,7 +378,7 @@ function step(dt) {
 function measure() {
   cell = power.level === 'full' ? (innerWidth < 700 ? 3 : 4) : innerWidth < 700 ? 5 : 7;
   cols = Math.ceil(document.documentElement.clientWidth / cell);
-  rows = Math.ceil(document.documentElement.scrollHeight / cell) + 1;
+  rows = Math.floor(box(document.body).h / cell); // and not one more, or the canvas would make the page longer
   field = new Uint8Array(cols * (rows + 1));
   awake = new Uint8Array(rows + 2);
   canvas.width = cols;

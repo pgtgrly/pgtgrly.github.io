@@ -38,12 +38,16 @@ function bundle(entry) {
     const left = code.match(/^(import|export)\b.*/m);
     if (left) throw Error(`${relative(top, file)}: ${left[0]}`);
     // Remarks and the space in front of lines go. No text here runs over several lines, so nothing else is touched.
-    code = code.replace(/^\s*\/\/.*\n/gm, '').replace(/^[ \t]+/gm, '').replace(/\n{2,}/g, '\n');
+    code = code
+      .replace(/^\s*\/\/.*\n/gm, '')
+      .replace(/^[ \t]+/gm, '')
+      .replace(/\n{2,}/g, '\n');
     parts.push(`const ${name} = (() => {\n${code}return { ${gives.join(', ')} };\n})();\n`);
     return name;
   };
   add(entry);
-  return `${NOTICE}\n(() => {\n'use strict';\n${parts.join('')}})();\n`;
+  // If a browser can't run it, the page goes back to how it is without a script.
+  return `${NOTICE}\n(() => {\n'use strict';\ntry {\n${parts.join('')}} catch (wrong) {\ndocument.documentElement.classList.remove('alive');\nthrow wrong;\n}\n})();\n`;
 }
 
 for (const file of readdirSync(pages)) {
