@@ -6,20 +6,21 @@ import { random, sin, cos, PI, TAU, mix, max, min } from './paintbox.js';
 import { font } from './faces.js';
 
 const ink = (t) => `rgb(${Math.round(255 * min(1, t))} 0 0)`;
+// A browser only notes the strokes down and does them all when somebody looks. On a small sheet it looks now and then, so
+// that a weak phone never has to do them all in one go.
+const small = (e) => e.width <= 2048 && e.height <= 1024;
+const look = (c) => small(c.canvas) && c.getImageData(0, 0, 1, 1);
 const sheet = (w, h) => {
   const e = document.createElement('canvas');
   e.width = w;
   e.height = h;
-  const c = e.getContext('2d', { alpha: false });
+  const c = e.getContext('2d', { alpha: false, willReadFrequently: small(e) });
   c.fillStyle = '#000';
   c.fillRect(0, 0, w, h);
   c.globalCompositeOperation = 'lighter';
   c.lineCap = c.lineJoin = 'round';
   return c;
 };
-// A browser only notes the strokes down and does them all when somebody looks. On a small sheet it looks now and then, so
-// that a weak phone never has to do them all in one go.
-const look = (c) => c.canvas.width <= 2048 && c.canvas.height <= 1024 && c.getImageData(0, 0, 1, 1);
 // takes ink away again, and leaves the two other colours alone
 function wipe(c, how) {
   c.save();

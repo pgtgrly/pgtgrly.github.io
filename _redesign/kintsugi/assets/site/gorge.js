@@ -130,7 +130,7 @@ out vec4 o;
 uniform vec3 eye;
 uniform float deepCol;
 uniform sampler2D tile;
-uniform float time, open, top, swell;
+uniform float time, open, top, swell, rise;
 uniform vec4 splash; // x, z, seconds since, how hard
 uniform vec4 flat1;
 ${AROUND}
@@ -164,7 +164,8 @@ void main() {
   float f = pow(1.0 - clamp(dot(N, -d), 0.0, 1.0), 5.0);
   mirrored = mix(mirrored, vec3(dot(mirrored, vec3(0.3, 0.55, 0.15))), 0.8);
   // rich where it is dark, pale only where it is dazzling
-  float y = mirrored.g / (1.0 + 0.4 * mirrored.g);
+  // from above there is only a dark ceiling to mirror, and it must be gold all the same
+  float y = mirrored.g / (1.0 + 0.4 * mirrored.g) + rise * (0.3 + 0.5 * w.y);
   vec3 c = mix(vec3(0.62, 0.2, 0.02), vec3(1.0, 0.54, 0.1), smoothstep(0.0, 0.5, y)) * (0.12 + 1.15 * y) + vec3(1.0, 0.78, 0.4) * smoothstep(0.5, 1.2, y) * y * 0.4;
   // and it is warm by itself where it is deep
   c += vec3(1.0, 0.5, 0.1) * deepCol * (0.01 + 0.04 * smoothstep(0.2, -0.5, w.x));
