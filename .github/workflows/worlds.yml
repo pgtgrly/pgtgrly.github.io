@@ -59,7 +59,11 @@ jobs:
           function whole(quick, light) {''')
           open(p, 'w').write(s)
           EOF
-          if [ "$ROUNDS" = live ]; then mkdir -p look && cp checker/look/live.mjs look/ && node look/live.mjs $ONLY; exit 0; fi
+          if [ "$ROUNDS" = live ]; then
+            _redesign/_tools/worlds see ruins --quiet > see.txt 2>&1 &
+            for i in $(seq 90); do A=$(grep -o 'http://[^/ ]*' see.txt | head -1) && [ -n "$A" ] && break; sleep 2; done
+            mkdir -p look && cp checker/look/same.mjs look/ && node look/same.mjs "$A" $ONLY; exit 0
+          fi
           if [ "$ROUNDS" = slow ]; then
             _redesign/_tools/worlds see ruins --quiet > see.txt 2>&1 &
             for i in $(seq 90); do A=$(grep -o 'http://[^/ ]*' see.txt | head -1) && [ -n "$A" ] && break; sleep 2; done
@@ -75,7 +79,7 @@ jobs:
           grep -v 'is not code' check.txt | tail -80
           echo "not code: $(grep -c 'is not code' check.txt)"
       - uses: actions/upload-artifact@v4
-        if: matrix.rounds == 'live'
+        if: matrix.rounds == 'stops'
         with:
           name: shots-${{ strategy.job-index }}
           path: shots
