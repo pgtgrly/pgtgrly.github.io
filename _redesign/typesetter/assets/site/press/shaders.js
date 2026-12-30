@@ -114,7 +114,8 @@ void main() {
   vec2 push = d / l * ring;
   vec4 r = texture(relief, (g - push * 4.0) / size);
   vec4 t = texture(grain, g / 256.0 * fine);
-  vec4 wide = texture(grain, g / 1130.0 + 0.37);
+  // so much larger than it was drawn, its dots would show if they lay straight
+  vec4 wide = texture(grain, vec2(g.x * 0.82 - g.y * 0.57, g.x * 0.57 + g.y * 0.82) / 1130.0 + 0.37);
   // where there is something to read, shadows are thin and the letters are not pressed in as deep
   vec2 inside = min(g - words.xy, words.zw - g);
   float text = min(inside.x, inside.y);
