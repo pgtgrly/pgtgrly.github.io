@@ -5,9 +5,10 @@ import { random, sin, cos, PI, TAU, mix, wash, oval } from '../paintbox.js';
 import { grass, blade, fern, inks } from './leaves.js';
 import { font } from '../faces.js';
 
-export const ROOM = { w: 168, h: 216, y: -112 }; // of the toys, and where its middle is
-const W = 94,
-  H = 236;
+export const ROOM = { w: 196, h: 172, y: -92 }, // of the toys, and where its middle is
+  TOP = 194;
+const W = 110,
+  H = TOP + 8;
 
 function shape(c, k = 1) {
   const w = W * k,
@@ -25,7 +26,10 @@ function shape(c, k = 1) {
 }
 export function back(c) {
   shape(c);
-  c.fillStyle = wash(c, -W, 0, W, 0, '#a9d8dc88', '#6fa9b622', '#6fa9b61c', '#a9d8dc77');
+  // night behind the glass, so that whatever shines in it is seen
+  c.fillStyle = wash(c, 0, -H, 0, 0, '#16305a99', '#0e1f45e6', '#122a4aee');
+  c.fill();
+  c.fillStyle = wash(c, -W, 0, W, 0, '#a9d8dc66', '#6fa9b600', '#6fa9b600', '#a9d8dc55');
   c.fill();
   oval(c, 0, -4, W * 0.9, 9, '#8fd0cf55');
 }
@@ -81,7 +85,7 @@ export function front(c) {
 }
 export function lid(c) {
   // seen a little from above. 0, 0 is its left edge, where he holds it
-  const w = W * 0.8;
+  const w = W * 0.78;
   c.translate(w, 0);
   c.fillStyle = wash(c, -w, 0, w, 0, '#c98f3e', '#f3cf7a', '#b9772e', '#8a5426');
   c.beginPath();

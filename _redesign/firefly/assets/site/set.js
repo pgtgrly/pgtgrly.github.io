@@ -13,6 +13,7 @@ export function set(S, L) {
     e: null, // the eye
     t: 0,
     wind: 1,
+    fade: 1, // of the place that is drawn just now: it comes and goes, and never jumps
     gusts: [], // { x, y, z, t, fast }: `fast` in metres a second
     // `m` is how many metres a px of the painting is
     put(q, x, y, z, m, how) {
@@ -27,7 +28,7 @@ export function set(S, L) {
       if (px + reach < 0 || px - reach > e.W || py + reach < 0 || py - reach > e.H) return;
       Object.assign(o, BARE, how);
       const near = how?.close ?? 2.2;
-      o.alpha *= clip((d - 0.5) / near) * clip((far1 - d) / 20);
+      o.alpha *= T.fade * clip((d - 0.5) / near) * clip((far1 - d) / 20);
       if (o.alpha <= 0.004) return;
       o.z = d;
       o.far = far(d);
@@ -56,6 +57,7 @@ export function set(S, L) {
     light(x, y, z, r, colour, bright, { warm = false, soft = 0, throws = 0, power = 1, least = 1.6 } = {}) {
       const e = T.e,
         d = e.z - z;
+      bright *= T.fade;
       if (d < 0.3 || bright < 0.004) return;
       const k = e.F / d,
         px = e.px(x, z),

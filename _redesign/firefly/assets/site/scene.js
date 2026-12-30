@@ -140,7 +140,12 @@ async function start() {
         .map((f) => [f.words.x, f.words.y - scrollY, f.words.x + f.words.w, f.words.y - scrollY + f.words.h])
         .filter((r) => r[3] > -60 && r[1] < s.H + 60);
       L.begin();
-      for (const p of places) if (seen(p)) p.draw(t, u);
+      for (const p of places) {
+        if (!seen(p)) continue;
+        T.fade = clip((u - p.from) / 0.12 + (p.from ? 0 : 1)) * clip((p.to - u) / 0.1);
+        p.draw(t, u);
+      }
+      T.fade = 1;
       mine.draw(T, t, clock);
       L.end(gl, plan.dt ?? 0);
       ripple.send(gl);

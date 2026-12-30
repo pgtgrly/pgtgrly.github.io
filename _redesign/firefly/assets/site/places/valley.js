@@ -65,7 +65,8 @@ export function valley(tools) {
       foot = high * (tall ? 0.67 : 0.64),
       near = tall ? high * 0.99 : H * 0.86;
     place.horizon = (horizon + 8) / H;
-    const wide = max(W, 700 * k);
+    const wide = max(W, 700 * k),
+      climb = [];
     // one ridge behind the other, up to where the sky begins
     patches = [];
     const LAYERS = 6;
@@ -189,19 +190,13 @@ export function valley(tools) {
         { upright: true, sway: 0.09, haze: 0, flip: r() < 0.5 },
       );
     }
-    stuff.add('fern', W * 1.1, near + 10 * k, -309.4, k * 1.0, {
-      turn: 3.5,
-      bend: -0.5,
-      sway: 0.07,
-      haze: 0,
-      close: 1,
-    });
-    stuff.add('softheart', W * -0.12, H * (tall ? 0.2 : 0.98), -308.4, k * 0.8, {
-      turn: 0.7,
-      sway: 0.08,
-      haze: 0,
-      close: 1,
-    });
+    if (!tall)
+      stuff.add('softblade', W * -0.2, H * 0.9, -308.4, k * 0.8, {
+        turn: 0.7,
+        sway: 0.08,
+        haze: 0,
+        close: 1,
+      });
 
     /* ---- the name on the slope, the same in the lake and in the sky ---- */
     const box = tall ? { x: W * 0.07, w: W * 0.86 } : { x: W * 0.16, w: W * 0.5 },
@@ -245,7 +240,7 @@ export function valley(tools) {
         [x, y] = stuff.at(W * r(), near + mix(-52, 60, r()) * k, z);
       perches.push({ x, y, z, r: mix(0.12, 0.2, r()), throws: mix(0.9, 1.6, r()), group: 0 });
     }
-    host = flies(perches, { seed: 41 });
+    host = flies([...perches, ...climb], { seed: 41 });
   }
 
   // how much of a beat's flash the whole valley gives
@@ -319,7 +314,7 @@ export function valley(tools) {
 
       if (n === 0 && on > 0.004)
         for (const p of name) {
-          T.light(p.x, p.y, SLOPE + 9, 2.1 * p.big, BODY, on * 1.1, { throws: 4.4, power: 0.5, least: 3 });
+          T.light(p.x, p.y, SLOPE + 9, 2.1 * p.big, BODY, on * 1.1, { throws: 3.2, power: 0.34, least: 2.6 });
           T.light(p.wx + sin(t * 2.3 + p.wy * 1.7) * 0.28, p.wy, LAKE + 1.4, 1.3 * p.big, BODY, on * 0.42, {
             least: 2.6,
           });
@@ -340,7 +335,7 @@ export function valley(tools) {
       // one, in the wrong place
       const lone = n === 4 ? flash(x, every) : 0;
       if (lone) T.light(wrong.x, wrong.y, wrong.z, 0.3, BODY, lone, { throws: 2.4, power: 0.9 });
-      if (much > 0.3) T.swarm(host, much);
+      T.swarm(host, u > 3.9 ? max(0.25, much) : 1);
       if (u > 3.5) {
         mine.list.forEach((_, i) => {
           const p = gold[i % gold.length],

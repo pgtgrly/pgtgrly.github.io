@@ -4,6 +4,14 @@
 import { HEAD } from './stage/card.js';
 import { random } from './paintbox.js';
 
+export const STARS = `// one star at most in each square, its place and its size by lot
+float stars(vec2 w, float wide, float t) {
+  vec2 g = w / wide, i = floor(g), f = g - i;
+  vec4 r = fract(sin(vec4(dot(i, vec2(12.9, 78.2)), dot(i, vec2(39.3, 11.1)), dot(i, vec2(73.1, 52.7)), dot(i, vec2(9.7, 61.3)))) * 43758.5);
+  float big = r.z * r.z * r.z * r.z, d = length(f - 0.15 - r.xy * 0.7) * wide;
+  return smoothstep(0.7 + big, 0.0, d) * (0.16 + big) * step(0.42, r.w) * (0.82 + 0.18 * sin(t * (1.0 + r.x * 2.0) + r.y * 40.0));
+}`;
+
 const SKY = `${HEAD}
 uniform sampler2D mist, noise;
 uniform vec3 top, mid, low, under, spill, warm;
@@ -11,13 +19,7 @@ uniform vec4 band; // where the sky ends, how soft that is, the time, and how th
 uniform vec2 drift; // how far we have come, so that the clouds stay behind
 uniform vec2 size;
 uniform float milk;
-// one star at most in each square, its place and its size by lot
-float stars(vec2 w, float wide, float t) {
-  vec2 g = w / wide, i = floor(g), f = g - i;
-  vec4 r = fract(sin(vec4(dot(i, vec2(12.9, 78.2)), dot(i, vec2(39.3, 11.1)), dot(i, vec2(73.1, 52.7)), dot(i, vec2(9.7, 61.3)))) * 43758.5);
-  float big = r.z * r.z * r.z * r.z, d = length(f - 0.15 - r.xy * 0.7) * wide;
-  return smoothstep(0.7 + big, 0.0, d) * (0.16 + big) * step(0.42, r.w) * (0.82 + 0.18 * sin(t * (1.0 + r.x * 2.0) + r.y * 40.0));
-}
+${STARS}
 void main() {
   vec2 q = vec2(v.x, 1.0 - v.y);
   float up = clamp((band.x - q.y) / max(0.05, band.x), 0.0, 1.0);
@@ -35,7 +37,8 @@ void main() {
   vec3 b = under * (0.7 + 0.6 * n);
   c = mix(c, b, smoothstep(0.0, band.y, q.y - band.x));
   vec4 M = texture(mist, q);
-  c += (spill * M.x * 0.62 + warm * M.y * 0.42) * (0.45 + 0.9 * n);
+  M.xy /= 1.0 + 0.8 * M.xy;
+  c += (spill * M.x * 0.34 + warm * M.y * 0.3) * (0.35 + 1.0 * n);
   float grain = texture(noise, gl_FragCoord.xy / 128.0).b - 0.5;
   o = vec4(c + grain / 90.0, 1.0);
 }`;

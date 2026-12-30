@@ -17,6 +17,8 @@
 //
 // A thing with `lit` below 0 has water in it, wherever it was painted in pure blue, and tint is then [the line it mirrors at
 // in px, how much it is stretched, how rough it is].
+import { STARS } from './sky.js';
+
 const ACROSS = 5, // pieces of a strip that can bend
   SIZE = 28, // numbers for each
   GAP = 6,
@@ -79,6 +81,7 @@ float quiet(vec2 p) {
   }
   return 1.0 - hush * m;
 }
+${STARS}
 vec3 lie(sampler2D map, vec2 v) {
   vec2 e = 0.5 / vec2(textureSize(map, 0));
   float a = textureLod(map, v - e, 0.0).r, b = textureLod(map, v + vec2(e.x, -e.y), 0.0).r,
@@ -96,8 +99,12 @@ vec3 water(vec2 v) {
   vec4 L = textureLod(light, clamp(to, 0.0, 1.0), 0.0), M = textureLod(mist, clamp(to, 0.0, 1.0), 0.0);
   float up = clamp(-to.y * 1.2 + line / view.y * 1.15, 0.0, 1.0);
   vec3 c = mix(low, high, up) * (0.72 + 0.4 * a);
+  // the stars lie in it too, drawn out to threads
+  vec2 at = vec2(p.x + a * 9.0 * rough + r.y * 90.0, (line - s) * 0.42 + a * 16.0 * rough + r.z * 160.0);
+  c += vec3(0.8, 0.9, 1.0) * (stars(at, 17.0, time) + 0.6 * stars(at + 5.0, 8.0, time)) * (0.55 + 0.9 * a) * smoothstep(0.0, 0.09, near);
   float g = dot(L.rgb, vec3(1.0, 0.8, 0.45));
-  c += spill * g * 0.42 + green * g * g * 0.16 + warm * (L.a * 0.5 + M.y * 0.3) + air * 0.0;
+  g /= 1.0 + 0.45 * g;
+  c += spill * g * 0.5 + green * g * g * 0.24 + warm * (L.a * 0.5 + M.y * 0.3) + air * 0.0;
   c += (green * M.x * 0.5 + vec3(0.35, 0.5, 0.8) * 0.13) * smoothstep(0.34, 0.8, a + r.x * 2.5 + abs(r.z) * 9.0);
   return c;
 }

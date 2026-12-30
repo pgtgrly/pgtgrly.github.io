@@ -61,9 +61,10 @@ export function water(tools) {
       line = tall ? frame.y + frame.h * 0.44 : H * 0.42,
       cx = tall ? W * 0.5 : frame.x + frame.w * 0.52,
       cy = tall ? frame.y + frame.h * 0.8 : H * 0.7;
+    const perches = [];
     // the far shore
-    stuff.add('ridge2', W * 0.3, line + 14, -640, max(1, W / 560), { haze: 0.62 });
-    stuff.add('ridge', W * 0.7, line + 12, -520, max(1, W / 620), { haze: 0.46 });
+    stuff.add('ridge2', W * 0.3, line + 14, -640, 1.5 * max(1, W / 560), { haze: 0.62 });
+    stuff.add('ridge', W * 0.7, line + 12, -520, 1.5 * max(1, W / 620), { haze: 0.46 });
     for (let x = -40 * k, i = 0; x < W + 120 * k; x += mix(76, 120, r()) * k, i++)
       stuff.add('copse' + (i % 4), x, line + 5 * k + (i % 2) * 3, -300 - (i % 3), k * mix(0.42, 0.66, r()), {
         haze: 0.24,
@@ -77,6 +78,8 @@ export function water(tools) {
         close: 14,
         drift: r() * 9,
       });
+    // mist that lies on the water
+    for (const [x, z, y] of [[-7, -236, 5.4], [-1, -248, 5.6], [-12, -262, 6]]) stuff.stand('wisp', x, y - 2.6, z, 0.026, { haze: 1, alpha: 0.3, close: 16, drift: x }); // prettier-ignore
     // the water goes on below the words
     const deep = H - line + words.h + H * 0.5;
     stuff.add('sheet', W / 2, line, -290, (W * 3) / 24, {
@@ -122,7 +125,7 @@ export function water(tools) {
       flip: true,
       haze: 0.04,
     });
-    stuff.add('softblade', W * -0.14, H * (tall ? 0.42 : 1.0), -218.6, k * 1.2, {
+    stuff.add('softblade', W * -0.2, H * (tall ? 0.14 : 1.0), -218.6, k * 0.8, {
       turn: tall ? -0.9 : -0.8,
       bend: 0.5,
       sway: 0.08,
@@ -130,7 +133,34 @@ export function water(tools) {
       close: 1,
     });
     // the way here: over the fields, and out over the ridge
-    for (const [z, y, m] of [[-176, 7, 0.085], [-190, 8.5, 0.1]]) stuff.stand('paddy', (z % 7) * 0.4, y, z, m, { lit: -1, haze: 0.04, tint: [0, 1.6, 1], tall: 0.8, close: 5, mirror: 0 }); // prettier-ignore
+    for (const [z, y, m] of [
+      [-178, 4.6, 0.05],
+      [-187, 5.2, 0.056],
+      [-197, 6, 0.062],
+      [-209, 7.2, 0.07],
+    ]) {
+      // prettier-ignore
+      stuff.stand('paddy', sin(z) * 3, y, z, m, { lit: -1, haze: 0.03, tint: [0, 1.5, 0.9], tall: 0.62, close: 6, mirror: 0, flip: z % 2 > 0 });
+      for (let i = 0; i < 7; i++)
+        stuff.stand(
+          i % 3 ? 'grass' + (i % 3) : 'rushes',
+          mix(-9, 9, (i + r()) / 7),
+          y + 0.5 + r(),
+          z + 0.6,
+          0.0075 * mix(0.6, 1.3, r()),
+          { upright: true, sway: 0.06, flip: i % 2 > 0, close: 3 },
+        );
+      perches.push(
+        ...Array.from({ length: 7 }, () => ({
+          x: mix(-6, 6, r()),
+          y: y + mix(-1.2, 2.4, r()),
+          z: z + 1 + r(),
+          r: mix(0.12, 0.2, r()),
+          throws: 1.6,
+          group: 0,
+        })),
+      );
+    }
 
     const [x, y] = stuff.at(cx, cy, Z);
     lily = { x, y, z: Z, m: k * 1.02 * stuff.metre(Z) };
@@ -141,7 +171,6 @@ export function water(tools) {
     );
     small = { x: sx, y: sy, z: Z - 2, m: k * 0.42 * stuff.metre(Z - 2) };
 
-    const perches = [];
     for (let i = 0; i < MANY[level()]; i++) {
       const far = r() < 0.55,
         z = far ? -296 - r() * 4 : Z + mix(-24, 1.6, r()),
@@ -202,7 +231,7 @@ export function water(tools) {
 
   const place = {
     from: 2.36,
-    to: 3.78,
+    to: 3.72,
     deep: Z,
     paint,
     lay,

@@ -120,7 +120,7 @@ export function toys({ S, T, said, level }) {
             if (is === HAND) T.light(x, y, z + 0.04, high * 0.9, GOLD, life * 0.55, { warm: true });
             else if (is === GUEST) put(q.guest, x, y, high / 60, 0.03, { turn: a, glow: 0.3 });
             else {
-              const on = was ? life * 0.4 : 0.42 + 0.58 * life;
+              const on = was ? life * 0.4 : 0.72 + 0.28 * life;
               put(letters[is], x, y, high / HIGH / 0.82, 0.02, { turn: a, glow: on, alpha: was ? life : 1 });
               T.light(x, y, z + 0.015, high * 1.15, BODY, 0.1 + 0.34 * life, {
                 throws: high * 1.1,

@@ -54,9 +54,9 @@ export function jar(tools) {
     yield;
     q.bark = S.paint(560, 260, (c) => bark(c, 560, 260, 5), { corner: true, ax: 0.5, ay: 0 });
     yield;
-    q.back = S.paint(200, 250, J.back, { ay: 0.97 });
-    q.front = S.paint(200, 250, J.front, { ay: 0.97, fine: S.fine * 1.15 });
-    q.lid = S.paint(164, 40, J.lid, { ax: 0.03, ay: 0.72 });
+    q.back = S.paint(234, 214, J.back, { ay: 0.97 });
+    q.front = S.paint(234, 214, J.front, { ay: 0.97, fine: S.fine * 1.15 });
+    q.lid = S.paint(184, 40, J.lid, { ax: 0.03, ay: 0.72 });
     yield;
     yield* toy.paint();
     yield;
@@ -76,9 +76,9 @@ export function jar(tools) {
         const [a, b] = stuff.at(x, y, z);
         return { x: a, y: b, z, m: m * stuff.metre(z), how: { haze: 0 } };
       };
-    glass = stand(cx + (tall ? 4 * k : 0), ground, Z, k * (tall ? 0.98 : 1));
-    him = stand(cx - 128 * k, ground + 3 * k, Z - 0.35, k * 1.02);
-    her = { ...stand(cx + 130 * k, ground + 13 * k, Z + 0.5, k * 0.98) };
+    glass = stand(cx + 4 * k, ground, Z, k * (tall ? 0.86 : 0.94));
+    him = stand(cx - 132 * k, ground + 9 * k, Z + 0.35, k * 1.02);
+    her = { ...stand(cx + 134 * k, ground + 17 * k, Z + 0.5, k * 0.98) };
     him.flip = false;
     // the stump is a stage, and its bark holds the words
     const sk = (tall ? max(W * 1.24, 470 * k) : 560 * k) / 560;
@@ -160,7 +160,7 @@ export function jar(tools) {
           w = 0.6 + a * 5.4,
           to = {
             x: glass.x + (sin(w * 1.25) * (24 + 96 * a) + 46 * a * a + (r() - 0.5) * 18) * m,
-            y: glass.y - (252 + 172 * a * (tall ? 0.62 : 1) + (r() - 0.5) * 14) * m,
+            y: glass.y - (J.TOP + 26 + 172 * a * (tall ? 0.62 : 1) + (r() - 0.5) * 14) * m,
             z: Z + cos(w) * 0.5,
           };
         return { ...inside, inside, to, r: mix(0.11, 0.17, r()), throws: 0.8, group: 0, turn: r() * 6 };
@@ -252,7 +252,11 @@ export function jar(tools) {
           up = clip((out - i * 0.09) / 0.8);
         const x = mix(p.inside.x + sin(t * 0.9 + p.turn) * 9 * m, p.to.x, k) + sin(t * 0.7 + p.turn) * 6 * m,
           y =
-            mix(mix(p.inside.y + sin(t * 1.3 + p.turn * 2) * 8 * m, glass.y - 250 * m, ease(up)), p.to.y, k) +
+            mix(
+              mix(p.inside.y + sin(t * 1.3 + p.turn * 2) * 8 * m, glass.y - (J.TOP + 14) * m, ease(up)),
+              p.to.y,
+              k,
+            ) +
             cos(t * 0.8 + p.turn) * 5 * m;
         const on = max(0.1, free.lit[i]);
         T.light(
@@ -266,9 +270,9 @@ export function jar(tools) {
         );
       }
       // him: one hand on the lid, his eyes on them
-      const eyeing = robots.towards(him, glass.x + 40 * m, glass.y - 280 * m * (0.4 + 0.6 * open), 108),
+      const eyeing = robots.towards(him, glass.x + 40 * m, glass.y - 240 * m * (0.4 + 0.6 * open), 108),
         shut = sin(t * 0.9) > 0.985,
-        lid = { x: glass.x - (74 - 14 * open) * m, y: glass.y - (228 + 46 * open) * m },
+        lid = { x: glass.x - (86 - 14 * open) * m, y: glass.y - (J.TOP + 2 + 50 * open) * m },
         knob = robots.botch(him, t, {
           look: puzzled ? [0.2, -1] : eyeing,
           right: { x: lid.x + 8 * m, y: lid.y - 6 * m, bow: 0.9 },
@@ -297,7 +301,7 @@ export function jar(tools) {
       });
       // a light on the two of them that is always there: the jar's own
       const f = 0.85 + 0.15 * sin(t * 1.7);
-      T.light(glass.x, glass.y - 96 * m, glass.z + 0.02, 150 * m, BODY, 0.07 * f, {});
+      T.light(glass.x, glass.y - 86 * m, glass.z + 0.02, 150 * m, BODY, 0.07 * f, {});
       T.light(glass.x, glass.y - 96 * m, glass.z + 0.7, 2, GOLD, 0.006, {
         throws: 230 * m,
         power: 46 * f,
