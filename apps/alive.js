@@ -15,7 +15,7 @@ if (asked === 'still' || calm.matches) return 'still';
 if (asked) return asked === 'low' ? 'light' : 'full';
 if (root.dataset.level) return root.dataset.level;
 if (root.hasAttribute('data-low-power')) return 'light';
-return navigator.connection?.saveData || navigator.deviceMemory <= 4 ? 'light' : 'full';
+return navigator.connection?.saveData || navigator.deviceMemory <= 2 ? 'light' : 'full';
 }
 function lighter(to) {
 if (to === power.level) return;

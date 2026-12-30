@@ -17,7 +17,8 @@ function guess() {
   if (asked) return asked === 'low' ? 'light' : 'full';
   if (root.dataset.level) return root.dataset.level;
   if (root.hasAttribute('data-low-power')) return 'light';
-  return navigator.connection?.saveData || navigator.deviceMemory <= 4 ? 'light' : 'full';
+  // As in _includes/remix/level.html: 2 stands for a phone with 3 GB or less, but 4 also for a good one with 6, so 4 starts full.
+  return navigator.connection?.saveData || navigator.deviceMemory <= 2 ? 'light' : 'full';
 }
 
 function lighter(to) {

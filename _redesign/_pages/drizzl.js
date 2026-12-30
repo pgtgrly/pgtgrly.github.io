@@ -465,26 +465,44 @@ function hush() {
   for (const gain of [sound.high, sound.low]) gain.setTargetAtTime(0, sound.a.currentTime, 0.1);
 }
 
-shaped(measure);
-on(measure);
-const time = clock(step, null, hush);
+// The sand lies on the words, so it can only be laid once they stand in their own typefaces. It waits for them, but not for long:
+// where one comes late, the sand is there before it and is laid again.
+const LATEST = 1200;
+let time = null;
 const wake = () => {
   quiet = 0;
-  time.wake();
+  time?.wake();
 };
-addEventListener(
-  'scroll',
-  () => {
-    if (paused || power.level === 'still') draw();
-    else time.wake();
-  },
-  { passive: true },
-);
-taps((x, y) => {
-  if (paused || power.level === 'still') return;
-  touch(x, y);
-  wake();
-});
+function begin() {
+  shaped(measure);
+  on(measure);
+  time = clock(step, null, hush);
+  addEventListener(
+    'scroll',
+    () => {
+      if (paused || power.level === 'still') draw();
+      else time.wake();
+    },
+    { passive: true },
+  );
+  taps((x, y) => {
+    if (paused || power.level === 'still') return;
+    touch(x, y);
+    wake();
+  });
+}
+Promise.race([
+  document.fonts?.load?.('800 40px Outfit').then(
+    () => document.fonts.ready,
+    () => {},
+  ),
+  new Promise((done) => setTimeout(done, LATEST)),
+])
+  .then(begin)
+  .catch((wrong) => {
+    document.documentElement.classList.remove('alive');
+    throw wrong;
+  });
 
 const pause = $('.background-toggle');
 pause.hidden = power.level === 'still';

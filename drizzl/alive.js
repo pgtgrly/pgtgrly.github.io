@@ -194,7 +194,7 @@ if (asked === 'still' || calm.matches) return 'still';
 if (asked) return asked === 'low' ? 'light' : 'full';
 if (root.dataset.level) return root.dataset.level;
 if (root.hasAttribute('data-low-power')) return 'light';
-return navigator.connection?.saveData || navigator.deviceMemory <= 4 ? 'light' : 'full';
+return navigator.connection?.saveData || navigator.deviceMemory <= 2 ? 'light' : 'full';
 }
 function lighter(to) {
 if (to === power.level) return;
@@ -832,13 +832,16 @@ function hush() {
 if (!sound?.on) return;
 for (const gain of [sound.high, sound.low]) gain.setTargetAtTime(0, sound.a.currentTime, 0.1);
 }
-shaped(measure);
-on(measure);
-const time = clock(step, null, hush);
+const LATEST = 1200;
+let time = null;
 const wake = () => {
 quiet = 0;
-time.wake();
+time?.wake();
 };
+function begin() {
+shaped(measure);
+on(measure);
+time = clock(step, null, hush);
 addEventListener(
 'scroll',
 () => {
@@ -851,6 +854,19 @@ taps((x, y) => {
 if (paused || power.level === 'still') return;
 touch(x, y);
 wake();
+});
+}
+Promise.race([
+document.fonts?.load?.('800 40px Outfit').then(
+() => document.fonts.ready,
+() => {},
+),
+new Promise((done) => setTimeout(done, LATEST)),
+])
+.then(begin)
+.catch((wrong) => {
+document.documentElement.classList.remove('alive');
+throw wrong;
 });
 const pause = $('.background-toggle');
 pause.hidden = power.level === 'still';
