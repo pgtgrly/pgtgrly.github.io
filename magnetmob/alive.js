@@ -1215,7 +1215,7 @@ stones.push(`M${x.toFixed(0)} ${(y + lay() * 18).toFixed(0)}h${(6 + lay() * 13).
 svg.setAttribute('width', wide);
 svg.setAttribute('height', high);
 svg.innerHTML =
-`<path d="${path}" fill="none" stroke="#3a51a6" stroke-width="10" stroke-linejoin="round"/><path d="${path}" fill="#1b2b66"/>` +
+`<path d="${path}" fill="#1b2b66" stroke="#3a51a6" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/>` +
 `<path d="${stones.join('')}" fill="none" stroke="#27408f" stroke-width="7" stroke-linecap="round"/>`;
 }
 function line(n, lead) {
