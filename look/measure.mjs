@@ -2,7 +2,7 @@
 // What a world still does after its first picture: at rest, and on the way down.
 import fs from 'node:fs';
 function hook() {
-  const S = (window.__m = { prog: [], tex: [], ctx: [], long: [], cls: [], frames: [], err: [], buf: [] }), now = () => Math.round(performance.now());
+  const S = (window.__m = { prog: [], tex: [], ctx: [], long: [], cls: [], frames: [], err: [], buf: [], late: [] }), now = () => Math.round(performance.now());
   addEventListener('error', (e) => S.err.push(String(e.message).slice(0, 160)));
   new PerformanceObserver((l) => { for (const e of l.getEntries()) S.long.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true });
   const seen = new WeakSet();
@@ -11,12 +11,18 @@ function hook() {
     C.prototype.getContext = function (kind, ...more) {
       const c = get.call(this, kind, ...more);
       if (!c || seen.has(c)) return c; seen.add(c);
-      S.ctx.push([now(), kind, this.width * this.height]);
+      S.ctx.push([now(), kind, this.width * this.height, performance.getEntriesByName('opened').length ? (new Error().stack ?? '').split('\n').slice(2, 6).map((l) => l.replace(/^.*?([\w.]+) \(?.*\/([\w.-]+:\d+):\d+\)?$/, '$1 $2').trim().slice(0, 60)).join(' < ') : '']);
       if (/webgl/.test(kind)) {
         const wrap = (n, f) => { const old = c[n]; c[n] = function (...a) { f(a); return old.apply(c, a); }; };
-        wrap('linkProgram', () => S.prog.push(now()));
-        wrap('bufferData', (a) => { const n = a[1]?.byteLength ?? (typeof a[1] === 'number' ? a[1] : 0); if (n > 20000) S.buf.push([now(), n]); });
-        for (const n of ['texImage2D', 'texSubImage2D']) wrap(n, (a) => { const f = a.at(-1); if (f && typeof f === 'object') S.tex.push([now(), f.byteLength ?? (f.width ?? 0) * (f.height ?? 0) * 4]); });
+        const text = new WeakMap(), of = new WeakMap(), src = c.shaderSource, att = c.attachShader;
+        c.shaderSource = function (sh, t) { text.set(sh, t); return src.call(c, sh, t); };
+        c.attachShader = function (p, sh) { of.set(p, (of.get(p) ?? '') + '\n' + (text.get(sh) ?? '')); return att.call(c, p, sh); };
+        wrap('linkProgram', (a) => { const t = of.get(a[0]) ?? '', at = now(); S.prog.push(at);
+          const name = (t.match(/#define SHADER_(?:NAME|TYPE) .*/g) ?? []).map((x) => x.slice(15)), uses = [...new Set(t.match(/#define (?:USE|DOUBLE|FLAT|NUM)\w+/g) ?? [])].map((x) => x.slice(8)), lights = [...new Set(t.match(/(?:spot|point|directional|hemisphere)Lights?\w*\[ ?\d+ ?\]/g) ?? [])];
+          const by = (new Error().stack ?? '').split('\n').filter((l) => !/three|measure|kit\/warm|linking/.test(l)).slice(1, 6).map((l) => l.replace(/^.*?([\w.]+) \(?.*\/([\w.-]+:\d+):\d+\)?$/, '$1 $2').trim().slice(0, 60));
+          S.late.push([at, name[0] ?? t.slice(0, 80), uses.join(' ').slice(0, 260), lights.join(' ').slice(0, 160), by.join(' < ')]); });
+        wrap('bufferData', (a) => { const n = a[1]?.byteLength ?? (typeof a[1] === 'number' ? a[1] : 0); if (n > 20000) S.buf.push([now(), n, performance.getEntriesByName('opened').length && S.buf.length < 400 ? (new Error().stack ?? '').split('\n').filter((l) => !/three/.test(l)).slice(1, 5).map((l) => l.replace(/^.*?([\w.]+) \(?.*\/([\w.-]+:\d+):\d+\)?$/, '$1 $2').trim().slice(0, 60)).join(' < ') : '']); });
+        for (const n of ['texImage2D', 'texSubImage2D']) wrap(n, (a) => { const f = a.at(-1); if (f && typeof f === 'object') S.tex.push([now(), f.byteLength ?? (f.width ?? 0) * (f.height ?? 0) * 4, performance.getEntriesByName('opened').length && S.tex.length < 900 ? (new Error().stack ?? '').split('\n').filter((l) => !/three/.test(l)).slice(1, 5).map((l) => l.replace(/^.*?([\w.]+) \(?.*\/([\w.-]+:\d+):\d+\)?$/, '$1 $2').trim().slice(0, 60)).join(' < ') : '']); });
       }
       return c;
     };
