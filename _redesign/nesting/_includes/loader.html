@@ -1,11 +1,11 @@
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 {%- comment %} A bare wooden doll on the workbench gets her coat of paint, from the foot up. When the page opens she opens her eyes and is put where the first doll stands: arrival.js says where (--hers). Her drawing is 100 wide to each side and 363 high, as the real one is seen. {% endcomment -%}
 <style>
-#first-view { --top: max(11svh, 6.4rem); --words: calc(var(--top) + 38svh); background: #0e4a3e; }
+#first-view { --top: max(11svh, 6.4rem); --high: 40svh; --words: calc(var(--top) + var(--high) - 2svh); background: #0e4a3e; }
 #first-view .name-first strong { font-size: min(12.4vw, 10svh, 5.6rem); margin-bottom: 2svh; }
 .back { background: radial-gradient(60% 34% at 62% 26svh, #2f9a7066, #0000), repeating-linear-gradient(90deg, #06281f59 0 2px, #0000 2px 3.4rem), linear-gradient(#17594a, #0e4a3e 60svh); }
-.bench { position: absolute; inset: calc(var(--top) + 38svh) 0 0; background: linear-gradient(#e3a758, #c17c38 3.6svh, #4a1d12 3.7svh, #0a352c 5svh, #0a352c); }
-.box { --size: 40svh; top: var(--top); }
+.bench { position: absolute; inset: calc(var(--top) + var(--high) - 2svh) 0 0; background: linear-gradient(#e3a758, #c17c38 3.6svh, #4a1d12 3.7svh, #0a352c 5svh, #0a352c); }
+.box { --size: var(--high); top: var(--top); }
 .box > svg { position: absolute; inset: auto 0 -3.4svh; height: 9.4svh; }
 .she { position: absolute; inset: 0 22.45%; transform-origin: 50% 0; }
 .she svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -22,6 +22,8 @@
 #first-view[data-open] .she { animation: stands 0.5s both cubic-bezier(0.5, 0, 0.3, 1), loader-out 0.24s 0.58s both; }
 @keyframes stands { to { transform: var(--hers, translateY(19svh)); } }
 #first-view[data-open] .lids { animation: loader-out 0.12s 0.16s both; }
+@media (max-height: 720px) { #first-view { --high: 28svh; } }
+@media (max-height: 480px) { .bench { display: none; } .box { opacity: 0.2; } }
 </style>
 <div class="back"></div><div class="art"><div class="bench"></div><div class="box">
 <svg viewBox="0 0 300 66"><path fill="#7d3f1d" d="M22 28v14c0 32 256 32 256 0V28z"/><ellipse cx="150" cy="28" rx="128" ry="25" fill="#dd9f58"/><ellipse cx="150" cy="28" rx="106" ry="19" fill="none" stroke="#b87236" stroke-width="2"/><ellipse cx="154" cy="31" rx="84" ry="14" fill="#5a2413" opacity=".55"/></svg>

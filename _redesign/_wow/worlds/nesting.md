@@ -106,7 +106,9 @@ Numbers of 29 December, phone size: first picture 1044 ms; script 0.2 / 1.1 ms; 
 
 **The two to believe least:** Journey, because between the talks and the writing two halls in a row are orange wood with rows on balconies. Opening, because it was only seen with a clock turned by hand, never by somebody for the first time.
 
-**The counter at the light level**, 30 December, with the machine to itself: nothing over a limit. Words after 0.5 s, picture after 4.9 s. Longest stop 215 ms while loading, 123 ms while scrolling, 117 ms while tapping. Script 8.2 ms a picture, 2 programs, none late, 0.3 million dots. When other work runs on the same four cores the last two go over their 150 ms: 191 and 255 ms at the worst.
+**While it loads:** a bare wooden doll stands on the workbench and a brush paints her red from the foot up. When everything is ready she opens her eyes, is put on the table and is the first doll from then on. All five skins are painted before the page opens, so nobody meets a doll without a face.
+
+**The counter at the light level**, 30 December: nothing over a limit. Words after 0.4 s, picture after 6.1 s, because everything is painted first. Longest stop 151 ms while loading, 108 ms while scrolling, 115 ms while tapping. Script 7.8 ms a picture, 2 programs, none late, 0.3 million dots. Other work on the same machine adds up to half to that.
 
 **What it is made of:** one outline gives each doll her shape, her hollow and the place of every spot on her skin. One shader for all solid things, one for shade and glow. The skins are painted with a brush made of code while you read. An unseen board stands in each doll, so that what she covers is never worked out.
 
@@ -115,6 +117,6 @@ Numbers of 29 December, phone size: first picture 1044 ms; script 0.2 / 1.1 ms; 
 - The dolls stand in halls with balconies, and don't get smaller and darker. Five times the same dark shell was the same thing five times.
 - The cottage is gone. The last doll is the first one, and nothing should stand between them.
 - The grain is held up by Fetch's hunt but not stopped by his paw. It opens by itself as you scroll, so nobody misses the end.
-- On a very fast scroll a doll wears one plain colour for a moment until her skin is painted.
+- Whoever skips the wait and scrolls very fast can meet a doll in one plain colour, for a moment, until her skin is painted.
 
 **Not tested:** any real graphics card, the M2 and the weak phone included, so both boxes above stay open. Safari. A real phone. The sounds by ear.
