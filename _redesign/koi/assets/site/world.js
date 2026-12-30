@@ -41,6 +41,7 @@ export function world(kit, held) {
     loose = thin.crowd(full ? 2700 : 1400),
     flock = petals(loose, full),
     drops = thin.crowd(full ? 420 : 200),
+    close = thin.crowd(60),
     spray = sprays(drops, full ? 420 : 200),
     mem = tracing(kit, full),
     floats = boards(shop);
@@ -55,7 +56,7 @@ export function world(kit, held) {
     toys,
     more,
     eyes = null; // the last camera
-  const now = { run: 0, gate: 0, turned: 0, mid: 0, wet: 0, open: 6, room: null },
+  const now = { run: 0, gate: 0, turned: 0, mid: 0, wet: 0, open: 6, fed: 0, room: null },
     parts = new Float32Array(ROCKS * 4),
     rings = [],
     food = []; // petals that were thrown to it: [x, z, seconds]
@@ -112,9 +113,9 @@ export function world(kit, held) {
     };
     const tall = W < H;
     path = way([
-      [0, down(tall ? 6 : 5)],
-      [0.1, down(tall ? 6 : 5)],
-      [0.42, pose([0, 1.2, 0.8], 14, 0.72, 0, f(tall ? v * 1.0 : v * 0.8))],
+      [0, down(6)],
+      [0.1, down(6)],
+      [0.42, pose([0, tall ? 1.2 : 0.4, tall ? 0.8 : 1.6], 14, tall ? 0.72 : 0.62, 0, f(v))],
       [0.6, pose([0, 0, 0], 15, 0.95, 0, f(v))],
       [0.8, down(8)],
       [1.2, down(8)],
@@ -127,8 +128,8 @@ export function world(kit, held) {
       [3.22, down(8)],
       [3.42, pose([0, 0, 0], 13, 1.0, 0, f(v * 0.95))],
       [3.62, down(3)],
-      [3.8, down(tall ? 6 : 5)],
-      [4, down(tall ? 6 : 5)],
+      [3.8, down(6)],
+      [4, down(6)],
     ]);
     mem.size(v + 1.5, high * 1.35);
     koi.long = min(2.3, max(1.9, v * 0.27));
@@ -159,7 +160,7 @@ export function world(kit, held) {
       m = river.z(s.frames[1].top);
     if (more) more.edges = floats.edges;
     more?.size(river, (u) => zOf(s, u), slab, wide);
-    now.room = wide ? { x0: raft.x1 + 1.6, x1: river.half - 1.0, z0: m - high * 0.36, z1: m + high * 0.36 } : { x0: -river.half + 1.5, x1: river.half - 0.9, z0: play.z0 + 1.5, z1: play.z1 - 0.7 }; // prettier-ignore
+    now.room = wide ? { x0: raft.x1 + 3.0, x1: river.half - 2.4, z0: m - high * 0.36, z1: m + high * 0.36 } : { x0: -river.half + 1.5, x1: river.half - 0.9, z0: play.z0 + 1.5, z1: play.z1 - 0.7 }; // prettier-ignore
     toys?.room(now.room);
   }
 
@@ -188,7 +189,18 @@ export function world(kit, held) {
     flock.put(mid, 0.03 + 0.05 * clip(0.5 - u), now.name, 0.3);
     for (const [x, z] of food) loose.put(PETAL, x, 0.03, z, 0.13, [x * 9, 0, 0.2], 0.2, 0.5);
     loose.send();
+    // what it has eaten its way through still sticks to it, also when it has long become something else
+    for (let i = 0; i < min(5, now.fed); i++) {
+      const lies = big.shown === 'lies',
+        j = lies ? 38 + i * 21 : 9 + i * 2,
+        [x, y, z, r] = lies ? big.back(j) : koi.joints.subarray(j * 4, j * 4 + 4),
+        side = (i % 2 ? 1 : -1) * (lies ? 0.4 * r : 0.075);
+      if (lies || (big.shown === 'none' && !big.koi)) loose.put(PETAL, x + side, y + (lies ? r * 0.95 : 0.17), z, lies ? r * 0.6 : 0.09, [i * 2.1, 0.2 * i, 0.3], 0.15 * i, 0.4); // prettier-ignore
+    }
     spray.put();
+    close.start();
+    more.glass(close, eye, u, s.t, W, H);
+    close.send();
     const others = more.shoal(u, s.t, mid, { x: koi.x, z: mid + koi.z }, near, far);
     big.eye = eye.at;
     big.put(s, eye, mid, s.t, [koi.x, koi.y, mid + koi.z]);
@@ -200,7 +212,7 @@ export function world(kit, held) {
       small = big.shown === 'none', // it is still the koi
       reach = max(river.half * 2, H / river.k),
       mids = clip((mid - top) / 40),
-      night = clip(1 - u * 3) + clip((u - 3.52) * 12);
+      night = clip(1 - u * 5) + clip((u - 3.52) * 12);
     shop.dim(l.sunDir, [eye.at[0], 0, mix(mid, mid - 8, mids)], reach * mix(1.3, 2.0, mids), () => {
       const v = { ...shop.rows, rows: eye.rows };
       if (small) fish.draw(v, KOI, { ...look, sun: 1 });
@@ -240,7 +252,7 @@ export function world(kit, held) {
     ];
     if (reel) reel.start();
     else kit.onto(null);
-    gl.clearColor(0, 0, 0, 1);
+    gl.clearColor(...sky(l, reel), 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     shop.solid(values);
     thin.draw(values, [side.canopy], { solid: true });
@@ -249,7 +261,7 @@ export function world(kit, held) {
     if (others) fish.draw(values, SHOAL, { t: s.t, fin: SWIM });
     if (small) fish.draw(values, KOI, look);
     big.draw(values);
-    thin.draw(values, [loose, drops]);
+    thin.draw(values, [loose, drops, close]);
     reel?.show(values, mix(0.05, 0.09, clip((u - 2.6) * 2)));
   }
 
@@ -327,7 +339,7 @@ export function world(kit, held) {
       // it slips back when the river gets too fast for it, and wins it all back
       const lane = river.mood(mid + koi.z + 1.2)[2],
         bite = food[0];
-      const want = bite && fast < 1.2 ? { x: bite[0], z: bite[1] - mid - 0.25, y: -0.1, quick: 1.9 } : { x: lane + 0.12 * sin(s.t * 0.8), z: -now.wet * 1.9 + 0.25 * sin(s.t * 0.43), y: -0.34 + 0.12 * koi.work }; // prettier-ignore
+      const want = bite && fast < 1.2 ? { x: bite[0], z: bite[1] - mid - 0.25, y: -0.1, quick: 1.9 } : { x: lane + 0.12 * sin(s.t * 0.8), z: -now.wet * 1.9 + 0.25 * sin(s.t * 0.43), y: s.u > 3.38 && s.u < 3.52 ? 0.1 : -0.34 + 0.12 * koi.work }; // prettier-ignore
       // on the still pool it comes up for a petal now and then, and its nose makes a ring
       if (s.u < 0.1 && !bite) {
         now.open += dt;
@@ -354,6 +366,7 @@ export function world(kit, held) {
       ) {
         food.shift();
         if (bite[2] <= 6) {
+          now.fed++;
           mem.poke(bite[0], bite[1], 0.3, -0.05, 0.2);
           spray.splash(bite[0], bite[1], 0.5, full ? 10 : 5);
           said('gulp');
@@ -442,6 +455,14 @@ export function world(kit, held) {
       toys.change(s.app);
     },
   };
+}
+// the sky at the end of the river, as light or, at the light level, as the shaders would have finished it
+function sky({ horizon, zenith, grade }, linear) {
+  const c = horizon.map((h, i) => mix(h, zenith[i], 0.25) * 0.9);
+  if (linear) return c;
+  const done = c.map((x) => ((x *= grade[0]), clip((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)) ** 0.4545)),
+    grey = done[0] * 0.3 + done[1] * 0.6 + done[2] * 0.1;
+  return done.map((x) => clip(mix(grey, x, grade[3])));
 }
 const dice = (() => {
   let v = 7;

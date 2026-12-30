@@ -81,6 +81,15 @@ export function* extras(shop, fish, full) {
     water = yield* make((g) =>
       g.put(peg(0.05, 1, 8, 0.01, 0.035), at(0, 0, 0), { dye: [0.9, 0.97, 1], kind: THIN, gloss: 1 }),
     );
+  /* ---- wet leaves, right before the glass ---- */
+  const sprigs = [];
+  for (const [from, to, kind] of [[0.45, 0.6, 6], [1.46, 1.6, 2], [2.46, 2.6, 1], [3.36, 3.45, 1]]) // prettier-ignore
+    for (let i = 0; i < 4; i++) {
+      const side = i % 2 ? 1 : -1,
+        all = [];
+      for (let k = 0; k < (kind === 1 ? 4 : 7); k++) all.push([dice() * 0.34, (dice() - 0.5) * 0.5, 0.7 + 0.5 * dice(), (dice() - 0.5) * 1.5, dice(), dice()]); // prettier-ignore
+      sprigs.push({ u: mix(from, to, (i + 0.5) / 4), side, kind, all, far: 2.7 + 0.9 * dice() });
+    }
   /* ---- lights on the stream ---- */
   const boat = yield* make((g) => {
       const base = { dye: [0.55, 0.36, 0.2], grain: 0.6, gloss: 0.3, kind: WOOD, along: X };
@@ -115,7 +124,7 @@ export function* extras(shop, fish, full) {
       e.lightFrom = zOf(2.72);
       e.lightTo = zOf(3.37);
       e.pipe = wide
-        ? { x: box.x0 - 2.7, z: mix(box.z0, box.z1, 0.5) - 1.2, k: 1.25 }
+        ? { x: box.x0 - 4.4, z: mix(box.z0, box.z1, 0.5) - 1.6, k: 1.3 }
         : { x: box.x0 + 1.9, z: box.z0 - 1.9, k: 1.05 };
     },
     // a push, or it was full anyway
@@ -173,6 +182,19 @@ export function* extras(shop, fish, full) {
       }
       fish.shoal(rows, n);
       return n;
+    },
+    // they go by faster than all the rest, because they are so near
+    glass(crowd, eye, u, t, W, H) {
+      for (const { u: U, side, kind, all, far } of sprigs) {
+        const y = 0.5 + (U - u) * 7.5;
+        if (y < -0.35 || y > 1.35) continue;
+        const wind = 0.05 * sin(t * 1.1 + U * 40);
+        for (const [x, dy, size, turn, dye, seed] of all) {
+          const p = eye.point((side > 0 ? 1.03 - x * 0.6 : x * 0.6 - 0.03) * W, (y + dy * 0.42) * H, far + 0.3 * seed),
+            k = far * eye.each * W * 0.17 * size * (kind === 2 ? 1.25 : 1);
+          crowd.put(kind, ...p, k, [side * (PI / 2) + turn + wind, 0.25 * sin(t * 0.8 + seed * 9), side * 0.3 + wind], dye, seed, 0.06 + 0.07 * seed); // prettier-ignore
+        }
+      }
     },
     put(u, t, mid, near, far) {
       if (u > 1.45 && u < 2.55) {

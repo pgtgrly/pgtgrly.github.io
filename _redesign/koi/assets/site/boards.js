@@ -21,11 +21,11 @@ function raft(g, { x0, x1, z0, z1 }) {
     each = (z1 - z0) / n;
   for (let i = 0; i < n; i++) {
     const a = dice(),
-      dye = [0.3 + 0.05 * a, 0.185 + 0.035 * a, 0.135 + 0.02 * a];
+      dye = [0.235 + 0.045 * a, 0.14 + 0.03 * a, 0.1 + 0.018 * a];
     g.put(
       box(w + 0.12 * dice(), 0.2, each - 0.025, 0.03),
       on(at(mid + (dice() - 0.5) * 0.12, LEVEL - 0.1 - 0.012 * dice(), z0 + (i + 0.5) * each), spin(0, (dice() - 0.5) * 0.006, 0)),
-      { dye, grain: 0.75, gloss: 0.42, kind: WOOD, along: X, fine: 1.6 },
+      { dye, grain: 0.75, gloss: 0.3, kind: WOOD, along: X, fine: 1.6 },
     ); // prettier-ignore
     // nails
     for (const x of [x0 + 0.26, x1 - 0.26])

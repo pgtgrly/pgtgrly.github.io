@@ -289,7 +289,7 @@ export function* places(shop, thin, full) {
         const U = river.mood(z)[3],
           part = U % 1;
         side = -side;
-        if (U < 0.36 || U > 3.3 || part < 0.17 || part > 0.8) continue;
+        if (U < 0.46 || U > 3.3 || part < 0.17 || part > 0.8) continue;
         if (U > 1.22 && U < 1.72) continue;
         const [c, w] = river.shape(z);
         const kind = U < 1.3 ? 0 : U < 2.2 ? 2 : 1;

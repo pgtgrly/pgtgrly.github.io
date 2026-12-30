@@ -99,6 +99,10 @@ html:not(.developing, .lit) .front :is(.live, .view) {
   --aside-side: auto;
   --aside-gap: min(0.55rem, 1svh);
 }
+/* the river takes the words along into the morning */
+.lit .pool .words {
+  background: radial-gradient(closest-side, #04090f9e 45%, #04090f00);
+}
 .pool h1 {
   margin: 0.4em auto;
   padding-inline: var(--gutter);
@@ -287,7 +291,7 @@ html:not(.developing, .lit) .front :is(.live, .view) {
 :is(.lit, .developing) .paper .aside {
   --aside-ink: #fff3e2;
   --aside-mark: #ffd2a0;
-  padding-inline: 1rem;
+  --aside-pad-x: 1rem;
 }
 :is(.lit, .developing) .night {
   --room: 63svh;

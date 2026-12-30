@@ -27,6 +27,8 @@ uniform sampler2D waves, stuff, course;
 uniform vec4 bank;    // the table of the river's shape: from where on, 1 / how long, how far the shore is out of the water, seed
 uniform sampler2D trace;
 
+// far away everything goes over into the light of the sky
+vec3 haze(vec3 c, vec3 at) { return mix(c, mix(horizon, zenith, 0.25) * 0.9, 1.0 - exp(-max(0.0, distance(at, eye) - 21.0) * 0.032)); }
 // the river at z: its middle, half its breadth, its depth, how steep the banks are
 vec4 shape(float z) { return texture(course, vec2((z - bank.x) * bank.y, 0.25)); }
 vec4 mood(float z) { return texture(course, vec2((z - bank.x) * bank.y, 0.75)); } // how rough, how much foam there
@@ -53,10 +55,11 @@ float shade(vec3 p) {
 #ifdef FULL
   float a = texture(dark, q) * 0.2, w = 1.6 / float(textureSize(dark, 0).x);
   a += (texture(dark, q + vec3(w, w * 0.4, 0)) + texture(dark, q + vec3(-w * 0.4, w, 0)) + texture(dark, q + vec3(-w, -w * 0.4, 0)) + texture(dark, q + vec3(w * 0.4, -w, 0))) * 0.2;
-  return a;
 #else
-  return texture(dark, q);
+  float a = texture(dark, q);
 #endif
+  // at night a shadow is only a little darker than the rest
+  return mix(a, 1.0, moon * 0.07);
 }
 // where the water that is here now comes from, along the lines on which it flows: across, and down the stream
 vec3 stream(vec2 P) {
@@ -133,8 +136,6 @@ vec3 sky(vec3 r, vec2 P) {
   vec3 c = mix(horizon, zenith, pow(clamp(r.y, 0.0, 1.0), 0.6));
   float s = max(0.0, dot(r, sunDir));
   c += sunCol * (pow(s, 6.0) * (0.10 - 0.013 * moon) + pow(s, 90.0) * (0.30 - 0.03 * moon));
-  // at night the moon itself lies on the water
-  c += moon * vec3(1.0, 0.97, 0.88) * (smoothstep(0.99870, 0.99895, s) * (0.7 + 0.8 * texture(stuff, r.xz * 2.4 + 0.2).b) + 0.05 * pow(s, 500.0));
   vec2 q = P + r.xz / max(r.y, 0.2) * 7.0;
   float l = texture(stuff, q * 0.043).b * 0.65 + texture(stuff, q * 0.17).b * 0.35;
   float leaves = smoothstep(0.62 - river.w * 0.35, 0.70 - river.w * 0.35, l);
@@ -146,11 +147,17 @@ vec3 surface(vec3 c, vec2 P, vec3 v, Top t, float sun) {
   vec3 r = reflect(-v, n);
   r.y = abs(r.y);
   c = mix(c, sky(r, P), min(1.0, f * 1.4 + 0.035));
+  // at night the moon itself lies on the water, whole as long as nothing moves there
+  if (moon > 0.0) {
+    vec3 q = reflect(-v, normalize(vec3(-t.slope.x * 0.05, 1.0, -t.slope.y * 0.05)));
+    float m = dot(q, sunDir);
+    c += moon * vec3(1.0, 0.95, 0.84) * (smoothstep(0.99868, 0.99888, m) * (0.030 + 0.105 * smoothstep(0.25, 0.75, texture(stuff, q.xz * 1.5 + 0.2).b)) + 0.010 * pow(max(m, 0.0), 260.0));
+  }
   // glitter: only where the water is broken, small stars that come and go
   vec3 h = normalize(v + sunDir);
   float g = max(0.0, dot(normalize(vec3(-t.slope.x * 1.3, 1.0, -t.slope.y * 1.3)), h));
   float star = smoothstep(0.60, 0.78, t.fine);
-  c += sunCol * (pow(g, 260.0) * (0.35 + 7.0 * star) + pow(g, 28.0) * star * 0.9 * t.rough) * flow.w * sun;
+  c += sunCol * (pow(g, 260.0) * (0.10 + 6.0 * star) + pow(g, 28.0) * star * 0.5 * t.rough) * flow.w * sun;
   // foam is lit like snow, and is a little blue on its dark side
   vec3 white = sunCol * (0.16 + 0.40 * max(0.0, dot(normalize(n + vec3(0.0, 0.3, 0.0)), sunDir))) * sun + mix(zenith, horizon, 0.5) * 0.42 + scatter * 0.6;
   white *= 0.72 + 0.40 * t.fine;

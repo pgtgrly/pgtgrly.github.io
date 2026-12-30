@@ -238,6 +238,8 @@ export function* dragon(shop, fish, full) {
     get lies() {
       return clip((d.time - TIMES[2]) / LAY);
     },
+    // a place on its back: x, y, z, how thick
+    back: (i) => joints.subarray(i * 4, i * 4 + 4),
     get passing() {
       return d.time > 0 && d.time < TIMES[2];
     },
@@ -267,7 +269,7 @@ export function* dragon(shop, fish, full) {
         // where on this way the nose is, and where the end
         const nose = time < TIMES[0] ? line.all * 0.985 * (time / TIMES[0]) ** 1.5 : 1e9,
           end = time > TIMES[1] ? line.all * ((time - TIMES[1]) / WHIP) ** 1.4 : 0;
-        if (nose < line.all * 0.7) {
+        if (nose < line.all * 0.83) {
           d.koi = time / TIMES[0];
           d.way = { line, nose };
           return;

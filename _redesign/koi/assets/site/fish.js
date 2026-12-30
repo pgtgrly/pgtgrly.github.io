@@ -229,13 +229,13 @@ void main() {
       }
       thin = 0.25;
     } else {
-      float round = fin.x > 0.7 ? 18.0 : 10.0;
+      float round = fin.x > 0.7 ? 18.0 : 8.0;
       // so that no scale is cut in two all scales are counted along the line, in its own thickness
       vec2 lean, id;
       vec2 q = vec2(skin.x * 2.95 * round / 18.0, skin.y / 6.2831853 * round);
       vec3 r = scales(q, round, lean, id);
       // too small to be told from each other: then they are one shimmer
-      float tiny = smoothstep(0.30, 0.95, fwidth(q.x));
+      float tiny = smoothstep(0.10, 0.42, fwidth(q.x));
       r = mix(r, vec3(0.55, 0.12, 0.85), tiny);
       lean *= 1.0 - tiny;
       float belly = smoothstep(-0.52, -0.62, up), gold = clock.w * (clock.z > 0.5 ? smoothstep(4.0, 30.0, skin.x) : 1.0);
@@ -243,7 +243,7 @@ void main() {
       // a scale grows in rings, is thin at its edge, and holds more colour where it comes out from under the next
       float ages = 0.5 + 0.5 * sin(r.x * 52.0 + 3.0 * texture(stuff, id * 0.37 + lean * 0.12).b), fan = 0.5 + 0.5 * sin(atan(lean.y, lean.x + 0.9) * 34.0);
       float fall = smoothstep(0.95, -0.35, up);
-      vec3 deep = mix(pearl * vec3(0.80, 0.86, 0.94), mix(vec3(0.86, 0.40, 0.09), vec3(0.62, 0.07, 0.03), fall * 0.8 + 0.25 * hash(id + 3.0)), gold), edge = mix(pearl, vec3(1.0, 0.76, 0.30), gold);
+      vec3 deep = mix(pearl * vec3(0.80, 0.86, 0.94), mix(vec3(0.84, 0.30, 0.045), vec3(0.62, 0.06, 0.02), fall * 0.8 + 0.25 * hash(id + 3.0)), gold), edge = mix(pearl, vec3(1.0, 0.66, 0.18), gold);
       c = mix(deep, edge, 0.10 + 0.55 * smoothstep(0.35, 0.9, r.x) + 0.35 * r.y);
       c *= (0.16 + 0.84 * r.z) * (0.80 + 0.36 * hash(id) * (1.0 - tiny)) * (0.90 + 0.12 * ages) * (0.95 + 0.07 * fan);
       N = normalize(N + T * (0.10 + 0.40 * r.y) + (T * lean.x - S * lean.y) * 0.34 - T * (1.0 - r.z) * 0.4 + (T * cos(r.x * 52.0) * 0.05 + S * sin(atan(lean.y, lean.x + 0.9) * 34.0) * 0.05));
@@ -304,7 +304,7 @@ void main() {
   r += (sunCol * sun + horizon * 0.7) * shine * pow(max(0.0, dot(N, h)), 18.0) * mix(vec3(1), vec3(1.0, 0.72, 0.3), dragon * clock.w) * 0.6;
   if (dragon > 0.5) r += c * ember;
   r = wet(r, p, v, sun);
-  o = give(r, a);
+  o = give(haze(r, p), a);
 }`;
 
 export function fishes(kit, full) {

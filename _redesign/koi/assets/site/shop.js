@@ -95,7 +95,7 @@ void main() {
   } else c2 = lit(c, p, N, v, sun, gloss, thin, colour.a);
   c2 += c * mine.y;
   c2 = wet(c2, p, v, sun);
-  o = give(c2, alpha);
+  o = give(haze(c2, p), alpha);
 }`;
 // what the sun sees: only how far away things are
 const DIM_VERTEX = `${HEAD}

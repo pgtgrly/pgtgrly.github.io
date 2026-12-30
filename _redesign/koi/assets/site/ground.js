@@ -70,7 +70,7 @@ void main() {
     vec3 h = normalize(v + sunDir);
     c += sunCol * sun * wet * pow(max(0.0, dot(n, h)), 60.0) * 0.5 + horizon * wet * 0.04;
   }
-  o = give(c, 1.0);
+  o = give(haze(c, p), 1.0);
 }`;
 
 export function ground(kit, full) {
@@ -118,9 +118,10 @@ export function ground(kit, full) {
             d = hypot(eye.at[1] + 4, eye.at[2] - z);
           return (abs(ray[0] - eye.front[0]) + 0.05) * d + abs(eye.front[0]) * d * 0.3;
         };
-      const a = max(wide(near), wide(eye.at[2] - 0.01)) + 1.5,
+      const mid = eye.at[0] + eye.front[0] * 6,
+        a = max(wide(near), wide(eye.at[2] - 0.01), ...spots.slice(2).map((p) => (p ? abs(p[0] - mid) * 1.12 : 0))) + 1.5, // prettier-ignore
         b = max(0, (wide(farthest) + 1.5 - a) / (near - farthest));
-      kit.use(program, { ...values, lies: [eye.at[0] + eye.front[0] * 6, near, farthest, near - farthest > 40 ? 1.7 : 1], spread: [a, b] }); // prettier-ignore
+      kit.use(program, { ...values, lies: [mid, near, farthest, near - farthest > 40 ? 1.7 : 1], spread: [a, b] }); // prettier-ignore
       values.shadow(program);
       gl.bindVertexArray(all);
       gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_SHORT, 0);

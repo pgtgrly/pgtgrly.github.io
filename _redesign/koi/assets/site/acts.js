@@ -41,14 +41,14 @@ export function cast(shop, people) {
       if (u > 0.55 && u < 1.45) {
         const r = m.raft,
           k = m.wide ? 0.42 : 0.3;
-        botch(put, on(at(m.wide ? r.x1 + 0.9 : r.x0 + 1.15, LEVEL, (m.wide ? mix(r.z0, r.z1, 0.7) : r.z0 + 0.5), k), spin(0, 0.25, 0)), { turn: 0.15 * sin(t * 0.6), nod: -0.35, tip: 0.06 * sin(t * 0.9), left: [-2.2, 3 + 0.2 * sin(t * 1.4), 1.6], right: [2.7, 7.6 + 0.6 * sin(t * 2.2), 0.8], ...open, joy: mind.joy > 0.2 ? 1 : 0 }); // prettier-ignore
+        botch(put, on(at(m.wide ? r.x1 + 2.1 : r.x0 + 1.15, LEVEL, (m.wide ? mix(r.z0, r.z1, 0.7) : r.z0 + 0.5), k), spin(0, 0.25, 0)), { turn: 0.15 * sin(t * 0.6), nod: -0.35, tip: 0.06 * sin(t * 0.9), left: [-2.2, 3 + 0.2 * sin(t * 1.4), 1.6], right: [2.7, 7.6 + 0.6 * sin(t * 2.2), 0.8], ...open, joy: mind.joy > 0.2 ? 1 : 0 }); // prettier-ignore
       }
       if (u > 1.2 && u < 1.9 && m.span.z < near + 2 && m.span.z > far) {
         const y = 2.5 + 1.0,
           z = m.span.z + 0.35;
         const lift = mind.joy;
-        botch(put, on(at(-1.25, y, z, 0.34), spin(0.12, 0.2, 0)), { nod: 0.1, turn: 0.2 * sin(t * 0.5), left: [-2.6, 5.2, 2.0], right: [2.4, 7.5 + 1.3 * abs(sin(t * 3)) * (0.3 + lift), 1.6], ...open, joy: 1 }); // prettier-ignore
-        fetch(put, on(at(1.35, y + 0.0, z - 0.25, 0.36), spin(0, -0.25, 0)), {
+        botch(put, on(at(-1.3, y, z, 0.235), spin(0.12, 0.2, 0)), { nod: 0.1, turn: 0.2 * sin(t * 0.5), left: [-2.6, 5.2, 2.0], right: [2.4, 7.5 + 1.3 * abs(sin(t * 3)) * (0.3 + lift), 1.6], ...open, joy: 1 }); // prettier-ignore
+        fetch(put, on(at(1.35, y, z - 0.15, 0.27), spin(0, -0.25, 0)), {
           nod: 0.12,
           howl: 0.3 + 0.3 * sin(t * 5),
           wag: sin(t * 12),
@@ -57,12 +57,12 @@ export function cast(shop, people) {
       }
       if (u > 1.6 && u < 2.45) {
         const r = m.slab,
-          x = m.wide ? r.x0 - 1.6 : r.x1 - 1.3;
+          x = m.wide ? r.x0 - 1.4 : r.x1 - 1.3;
         fetch(put, on(at(x, LEVEL, m.wide ? mix(r.z0, r.z1, 0.55) : r.z0 + 0.85, m.wide ? 0.4 : 0.3), spin(0, -0.3, 0)), { sit: 1, nod: -0.25, turn: 0.15 * sin(t * 0.7), wag: sin(t * 7), ...open }); // prettier-ignore
       }
       if (u > 2.6 && u < 3.4) {
         const r = m.sheet,
-          x = m.wide ? r.x1 + 1.1 : r.x0 + 1.25;
+          x = m.wide ? r.x1 + 2.3 : r.x0 + 1.25;
         botch(put, on(at(x, 0.1, m.wide ? mix(r.z0, r.z1, 0.62) : r.z0 - 0.75, m.wide ? 0.42 : 0.31), spin(0, 0.3, 0)), { nod: -0.25, left: [-1.4, 3.4, 3], right: [1.4, 3.4 + 0.3 * sin(t * 2), 3], ...open }); // prettier-ignore
       }
       if (u > 3.6) {

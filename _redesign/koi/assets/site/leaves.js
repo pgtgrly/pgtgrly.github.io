@@ -127,8 +127,8 @@ void main() {
   } else if (k == 7) {
     // each blossom is a little cup of its own
     float r = length(tuft.xy) * 1.9, five = 0.5 + 0.5 * cos(atan(tuft.x, tuft.y) * 5.0 + tuft.z * 6.0), dye = fract(mine.y);
-    vec3 pink = mix(vec3(0.90, 0.46, 0.56), vec3(0.98, 0.84, 0.86), smoothstep(0.1, 0.8, r) * (0.6 + 0.4 * dye)), red = mix(vec3(0.50, 0.03, 0.01), vec3(0.95, 0.30, 0.03), dye * 0.8 + 0.2 * tuft.z), green = mix(vec3(0.05, 0.15, 0.03), vec3(0.24, 0.36, 0.06), dye * 0.7 + 0.3 * tuft.z);
-    c = (mine.y < 1.0 ? pink : mine.y < 2.0 ? red : green) * (0.80 + 0.26 * five * smoothstep(0.2, 0.9, r)) * (0.8 + 0.3 * tuft.z);
+    vec3 pink = mix(vec3(0.70, 0.14, 0.26), vec3(0.95, 0.60, 0.68), smoothstep(0.05, 0.75, r) * (0.45 + 0.55 * dye)), red = mix(vec3(0.50, 0.03, 0.01), vec3(0.95, 0.30, 0.03), dye * 0.8 + 0.2 * tuft.z), green = mix(vec3(0.05, 0.15, 0.03), vec3(0.24, 0.36, 0.06), dye * 0.7 + 0.3 * tuft.z);
+    c = (mine.y < 1.0 ? pink : mine.y < 2.0 ? red : green) * (0.66 + 0.40 * five * smoothstep(0.2, 0.9, r)) * (0.55 + 0.55 * tuft.z);
     N = normalize(vec3(-tuft.x, 0.9, -tuft.y) + N * 0.4 + vec3(q.x, 0.0, q.y) * 0.5);
     gloss = 0.2;
     open = 0.75 + 0.25 * r;
@@ -157,7 +157,7 @@ void main() {
     }
   }
   float sun = shade(p + vec3(0, 0.03, 0));
-  o = give(wet(lit(c, p, N, v, sun, gloss, thin, open), p, v, sun), a);
+  o = give(haze(wet(lit(c, p, N, v, sun, gloss, thin, open), p, v, sun), p), a);
 }`;
 
 export function leaves(kit, full) {
