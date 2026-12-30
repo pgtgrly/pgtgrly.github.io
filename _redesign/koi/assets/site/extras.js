@@ -83,7 +83,13 @@ export function* extras(shop, fish, full) {
     );
   /* ---- wet leaves, right before the glass ---- */
   const sprigs = [];
-  for (const [from, to, kind] of [[0.45, 0.6, 6], [1.46, 1.6, 2], [2.46, 2.6, 1], [3.36, 3.45, 1]]) // prettier-ignore
+  for (const [from, to, kind] of [
+    [0.45, 0.6, 6],
+    [1.46, 1.6, 2],
+    [2.46, 2.6, 1],
+    [3.36, 3.45, 1],
+  ])
+    // prettier-ignore
     for (let i = 0; i < 4; i++) {
       const side = i % 2 ? 1 : -1,
         all = [];
@@ -190,7 +196,11 @@ export function* extras(shop, fish, full) {
         if (y < -0.35 || y > 1.35) continue;
         const wind = 0.05 * sin(t * 1.1 + U * 40);
         for (const [x, dy, size, turn, dye, seed] of all) {
-          const p = eye.point((side > 0 ? 1.03 - x * 0.6 : x * 0.6 - 0.03) * W, (y + dy * 0.42) * H, far + 0.3 * seed),
+          const p = eye.point(
+              (side > 0 ? 1.03 - x * 0.6 : x * 0.6 - 0.03) * W,
+              (y + dy * 0.42) * H,
+              far + 0.3 * seed,
+            ),
             k = far * eye.each * W * 0.17 * size * (kind === 2 ? 1.25 : 1);
           crowd.put(kind, ...p, k, [side * (PI / 2) + turn + wind, 0.25 * sin(t * 0.8 + seed * 9), side * 0.3 + wind], dye, seed, 0.06 + 0.07 * seed); // prettier-ignore
         }

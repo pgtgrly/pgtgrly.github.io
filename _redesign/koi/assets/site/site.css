@@ -341,6 +341,7 @@ html:not(.developing, .lit) .front :is(.live, .view) {
   }
   :is(.lit, .developing) .night.stop {
     grid-template: 66svh auto / minmax(0, 1fr);
+    align-items: stretch; /* the empty row above the words is where the dragon lies */
   }
   .night .words {
     width: min(74rem, 92vw);

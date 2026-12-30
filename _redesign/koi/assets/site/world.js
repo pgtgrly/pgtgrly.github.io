@@ -148,8 +148,10 @@ export function world(kit, held) {
       end = fit(river.box(s.frames.at(-1), s.frames.at(-1).view), 0.6, 1.5);
     flock.size(rows, start, start[0].h * 0.17);
     // words that lie on the water itself have no petals among them
-    flock.quiet = [s.frames[0], s.frames.at(-1)].flatMap((f) => [f.words, f.links].filter(Boolean).map((q) => river.box(f, q)));
-    big?.size(lettered(rows, end), river.z(s.frames.at(-1).top), end[0].h);
+    flock.quiet = [s.frames[0], s.frames.at(-1)].flatMap((f) =>
+      [f.words, f.links].filter(Boolean).map((q) => river.box(f, q)),
+    );
+    big?.size(lettered(rows, end), river.z(s.frames.at(-1).top), end[0].h, HIGH);
     floats.size(river, s.frames);
     side?.size(river, s.frames, floats.edges, (u) => zOf(s, u));
     acts?.size(s, river, side, floats.edges);
@@ -420,6 +422,7 @@ export function world(kit, held) {
         said('leap');
       } else if (big.time <= 0) now.leapt = false;
       if (big.arrived !== now.lies && (now.lies = big.arrived)) said('dragon');
+      big.eat(dt);
       if (!s.held) big.step(dt, s.u, fast);
       else if (big.passing) big.b += dt * 4;
       now.mid = mid;
@@ -433,6 +436,7 @@ export function world(kit, held) {
       if (s.i === 1 && s.p < 0.1 && p[0] > x0 - 0.5 && p[0] < x1 + 0.5 && p[1] > z0 - 1 && p[1] < z1 + 0.6)
         toys.tap(p[0], p[1]);
       if (s.u > 1.7 && s.u < 2.3 && hypot(p[0] - more.pipe.x, p[1] - more.pipe.z + 0.6) < 2) more.tip();
+      if (s.u > 3.9 && big.arrived) big.comes(...p);
       feed(...p);
     },
     press(s, k) {
@@ -445,7 +449,7 @@ export function world(kit, held) {
         said('light');
       } else if (k === 4 && big.arrived) {
         const [x, z] = [big.head[3] - 1.5 - dice(), big.head[11] + 0.5 * dice()];
-        big.bite ??= { x, z, t: 0 };
+        big.comes(x, z);
         wave(x, z, 0.9);
         said('plop');
       } else feed(koi.x + (dice() - 0.5) * 3, mid + koi.z + 0.4 + 1.6 * dice());
@@ -460,7 +464,9 @@ export function world(kit, held) {
 function sky({ horizon, zenith, grade }, linear) {
   const c = horizon.map((h, i) => mix(h, zenith[i], 0.25) * 0.9);
   if (linear) return c;
-  const done = c.map((x) => ((x *= grade[0]), clip((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)) ** 0.4545)),
+  const done = c.map(
+      (x) => ((x *= grade[0]), clip((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)) ** 0.4545),
+    ),
     grey = done[0] * 0.3 + done[1] * 0.6 + done[2] * 0.1;
   return done.map((x) => clip(mix(grey, x, grade[3])));
 }

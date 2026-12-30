@@ -164,7 +164,7 @@ export function* dragon(shop, fish, full) {
     whole: 0,
     head: null,
     bite: null, // something to eat fell there: { x, z, t }
-    size(lines, z, high) {
+    size(lines, z, high, up) {
       here = z;
       thick = high * 0.083;
       const y = thick * 0.25;
@@ -207,13 +207,29 @@ export function* dragon(shop, fish, full) {
         first = points[0];
       // it comes down out of the dark, and after the last stroke it lifts its head and looks at you
       const come = [[first[0] + 5.5, 13.5, first[2] + 3.5, thick * 2.3], [first[0] + 4.6, 10, first[2] - 1.5, thick * 2], [first[0] + 1.6, 6, first[2] - 1, thick * 1.6], [first[0] - 0.7, 2.6, first[2] + 1.6, thick * 1.2], [first[0] - 0.35, 0.5, first[2] + 1.1, thick]]; // prettier-ignore
-      const look = [[end[0] - 0.24 * high, thick * 1.6, end[2] + 0.02 * high, thick], [end[0] - 0.3 * high, thick * 4.5, end[2] + 0.12 * high, thick], [end[0] - 0.24 * high, thick * 7, end[2] + 0.3 * high, thick]]; // prettier-ignore
+      // `up`: how high the eye is. What rises moves away from the middle of the picture, and the head is to stay inside its letter
+      const over = (x, y, down) => [
+        (end[0] + x * high) * (1 - (thick * y) / up),
+        thick * y,
+        end[2] + down * high,
+        thick,
+      ];
+      const look = [over(-0.2, 1.6, 0.02), over(-0.22, 4.5, 0.12), over(-0.08, 7, 0.3)];
       name = measured(through([...come, ...points, ...look], 5));
       name.come = measured(through([...come, first], 5)).all;
     },
     set(u) {
       d.time = u < FROM ? 0 : u < 3.55 ? ((u - FROM) / 0.05) * TIMES[0] : u < ON ? mix(TIMES[0], TIMES[1], (u - 3.55) / (ON - 3.55)) : u < 3.84 ? mix(TIMES[1], TIMES[2], (u - ON) / 0.04) : u < 3.97 ? mix(TIMES[2], TIMES[3], (u - 3.84) / 0.13) : TIMES[3]; // prettier-ignore
       d.b = 20 + max(0, d.time - TIMES[0]) * 4;
+    },
+    // something fell into the water: it stretches its neck as far as that goes
+    comes(x, z) {
+      const [X, Z] = [d.head[3], d.head[11]],
+        far = min(1, 3.2 / (hypot(x - X, z - Z) || 1));
+      d.bite ??= { x: mix(X, x, far), z: mix(Z, z, far), t: 0 };
+    },
+    eat(dt) {
+      if (d.bite && (d.bite.t += dt) > 1.5) d.bite = null;
     },
     step(dt, u, speed) {
       if (u < FROM) d.time = min(d.time, TIMES[3]) - dt * (d.time > TIMES[2] ? 9 : 4);
@@ -224,7 +240,6 @@ export function* dragon(shop, fish, full) {
         if (u < ON) d.time = min(d.time, TIMES[1]);
       }
       d.time = min(TIMES[3], max(0, d.time));
-      if (d.bite && (d.bite.t += dt) > 1.5) d.bite = null;
       const at = d.time;
       d.b +=
         dt *
@@ -360,7 +375,7 @@ export function* dragon(shop, fish, full) {
       z = way.map((v) => -v),
       x = unit(cross([0, 1, 0.001], z)),
       y = cross(z, x),
-      k = q[3] * 1.75;
+      k = q[3] * 1.6;
     return [
       x[0] * k,
       y[0] * k,
