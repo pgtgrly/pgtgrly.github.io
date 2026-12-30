@@ -283,6 +283,7 @@ body {
 
 /* space: a heading beside the Sun, and a row of worlds */
 .space {
+  overflow-x: clip; /* the dark cloud behind the words may be wider than a small phone */
   padding-top: 11svh;
   padding-bottom: 6svh;
 }
