@@ -344,6 +344,19 @@ function* tunnel(b, full) {
       b.ink(BRASS, { gloss: 0.9 }).ball(p[0], p[1] + 0.34, p[2], 0.24, 8);
       b.ink(0xffe09a, { glow: 1 }).ball(...p, 0.3, 8);
     }
+  // a rib of light bricks at each pair of lamps
+  for (let d = HOLE[0] + 2.4; d < HOLE[1]; d += 4.4) {
+    b.ink(0xffc77e, { skin: STONE, fine: 0.2, glow: 0.42 });
+    sweep(
+      b,
+      d - 0.34,
+      d + 0.34,
+      0.68,
+      0,
+      [...line].reverse().map(([x, y]) => [x * 0.97, y - 0.16]),
+      { fine: 0.2 },
+    );
+  }
   yield;
 }
 // a hut of boards: `w` wide, `d` deep, its roof with snow on it, lit windows to the valley

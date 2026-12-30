@@ -58,11 +58,11 @@ const KEYS = [
   { u: 0.3, eye: [8, 22, 38], aim: AIM, box: [12, 18] },
   { u: 0.5, eye: [4.6, 9.6, 13], aim: AIM, box: [8, 12] },
   { u: 0.74, eye: [-2.6, 10, 13.5], aim: AIM, box: [7.6, 12.5] },
-  { u: 1, eye: [25, 9, 15], aim: [1, 0.6, 0], box: [19, 16], room: 1 },
+  { u: 1, eye: [25, 9, 15], aim: [0.8, 3.2, 0], box: [20, 17.5], room: 1 },
   { u: 1.3, eye: [3, 9, 15], aim: AIM, box: [9, 13] },
   { u: 1.46, eye: [0.7, 7.4, 11.5], aim: AIM, box: [9, 13] },
   { u: 1.58, eye: [-0.4, 7.2, 12], aim: AIM, box: [9, 13] },
-  { u: 1.72, eye: [-0.8, 7, 12.5], aim: [1.2, 5, -1], box: [10.5, 14] },
+  { u: 1.72, eye: [-0.4, 7, 13.5], aim: [1.7, 5, -1], box: [11, 14] },
   { u: 1.79, eye: [-1.2, 10, 15.5], aim: [0.4, 5.6, -2], box: [14.5, 14] },
   { u: 1.88, eye: [-1.2, 15, 20], aim: [-0.8, 6, -1], box: [16.8, 13] },
   { u: 2, eye: [-1, 17, 22], aim: [-0.8, 4.9, 0], box: [17, 10.4], room: 2 },
@@ -160,7 +160,7 @@ export function way(W, H, { last, rooms, ground }) {
   return {
     // the eye at a place `v` of the page. With `dt` it comes after a little, without it is there at once
     // `gap`: { y, h, k } the room between the words that go and those that come, and how much it counts
-    at(v, dt = 0, t = 0, gap = null) {
+    at(v, dt = 0, t = 0, gap = null, jolt = 0) {
       soft =
         soft === null || !dt || Math.abs(v - soft) > 0.7 ? v : soft + (v - soft) * (1 - Math.exp(-dt * 7.5));
       const u = soft,
@@ -180,6 +180,7 @@ export function way(W, H, { last, rooms, ground }) {
         v4[9] = mix(v4[9], gap.y + gap.h / 2, gap.k);
         v4[10] = mix(v4[10], Math.min(v4[10], Math.log(Math.max(H * 0.2, gap.h) / v4[11])), gap.k);
       }
+      v4[9] += jolt;
       const n = Math.exp(v4[4]) / hypot(v4[1], v4[2], v4[3]),
         at = [0, 1, 2].map((k) => here[k] + v4[1 + k] * n),
         aim = [0, 1, 2].map((k) => here[k] + v4[5 + k]);

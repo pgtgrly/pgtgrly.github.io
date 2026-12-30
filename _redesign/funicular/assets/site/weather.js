@@ -68,6 +68,20 @@ export function weather(now) {
         out.quad(m(-0.62, 0.1), m(-0.3, -0.07), m(0.52, 0.02), m(0.2, 0.12), [0, 0.6, 0.8]);
       }
     },
+    // snow that is shaken off a roof, `age` seconds ago
+    puff(out, right, up, p, age, wide, big) {
+      if (age > 1.5) return;
+      out.ink(0xffffff, { glow: 0.35 });
+      for (let i = 0; i < 26; i++) {
+        const [a, b, c, s] = flakes[i],
+          way = (i / 25) * 2 - 1,
+          x = way * wide * 0.5 + (way * 2.4 + (a - 0.5) * 2) * age * 1.5,
+          y = 0.2 + (1.2 + 3.2 * b) * age - 5.4 * age * age,
+          q = 0.34 * s * (1 - age / 1.5) * (0.6 + c);
+        const m = (u, v) => [0, 1, 2].map((k) => p[k] + (right[k] * (x + u * q) + up[k] * (y + v * q)) * big);
+        out.quad(m(-1, 0), m(0, -1), m(1, 0), m(0, 1), [0, 0.8, 0.6]);
+      }
+    },
     // drops that jump off where water falls on something
     splash(out, eye, p, t, big, power = 1) {
       out.ink(0xc9f4fb, { glow: 0.5, gloss: 0.8 });

@@ -108,6 +108,7 @@ async function start() {
     big = [1, 1],
     stands = [],
     looks = [],
+    before = 9,
     slots = [],
     home = [0, 0, 0],
     tall = 1;
@@ -120,7 +121,7 @@ async function start() {
   function look(s, dt) {
     const f = s.frames[2];
     now = time(s.u, clip(s.inside / max(1, f.end - f.top)));
-    eye = path.at(now, s.calm ? 0 : dt, s.calm ? 0 : s.t, gap(s));
+    eye = path.at(now, s.calm ? 0 : dt, s.calm ? 0 : s.t, gap(s), jolt(s));
   }
   // On a phone the words go up over everything. So between two stops the car keeps to the room between those that go and
   // those that come, and goes behind their bank of mist only once, when it changes from one side of it to the other
@@ -135,6 +136,9 @@ async function start() {
       y1 = clip((b.words[0].y - scrollY - 30) / s.H, 0.1, 0.94) * s.H;
     return { y: y0, h: max(0, y1 - y0), k: ease(t / 0.2) * (1 - ease((t - 0.82) / 0.18)) };
   }
+  // everything shakes when the rope goes tight
+  const jolt = (s) =>
+    s.calm || line.own.bang > 1 ? 0 : 0.012 * s.H * Math.exp(-line.own.bang * 6) * sin(line.own.bang * 46);
   // from far away the cars are as large in the picture as they are close by
   function measure(s) {
     const want = [mix(0.36, 0.57, tall) * s.W, mix(0.33, 0.56, tall) * s.W];
@@ -160,6 +164,11 @@ async function start() {
     const a = stands[1][1],
       far1 = along(min(LONG - 8, line.own.places[1] + 42));
     home = [0, 1, 2].map((k) => mix(a.o[k] + a.y[k] * 9 * a.k, [far1.x - 12, far1.y + 9, far1.z][k], flock));
+  }
+  function ring() {
+    crew.ring();
+    crew.hop(crew.fetch);
+    say('bell');
   }
   const plan = {
     size(s) {
@@ -196,6 +205,8 @@ async function start() {
     },
     step(s, dt) {
       look(s, dt);
+      if (now > 1.9 && before <= 1.9 && !line.own.back) ring();
+      before = now;
       if (now > 1.985 && !line.own.back) crew.over(1) && say('jump');
       if (now < 1.9) crew.over(0);
       line.step(now, dt);
@@ -242,6 +253,7 @@ async function start() {
     press(s, at) {
       if (at === 4) return line.again();
       if (at === 3) return post.again();
+      if (at === 1) ring();
       this.tap(s, s.W * 0.1, s.H * 0.6, at);
     },
     change(s) {
@@ -277,7 +289,11 @@ async function start() {
       shade: 1 / k,
       big: k,
     }));
-    cars.forEach((car, i) => stands[i].forEach((p, j) => solid.draw(car.parts[j], p.rows, how[i])));
+    const lit = how.map((q, i) => {
+      const on = line.lamp(i);
+      return { ...q, lamp: on < 0 ? on : max(day.lamps, 0) };
+    });
+    cars.forEach((car, i) => stands[i].forEach((p, j) => solid.draw(car.parts[j], p.rows, lit[i])));
     crew.draw(solid, stands, how, { t, calm: s.calm, busy: own.flow, glad: near(now, 2, 0.22) });
     // in the sun they lie on the snow as shadows
     const dye = [0, 1, 2].map((i) => day.shade[i] * [0.72, 0.75, 0.8][i]);
@@ -323,6 +339,19 @@ async function start() {
       const thick =
         clip((now - 0.35) / 0.3) * (1 - 0.6 * clip((now - 2.3) / 0.4)) * (1 - clip((now - 3.7) / 0.2));
       sky1.snow(air, eye, t, thick, 0.3);
+      if (own.bang < 1.5 && (now < 0.4 || now > 3.6))
+        stands.forEach(([a, b], i) => {
+          for (const q of [a, b])
+            sky1.puff(
+              air,
+              eye.right,
+              eye.up,
+              [0, 1, 2].map((k) => q.o[k] + q.y[k] * 7.3 * q.k),
+              own.bang,
+              cars[i].W,
+              q.k,
+            );
+        });
       if (wet) sky1.splash(air, eye, wet.at, t, wet.big);
     }
     flag(top, t, s.calm);
@@ -374,6 +403,6 @@ async function start() {
     }
   }
   if (held) window.peek = () => ({ eye, now, places: line.own.places, big, at: ground.at, line, crew });
+  if (!held && !(scrollY > innerHeight * 0.02)) line.begin();
   await drive(gl, canvas, plan);
-  if (!held && !(scrollY > innerHeight * 0.3)) line.begin();
 }

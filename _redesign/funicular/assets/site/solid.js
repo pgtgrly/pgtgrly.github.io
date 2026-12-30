@@ -51,6 +51,8 @@ void main() {
   s += sunlight * pow(max(0., dot(r, sun.xyz)), 26.) * more.x * open * .8;
   s += c * WARM * lamps * more.z * .8;
   float burn = dye.a * (dye.a > .9 ? max(how.z, .42) : .3 + .75 * how.z);
+  // a lamp that is out: how.z is below 0 then
+  burn *= 1. + min(0., how.z);
   // what is only a shadow has one colour
   s = mix(tint.rgb, s, tint.a);
   s = mix(s, c * vec3(1.16, 1.06, .92) * (.55 + .5 * how.z), min(1., burn * 1.1));

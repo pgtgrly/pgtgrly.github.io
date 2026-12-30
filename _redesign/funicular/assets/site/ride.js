@@ -18,6 +18,7 @@ const say = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: 
 
 export function ride(cars, crew) {
   let clock = 99, // seconds since the page was opened
+    fresh = false, // nobody has seen it yet
     back = 0, // 0: the page says where the cars are. 1: they have run back
     want = 0,
     fill = 9, // seconds since the tap at the top was opened
@@ -49,23 +50,23 @@ export function ride(cars, crew) {
     ...own,
     own,
     tank,
+    // the page has just been opened: the next picture is the first one, before sunrise
     begin() {
-      clock = 0;
-      tank[0] = 0;
+      fresh = true;
     },
     get opening() {
       return clock < BANG + ROLL;
     },
     // the picture at rest: at the end the cars have already gone back
     jump(v) {
-      clock = 99;
+      clock = fresh && v < 0.02 ? 0 : 99;
       kick = push = 0;
       back = want = v > 3.97 ? 1 : 0;
       fill = 9;
       since = 0;
-      tank[0] = v > 3.6 ? 0 : 1;
+      tank[0] = v > 3.6 || !clock ? 0 : 1;
       tank[1] = back;
-      Object.assign(own, { pull: 1, flow: 0, wake: 1, bang: 99, dusk: 0 });
+      Object.assign(own, { pull: clock ? 1 : 0, flow: 0, wake: clock ? 1 : 0, bang: 99, dusk: 0 });
       own.wave.high = 0;
       set(v);
       crew.jump(v > 1.99 ? 1 : 0);
@@ -81,10 +82,14 @@ export function ride(cars, crew) {
       say('water');
     },
     step(v, dt) {
+      fresh = false;
       const was = clock;
       clock += dt * (v > 0.02 ? 2.5 : 1);
       if (was < OPEN && clock >= OPEN) say('water');
-      if (was < TIGHT && clock >= TIGHT) say('rope');
+      if (was < TIGHT && clock >= TIGHT) {
+        say('rope');
+        crew.hop(crew.fetch);
+      }
       if (was < BANG && clock >= BANG) {
         say('bang');
         crew.cabin[1].v -= 7;
@@ -135,11 +140,13 @@ export function ride(cars, crew) {
         own.wave.at += dt / 0.9;
         own.wave.high *= Math.exp(-dt * 1.4);
       }
-      own.wake = ease(clip((clock - 1.0) / 2.2));
+      own.wake = ease(clip((clock - 1.7) / 1.7));
       push += (-7 * kick - 2.6 * push) * dt;
       kick += push * dt;
       set(v);
     },
+    // the lamps in a car, -1 for out. They come on one car after the other when somebody pulls the lever
+    lamp: (side) => clip((clock - (side ? 0.62 : 0.34)) / 0.07) - 1,
     // how far the full car hangs in its springs
     get heavy() {
       return [0, 1].map((i) => 0.42 * tank[i] * (own.flow > 0 || clock < BANG ? 1 : 0.5));
