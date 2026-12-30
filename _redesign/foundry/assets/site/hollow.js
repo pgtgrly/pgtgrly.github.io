@@ -33,11 +33,11 @@ function far(grid, w, h, f, d, v, z) {
   return function* () {
     for (let x = 0; x < w; x++) {
       line(x, w, h);
-      if (x % 64 === 63) yield;
+      if (x % 16 === 15) yield;
     }
     for (let y = 0; y < h; y++) {
       line(y * w, 1, w);
-      if (y % 64 === 63) yield;
+      if (y % 16 === 15) yield;
     }
   };
 }
@@ -62,6 +62,7 @@ export function* hollow(draw, W, H, dots) {
     inner = new Float64Array(n);
   // a dot that is half covered lies on the edge
   for (let i = 0; i < n; i++) {
+    if (i % 40000 === 39999) yield;
     const a = data[i * 4 + 3] / 255;
     outer[i] = a === 1 ? 0 : a === 0 ? 1e12 : Math.max(0, 0.5 - a) ** 2;
     inner[i] = a === 1 ? 1e12 : a === 0 ? 0 : Math.max(0, a - 0.5) ** 2;
@@ -70,6 +71,7 @@ export function* hollow(draw, W, H, dots) {
   yield* far(outer, w, h, ...lines)();
   yield* far(inner, w, h, ...lines)();
   const out = new Float32Array(n);
+  yield;
   for (let i = 0; i < n; i++) out[i] = Math.max(-200, Math.min(200, (Math.sqrt(outer[i]) - Math.sqrt(inner[i])) / k));
   return { data: out, w, h };
 }

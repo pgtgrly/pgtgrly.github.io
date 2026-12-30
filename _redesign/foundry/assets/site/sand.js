@@ -52,7 +52,7 @@ vec2 slope(float d) {
   vec2 g = vec2(dFdx(d), dFdy(d));
   return g / max(length(g), 1e-4);
 }
-vec3 iron(vec2 at, float deep, vec2 g, vec4 r, vec2 m, vec3 view) {
+vec3 iron(vec2 at, float deep, vec2 g, vec4 r, vec2 m, vec3 view, Glow q1) {
   vec4 e = metal(at, deep, r, m);
   vec4 c = texture(crust, at / (150.0 * px)), n = texture(crust, (at - r.zw * vec2(1, -1) * time * 46.0 * px) / (92.0 * px) + 0.37);
   // plates of skin, and the light that comes up between them
@@ -64,7 +64,7 @@ vec3 iron(vec2 at, float deep, vec2 g, vec4 r, vec2 m, vec3 view) {
   // the skin itself is black iron, and shines a little where it bulges
   float bulge = exp(-e.w * 0.24);
   vec3 nn = normalize(vec3(g * bulge * 1.5 + (c.b - 0.5) * vec2(dFdx(c.r), dFdy(c.r)) * 9.0 - slope(c.r) * (1.0 - plate) * 0.4, 1.0));
-  vec3 l = lit(p, nn, 6.0, px);
+  vec3 l = lit(q1, nn, 6.0, px);
   vec2 back = reflect(view, nn).xy;
   l += texture(mid, spot(p.xy + back * 46.0 * px)).rgb * scale.x * 0.5;
   col += l * vec3(0.05, 0.045, 0.05) * e.y + cold * 0.1 * max(nn.y, 0.0) * e.y;
@@ -78,6 +78,7 @@ void main() {
   vec2 lean = view.xy / -view.z;
   vec4 r = texture(run, at);
   vec2 m = texture(mark, at).rg, g = slope(d);
+  Glow q1 = glow(p.xy);
 ${
   bare
     ? `
@@ -85,7 +86,7 @@ ${
   vec3 v = vec3(dot(view, turned[0]), dot(view, turned[1]), dot(view, turned[2]));
   lean = v.xy / -v.z;
   float hit = smoothstep(w * 0.7, -w * 0.7, d);
-  vec3 c = iron(q, -d, g, r, m, view);
+  vec3 c = iron(q, -d, g, r, m, view, q1);
   // its side: along the look into the depth, each time as far as the next edge is away
   float side = 0.0, z = 0.0, e = d, long1 = max(length(lean), 0.02);
   if (hit < 1.0 && d < deepest.y * long1 + w) {
@@ -99,7 +100,7 @@ ${
   float all = max(hit, side), deep = z / deepest.y;
   if (all > hit) {
     vec4 e = metal(q, 5.0 * px, r, m);
-    vec3 wall = hot(e.x - 0.13 - deep * 0.16 + (texture(crust, q / (90.0 * px) + z * 0.004).b - 0.5) * 0.1) * (1.0 - deep * 0.55) + lit(p, vec3(g, 0.2), 10.0, px) * 0.05 + cold * 0.2 * max(g.y, 0.0);
+    vec3 wall = hot(e.x - 0.13 - deep * 0.16 + (texture(crust, q / (90.0 * px) + z * 0.004).b - 0.5) * 0.1) * (1.0 - deep * 0.55) + lit(q1, vec3(g, 0.2), 10.0, px) * 0.05 + cold * 0.2 * max(g.y, 0.0);
     c = mix(wall, c, hit / max(all, 1e-3));
   }
   // the sand that still sticks to it
@@ -110,7 +111,7 @@ ${
     vec2 break1 = slope(keep) * smoothstep(0.09, 0.0, keep);
     vec3 nn = normalize(vec3((a.rg - 0.5) * 1.5 + (b.rg - 0.5) * 1.1 - break1 * 1.6, 1.0));
     vec3 grit = mix(vec3(0.105, 0.075, 0.062), vec3(0.21, 0.145, 0.105), a.b) * (0.62 + 0.55 * b.a);
-    vec3 dirt = grit * (lit(p, nn, -3.0, px) + cold * (1.6 + 2.5 * max(nn.y, 0.0)));
+    vec3 dirt = grit * (lit(q1, nn, -3.0, px) + cold * (1.6 + 2.5 * max(nn.y, 0.0)));
     // it is thin over the iron, and the iron shines through where it splits
     float split = texture(crust, q / (170.0 * px) + 0.2).r;
     float ember = smoothstep(2.0 * px, -16.0 * px, d);
@@ -121,7 +122,7 @@ ${
     all = mix(all, 1.0, on);
     c /= max(all, 1e-3);
   }
-  c += air(p.xy) * all;
+  c += air(q1) * all;
   o = give(c, all);`
     : `
   vec4 a = texture(sand, q / (290.0 * px)), b = texture(sand, q / (93.0 * px) + 0.31);
@@ -146,7 +147,7 @@ ${
   vec3 n = normalize(vec3(s, 1.0));
   float layer = 0.5 + 0.5 * sin((q.y + (a.b - 0.5) * 42.0 * px) / (19.0 * px) + b.b * 2.0);
   vec3 grit = mix(vec3(0.105, 0.075, 0.062), vec3(0.21, 0.145, 0.105), a.b * 0.75 + layer * 0.25) * (0.62 + 0.55 * b.a);
-  vec3 l = lit(p, n, -3.0, px) + texture(tight, spot(p.xy)).rgb * scale.x * (0.2 + lip * 0.9) * max(dot(n, normalize(vec3(-g, 0.5))), 0.0);
+  vec3 l = lit(q1, n, -3.0, px) + q1.t * (0.2 + lip * 0.9) * max(dot(n, normalize(vec3(-g, 0.5))), 0.0);
   // words need calm behind them, and never more light than they can stand
   l *= 1.0 - still * 0.45;
   l /= 1.0 + still * max(max(l.r, l.g), l.b) * 0.55;
@@ -164,12 +165,12 @@ ${
       vec2 low = at + vec2(lean.x, -lean.y) * deepest.x / box.zw;
       float e = texture(cut, low).r, floor1 = smoothstep(1.5, -1.5, e / px);
       vec3 wall = normalize(vec3(-g * 1.4, 0.35));
-      inside = grit * mix(lit(p, wall, -14.0, px) * 0.8 + cold * (0.4 + 1.2 * max(-g.y, 0.0)), lit(p, n, -deepest.x, px) * 0.3 + cold * 0.35, floor1) * (0.45 + 0.4 * smoothstep(0.0, 14.0, d / px + 14.0));
+      inside = grit * mix(lit(q1, wall, -14.0, px) * 0.8 + cold * (0.4 + 1.2 * max(-g.y, 0.0)), lit(q1, n, -deepest.x, px) * 0.3 + cold * 0.35, floor1) * (0.45 + 0.4 * smoothstep(0.0, 14.0, d / px + 14.0));
     }
-    if (full > 0.0) inside = mix(inside, iron(q, -d, g, r, m, view), full);
+    if (full > 0.0) inside = mix(inside, iron(q, -d, g, r, m, view, q1), full);
     c = mix(inside, c, edge);
   }
-  c += air(p.xy) * (1.0 - still * 0.55);
+  c += air(q1) * (1.0 - still * 0.55);
   o = give(c, 1.0);`
 }
 }`;
@@ -259,6 +260,25 @@ export function sand(kit, { fine, dots, cell }) {
       cells: [gw, gh],
     });
   }
+  // only the part of the window that a sheet can cover is touched
+  function cut1(b, { rows, view }) {
+    const [vw, vh] = view,
+      p = b.put ?? FLAT;
+    let [x0, y0, x1, y1] = [1, 1, -1, -1];
+    for (const x of [b.x, b.x + b.w])
+      for (const y of [-b.y, -b.y - b.h]) {
+        const q = [0, 4, 8].map((i) => p[i] * x + p[i + 1] * y + p[i + 3]),
+          [X, Y, , Z] = [0, 4, 8, 12].map((i) => rows[i] * q[0] + rows[i + 1] * q[1] + rows[i + 2] * q[2] + rows[i + 3]);
+        [x0, y0, x1, y1] = [Math.min(x0, X / Z), Math.min(y0, Y / Z), Math.max(x1, X / Z), Math.max(y1, Y / Z)];
+      }
+    const more = b.bare ? 14 * b.px : 1,
+      at = (v, n, by) => Math.max(0, Math.min(n, Math.round((v * 0.5 + 0.5) * n + by * more)));
+    const [l, r, d, u] = [at(x0, vw, -1), at(x1, vw, 1), at(y0, vh, -1), at(y1, vh, 1)];
+    if (r <= l || u <= d) return false;
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(l, d, r - l, u - d);
+    return true;
+  }
   const values = (b) => ({
     box: [b.x, -b.y - b.h, b.w, b.h],
     cut: b.cut,
@@ -275,14 +295,18 @@ export function sand(kit, { fine, dots, cell }) {
   return {
     bed,
     draw(b, common) {
+      if (!cut1(b, common)) return;
       gl.bindVertexArray(quad);
       kit.use(b.bare ? bare : face, { ...common, ...values(b), calm: b.calm, deepest: b.deepest });
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.disable(gl.SCISSOR_TEST);
     },
     shine(b, common) {
+      if (!cut1(b, common)) return;
       gl.bindVertexArray(quad);
       kit.use(shine, { ...common, ...values(b), share: b.share ?? 1 });
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.disable(gl.SCISSOR_TEST);
     },
     // how far a place on the page is inside the iron of this box, or below zero
     inside(b, x, y) {

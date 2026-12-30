@@ -3,7 +3,7 @@
 import { surface } from './surface.js';
 import { card } from './stage/card.js';
 import { level } from './stage/levels.js';
-import { drive } from './drive.js';
+import { drive, piecemeal } from './drive.js';
 import { light } from './light.js';
 import { film } from './film.js';
 import { tiles } from './tiles.js';
@@ -57,8 +57,8 @@ async function start() {
   const marks = apps.list.map(outline);
   await document.fonts.load(`900 100px ${FACE}`, 'PG');
   await kit.ready();
-  for (const _ of tile.make());
-  for (const _ of games.make(apps.list));
+  await piecemeal(tile.make());
+  await piecemeal(games.make(apps.list));
   const who = crew(things);
   let k,
     back,
@@ -207,8 +207,24 @@ async function start() {
       beds.step(k.end.bed, dt);
       return true;
     },
-    draw(s) {
-      if (window.loading?.busy) return;
+    // every place once, on a canvas like a stamp
+    *warm(s) {
+      const { width, height } = canvas,
+        { y } = s;
+      Object.assign(canvas, { width: 24, height: 48 });
+      for (const f of s.frames.flatMap((f) => [f.top, f.end + s.H])) {
+        s.y = f;
+        iron.jump(f);
+        fly.burst(s.W / 2, -f - s.H / 2, 0, { n: 3, flakes: 1, speed: 1, to: [0, 1, 0], wild: 1, e: k.e });
+        this.draw(s, true);
+        yield;
+      }
+      fly.clear();
+      s.y = y;
+      Object.assign(canvas, { width, height });
+    },
+    draw(s, warming) {
+      if (window.loading?.busy && !warming) return;
       const { W, H, y } = s,
         { e, end } = k,
         time = s.t % 600;
@@ -238,17 +254,17 @@ async function start() {
       const flat = lamp.begin(0, -y - H);
       gl.disable(gl.BLEND);
       const seen = [...k.beds, k.floor].filter(inside);
-      for (const b of seen) beds.shine(b, { ...common, rows: flat, share: 1 });
+      for (const b of seen) beds.shine(b, { ...common, rows: flat, view: lamp.view, share: 1 });
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
-      if (buried) beds.shine(end.bed, { ...common, rows: flat, share: 1 });
+      if (buried) beds.shine(end.bed, { ...common, rows: flat, view: lamp.view, share: 1 });
       const look = { ...common, rows: flat, eye: eye.at, bright: 1, scale: lamp.deep ? [1, 0] : [8, 1], cold: COLD, ...lamp.last }; // prettier-ignore
       const falling = k.pieces.filter((q) => q.band && q.page[0] < y + H * 1.3 && q.page[1] > y - H * 0.3).map((q) => q.band); // prettier-ignore
       if (lamp.last) {
         bands.draw(falling, look, 1);
         small.draw(look, 1);
       }
-      Object.assign(look, (lamp.last = lamp.spread()), { rows: eye.rows.flat() });
+      Object.assign(look, (lamp.last = lamp.spread()), { rows: eye.rows.flat(), view: [canvas.width, canvas.height] });
 
       if (shot) {
         shot.size(canvas.width, canvas.height, level.now === 'full' ? 4 : 0);
@@ -268,7 +284,15 @@ async function start() {
         ],
         look,
       );
-      behind.draw({ ...look, pane: [0, -y - H, W, H] });
+      // the smoke is only painted where no box hides it
+      const free = open1(seen, y, H, W);
+      if (free) {
+        const [w, h] = look.view;
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(0, Math.floor((1 - free[1]) * h), w, Math.ceil((free[1] - free[0]) * h) + 1);
+        behind.draw({ ...look, pane: [0, -y - H, W, H] });
+        gl.disable(gl.SCISSOR_TEST);
+      }
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
@@ -330,6 +354,17 @@ async function start() {
       fly.burst(x, -y, 6, { n: 26, flakes: 8, speed: 420, to: [0, 0.8, 0.5], wild: 0.9, e: k.e });
     },
   };
+  // from where to where the hall can be seen in the window, in shares of its height. The sand of a box hides it from edge to edge
+  function open1(seen, y, H, W) {
+    let [a, b] = [0, 1];
+    for (const q of seen) {
+      if (q.heap || q.x > 0.5 || q.x + q.w < W - 0.5) continue;
+      const [c, d] = [(q.y - y) / H, (q.y + q.h - y) / H];
+      if (c <= a) a = Math.max(a, d);
+      if (d >= b) b = Math.min(b, c);
+    }
+    return a < b && [a, b];
+  }
   // gas burns blue over the vents of a mould while it fills
   function vents(s, time) {
     const { e } = k;

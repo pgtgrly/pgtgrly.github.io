@@ -39,18 +39,25 @@ void main() {
   vec3 nn = normalize(n), v = normalize(p - eye);
   vec4 dirt = texture(crust, (p.xy + p.zx * 0.7) / (210.0 * px));
   vec3 base = c.rgb * c.rgb * mix(1.0, 0.45 + dirt.b, s.a);
-  float rough = clamp(s.r + (dirt.a - 0.5) * 0.5 * s.a, 0.05, 1.0), metal = s.g, deep = p.z;
-  vec3 l = lit(p, nn, deep, px) * (0.35 + 0.65 * open) * 2.3 + back1(p, nn) * open * open * exp(min(deep, 0.0) / (1100.0 * px)) * 2.1;
-  vec3 col = base * l * (1.0 - metal * 0.55) + base * cold * (1.6 + 1.7 * nn.y) * open;
-  // what its skin mirrors: the glowing plane, where the mirrored look meets it
-  vec3 r = reflect(v, nn);
-  float to = deep < 0.0 ? r.z : -r.z, reach = min(abs(deep) / max(to, 0.12), 340.0 * px) + 24.0 * px;
-  vec2 m = spot(p.xy + r.xy / max(length(r.xy), 0.3) * reach);
-  float away = exp(-abs(deep) / (900.0 * px));
-  vec3 mir = mix(texture(mid, m).rgb, texture(wide, m).rgb, clamp(rough * 1.6, 0.0, 1.0)) * scale.x * smoothstep(-0.55, 0.35, to) * away;
-  float edge = pow(1.0 - abs(dot(nn, v)), 4.0);
-  col += mix(vec3(0.04), base * 1.3 + 0.03, metal) * mir * (1.25 - rough * 0.9) * open * (1.0 + 2.0 * edge);
-  col += edge * lit(p, normalize(vec3(nn.xy, 0.0) + 1e-4), 10.0 * px, px) * 0.10 * away * open;
+  float deep = p.z, haze = 1.0 - exp(min(deep, 0.0) / (1500.0 * px));
+  // where it stands in the window, which is where the smoke before it is
+  vec2 here = eye.xy + (p.xy - eye.xy) * eye.z / (eye.z - deep);
+  Glow g = glow(here);
+  vec3 veil = air(g) * (1.0 - haze * 0.3), fog = g.w * vec3(0.05, 0.035, 0.035) + cold * 0.62, col;
+  if (abs(deep) > 60.0 * px) g = glow(p.xy);
+  float far = exp(min(deep, 0.0) / (1100.0 * px));
+  col = base * (lit(g, nn, deep, px) * (0.35 + 0.65 * open) * 2.3 + back1(p.xy, g.d.zw, nn) * open * open * far * 2.1) * (1.0 - s.g * 0.55) + base * cold * (1.6 + 1.7 * nn.y) * open;
+  if (deep > -760.0 * px) {
+    // what its skin mirrors: the glowing plane, where the mirrored look meets it
+    float rough = clamp(s.r + (dirt.a - 0.5) * 0.5 * s.a, 0.05, 1.0), metal = s.g;
+    vec3 r = reflect(v, nn);
+    float to = deep < 0.0 ? r.z : -r.z, reach = min(abs(deep) / max(to, 0.12), 340.0 * px) + 24.0 * px;
+    vec2 m = spot(p.xy + r.xy / max(length(r.xy), 0.3) * reach);
+    float away = exp(-abs(deep) / (900.0 * px)), edge = pow(1.0 - abs(dot(nn, v)), 4.0);
+    vec3 mir = MIRROR * scale.x * smoothstep(-0.55, 0.35, to) * away;
+    col += mix(vec3(0.04), base * 1.3 + 0.03, metal) * mir * (1.25 - rough * 0.9) * open * (1.0 + 2.0 * edge);
+    col += edge * lit(g, normalize(vec3(nn.xy, 0.0) + 1e-4), 10.0 * px, px) * 0.10 * away * open;
+  }
   // iron that is hot itself, with a bright line where the scale has split
   float t = c.a * warm;
   if (t > 0.02) {
@@ -58,16 +65,13 @@ void main() {
     col = mix(col, vec3(0.0), min(t * 2.0, 0.8)) + hot(t - 0.14 * (1.0 - split) * smoothstep(1.0, 0.7, t) + (dirt.b - 0.5) * 0.3 - (1.0 - abs(dot(nn, v))) * 0.24);
   }
   col += c.rgb * c.rgb * s.b * 5.0;
-  vec2 here = eye.xy + (p.xy - eye.xy) * eye.z / (eye.z - deep);
-  float haze = 1.0 - exp(min(deep, 0.0) / (1500.0 * px));
-  col = mix(col, texture(wide, spot(here)).rgb * scale.x * vec3(0.05, 0.035, 0.035) + cold * 0.62, haze);
-  o = give(col + air(here) * (1.0 - haze * 0.3), 1.0);
+  o = give(mix(col, fog, haze) + veil, 1.0);
 }`;
 
 const SAME = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 export function solid(kit, { fine }) {
   const { gl } = kit,
-    look = kit.program(LOOK(fine), SOLID, ['at', 'way4', 'tint', 'stuff', 'bone']);
+    look = kit.program(LOOK(fine).replace('MIRROR', fine ? 'mix(texture(mid, m).rgb, texture(wide, m).rgb, clamp(rough * 1.6, 0.0, 1.0))' : '(rough > 0.55 ? texture(wide, m).rgb : mix(texture(mid, m).rgb, g.w / scale.x, rough))'), SOLID, ['at', 'way4', 'tint', 'stuff', 'bone']);
   const still = new Float32Array(BONES * 12);
   for (let i = 0; i < BONES; i++) still.set(SAME, i * 12);
   return {

@@ -9,15 +9,25 @@ import { sceneRatio } from './surface.js';
 import { clip } from './paintbox.js';
 
 const DT = 1 / 30,
-  DOTS = { full: 2600000, light: 400000, still: 500000 },
+  DOTS = { full: 2600000, light: 350000, still: 500000 },
   APART = 30, // ms between two pictures at the light level
   LATE = 1000, // ms: a card that says nothing for so long is asked again
+  STEPS = 420, // about as many pieces of work until everything is made
   REST = 1.2; // seconds without a change, after which a light picture stands still
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const query = new URLSearchParams(location.search);
 
-// lets the page answer before the next piece of work
+// lets the page answer before the next piece of work, when the last pieces took a while
 const breath = () => new Promise((go) => setTimeout(go));
+let since = 0;
+export async function piecemeal(steps, each) {
+  for (const step of steps) {
+    each?.(step);
+    if (performance.now() - since < 12) continue;
+    await breath();
+    since = performance.now();
+  }
+}
 
 export async function drive(gl, canvas, plan) {
   const root = document.documentElement,
@@ -225,10 +235,10 @@ export async function drive(gl, canvas, plan) {
   root.classList.add('developing');
   await breath();
   let done = 0;
-  for (const _ of measure(true) ?? []) {
-    window.loading?.to(Math.min(0.95, 0.3 + ++done / 90));
-    await breath();
-  }
+  const steps = measure(true);
+  if (steps) await piecemeal(steps, () => ++done % 12 || window.loading?.to(Math.min(0.9, 0.3 + (done / STEPS) * 0.6)));
+  // The card makes the last of its programs when it paints with them for the first time. So it paints every place once, tiny
+  if (!s.calm) await piecemeal(plan.warm(s));
   if (held) photo(Math.min(stops.length - 1, Math.max(0, +query.get('u') || 0)), +(query.get('warm') ?? 4));
   else if (s.calm) rest();
   else {

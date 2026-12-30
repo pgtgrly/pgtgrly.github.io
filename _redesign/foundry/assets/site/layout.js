@@ -243,7 +243,7 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
       up = -(b3.y + b3.h);
     run([drop(b3, from), [from, up - H * 0.4, 2, 4.6 * e, 0.3], [from, up - H * 1.5, 0, 4 * e, 0.9]], {
       page: [b3.y + b3.h, b3.y + b3.h + H * 1.5],
-      more: { ends: true },
+      more: { ends() {} },
     });
   }
   /* ---- what fell off: a heap of sand, and the last words on it ---- */

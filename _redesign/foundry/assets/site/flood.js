@@ -86,6 +86,7 @@ export function* flood({ w, h, map }, regions) {
         queue.put(-(y + dy) + lag * long[j], j);
       }
     }
+    yield;
     order.forEach((i, q) => (when[i] = clock + (secs * q) / order.length));
     // parts of a shape that hang together with nothing are fed from behind, when the iron stands next to them
     for (let i = n - 1; i >= 0; i--) {
@@ -153,6 +154,7 @@ export function* flood({ w, h, map }, regions) {
     }
     yield;
   }
+  yield;
   // the stream is as wide as three squares, and turns its corners softly
   const soft = out.slice();
   for (let y = 1; y < h - 1; y++)

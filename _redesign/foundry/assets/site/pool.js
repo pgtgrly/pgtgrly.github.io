@@ -24,8 +24,9 @@ void main() {
   vec4 n = texture(crust, p.xy / (260.0 * px) + vec2(time * 0.03, time * 0.05)), m = texture(crust, p.xy / (120.0 * px) - vec2(time * 0.05, time * 0.02) + n.a * 0.2);
   float wave = (n.a - 0.5) * (7.0 + 26.0 * boil) * px + (m.b - 0.5) * 12.0 * boil * px, top = box.y + box.w * 0.86 + wave - p.y;
   float in1 = smoothstep(-1.0, 1.0, top / px);
-  vec2 s = spot(p.xy), d = (p.xy - bell.xy) / bell.z;
-  vec3 l = (texture(tight, s).rgb * 0.05 + texture(mid, s).rgb * 0.12 + texture(wide, s).rgb * 0.4) * scale.x;
+  vec2 d = (p.xy - bell.xy) / bell.z;
+  Glow g = glow(p.xy);
+  vec3 l = g.t * 0.05 + g.m * 0.12 + g.w * 0.4;
   float net = pow(1.0 - abs(n.a + m.b - 1.0), 7.0), deep = clamp(top / box.w, 0.0, 1.0);
   // water lets green and blue through, and gives the rest back as steam
   vec3 c = vec3(0.10, 0.95, 0.86) * dot(l, vec3(0.8, 0.7, 0.7)) * (0.5 + 1.5 * net) * (1.0 - deep * 0.35) + vec3(0.05, 0.02, 0.0) * l + cold * vec3(0.7, 3.4, 2.6) * (1.3 - deep * 0.6);
@@ -39,7 +40,7 @@ void main() {
   float a = in1 * (0.34 + 0.4 * deep + 0.4 * foam);
   // the pane: a streak of what is in the room
   c += (cold * 1.6 + l * 0.05) * smoothstep(0.02, 0.0, abs(fract(q.x * 0.8 + q.y * 0.35) - 0.5) - 0.06) * 0.6;
-  c = mix(vec3(0), c + air(p.xy) * 0.5, in1);
+  c = mix(vec3(0), c + air(g) * 0.5, in1);
   o = give(c, clamp(a, 0.0, 1.0));
 }`;
 

@@ -76,7 +76,7 @@ void main() {
     vec4 n = texture(crust, p.xy / (150.0 * px) + k.w);
     float skin = 1.0 - smoothstep(0.6, 0.92, k.y), t = k.y - skin * 0.16 * smoothstep(0.05, 0.3, n.r) - exp(-d * 22.0) * 0.12 + (n.b - 0.5) * 0.12;
     vec3 nn = normalize(vec3(-g * exp(-max(d, 0.0) * 9.0) * 1.2, 1.0));
-    c = (hot(t) + lit(p, nn, 24.0 * px, px) * 0.10 * skin + cold * 0.3 * max(nn.y, 0.0)) * solid;
+    c = (hot(t) + lit(glow(p.xy), nn, 24.0 * px, px) * 0.10 * skin + cold * 0.3 * max(nn.y, 0.0)) * solid;
     if (small > 0.5) c *= 0.8;
   } else if (k.x > 7.5) {
     // a clod of sand, that crumbles
@@ -84,7 +84,7 @@ void main() {
     float e = r + (n.a - 0.5) * 1.0 + (m.b - 0.5) * 0.35;
     solid = smoothstep(0.86, 0.74, e) * k.z;
     vec3 nn = normalize(vec3(q * 1.1 + (m.rg - 0.5), 0.7));
-    c = vec3(0.17, 0.115, 0.085) * (0.5 + m.b) * (lit(p, nn, 40.0 * px, px) + cold * (2.0 + 2.0 * nn.y)) * solid;
+    c = vec3(0.17, 0.115, 0.085) * (0.5 + m.b) * (lit(glow(p.xy), nn, 40.0 * px, px) + cold * (2.0 + 2.0 * nn.y)) * solid;
   } else if (k.x > 6.5) {
     // shot, poured into the hollow: each layer has cooled a little more than the one that lies on it
     vec2 g = u * cells;
@@ -102,12 +102,13 @@ void main() {
     c = t.rgb * t.rgb * (l * scale.x + cold * 2.0 + 0.05) * k.z;
   }
   if (small > 0.5) { o = vec4(c * WARM * (k.x < 0.5 ? 2.5 : 1.0) * step(0.5, abs(k.x - 2.0)) * (step(k.x, 5.5) + step(6.5, k.x) * step(k.x, 7.5)), solid); return; }
-  ${fine ? 'o = vec4(c * bright, solid);' : 'float m = max(solid, 0.001); o = solid > 0.0 ? vec4(film(c * bright / m) * m, solid) : vec4(film(c * bright), 0.0);'}
+  float m = max(solid, 0.001);
+  o = solid > 0.0 ? vec4(FILM(c * bright / m) * m, solid) : vec4(FILM(c * bright), 0.0);
 }`;
 
 export function bits(kit, { fine, most }) {
   const { gl } = kit,
-    look = kit.program(LOOK(fine), SQUARE, ['at', 'one', 'two', 'cut4', 'three']);
+    look = kit.program(LOOK(fine).replaceAll('FILM', fine ? 'kept' : 'film'), SQUARE, ['at', 'one', 'two', 'cut4', 'three']);
   const data = new Float32Array(most * EACH),
     vao = gl.createVertexArray(),
     square = gl.createBuffer(),
