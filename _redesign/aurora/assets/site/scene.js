@@ -1,113 +1,477 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Follow the length of the fjord. A crossing carries the old
-// landmark past the boat, while the next one comes out of the east.
-import { journey } from './journey.js';
-import { min, max, mix, abs, ease } from './paintbox.js';
-import { state, greet, tick, tap } from './compass.js';
-import { landscape, fit, view, horizon, highWater } from './fjord.js';
-import { pod, sing } from './pod.js';
-import { icebound, observe } from './stellar.js';
-import { desk, write } from './journal.js';
-import { headland, signal } from './beacon.js';
+// A white fox runs along a ridge, and where his tail strikes the snow the northern lights stand up. All night long a robot
+// dog tries the same.
+import { card } from './stage/card.js';
+import { ahead } from './stage/ahead.js';
+import { flight, seenFrom } from './stage/flight.js';
+import { level } from './stage/levels.js';
+import { surface } from './surface.js';
+import { clip, ease, max, min, mix } from './paintbox.js';
+import { nameRows } from './words.js';
+import { drive } from './drive.js';
+import { grain } from './grain.js';
+import { skin } from './mesh.js';
+import { furrier } from './fur.js';
+import { solids, BONES } from './solid.js';
+import { DOT, PRINT, sprites } from './sprites.js';
+import { sky } from './sky.js';
+import { snow } from './snow.js';
+import { water } from './water.js';
+import { hides } from './hide.js';
+import { curtain, HIGH } from './curtain.js';
+import { ground, patch, range } from './land.js';
+import { face, lumps } from './fox.js';
+import { dog } from './dog.js';
+import { botch, posedBotch } from './botch.js';
+import { flying } from './flying.js';
+import { word } from './letters.js';
+import { LAST, way } from './path.js';
+import { land, OPENING, pack } from './pack.js';
+import { lights } from './night.js';
+import { fjord } from './fjord.js';
+import { workshop } from './workshop.js';
+import { den } from './den.js';
 
-const stops = [
-  {},
-  { build: pod, centre: 115, height: 721 },
-  { build: icebound, centre: 104, height: 769 },
-  { build: desk, centre: 75, height: 703 },
-  { build: headland, centre: 222, height: 824 },
-];
+const HOW = {
+  light: {
+    places: 420,
+    shells: 6,
+    cell: 0.03,
+    stars: 230,
+    flying: 260,
+    grains: 1300,
+    whale: 1,
+    drops: 46,
+    step: 0.34,
+  },
+  full: {
+    places: 760,
+    shells: 15,
+    cell: 0.024,
+    stars: 620,
+    flying: 700,
+    grains: 2600,
+    whale: 2,
+    drops: 130,
+    step: 0.24,
+  },
+};
+const canvas = document.querySelector('canvas.world'),
+  root = document.documentElement;
+const held = new URLSearchParams(location.search).has('u');
+const ready = (part) => root.style.setProperty('--ready', part.toFixed(2)); // the paw prints that lead to the first picture
 
-function release(b, star) {
-  if (!b || b === star) return;
-  if (b instanceof HTMLCanvasElement) b.width = b.height = 1;
-  else if (typeof b === 'object')
-    for (const k of Object.keys(b)) if (!['current', 'stars', 'path'].includes(k)) release(b[k], star);
-}
-
-function detail(here, sharp, stars) {
-  const d = min(1.19, max(0.57, Math.ceil(sharp * 8 - 0.33) / 8));
-  if (!here.b || abs(d - here.d) > 0.27) {
-    release(here.b, stars.star);
-    here.b = here.build(d, stars.star);
-    here.d = d;
-  }
-  return here.b;
-}
-
-function site(s, i) {
-  const { x, y, w, h } = s.frame(i);
-  if (!i) return { x, y, k: 1, i };
-  const here = stops[i];
-  const k = min(w / 1022, h / here.height);
-  // Keep the waterline in view even as a tall column of text scrolls.
-  return { x, y: min(y, s.H * 0.5) + k * here.centre, k, i };
-}
-
-function visit(s, stars, d, frame, slide, line) {
-  const { x, y, k, i } = frame;
-  if (!i || k <= 0) return;
-  const xx = x + slide;
-  if (xx + 701 * k < 0 || xx - 709 * k > s.W) return;
-  const c = s.c;
-  const b = detail(stops[i], k * s.sharp, stars);
-  // Carry the shore with its changing waterline, including the first
-  // crossing from the deep sky over the opening title.
-  c.save();
-  c.translate(xx, y + line - horizon(s, frame));
-  c.scale(k, k);
-  if (i === 1) sing(c, b, d.t, d.whale.leap);
-  if (i === 2) observe(c, b, d.t, s.app, d.crew);
-  if (i === 3) write(c, b, d.t, d.fox);
-  if (i === 4) signal(c, b, d.t, d.port);
-  c.restore();
-}
-
-function draw(s, b, d) {
-  const { u, W, c } = s;
-  const i = Math.floor(u),
-    f = u - i;
-  const here = site(s, i);
-  const next = f ? site(s, i + 1) : here;
-  // Walk along the water's edge on wide screens. Where the shore sits
-  // above the words, meet the next inlet as it rises between sections.
-  const portrait = !s.calm && s.frame(1).x < W * 0.55;
-  const progress = portrait ? f + 0.73 * f * (1 - f) : f;
-  const lift = portrait ? max(0, s.frame(next.i).top - s.scroll) * (f ? ease(f * 2.6) : 1) : 0;
-  const line = min(s.H * highWater, mix(horizon(s, here), horizon(s, next), progress) + lift);
-  c.lineJoin = c.lineCap = 'round';
-  view(s, b, d, line);
-  const shift = W * (s.narrow ? 1.25 : 1.073);
-  visit(s, b.stars, d, here, -progress * shift, line);
-  if (f) visit(s, b.stars, d, next, (1 - progress) * shift, line);
-}
-
-async function open() {
-  await document.fonts?.load('400 92px "Tenor Sans"').catch(() => {});
-  const d = state(),
-    b = landscape();
-  const s = journey({
-    pixels: 2140000,
-    fixed: true,
-    topInset: 56,
-    prepare: (q, next) => detail(stops[next], site(q, next).k * q.sharp, b.stars),
-    settle: 2,
-    size: (q) => fit(q, b),
-    tick: (q, dt) => tick(d, q, dt),
-    draw: (q) => draw(q, b, d),
-    tap: (q, x, y, i) => tap(d, q, x, i),
-    change: (q, dir) => greet(d, q, dir),
+if (
+  await surface(canvas, {
+    depth: true,
+    colour: false,
+    antialias: level.now === 'full',
+    preserveDrawingBuffer: held,
+  })
+)
+  start().catch((error) => {
+    root.classList.remove('lit', 'developing');
+    console.error(error);
   });
-  if (!s) return;
-  for (const button of document.querySelectorAll('[data-light]')) {
-    const i = s.frames.findIndex((r) => r.name === button.dataset.light);
-    if (i < 0) continue;
-    let side = -1;
-    button.addEventListener('click', () => {
-      if (i !== 0) side *= -1;
-      const r = s.frame(i);
-      s.act(() => tap(d, s, r.x + side * r.w * 0.17, i));
+
+async function start() {
+  const gl = canvas.getContext('webgl2'),
+    kit = card(gl),
+    how = HOW[level.now === 'full' ? 'full' : 'light'],
+    next = ahead();
+  const cut = sprites(kit),
+    night = sky(kit, cut, how.stars),
+    white = snow(kit),
+    pool = water(kit),
+    hide = hides(kit),
+    curtains = curtain(kit, how.places),
+    coats = furrier(kit),
+    hard = solids(kit),
+    loose = flying(cut, how.flying),
+    marks = cut.list(230);
+  let burn = 0; // how white the lights are from running
+  const w = {
+    kit,
+    cut,
+    white,
+    pool,
+    hide,
+    coats,
+    hard,
+    loose,
+    how,
+    next,
+    noise: (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name })),
+    flick: (v) => (burn = max(burn, v)),
+    dog: () => fetch,
+    botch: () => friend,
+  };
+  let foxCoat, foxFace, fetch, friend, mountains, hills;
+  const pieces = []; // of the ridge
+  let done = 0;
+  const first = 5;
+  const job = (work, at) =>
+    next.add(
+      function* () {
+        yield* work();
+        if (at === 0) ready(0.2 + (0.8 * ++done) / first);
+      },
+      { at },
+    );
+  const strip = (from, to, at) =>
+    job(function* () {
+      pieces.push({ from, to, piece: white.load(yield* patch(from, to, -9, 13, how.step)) });
+    }, at);
+  job(function* () {
+    w.speck = yield* grain(kit);
+  }, 0);
+  strip(-26, 14, 0);
+  job(function* () {
+    foxCoat = coats.coat(yield* skin(lumps(), { cell: how.cell }));
+  }, 0);
+  job(function* () {
+    foxFace = hard.load(face());
+    mountains = white.load(yield* range({}));
+  }, 0);
+  job(function* () {
+    hills = white.load(yield* range({ from: -120, deep: 60, tall: 15, seed: 31, wide: 800, rows: 8 }));
+  }, 0);
+  strip(14, 52, 0.15);
+  strip(52, 97, 0.35);
+  strip(296, 342, 2.5);
+  strip(342, 386, 3.1);
+  strip(386, 432, 3.4);
+  const act = { fjord: fjord(w), workshop: workshop(w), den: den(w) };
+  next.add(
+    function* () {
+      fetch = hard.load(dog());
+      yield;
+      friend = hard.load(botch());
+    },
+    { at: 1.65 },
+  );
+  await kit.ready();
+  ready(0.2);
+  await next.hurry((j) => j.at === 0);
+
+  const lamps = lights(),
+    team = pack(w);
+  const his = new Float32Array(BONES * 12);
+  let path,
+    pose,
+    eye,
+    dawn = 0,
+    menu = 90; // px that it takes at the top
+  const tall = (s) => s.H > s.W * 1.05;
+
+  /* ---- time ---- */
+  const STUCK = [0, 0.55, 0.5, 0.45, 0]; // where words are longer than the window the eye goes down with them, so far
+  function look(s, dt) {
+    pose = path.at(s.u, s.calm ? 0 : dt);
+    const go = ease((dawn - OPENING.from) / (OPENING.run + 0.5));
+    const shift = s.u < 0.3 && dawn < 5 ? -9.8 * (1 - (dawn > 4 ? 1 : go)) : 0,
+      i = Math.floor(s.u + 1e-6);
+    const sink = ((s.inside / s.H) * pose.wide * s.H * STUCK[i] * (1 - ease((s.u - i) / 0.3))) / s.W;
+    for (const p of [pose.at, pose.look]) {
+      p[0] += shift;
+      p[1] -= sink;
+    }
+    eye = seenFrom(pose, s.W, s.H, 0);
+    eye.rows4 = eye.rows.flat();
+  }
+  const open = () =>
+    dawn > OPENING.over ? 1.4 : 1.28 * clip((dawn - OPENING.from - 0.22) / (OPENING.run - 0.25)) ** 1.15;
+  function move(s, dt) {
+    team.step(s, dt, path.path(s.u).look, tall(s), dawn);
+    act.fjord.step(s, dt);
+    act.workshop.step(s, dt);
+    act.den.step(s, dt);
+    pool.step(dt);
+    loose.step(dt, land);
+    const speed = Math.abs(team.fox.v);
+    burn +=
+      (clip((speed - 9) / 16) * (s.u < 0.8 ? 1 : 0) - burn) * (1 - Math.exp(-dt * (speed > 9 ? 5 : 1.6)));
+    light(s, dt);
+  }
+  function light(s, dt) {
+    const { u } = s;
+    // the one lamp down here
+    const dark = { at: [0, 0, 0], hue: [0, 0, 0], reach: 1 };
+    if (u > 1.6 && u < 2.4) lamps.near = act.workshop.lamp();
+    else if (u > 2.7 && u < 3.3) lamps.near = act.den.lamp(s);
+    else if (u > 3.3) {
+      const k = team.catches > 0 ? 1.3 : 0.16 + 0.5 * Math.exp(-team.dog.flick * 4);
+      lamps.near = {
+        at: team.dog.bones[15] ? team.dog.end() : [0, 0, 0],
+        hue: [1.5 * k, 0.55 * k, 0.1 * k],
+        reach: 0.9,
+      };
+    } else lamps.near = dark;
+    lamps.set({ u, t: s.t, dt, W: s.W, H: s.H, eye, pose, open: open(), burn, catches: team.catches });
+  }
+
+  /* ---- the picture ---- */
+  // where words lie now: the menu, and those of the two places that can be seen at once
+  const boxes = new Float32Array(12);
+  function calm(s) {
+    const k = canvas.height / s.H,
+      box = (i, x, y, w, h) =>
+        boxes.set([x * k, canvas.height - (y + h) * k, (x + w) * k, canvas.height - y * k], i * 4);
+    const i = min(s.frames.length - 1, Math.floor(s.u + 1e-6));
+    box(0, 0, -scrollY - 200, s.W, 200 + menu);
+    for (const j of [0, 1]) {
+      const { x, y, w: wide, h } = s.frames[min(s.frames.length - 1, i + j)].words;
+      box(1 + j, x, y - scrollY, wide, h);
+    }
+    return { calm: boxes, quiet: [60 * k, 0.5, 0.24, 0] };
+  }
+  const DARK = { shape: DOT, hue: [0.01, 0.03, 0.1], alpha: 0.6 };
+  // under each of their parts lies a soft dark place. It is small and sharp where they touch the snow
+  function shadow(who, parts) {
+    for (const [b, r] of parts) {
+      const [a, c] = who.bones[b],
+        p = who.point([(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2]);
+      const up = max(0, p[1] - land(p[0], p[2]));
+      if (up > 2.6) continue;
+      const z = p[2] + up * 0.5,
+        wide = r * (1 + up * 0.7);
+      const e = 0.3,
+        y = land(p[0], z),
+        sx = (land(p[0] + e, z) - land(p[0] - e, z)) / (2 * e),
+        sz = (land(p[0], z + e) - land(p[0], z - e)) / (2 * e);
+      marks.flat([p[0], y + 0.03, z], [wide * 1.25, wide * 1.25 * sx, 0], [0, wide * 0.8 * sz, wide * 0.8], {
+        ...DARK,
+        alpha: 0.62 / (1 + up * 1.6),
+      });
+    }
+  }
+  const PARTS = [[1, 0.3], [2, 0.32], [5, 0.16], [10, 0.2], [13, 0.16], [19, 0.07], [23, 0.07], [27, 0.07], [31, 0.07]]; // prettier-ignore
+
+  function draw(s) {
+    const { u, t } = s,
+      under = eye.at[1] < 0.02,
+      x = eye.at[0];
+    kit.onto(null);
+    gl.clearColor(0.02, 0.03, 0.08, 1);
+    gl.depthMask(true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const l = lamps.brightest(),
+      green = lamps.now.mid;
+    const all = {
+      rows: eye.rows4,
+      eye: eye.at,
+      lampAt: lamps.lampAt,
+      lampHue: lamps.lampHue,
+      night: under ? [0.02, 0.09, 0.12] : lamps.night,
+      haze: under ? [0.004, 0.05 + 0.02 * l, 0.066 + 0.01 * l, 0.03] : [0.022, 0.04, 0.1, 0.0021],
+      ...calm(s),
+    };
+    const { fox, dog: he } = team;
+    // what is hard comes first, from near to far
+    act.workshop.opaque(s, all);
+    act.den.opaque(s, all);
+    act.fjord.opaque(s, all);
+    if (team.dogSeen && fetch) hard.draw(fetch, he.out, { glow: 0.8 + 1.1 * ease(team.catches * 3) }, all);
+    if (u > 3.72 && friend) {
+      const up = ease((team.catches - 0.25) / 0.3),
+        wave = 0.09 * Math.sin(t * 7) * up;
+      const fx = LAST + (tall(s) ? 1.32 : 2.5),
+        fz = -0.75;
+      posedBotch(his, {
+        at: [fx, ground(fx, fz) - 0.03, fz],
+        turn: -2.05,
+        size: 0.92,
+        clock: t,
+        hands: [
+          [0.1, mix(0.2, 0.93, up) + wave, 0.27],
+          [0.1, mix(0.2, 0.93, up) - wave, -0.27],
+        ],
+        nod: mix(0.05, -0.22, up),
+        look: 0.1 * Math.sin(t * 0.7),
+        bob: 0.03 * Math.abs(Math.sin(t * 5)) * up,
+        blink: t % 3.7 < 0.13 ? 1 : 0,
+      });
+      hard.draw(friend, his, {}, all);
+    }
+    white.begin(all, w.speck, { exposure: 0.8 });
+    for (const { from, to, piece } of pieces) if (to > x - 16 && from < x + 24) white.draw(piece);
+    act.workshop.snow();
+    if (!under) {
+      white.draw(hills, [x * 0.75 + 20, 0, 0], 0.09);
+      white.draw(mountains, [x * 0.9, 0, 0], 0.05);
+    }
+    pool.draw(all, {
+      grain: w.speck,
+      clock: t,
+      level: 0,
+      deep: under ? [0.004, 0.05, 0.06] : [0.004, 0.014, 0.034],
+      sky: [0.016, 0.034, 0.085],
+      glow: lamps.glow,
+      glowHue: lamps.glowHue,
+    });
+    night.draw(
+      eye,
+      under
+        ? {
+            high: [0.02, 0.2 * l + 0.03, 0.17 * l + 0.05],
+            low: [0.002, 0.026, 0.036],
+            glow: lamps.glow,
+            glowHue: lamps.glowHue,
+          }
+        : { high: [0.007, 0.01, 0.04], low: [0.02, 0.046, 0.105], glow: lamps.glow, glowHue: lamps.glowHue },
+    );
+    if (!under) {
+      night.stars(eye, t);
+      if (team.catches > 0.05)
+        curtains.draw(eye, { ...lamps.wide(0.42 * ease(team.catches * 1.5)), ...all }, w.speck, {
+          line: false,
+        });
+      curtains.draw(eye, { ...lamps.now, ...all }, w.speck);
+    }
+    // what lies on the snow
+    marks.clear();
+    const e = 0.2;
+    team.prints.forEach(([px, py, pz, r], i) => {
+      if (Math.abs(px - x) > 14) return;
+      const sx = (ground(px + e, pz) - ground(px - e, pz)) / (2 * e),
+        sz = (ground(px, pz + e) - ground(px, pz - e)) / (2 * e);
+      marks.flat([px, py, pz], [0, r * -sz, -r], [r, r * sx, 0], {
+        shape: PRINT,
+        hue: [0.02, 0.05, 0.14],
+        alpha: 0.55 * min(1, (i + 3) / 20),
+      });
+    });
+    if (team.foxSeen && !team.leap) shadow(fox, PARTS);
+    if (team.dogSeen) shadow(he, PARTS);
+    if (u > 3.72)
+      marks.flat(
+        [LAST + (tall(s) ? 1.32 : 2.5), ground(LAST + 1.3, -0.7) + 0.05, -0.7],
+        [0.3, 0, 0],
+        [0, 0, 0.2],
+        DARK,
+      );
+    act.workshop.marks(s, marks, DARK);
+    act.den.marks(s, marks, DARK);
+    marks.draw(eye);
+    // what is soft comes last
+    act.fjord.soft(s, eye, green);
+    act.den.fur(s, all);
+    if (team.foxSeen) {
+      hard.draw(foxFace, fox.out, {}, all);
+      coats.draw(
+        foxCoat,
+        fox.out,
+        { shells: how.shells, wind: [-0.0075 * fox.v, 0, 0], exposure: 1.35 },
+        all,
+      );
+    }
+    act.den.soft(s, eye);
+    act.workshop.soft(s, eye);
+    loose.draw(eye, {
+      fire: green,
+      dog: [1, 0.45, 0.08],
+      white: [0.42 + 0.3 * l * green[0], 0.5 + 0.35 * l * green[1], 0.62 + 0.25 * l * green[2]],
     });
   }
+
+  // the name as px of the window: two rows on a phone, one on a wide window
+  function rows(s, box, much) {
+    const [given, last] = nameRows,
+      [a, b] = [word(given).w, word(last).w];
+    if (tall(s)) {
+      const px = min(s.W * 0.05, 60),
+        wide = box.w - 2 * px,
+        h = box.h * 0.37,
+        w2 = wide * min(1, (b / a) * 1.12);
+      return [
+        { text: given, x: box.x + px, y: box.y + box.h * 0.06, w: wide, h },
+        { text: last, x: box.x + box.w / 2 - w2 / 2, y: box.y + box.h * 0.58, w: w2, h },
+      ];
+    }
+    const wide = min(box.w * 0.84, s.H * 2) * much,
+      gap = 0.5,
+      one = wide / (a + b + gap),
+      h = min(box.h * 0.6, one * 0.95),
+      x = box.x + box.w / 2 - wide / 2,
+      y = box.y + box.h * 0.5 - h / 2;
+    return [
+      { text: given, x, y, w: one * a, h },
+      { text: last, x: x + one * (a + gap), y, w: one * b, h },
+    ];
+  }
+
+  const plan = {
+    warm() {},
+    *size(s) {
+      menu = document.querySelector('.menu').getBoundingClientRect().height;
+      path = flight(way(s.W, s.H));
+      const up = tall(s) ? [1, 0.26] : [1, 1];
+      for (const [k, i] of [
+        [0, 0],
+        [1, 4],
+      ]) {
+        const at = seenFrom(path.path(i), s.W, s.H);
+        curtains.write(k, rows(s, s.frames[i].name, k ? 1.12 : 1), at, s.W, at.at[1] + HIGH, up);
+      }
+      yield;
+      act.workshop.fit(s, path.path(2), tall(s));
+      plan.jump(s);
+    },
+    level() {},
+    jump(s) {
+      if (s.u > 0.2 || s.calm || held) dawn = max(dawn, 9);
+      if (s.calm || held) {
+        next.now((j) => Math.abs(j.at - s.u) < 0.9);
+        act.workshop.settle();
+      }
+      look(s, 0);
+      team.jump(s, path.path(s.u).look, tall(s), dawn);
+      act.fjord.jump(s.u);
+      move(s, 0);
+    },
+    step(s, dt) {
+      dawn += dt;
+      next.go(s.u);
+      look(s, dt);
+      move(s, dt);
+    },
+    draw,
+    tap(s, x, y) {
+      const { u } = s;
+      if (Math.abs(u - 2) < 0.3) {
+        const at = eye.meets(x, y, -1.05);
+        if (at && act.workshop.toy.tap(at[0], at[1])) return;
+        return act.workshop.spark(1.3);
+      }
+      if (Math.abs(u - 3) < 0.25) return act.den.wake();
+      if (u > 0.76 && u < 1.2) {
+        const at = eye.meets(x, y, 3);
+        if (at) loose.bubbles(at, 0.4, 12);
+        act.fjord.sing();
+        return w.noise('whale');
+      }
+      lamps.tap(x / s.W);
+      w.flick(0.35);
+      w.noise('ray');
+    },
+    press(s, i) {
+      if (i === 1) {
+        act.fjord.sing();
+        w.noise('whale');
+      } else if (i === 2) act.workshop.spark(1.4);
+      else if (i === 3) act.den.wake();
+      else if (i === 4) {
+        team.round();
+        w.noise('catch');
+      } else {
+        lamps.tap(0.12 + 0.76 * ((performance.now() * 0.000618) % 1));
+        w.flick(0.35);
+        w.noise('ray');
+      }
+    },
+    change() {
+      act.workshop.toy.change();
+    },
+  };
+  await drive(gl, canvas, plan);
 }
-open();

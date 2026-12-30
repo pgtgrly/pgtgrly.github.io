@@ -1,0 +1,180 @@
+/* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
+// Where the fox and the dog are at each place of the page, and what they do there. They have a will of their own and run to
+// where they should be. Only the leap past the glass belongs to the scroll itself.
+import { runner } from './runner.js';
+import { FOX, atRest } from './fox.js';
+import { DOG, dogAtRest } from './dog.js';
+import { BONES } from './fur.js';
+import { PARTS } from './gait.js';
+import { crest, ground } from './land.js';
+import { FLOE } from './ice.js';
+import { DEN, LAST } from './path.js';
+import { clip, ease, mix } from './paintbox.js';
+
+const { exp, sin, abs, max, min, floor } = Math;
+export const OPENING = { from: 0.15, run: 2.45, over: 3.4 }; // seconds after the first picture
+export const LEAP = [0.585, 0.735];
+const CAUGHT = 3.9; // here his tail catches
+const SLIPS = [3.24, 3.44, 3.62, 3.76];
+
+const under = (x) => (x > 90 && x < 176 ? FLOE.top : crest(x));
+export const land = (x, z) => (x > 90 && x < 176 ? (abs(z - FLOE.z) < 1.6 ? FLOE.top : -0.1) : ground(x, z));
+
+export function pack(w) {
+  const { loose, pool, noise } = w;
+  const fox = runner(FOX, atRest(), { bones: BONES, parts: PARTS, floor: under }),
+    dog = runner(DOG, dogAtRest(), { bones: BONES, parts: PARTS, quick: 0.9 });
+  dog.x = DEN + 17;
+  const me = {
+    fox,
+    dog,
+    prints: [],
+    catches: 0, // how far his own lights have gone across the sky
+    foxSeen: true,
+    dogSeen: false,
+    lap: 0,
+    leap: 0,
+  };
+  let was = 0,
+    due = 0,
+    ran = 9;
+  const home = (tall) => (tall ? 0.62 : 2.5);
+  me.home = home;
+  // the way of the leap: over the shore, past the eye, into the water
+  const leapAt = (t) => ({
+    x: mix(84, 104, t),
+    y: mix(crest(84), -0.5, t) + 4.6 * t * (1 - t),
+    z: 5.6 * t ** 1.6,
+    turn: -0.36 * ease(t * 2),
+    t,
+  });
+  function foxGoal(u, look, tall) {
+    if (u < 0.02) return home(tall);
+    if (u < 1.08) return min(83.8, mix(home(tall), look[0] + 0.3, ease(u / 0.1)));
+    if (u < 2.4) return look[0] + (tall ? -0.4 : 1.4) + 14 * ease((u - 1.8) / 0.15);
+    return LAST + (tall ? -1.5 : -3.1);
+  }
+  function dogGoal(u, look, tall) {
+    if (u < 3.06) return DEN + 17;
+    const end = LAST + (tall ? 0.05 : 0.2);
+    if (u >= CAUGHT) return end;
+    let x = min(look[0] + 0.25, LAST - 9);
+    for (const at of SLIPS) x -= 2.6 * exp(-(((u - at) / 0.022) ** 2));
+    return mix(DEN + 17, x, ease((u - 3.06) / 0.06));
+  }
+  function trail(who, hits, u) {
+    for (const hit of hits) {
+      const wet = hit.at[0] > 90 && hit.at[0] < 176;
+      if (hit.tail) {
+        if (who === fox) loose.fire(hit.at, 0.8 + min(1, hit.power / 14), 7);
+        else if (me.catches < 0.02) {
+          loose.ember(hit.at, 0.9, 3);
+          noise('spark');
+        }
+        loose.snow(hit.at, [-1.2 * who.side, 0, 0.3], 0.9, 4);
+      } else {
+        loose.snow(hit.at, [-hit.power * 0.22 * who.side, 0, 0.4], hit.foot < 2 ? 0.9 : 0.7, 4);
+        if (!wet)
+          me.prints.push([
+            hit.at[0],
+            ground(hit.at[0], hit.at[2]) + 0.012,
+            hit.at[2],
+            who === fox ? 0.06 : 0.075,
+          ]);
+        if (me.prints.length > 80) me.prints.shift();
+      }
+    }
+    return u;
+  }
+  me.jump = (s, look, tall, dawn) => {
+    const { u, t } = s;
+    was = u;
+    me.catches = u >= CAUGHT ? 1 : 0;
+    me.lap = 0;
+    ran = 9;
+    const how = { still: true, clock: t, depth: u > 2.4 ? -0.95 : u > 1.08 ? FLOE.z : 0 };
+    if (dawn < 0.2 && u < 0.2) fox.x = -14;
+    else fox.step(0, foxGoal(u, look, tall), how);
+    dog.step(0, dogGoal(u, look, tall), { still: true, clock: t });
+    // a picture from the way shows somebody who runs, not somebody who waits
+    const on = (u > 0.05 && u < LEAP[0]) || (u > 1.2 && u < 1.9);
+    if (on) Object.assign(fox, { v: 11, going: 1, x: fox.x - 1.1 });
+    if (u > 3.1 && u < CAUGHT - 0.04) Object.assign(dog, { v: 8, going: 1, x: dog.x - 0.9 });
+    me.prints.length = 0;
+    for (const who of [fox, dog])
+      for (let i = 26; i > 0; i--) {
+        const x = who.x - i * 0.36 - 0.2,
+          z = 0.07 * (i % 2 ? 1 : -1);
+        if (u < 1 || u > 3) me.prints.push([x, ground(x, z) + 0.012, z, who === fox ? 0.06 : 0.075]);
+      }
+  };
+  me.step = (s, dt, look, tall, dawn) => {
+    const { u, t } = s;
+    // the fox
+    const k = (u - LEAP[0]) / (LEAP[1] - LEAP[0]);
+    me.leap = clip(k);
+    const flies = k > 0 && k < 1;
+    if (flies) {
+      fox.step(dt, 0, { leap: leapAt(k), clock: t });
+      if (dt) loose.fire(fox.end(), 0.7, 3);
+    } else {
+      const how = { clock: t, look: 1, depth: u > 2.4 ? -0.95 : u > 1.08 ? FLOE.z : 0 };
+      if (dawn < OPENING.from + OPENING.run && u < 0.2) {
+        const a = clip((dawn - OPENING.from) / OPENING.run);
+        how.led = mix(tall ? -13.6 : -18, home(tall), 1 - (1 - a) ** 1.35);
+      }
+      const goal = foxGoal(u, look, tall);
+      // where nobody sees it he takes a short cut
+      if (abs(goal - fox.x) > 24 || (u > 0.74 && u < 1.12)) fox.step(dt, goal, { ...how, still: true });
+      else fox.step(dt, goal, how);
+    }
+    const now = (was - LEAP[0]) / (LEAP[1] - LEAP[0]);
+    if ((k - 0.99) * (now - 0.99) < 0 && abs(k - now) < 1.5) {
+      loose.drops([104, 0.1, 5.6], 1.1, 5, 26);
+      loose.bubbles([104, -1.4, 5.4], 0.7, 14);
+      pool.ring(104, 5.6, 1);
+      noise('splash');
+    }
+    me.foxSeen = u < LEAP[1] || (u > 1.12 && u < 1.96) || u > 3.7;
+    // the dog
+    me.dogSeen = u > 2.86;
+    if (me.dogSeen) {
+      if (u >= CAUGHT) {
+        ran += dt;
+        if (me.catches === 0) {
+          ran = 0;
+          noise('catch');
+        }
+        me.catches = min(1, me.catches + dt / 2.1);
+      } else {
+        ran = 9;
+        if (u < 3.8) me.catches = max(0, me.catches - dt / 0.5);
+      }
+      dog.limp += ((me.catches > 0.02 ? 0 : 1) - dog.limp) * (1 - exp(-dt * 5));
+      dog.lift = 0.95 * ease((me.catches - 0.4) / 0.4) * (1 - dog.going) + 0.18 * dog.limp;
+      dog.sway = me.catches > 0.5 ? 1.6 * sin(t * 9) * (1 - dog.going) : 0.5 * sin(t * 2.2);
+      const how = { clock: t, look: 1 },
+        end = dogGoal(u, look, tall);
+      if (me.lap > 0) {
+        // once more round: out to the right, and in again from the left
+        me.lap = max(0, me.lap - dt);
+        const a = 1 - me.lap / 2.6;
+        how.led = a < 0.36 ? end + 9 * (a / 0.36) ** 1.6 : end - 11 * (1 - ((a - 0.36) / 0.64) ** 0.8);
+      }
+      if (abs(end - dog.x) > 30) dog.step(dt, end, { ...how, still: true });
+      else dog.step(dt, end, how);
+      if (me.catches > 0.01) {
+        due += dt * (dog.going > 0.4 ? 46 : 20);
+        for (; due > 1; due--) loose.fire(dog.end(), 0.75, 1, floor(due * 7 + t * 31) % 2);
+      }
+    }
+    was = u;
+    trail(fox, me.foxSeen ? fox.hits : [], u);
+    trail(dog, me.dogSeen ? dog.hits : [], u);
+  };
+  me.round = () => {
+    if (me.catches >= 1 && !me.lap) me.lap = 2.6;
+  };
+  me.since = () => ran;
+  return me;
+}

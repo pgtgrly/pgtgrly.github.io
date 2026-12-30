@@ -1,61 +1,92 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The reflected sky is sliced along the waterline. A swell changes
-// the angle of each facet and therefore which part of the sky it sees.
-import { paper, wash, sin, cos, TAU, random, min, max } from './paintbox.js';
+// The fjord. From above it is a dark mirror that draws the lights out into long streaks. From below it is a bright roof
+// that never keeps still.
+import { AIR, LAMPS } from './lamps.js';
 
-const angle = random(7947);
-const drift = Array.from({ length: 140 }, () => ({
-  slip: angle() * TAU,
-  len: 1 + angle(),
-  speed: 0.8 + angle(),
-}));
-function chop(c) {
-  const r = random(7338);
-  c.save();
-  for (let i = 0; i < 1810; i++) {
-    const y = r(),
-      x = r();
-    const z = 0.33 + y * 1.5;
-    const w = 1 + z * (27 * r() ** 3),
-      h = 0.4 + z * 0.71;
-    c.fillStyle = r() < 0.54 ? '#07204d' : '#badbe9';
-    c.globalAlpha = (0.08 + r() * 0.27) * (1 - y * 0.69);
-    c.fillRect(1024 * x - w * 0.5, y * 377, w, h);
+const VERTEX = `#version 300 es
+precision highp float;
+in vec2 at;
+uniform vec4 rows[4];
+uniform vec3 eye;
+uniform float level;
+out vec3 p;
+void main() {
+  p = vec3(eye.x + at.x * 700.0, level, eye.z + at.y * 700.0);
+  vec4 q = vec4(p, 1.0);
+  gl_Position = vec4(dot(rows[0], q), dot(rows[1], q), dot(rows[2], q), dot(rows[3], q));
+}`;
+const PAINT = `#version 300 es
+precision highp float;
+uniform sampler2D grain;
+uniform vec3 eye, deep, sky;
+uniform vec4 glow[${LAMPS}];
+uniform vec3 glowHue[${LAMPS}];
+uniform vec4 rings[4]; // where something fell in: x, z, seconds since, how hard
+uniform float clock, level;
+${AIR}
+in vec3 p;
+out vec4 o;
+void main() {
+  vec3 to = p - eye;
+  float d = length(to), flat_ = 1.0 / (1.0 + d * 0.02);
+  to /= d;
+  vec2 a = p.xz * 0.055 + vec2(clock * 0.011, clock * 0.017), b = p.zx * 0.023 - vec2(clock * 0.008, -clock * 0.005);
+  vec4 ga = texture(grain, a), gb = texture(grain, b), gc = texture(grain, a * 3.7 + gb.r * 0.2);
+  vec2 n = (vec2(ga.r, gb.r) - 0.5) * 0.5 + (vec2(gc.a, ga.a) - 0.55) * 0.22;
+  for (int i = 0; i < 4; i++) {
+    vec2 r = p.xz - rings[i].xy;
+    float l = length(r), t = rings[i].z;
+    float w = sin(l * 3.4 - t * 9.0) * exp(-abs(l - t * 2.6) * 0.7 - t * 0.7) * rings[i].w;
+    n += r / max(0.2, l) * w * 0.5;
   }
-  c.restore();
-}
-export function waves() {
-  return paper(1024, 377, chop, 0.82);
-}
-export function mirror(c, sky, b, W, H, line, t, u, rows = sky.height) {
-  const depth = H - line;
-  const n = min(drift.length, max(84, Math.round(H * 0.141)));
-  const step = depth / n;
-  const s = rows;
-  const a = sky.width;
-  c.save();
-  c.translate(0, line);
-  c.scale(1, -1);
-  c.globalAlpha = 1;
-  const power = 0.144 * min(220, W * 0.15);
-  for (let i = 0; i < n; i++) {
-    const p = drift[i],
-      z = (i + 0.13) / n;
-    const swell = t * p.speed + p.slip;
-    const amp = power * (0.044 + z ** 1.42) * p.len;
-    const x = amp * (0.57 * sin(swell) + 0.52 * cos(z * 58 - 0.7 * t));
-    const wave = cos(swell) * amp * 0.43 + 0.036 * z * depth * sin(z * 18 + t * 1.13);
-    const part = s * (0.011 + 0.006 * sin(0.21 * i + t));
-    const y = step * (i + 1);
-    const start = max(0, min(s - part, s * (0.994 - z * 0.96) + wave));
-    c.drawImage(sky, 0, start, a, part, x - amp * 1.4, -y, W + 2.8 * amp, step + 1);
+  vec3 c;
+  if (eye.y > level) {
+    vec3 r = reflect(to, normalize(vec3(n.x * 0.22, 1.0, n.y * 0.5) * vec3(flat_ + 0.25, 1.0, flat_ + 0.25)));
+    r.y = abs(r.y);
+    float skim = 0.05 + 0.95 * pow(1.0 - max(0.0, -to.y), 4.0);
+    c = sky * (0.6 + 0.6 * gb.r);
+    for (int i = 0; i < ${LAMPS}; i++) {
+      vec2 side = normalize(r.xz + 1e-5) - normalize(glow[i].xz);
+      c += glowHue[i] * 7.5 * exp(-dot(side, side) * 60.0) * smoothstep(0.0, 0.12, r.y) * (0.55 + 0.9 * gc.a);
+    }
+    c = mix(deep, c, skim);
+  } else {
+    float roof = pow(gc.a, 3.0) * 1.7 + pow(ga.a, 4.0) * 1.2;
+    vec3 all_ = vec3(0.0);
+    for (int i = 0; i < ${LAMPS}; i++) all_ += glowHue[i];
+    c = deep * 1.6 + all_ * (1.1 + 5.5 * roof) * (0.35 + 0.65 * abs(to.y));
   }
-  c.restore();
-  const shade = wash(c, 0, line, 0, H, '#04133155', '#05193469', '#06163477', '#041126a5', '#020916ec');
-  c.fillStyle = shade;
-  c.fillRect(0, line, W, depth + 1);
-  c.globalAlpha = 0.64;
-  const travel = 0.89 * sin(t) + 8.1 * u;
-  c.drawImage(b, -13 - travel, line, W + 78, depth + 1);
-  c.globalAlpha = 1;
+  c = c / (1.0 + 0.5 * max(c.r, max(c.g, c.b)));
+  o = vec4(air(c, d), 1.0);
+}`;
+
+export function water(kit) {
+  const { gl } = kit,
+    program = kit.program(PAINT, VERTEX),
+    vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  const rings = new Float32Array(16);
+  let next = 0;
+  return {
+    rings,
+    ring(x, z, power) {
+      rings.set([x, z, 0, power], next * 4);
+      next = (next + 1) % 4;
+    },
+    step(dt) {
+      for (let i = 0; i < 4; i++) rings[i * 4 + 2] += dt;
+    },
+    draw(light, more) {
+      kit.use(program, { ...light, ...more, rings });
+      gl.enable(gl.DEPTH_TEST);
+      gl.bindVertexArray(vao);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.bindVertexArray(null);
+    },
+  };
 }
