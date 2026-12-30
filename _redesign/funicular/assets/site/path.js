@@ -1,79 +1,83 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// The way of the eye: in front of the whole mountain, down to GARG, beside it over the viaduct, to the place where the cars
-// pass, out into the sun, up to the summit, and back out for the night. Every place is said from where GARG is at that time.
-import { flight, seenFrom } from './stage/flight.js';
-import { along, BACK, END, LONG, MIDDLE, RUN } from './rail.js';
-import { clip, ease, mix } from './paintbox.js';
+// The way of the eye, and how far the cars have come at each place of the page. The eye goes with GARG: down to it out of the
+// sky, beside it over the gorge, behind it through the tunnel, stands still where the cars meet, turns round above the clouds,
+// and flies off backwards at the end. Where GARG is in the window comes from the page: it keeps to the room beside the words.
+import { seenFrom } from './stage/flight.js';
+import { along, END, LONG, MIDDLE, RUN } from './rail.js';
+import { clip, ease, hypot, mix, sin } from './paintbox.js';
 
-const share = (t) => {
-  // how far along the rope the place is that lies the share t of the way back
-  let a = 0,
-    b = LONG;
-  for (let i = 0; i < 30; i++) {
-    const m = (a + b) / 2;
-    if (-along(m).z / BACK < t) a = m;
-    else b = m;
-  }
-  return a;
-};
-// how far GARG has come at a place of the page, in metres from its lowest place
 export const START = 8; // so far the cars have gone when the first picture comes to rest
+// [place on the page, metres from the lower wheel to GARG]. Around the middle they creep
 const STOPS = [
-  [0, START],
-  [0.12, START + 0.8],
-  [0.5, share(0.13) - END],
-  [1, share(0.285) - END],
-  [1.5, share(0.4) - END],
-  [1.86, MIDDLE - END - 5],
-  [2, MIDDLE - END],
-  [2.3, MIDDLE - END + 11],
-  [2.6, share(0.655) - END],
-  [3, share(0.755) - END],
-  [3.4, share(0.88) - END],
-  [3.72, RUN - 1.5],
-  [4, RUN],
+  [0, END + START],
+  [0.12, END + START + 1],
+  [0.5, 24],
+  [1, 42.5],
+  [1.32, 55],
+  [1.5, 64],
+  [1.68, 76],
+  [1.86, MIDDLE - 3.4],
+  [2, MIDDLE],
+  [2.09, MIDDLE + 1.6],
+  [2.3, 110],
+  [2.6, 124],
+  [2.8, 135],
+  [3, 142],
+  [3.4, 158],
+  [3.72, END + RUN - 2],
+  [4, END + RUN],
 ];
-export function run(u) {
+// a line through all of them without corners, that never goes back
+const smooth = (p, u) => {
   let i = 0;
-  while (i < STOPS.length - 2 && u > STOPS[i + 1][0]) i++;
-  // no corners: the slope at each point is that between its neighbours, and never backwards
-  const s = STOPS,
-    slope = (k) =>
-      k <= 0 || k >= s.length - 1 ? 0 : (s[k + 1][1] - s[k - 1][1]) / (s[k + 1][0] - s[k - 1][0]),
-    long = s[i + 1][0] - s[i][0],
-    t = clip((u - s[i][0]) / long),
+  while (i < p.length - 2 && u > p[i + 1][0]) i++;
+  const slope = (k) => {
+      if (k <= 0 || k >= p.length - 1) return 0;
+      const a = (p[k][1] - p[k - 1][1]) / (p[k][0] - p[k - 1][0]),
+        b = (p[k + 1][1] - p[k][1]) / (p[k + 1][0] - p[k][0]);
+      return (2 * a * b) / (a + b || 1);
+    },
+    long = p[i + 1][0] - p[i][0],
+    t = clip((u - p[i][0]) / long),
     t2 = t * t,
     t3 = t2 * t;
   return (
-    (2 * t3 - 3 * t2 + 1) * s[i][1] +
+    (2 * t3 - 3 * t2 + 1) * p[i][1] +
     (t3 - 2 * t2 + t) * long * slope(i) +
-    (3 * t2 - 2 * t3) * s[i + 1][1] +
+    (3 * t2 - 2 * t3) * p[i + 1][1] +
     (t3 - t2) * long * slope(i + 1)
   );
-}
+};
+export const run = (u) => smooth(STOPS, u) - END;
 
-// [u, the eye from GARG, where it looks from GARG, metres seen from side to side there]: a wide window, then an upright one
+// Where the eye is: metres to the right of the line, up from it, and how far down the line from GARG. What it looks at, from
+// where GARG stands. And how many metres have to fit into the room, across and up. `room` is the stop whose room it is
+const AIM = [0, 4.2, 0];
 const KEYS = [
-  [0.27, [16, 21, 66], [4, 13, -16], 62, [13, 20, 60], [6, 12, -20], 33],
-  [0.52, [7.5, 3.2, 15], [2.2, 2.6, -4], 25, [3.6, 2.7, 15], [1, 1.0, -4], 11.5],
-  [0.74, [-4.4, 2.2, 13], [2, 4.5, -10], 24, [-2.6, 1.4, 12.5], [1, 4.2, -10], 15],
-  [1, [25, -2, 27], [7, -4.5, 0], 40, [13, -2.5, 23], [0.6, -8.4, -1], 19],
-  [1.3, [11, 6.5, 14], [0, 6, -12], 26, [6.4, 5.2, 14], [0, 4.4, -12], 15],
-  [1.62, [-5, 6.6, 12], [-2, 7, -14], 28, [-2.5, 6.8, 13], [-1.2, 6.4, -14], 16],
-  [2, [-1.2, 5.4, 21], [-1.2, 1.6, -2], 25, [-0.9, 3.8, 22], [-0.9, -2.6, 2], 14.6],
-  [2.3, [-10, 1.4, 17], [-3, 2.6, -8], 30, [-6.4, 1.6, 19], [-2.2, -1.4, -8], 16],
-  [2.6, [-7, 4.6, 12], [1, 4.6, -10], 24, [-4.4, 4.6, 12], [1.4, 4.6, -10], 14],
-  [3, [-13, 6, 27], [8, 0.5, -4], 38, [-6.5, 5.6, 25], [0.2, -6.4, -2], 18.5],
-  [3.4, [-5, 4, 17], [2, 9, -14], 34, [-3, 3.4, 17], [1, 10, -14], 22],
-  [3.68, [6, 5, 19], [2, 9, -10], 34, [4, 4.4, 22], [1, 8, -10], 21],
+  { u: 0.3, eye: [8, 22, 38], aim: AIM, box: [12, 18] },
+  { u: 0.5, eye: [4.6, 9.6, 13], aim: AIM, box: [8, 12] },
+  { u: 0.74, eye: [-2.6, 10, 13.5], aim: AIM, box: [7.6, 12.5] },
+  { u: 1, eye: [25, 9, 15], aim: [1, 0.6, 0], box: [19, 16], room: 1 },
+  { u: 1.3, eye: [3, 9, 15], aim: AIM, box: [9, 13] },
+  { u: 1.46, eye: [0.7, 7.4, 11.5], aim: AIM, box: [9, 13] },
+  { u: 1.58, eye: [-0.4, 7.2, 12], aim: AIM, box: [9, 13] },
+  { u: 1.72, eye: [-0.8, 9.4, 14], aim: [0, 5.4, -3], box: [11, 14] },
+  { u: 1.86, eye: [-1.6, 15, 17], aim: [-0.9, 6, -3], box: [14.5, 15] },
+  { u: 2, eye: [-1.1, 18, 20.5], aim: [-1.1, 4.9, 0], box: [14.4, 9.8], room: 2 },
+  { u: 2.14, eye: [-3, 14, 25], aim: [-5, 7, 0], box: [20, 20], room: 'toy' },
+  { u: 2.3, eye: [-4.5, 5, 37], aim: [-9, 8, 0], box: [26, 26], room: 'toy' },
+  { u: 2.56, eye: [-4.6, 9, 14], aim: [0.6, 4.2, 0], box: [10.5, 13] },
+  { u: 2.76, eye: [-13, 5, 2], aim: AIM, box: [11, 13] },
+  { u: 3, eye: [-15, -4.5, -13], aim: [-1.6, 4, 0], box: [15, 13], room: 3 },
+  { u: 3.38, eye: [-14, 6, 9], aim: AIM, box: [13, 15] },
+  { u: 3.66, eye: [-6, 22, 44], aim: AIM, box: [20, 27] },
 ];
-// Where the lower wheel and the upper one are seen when the whole line is in sight, in shares of the window
+// Where the lower end of the line and its upper end are seen when all of it is in sight, in shares of the window
 const WHOLE = {
   wide: { foot: [0.265, 0.84], head: [0.69, 0.47], from: [70, 58, 190] },
   tall: { foot: [0.34, 0.79], head: [0.66, 0.43], from: [26, 62, 205] },
 };
 
-const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const spot = (d) => {
   const p = along(d);
   return [p.x, p.y, p.z];
@@ -117,68 +121,104 @@ function whole(W, H, how) {
   return pose(v);
 }
 
-const STEP = 0.1;
-export function way(W, H, { last = null } = {}) {
+// `rooms`: the free places in the window that the page gives, for 1, 2, 'toy' and 3. `ground`: how high the land is somewhere
+export function way(W, H, { last, rooms, ground }) {
   const tall = clip((H / W - 0.7) / 0.9),
     ends = tall > 0.5 ? WHOLE.tall : WHOLE.wide,
     first = whole(W, H, ends),
-    end = whole(W, H, last ?? ends);
-  const at = (u) => spot(END + run(u));
-  const from = (u, p) => [u, minus(p.at, at(u)), minus(p.look, at(u)), p.wide];
-  const keys = [
-    from(0, first),
-    ...KEYS.map(([u, a, b, w, c, d, x]) => [
-      u,
-      a.map((v, i) => mix(v, c[i], tall)),
-      b.map((v, i) => mix(v, d[i], tall)),
-      mix(w, x, tall),
-    ]),
-    from(4, end),
-  ].map(([u, a, b, w]) => {
-    const long = Math.hypot(...a);
-    return { u, v: [...a.map((x) => x / long), Math.log(long), ...b.map((x) => x / long), Math.log(w)] };
-  });
-  // distances go by shares and not by metres, so that a dive is as quick at its end as at its start
-  const between = (u) => {
-    let i = 0;
-    while (i < keys.length - 2 && u > keys[i + 1].u) i++;
-    const slope = (k, c) => {
-      const a = keys[Math.max(0, k - 1)],
-        b = keys[Math.min(keys.length - 1, k + 1)];
-      return k <= 0 || k >= keys.length - 1 ? 0 : (b.v[c] - a.v[c]) / (b.u - a.u);
-    };
-    const a = keys[i],
-      b = keys[i + 1],
-      long = b.u - a.u,
-      t = clip((u - a.u) / long),
-      t2 = t * t,
-      t3 = t2 * t;
-    return a.v.map(
-      (_, c) =>
-        (2 * t3 - 3 * t2 + 1) * a.v[c] +
-        (t3 - 2 * t2 + t) * long * slope(i, c) +
-        (3 * t2 - 2 * t3) * b.v[c] +
-        (t3 - t2) * long * slope(i + 1, c),
-    );
+    end = whole(W, H, last ?? ends),
+    open = { x: 0, y: 0.1 * H, w: W, h: 0.8 * H },
+    more = mix(1.3, 1, tall); // a wide window shows more around the car
+  const from = (pose, d) => {
+    const e = seenFrom(pose, W, H),
+      p = e.dot(spot(d).map((v, i) => v + AIM[i]));
+    return { pose, aim: AIM, x: p[0], y: p[1], m: Math.log(W / 2 / e.across / p[2]), high: 14 };
   };
-  const points = [];
-  for (let k = 0; k <= Math.round(4 / STEP); k++) {
-    const u = k * STEP,
-      p = at(u),
-      v = between(u),
-      long = Math.exp(v[3]),
-      n = long / Math.hypot(v[0], v[1], v[2]);
-    points.push({
-      u,
-      at: p.map((x, i) => x + v[i] * n),
-      look: p.map((x, i) => x + v[4 + i] * long),
-      wide: Math.exp(v[7]),
-    });
-  }
-  return flight(points, { quick: 6.5, loose: 0.86, breath: 0.0012 });
+  const keys = [
+    { u: 0, ...from(first, END + run(0)) },
+    ...KEYS.map((k) => {
+      const room = rooms[k.room] ?? open;
+      return {
+        ...k,
+        x: room.x + room.w / 2,
+        y: room.y + room.h / 2,
+        m: Math.log(Math.min(room.w / k.box[0], room.h / k.box[1]) / more),
+        high: k.box[1],
+      };
+    }),
+    { u: 4, ...from(end, END + RUN) },
+  ];
+  const offset = (k, d, here) => {
+    if (k.pose) return k.pose.at.map((v, i) => v - here[i]);
+    const p = along(d - k.eye[2]);
+    return [p.x + p.r[0] * k.eye[0] - here[0], p.y + k.eye[1] - here[1], p.z + p.r[2] * k.eye[0] - here[2]];
+  };
+  let soft = null;
+  return {
+    // the eye at a place `v` of the page. With `dt` it comes after a little, without it is there at once
+    // `gap`: { y, h, k } the room between the words that go and those that come, and how much it counts
+    at(v, dt = 0, t = 0, gap = null) {
+      soft =
+        soft === null || !dt || Math.abs(v - soft) > 0.7 ? v : soft + (v - soft) * (1 - Math.exp(-dt * 7.5));
+      const u = soft,
+        d = END + run(v),
+        here = spot(d);
+      let i = 0;
+      while (i < keys.length - 2 && u > keys[i + 1].u) i++;
+      const near = [keys[Math.max(0, i - 1)], keys[i], keys[i + 1], keys[Math.min(keys.length - 1, i + 2)]];
+      // distances go by shares and not by metres, so that a dive is as quick at its end as at its start
+      const rows = near.map((k) => {
+        const o = offset(k, d, here),
+          n = hypot(...o);
+        return [k.u, ...o.map((q) => q / n), Math.log(n), ...k.aim, k.x, k.y, k.m, k.high];
+      });
+      const v4 = rows[0].map((_, c) => (c ? smooth4(rows, c, u) : 0));
+      if (gap) {
+        v4[9] = mix(v4[9], gap.y + gap.h / 2, gap.k);
+        v4[10] = mix(v4[10], Math.min(v4[10], Math.log(Math.max(H * 0.2, gap.h) / v4[11])), gap.k);
+      }
+      const n = Math.exp(v4[4]) / hypot(v4[1], v4[2], v4[3]),
+        at = [0, 1, 2].map((k) => here[k] + v4[1 + k] * n),
+        aim = [0, 1, 2].map((k) => here[k] + v4[5 + k]);
+      at[0] += 0.05 * sin(t * 0.5) * Math.min(4, n / 14);
+      at[1] += 0.04 * sin(t * 0.37 + 1) * Math.min(4, n / 14);
+      if (ground && (u < 1.24 || u > 1.72)) at[1] = Math.max(at[1], ground(at[0], at[2]) + 1.3);
+      const far = hypot(aim[0] - at[0], aim[1] - at[1], aim[2] - at[2]),
+        wide = W / Math.exp(v4[10]),
+        px = W / wide; // for a metre there
+      // turned so that what it looks at is seen in its room
+      let look = aim,
+        eye = null;
+      for (let k = 0; k < 4; k++) {
+        eye = seenFrom(
+          { at, look, wide: (wide * hypot(look[0] - at[0], look[1] - at[1], look[2] - at[2])) / far },
+          W,
+          H,
+        );
+        const p = eye.dot(aim),
+          dx = (v4[8] - p[0]) / px,
+          dy = (v4[9] - p[1]) / px;
+        if (Math.abs(dx) + Math.abs(dy) < 0.004) break;
+        look = look.map((q, c) => q - eye.right[c] * dx + eye.up[c] * dy);
+      }
+      return eye;
+    },
+  };
 }
+// between the second and the third of four rows, through all of them
+function smooth4(rows, c, u) {
+  const [a, b, e, f] = rows,
+    long = e[0] - b[0],
+    t = clip((u - b[0]) / long),
+    t2 = t * t,
+    t3 = t2 * t;
+  const s0 = a === b ? 0 : ((e[c] - a[c]) / (e[0] - a[0])) * long,
+    s1 = f === e ? 0 : ((f[c] - b[c]) / (f[0] - b[0])) * long;
+  return (2 * t3 - 3 * t2 + 1) * b[c] + (t3 - 2 * t2 + t) * s0 + (3 * t2 - 2 * t3) * e[c] + (t3 - t2) * s1;
+}
+
 // the third stop is taller than a window: while its words go by, the cars go on
 const SLOW = 0.3;
 export const time = (u, inside) =>
   u < 2 ? u : u === 2 ? 2 + SLOW * inside : u < 3 ? 2 + SLOW + (1 - SLOW) * (u - 2) : u;
-export const dive = (u) => ease(clip(u / 0.5));
+export const near = (v, at, wide) => 1 - ease(clip(Math.abs(v - at) / wide));

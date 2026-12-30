@@ -9,7 +9,7 @@ const W = 400,
 
 function bank(c) {
   // three flat layers, each a little smaller and thicker
-  [0.34, 0.5, 0.62].forEach((alpha, k) => {
+  [0.42, 0.62, 0.82].forEach((alpha, k) => {
     const r = random(31 + k),
       inset = 12 + k * 22,
       x0 = -W / 2 + inset,

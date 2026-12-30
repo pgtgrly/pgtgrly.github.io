@@ -56,14 +56,27 @@ export function along(d) {
 export const MIDDLE = LONG / 2;
 // how far the two tracks are apart there: PRANAV's is on the left, GARG's on the right
 const WIDE = [-3.95, 2.85],
-  SPLIT = [9, 20]; // metres from the middle: still all the way apart, and one track again
+  SPLIT = [8, 17]; // metres from the middle: still all the way apart, and one track again
 // `k` is how much larger than life the cars are drawn: then they need a wider place to pass
 export const beside = (d, side, k = 1) =>
   WIDE[side] * k * (1 - ease((Math.abs(d - MIDDLE) / k ** 0.6 - SPLIT[0]) / (SPLIT[1] - SPLIT[0])));
 export const SPLITS = [MIDDLE - SPLIT[1], MIDDLE + SPLIT[1]];
 
-// the gorge under the viaduct
-export const GORGE = { from: 0.2, to: 0.345 }; // shares of the way back
+// the gorge under the viaduct, the tunnel after it, and the crest that the last part runs on. In shares of the way back
+export const GORGE = { from: 0.185, to: 0.328 };
+export const TUNNEL = { from: 0.35, to: 0.416, wide: 4.7, high: 9.4 };
+export const CREST = { from: 0.6, to: 1 };
+// how far along the rope the place is that lies the share `t` of the way back
+export function share(t) {
+  let a = 0,
+    b = LONG;
+  for (let i = 0; i < 30; i++) {
+    const m = (a + b) / 2;
+    if (-along(m).z / BACK < t) a = m;
+    else b = m;
+  }
+  return a;
+}
 export function onTrack(d, side, right = 0, up = 0) {
   const p = along(d),
     s = beside(d, side) + right;

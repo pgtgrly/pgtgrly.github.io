@@ -4,7 +4,6 @@
 import { card } from './stage/card.js';
 import { ahead } from './stage/ahead.js';
 import { level } from './stage/levels.js';
-import { seenFrom } from './stage/flight.js';
 import { sheets } from './stage/sheets.js';
 import { surface } from './surface.js';
 import { drive } from './drive.js';
@@ -12,7 +11,7 @@ import { land } from './land.js';
 import { light, WAYS } from './light.js';
 import { sky } from './sky.js';
 import { trees } from './trees.js';
-import { time, way } from './path.js';
+import { near, time, way } from './path.js';
 import { solids, rows } from './solid.js';
 import { skins } from './skins.js';
 import { build, stand } from './cars.js';
@@ -94,6 +93,7 @@ async function start() {
     now = 0, // where on the way we are
     big = [1, 1],
     stands = [],
+    looks = [],
     slots = [],
     home = [0, 0, 0],
     tall = 1;
@@ -101,7 +101,20 @@ async function start() {
   function look(s, dt) {
     const f = s.frames[2];
     now = time(s.u, clip(s.inside / max(1, f.end - f.top)));
-    eye = seenFrom(path.at(now, s.calm ? 0 : dt), s.W, s.H);
+    eye = path.at(now, s.calm ? 0 : dt, s.calm ? 0 : s.t, gap(s));
+  }
+  // On a phone the words go up over everything. So between two stops the car keeps to the room between those that go and
+  // those that come, and goes behind their bank of mist only once, when it changes from one side of it to the other
+  function gap(s) {
+    const i = Math.floor(s.u),
+      t = s.u - i,
+      a = s.frames[i],
+      b = s.frames[i + 1];
+    if (tall < 0.5 || !t || !b) return null;
+    const last = a.words.at(-1),
+      y0 = clip((last.y + last.h - scrollY + 30) / s.H, 0.05, 0.9) * s.H,
+      y1 = clip((b.words[0].y - scrollY - 30) / s.H, 0.1, 0.94) * s.H;
+    return { y: y0, h: max(0, y1 - y0), k: ease(t / 0.2) * (1 - ease((t - 0.82) / 0.18)) };
   }
   // from far away the cars are as large in the picture as they are close by
   function measure(s) {
@@ -110,7 +123,7 @@ async function start() {
     big = cars.map((car, i) => {
       const deep = eye.dot(onTrack(line.own.places[i], i))[2],
         dots = s.W / 2 / eye.across / deep, // px for a metre there
-        k = max(1, (want[i] * (now > 2 ? 0.8 : 1)) / cars[0].W / dots);
+        k = max(1, (want[i] * (now > 2 ? 0.68 : 1)) / cars[0].W / dots);
       return k ** far;
     });
     stands = cars.map((car, i) =>
@@ -119,6 +132,11 @@ async function start() {
         tilt: crew.cabin[i].tilt,
       }),
     );
+    looks = [0, 1].map((i) => {
+      if (now < 1.6 || now > 2.12) return eye.at;
+      const o = stands[1 - i][0].o;
+      return [o[0], o[1] + 6, o[2] + 2];
+    });
     const flock = clip((now - 0.3) / 0.4);
     const a = stands[1][1],
       far1 = along(min(LONG - 8, line.own.places[1] + 42));
@@ -127,7 +145,18 @@ async function start() {
   const plan = {
     size(s) {
       tall = clip((s.H / s.W - 0.7) / 0.9);
-      path = way(s.W, s.H, { last: { foot: [0.33, 0.52], head: [0.66, 0.27], from: [26, 62, 205] } });
+      const [, one, two, three] = s.frames,
+        room = (f, y = 0) => ({ x: f.x, y: f.y - y, w: f.w, h: f.h });
+      path = way(s.W, s.H, {
+        last: { foot: [0.33, 0.5], head: [0.66, 0.29], from: [26, 62, 205] },
+        rooms: {
+          1: room(one),
+          2: room(two),
+          3: room(three),
+          toy: two.toy && room({ ...two.toy, y: two.toy.y - two.end }),
+        },
+        ground: (x, z) => ground.at(x, z)[0],
+      });
       slots = [...document.querySelectorAll('.snow .entries li')].map((e) => {
         const r = e.getBoundingClientRect();
         return [r.right - 24, r.top + scrollY + r.height / 2];
@@ -141,13 +170,14 @@ async function start() {
       post.jump(s.i === 3);
       if (s.calm || held) crew.hang(now > 1.9 && now < 2.06 ? 0.5 : 1);
       measure(s);
+      for (const r of crew.riders) crew.turn(r, stands, looks, 1);
     },
     step(s, dt) {
       look(s, dt);
       if (now > 1.985 && !line.own.back) crew.over(1) && say('jump');
       if (now < 1.9) crew.over(0);
       line.step(now, dt);
-      for (const r of crew.step(dt)) {
+      for (const r of crew.step(dt, stands, looks)) {
         line.load(r.side, r.weight);
         say('land');
       }
@@ -158,7 +188,7 @@ async function start() {
     tap(s, x, y, at) {
       if (at === 4) return line.again();
       if (at === 3) return post.again();
-      const near = stands.map(([a], i) => {
+      const both = stands.map(([a], i) => {
         const p = eye.dot([0, 1, 2].map((k) => a.o[k] + a.y[k] * 4 * a.k));
         const dots = (s.W / 2 / eye.across / p[2]) * a.k;
         return {
@@ -168,7 +198,7 @@ async function start() {
           d: p[2] < 1 ? 1e9 : Math.hypot(p[0] - x, p[1] - y),
         };
       });
-      const c = near[near[0].d < near[1].d ? 0 : 1];
+      const c = both[both[0].d < both[1].d ? 0 : 1];
       const on = Math.abs(c.x) < cars[c.side].W / 2 && c.y > 0 && c.y < 8;
       const r = crew.call(c.side, [
         clip((c.x + 11) / 22) * 22 - 11 + (on ? (c.x < 0 ? -5 : 5) : 0),
@@ -204,6 +234,7 @@ async function start() {
       moon: [-0.5, 0.66, 0.035, day.stars],
       grain: ground.pictures.grain,
       seen: ground.pictures.seen,
+      layer: [...day.layer.slice(0, 3), t],
     };
     kit.onto(null);
     gl.disable(gl.BLEND);
@@ -217,11 +248,7 @@ async function start() {
       big: k,
     }));
     cars.forEach((car, i) => stands[i].forEach((p, j) => solid.draw(car.parts[j], p.rows, how[i])));
-    crew.draw(
-      solid,
-      stands.map((q) => q[0]),
-      { ...how[0], t, calm: s.calm, busy: own.flow },
-    );
+    crew.draw(solid, stands, how, { t, calm: s.calm, busy: own.flow, glad: near(now, 2, 0.22) });
     let wet = null;
     if (now < 0.8 || now > 3.2)
       wet = line.draw(
@@ -234,7 +261,7 @@ async function start() {
       );
     const wide = 1 + 1.25 * (Math.sqrt(big[0]) - 1);
     cord.write(own.places, eye.at, { big: wide, pull: own.pull, wave: own.wave, far: big[0] });
-    solid.draw(cord.piece, undefined, { near: wide > 1 ? min(14 * wide, 60) : 0, shade: 0, big: big[0] });
+    solid.draw(cord.piece, undefined, { near: min(24 * (wide - 1), 60), shade: 0, big: big[0] });
     solid.draw(built.ground);
     const top = place(LONG + 1);
     solid.draw(built.head, rows(top.o, top.x, top.y, top.z, 1));

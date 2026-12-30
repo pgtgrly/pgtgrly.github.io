@@ -391,6 +391,44 @@ const WHO = {
     return { at: [0.34, 1.34, 0.04], sways: true };
   },
 };
+// what belongs to the two who work here: the lever that opens the tap, and a bell. Both stand on 0 and turn there
+const TOOLS = {
+  lever(b) {
+    b.ink(0xf2b549, { gloss: 1 }).rod([0, 0, 0], [0, 2.7, 0], 0.13, 8, 0.1);
+    b.ink(0xe2432b, { gloss: 0.9 }).ball(0, 2.86, 0, 0.32, 12);
+    b.ink(0x2b3f4c, { gloss: 0.5 }).lathe(
+      [0, 0, -0.2],
+      [0, 0, 1],
+      [
+        [0, 0],
+        [0.42, 0],
+        [0.42, 0.4],
+        [0, 0.4],
+      ],
+      14,
+    );
+  },
+  post(b) {
+    b.ink(0x2b3f4c, { gloss: 0.6 }).rod([0, -1, 0], [0, 2.7, 0], 0.09, 7);
+    b.rod([0, 2.62, 0], [-0.62, 2.62, 0], 0.07, 6);
+  },
+  bell(b) {
+    b.ink(0xf2b549, { gloss: 1 }).lathe(
+      [0, -0.86, 0],
+      [0, 1, 0],
+      [
+        [0, 0.1],
+        [0.5, 0],
+        [0.42, 0.14],
+        [0.32, 0.5],
+        [0.22, 0.72],
+        [0, 0.8],
+      ],
+      16,
+    );
+    b.ink(0x8a4526).ball(0, -0.86, 0, 0.13, 8);
+  },
+};
 // how heavy they are. The child with the balloon pulls a car up
 export const GUESTS = [
   ['goat', 0.8],
@@ -410,6 +448,11 @@ export function* folk(gl) {
       how = make(b, a);
     out[name] = { ...how, name, body: b.done(gl), limb: a.done(gl) };
     yield;
+  }
+  for (const [name, make] of Object.entries(TOOLS)) {
+    const b = new Build();
+    make(b);
+    out[name] = b.done(gl);
   }
   return out;
 }

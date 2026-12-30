@@ -2,13 +2,14 @@
 // Everything that was built on the mountain and stays where it is: the track that splits in two and joins again, its stairs
 // and lamps, the viaduct over the gorge, the huts, the water tower, and the wheel over which the rope goes.
 import { Build } from './build.js';
-import { along, BACK, beside, END, GORGE, LONG, MIDDLE, onTrack, SPLITS } from './rail.js';
+import { along, BACK, beside, END, GORGE, LONG, MIDDLE, onTrack, share, SPLITS, TUNNEL } from './rail.js';
 import { GRAVEL, PLANKS, SHINGLES, STONE, WINDOWS } from './skins.js';
 import { BRASS, CREAM, DEEP, IRON, RED, TEAL } from './cars.js';
 import { PI, cos, hypot, sin } from './paintbox.js';
 
 export const LAMPS = [];
-for (let d = 6; d < LONG - 4; d += 13.5) LAMPS.push(d);
+const HOLE = [share(TUNNEL.from) - 1.6, share(TUNNEL.to) + 1.6];
+for (let d = 6; d < LONG - 4; d += 13.5) if (d < HOLE[0] - 3 || d > HOLE[1] + 1) LAMPS.push(d);
 export const WHEEL = { r: 3.3, thick: 0.5 };
 
 // pulls an outline along the track. The outline goes round against the clock when one looks up the line
@@ -118,8 +119,8 @@ function* track(b, full) {
 function* stairs(b, full) {
   const edge = (d) => Math.max(beside(d, 1), 0) + 1.95;
   for (const [from, to] of [
-    [1, GORGE.from * 145],
-    [GORGE.to * 163, LONG - 3],
+    [1, share(GORGE.from) - 1],
+    [HOLE[1] + 3, LONG - 3],
   ]) {
     b.ink(0xf1f3f0);
     let k = 0;
@@ -264,6 +265,85 @@ function* viaduct(b, land) {
       }
     }
   });
+  yield;
+}
+// the tunnel: two gates of stone, a lining, and lamps on its walls
+function* tunnel(b, full) {
+  const { wide, high } = TUNNEL,
+    n = full ? 14 : 10,
+    spring = high - wide * 0.92,
+    line = [[wide, -0.7]];
+  for (let i = 0; i <= n; i++)
+    line.push([wide * cos((i / n) * PI), spring + wide * 0.92 * sin((i / n) * PI)]);
+  line.push([-wide, -0.7]);
+  // the outline goes round the other way, because one sees it from inside
+  b.ink(0x59656d, { skin: STONE, fine: 0.2 });
+  sweep(b, HOLE[0] + 0.3, HOLE[1] - 0.3, 2.4, 0, [...line].reverse(), { fine: 0.2 });
+  yield;
+  for (const [d, s] of [
+    [HOLE[0], 1],
+    [HOLE[1], -1],
+  ]) {
+    const f = level(d, 0),
+      frame = { o: f.o, x: f.x.map((v) => v * s), y: f.y, z: f.z.map((v) => v * s) };
+    b.in(frame, () => {
+      const outside = [
+        [-8.4, -6],
+        [-wide, -6],
+        ...[...line].reverse().slice(1, -1),
+        [wide, -6],
+        [8.4, -6],
+        [8.4, high + 1.4],
+        [5.4, high + 3.4],
+        [-5.4, high + 3.4],
+        [-8.4, high + 1.4],
+      ];
+      b.ink(0xd8c7a6, { skin: STONE, fine: 0.16 }).cut([outside], 0, 0, -2.4, 0.5, 1, 0.08);
+      // wedges round the arch
+      const many = 13;
+      for (let i = 0; i < many; i++) {
+        const w0 = (i / many) * PI + 0.02,
+          w1 = ((i + 1) / many) * PI - 0.02,
+          at = (w, r) => [r * cos(w), spring + r * 0.95 * sin(w)];
+        b.ink(i % 2 ? 0xf3e6c8 : 0xc9b592, { gloss: 0.1 });
+        b.cut(
+          [[at(w0, wide - 0.05), at(w0, wide + 1.25), at(w1, wide + 1.25), at(w1, wide - 0.05)]],
+          0,
+          0,
+          0.3,
+          0.86,
+          1,
+          0.07,
+        );
+      }
+      b.ink(0xffffff);
+      b.cut(
+        [
+          [
+            [-5.8, high + 3.2],
+            [5.8, high + 3.2],
+            [5.2, high + 4],
+            [2, high + 4.5],
+            [-1.5, high + 4.2],
+            [-5, high + 4],
+          ],
+        ],
+        0,
+        0,
+        -2.5,
+        0.8,
+        1,
+        0.1,
+      );
+    });
+    yield;
+  }
+  for (let d = HOLE[0] + 2.4; d < HOLE[1]; d += 4.4)
+    for (const s of [-1, 1]) {
+      const p = onTrack(d, 0, s * (wide - 0.35), 4.3);
+      b.ink(BRASS, { gloss: 0.9 }).ball(p[0], p[1] + 0.34, p[2], 0.24, 8);
+      b.ink(0xffe09a, { glow: 1 }).ball(...p, 0.3, 8);
+    }
   yield;
 }
 // a hut of boards: `w` wide, `d` deep, its roof with snow on it, lit windows to the valley
@@ -527,6 +607,7 @@ export function* works(gl, land, now) {
   lamps(b);
   yield;
   yield* viaduct(b, land);
+  yield* tunnel(b, full);
   yield* foot(b, land);
   const top = new Build(),
     round = new Build();

@@ -50,10 +50,13 @@ void main() {
   s += mix(middle, low, .6) * sky * more.x * (.14 + .34 * pow(1. - max(0., dot(n, v)), 3.)) * (.55 + .7 * open);
   s += sunlight * pow(max(0., dot(r, sun.xyz)), 26.) * more.x * open * .8;
   s += c * WARM * lamps * more.z * .8;
-  float burn = dye.a * max(how.z, .42);
+  float burn = dye.a * (dye.a > .9 ? max(how.z, .42) : .3 + .75 * how.z);
+  // what is only a shadow has one colour
+  s = mix(tint.rgb, s, tint.a);
   s = mix(s, c * vec3(1.16, 1.06, .92) * (.55 + .5 * how.z), min(1., burn * 1.1));
-  s += c * shade * .3;
-  o = vec4(mix(air(s, eye + (p - eye) / how.w), s, .75 * burn), 1.);
+  s += c * (shade * .3 + WARM * lamps * .13);
+  s = mix(air(s, eye + (p - eye) / how.w), s, .75 * burn);
+  o = vec4(mix(veil(s, p), s, .6 * burn * step(1., dye.a)), 1.);
 }`;
 
 const HOME = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
@@ -77,7 +80,7 @@ export function solids(kit) {
       const { where } = program;
       gl.uniform4fv(where.stand.at, stand);
       gl.uniform4f(where.how.at, near, shade, lamp, big);
-      if (tint) gl.uniform4f(where.tint.at, ...tint, 1);
+      if (tint) gl.uniform4f(where.tint.at, ...tint, 0);
       gl.bindVertexArray(vao);
       gl.drawArrays(gl.TRIANGLES, from, count);
       if (tint) gl.uniform4f(where.tint.at, 1, 1, 1, 1);

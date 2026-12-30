@@ -28,9 +28,19 @@ const hour = (u, o) => ({
   top: rgb(o.top),
   middle: rgb(o.middle),
   low: rgb(o.low),
+  cloud: rgb(o.cloud),
+  under: rgb(o.under),
+  thickness: o.thickness,
+  damp: o.damp ?? 6,
 });
+// the clouds lie between these two heights, and the line goes through them
+export const LAYER = [70, 83];
 const DAY = [
   hour(0, {
+    damp: -4,
+    cloud: 0x5f98a6,
+    under: 0x2f6478,
+    thickness: 0,
     high: 9,
     edge: 97,
     lamps: 0.85,
@@ -45,6 +55,10 @@ const DAY = [
     low: 0xffcf8a,
   }),
   hour(1, {
+    damp: 13,
+    cloud: 0x6aa3b1,
+    under: 0x37718a,
+    thickness: 0,
     high: 18,
     edge: 84,
     lamps: 0.6,
@@ -53,12 +67,15 @@ const DAY = [
     strong: 1,
     shade: 0x3a6e88,
     far: 0x7fb0b8,
-    mist: 0x20506a,
+    mist: 0x79adb8,
     top: 0x10466a,
     middle: 0x3f8ea0,
     low: 0xffdc9e,
   }),
   hour(2, {
+    cloud: 0x78adba,
+    under: 0x4a869c,
+    thickness: 1,
     high: 27,
     edge: 68,
     lamps: 0.45,
@@ -67,12 +84,15 @@ const DAY = [
     strong: 0.98,
     shade: 0x40748f,
     far: 0x8dbcc6,
-    mist: 0x24566f,
+    mist: 0x6aa1b0,
     top: 0x135579,
     middle: 0x4aa0b2,
     low: 0xffe6b4,
   }),
   hour(2.5, {
+    cloud: 0xc7dcd9,
+    under: 0x7fb0bd,
+    thickness: 1,
     high: 35,
     edge: 62,
     sun: 0xffd98f,
@@ -85,6 +105,9 @@ const DAY = [
     low: 0xffecc2,
   }),
   hour(3, {
+    cloud: 0xfff0cf,
+    under: 0x9cc3cb,
+    thickness: 1,
     high: 44,
     edge: 20,
     sun: 0xffdc95,
@@ -97,6 +120,9 @@ const DAY = [
     low: 0xfff0c9,
   }),
   hour(3.3, {
+    cloud: 0xffdba6,
+    under: 0x9aa6b8,
+    thickness: 1,
     high: 30,
     side: 0.5,
     edge: 10,
@@ -111,6 +137,9 @@ const DAY = [
     thick: 1.1,
   }),
   hour(3.55, {
+    cloud: 0xff9f6c,
+    under: 0x6a5488,
+    thickness: 0.7,
     high: 15,
     side: 1,
     edge: 96,
@@ -127,6 +156,9 @@ const DAY = [
     glow: 0.8,
   }),
   hour(3.78, {
+    cloud: 0xb4566a,
+    under: 0x33305f,
+    thickness: 0.12,
     high: 7,
     side: 1,
     edge: 178,
@@ -144,6 +176,9 @@ const DAY = [
     glow: 0.5,
   }),
   hour(3.9, {
+    cloud: 0x3a3a6a,
+    under: 0x1c2450,
+    thickness: 0,
     high: 34,
     side: 0,
     edge: 60,
@@ -158,6 +193,9 @@ const DAY = [
     low: 0x3f3e72,
   }),
   hour(4, {
+    cloud: 0x2a3866,
+    under: 0x16204a,
+    thickness: 0,
     high: 34,
     side: 0,
     edge: -40,
@@ -206,6 +244,10 @@ export function light(u, wake = 1) {
     lamps: go('lamps'),
     stars: go('stars'),
     glow: go('glow') * wake,
+    cloud: go('cloud'),
+    under: go('under'),
+    layer: [...LAYER, go('thickness'), 0],
+    damp: [go('damp'), 11],
     snowline: 71,
   };
 }
@@ -237,10 +279,39 @@ vec3 shine(vec3 dye, vec3 n, float open, float speck, float free) {
 `;
 export const AIR = `
 uniform vec3 eye, far, mist;
+uniform vec2 damp; // how high the mist in the valley stands, and how soft its top is
 vec3 air(vec3 c, vec3 p) {
   float d = length(p - eye);
   float a = (1. - exp(-d * d * border.w / 160000.)) * .86;
-  float b = (1. - exp(-max(0., d - 10.) * border.w / 120.)) * exp(-max(0., p.y + 4.) / 15.) * .9;
+  float b = (1. - exp(-max(0., d - 10.) * border.w / 120.)) * exp(-max(0., p.y - damp.x) / damp.y) * .92;
   return mix(mix(c, far, a), mist, b);
+}
+uniform vec3 cloud, under;
+uniform vec4 layer; // from, to, how thick, seconds
+// how much cloud lies between the eye and a place: 0 to 1
+float cover(vec3 p, float bump) {
+  float a = layer.x + bump * 4., b = layer.y + bump * 13., lo = min(eye.y, p.y), hi = max(eye.y, p.y);
+  float part = max(0., min(hi, b) - max(lo, a)) / max(.02, hi - lo);
+  return 1. - exp(-length(p - eye) * part * .085 * layer.z);
+}
+vec3 veil(vec3 c, vec3 p) {
+  return mix(c, mix(cloud, under, .5), cover(p, 0.));
+}
+`;
+// the clouds from above: heaps in three flat tones, lit from where the sun is. For who has the grain
+export const SEA = `
+vec3 sea(vec3 c, vec3 p, float bump) {
+  float a = cover(p, bump);
+  if (a < .004) return c;
+  vec3 d = p - eye;
+  float down = eye.y > layer.y ? clamp((layer.y - eye.y) / min(-.001, d.y), 0., 1.) : 0.;
+  vec3 q = eye + d * down;
+  vec2 w = q.xz * .0062 + layer.w * vec2(.0011, .0004), s = normalize(sun.xz + 1e-4) * .013;
+  float n = texture(grain, w).x * .6 + texture(grain, w * 2.9 + .31).x * .4;
+  float m = texture(grain, w + s).x * .6 + texture(grain, (w + s) * 2.9 + .31).x * .4;
+  float lit = .5 * smoothstep(-.006, .004, n - m) + .5 * smoothstep(.022, .03, n - m) - .35 * smoothstep(.47, .455, n);
+  float flat1 = down > 0. ? 1. - exp(-length(q - eye) / 420.) : 1.;
+  vec3 tone = mix(under, cloud, mix(.35 + .65 * lit, .72, flat1 * .8));
+  return mix(c, tone, a);
 }
 `;

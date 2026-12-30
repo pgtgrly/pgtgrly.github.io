@@ -3,8 +3,8 @@
 // for each place how high the sun has to stand to be seen from there. So its shadows are true and can move all day, for one
 // look into a picture. After that it is a net of triangles that never changes.
 import { HEAD } from './stage/card.js';
-import { BACK, GORGE, LINE, lineX, lineY } from './rail.js';
-import { AIR, LIT } from './light.js';
+import { BACK, CREST, GORGE, LINE, lineX, lineY, TUNNEL } from './rail.js';
+import { AIR, LIT, SEA } from './light.js';
 
 const WIDE = 230, // metres to either side of the line
   FRONT = 130,
@@ -80,6 +80,13 @@ float high(vec2 q) {
   float g = t + off * .0009 + (w - .5) * .03;
   float open = .02 * max(0., off - 3.);
   h -= 27. * smoothstep(${GORGE.from} - open, ${GORGE.from + 0.035} - open, g) * (1. - smoothstep(${GORGE.to - 0.035}, ${GORGE.to}, g)) * (1. - .75 * smoothstep(26., 80., abs(off)));
+  // a rib of rock lies across the line, and the tunnel goes through it
+  float over = smoothstep(${TUNNEL.from - 0.004}, ${TUNNEL.from + 0.006}, t) * (1. - smoothstep(${TUNNEL.to - 0.006}, ${TUNNEL.to + 0.004}, t));
+  h = mix(h, max(h, lineY(q.y) + 12.5 + (w2 - .5) * 5. - .02 * off * off), over * step(abs(off), 30.));
+  // further up it runs on a crest, and the land falls away on both sides
+  float crest = smoothstep(${CREST.from - 0.03}, ${CREST.from + 0.09}, t) * (1. - smoothstep(${CREST.to - 0.08}, ${CREST.to + 0.02}, t));
+  float side = lineY(q.y) - .55 - max(0., abs(off) - 5.) * .85 + (w2 - .5) * 6. * smoothstep(6., 20., abs(off)) + (fold(q.y / 13. + w) - .5) * min(5., max(0., abs(off) - 6.) * .3);
+  h = mix(h, min(h, side), crest * (1. - smoothstep(40., 85., abs(off))));
   return h + (w3 - .5) * .7 * (1. - near);
 }
 void main() {
@@ -134,8 +141,11 @@ in vec3 p;
 in vec2 uv;
 out vec4 o;
 uniform sampler2D land, seen, grain;
-${LINE}${LIT}${AIR}
+${LINE}${LIT}${AIR}${SEA}
 void main() {
+  // the way into the tunnel
+  float off = p.x - lineX(p.z), over = p.y - lineY(p.z), t = -p.z / ${BACK}.;
+  if (abs(off) < ${TUNNEL.wide.toFixed(1)} && over > -.4 && over < ${TUNNEL.high.toFixed(1)} && t > ${TUNNEL.from - 0.02} && t < ${TUNNEL.to + 0.02}) discard;
   vec4 g = texture(land, uv), s = texture(seen, uv), r = texture(grain, p.xz * .09), w = texture(grain, p.xz * .0173 + .37);
   vec3 n = normalize(vec3(-g.y + (r.x - .5) * .9, 1., -g.z + (r.y - .5) * .9));
   float steep = 1. - 1. / sqrt(1. + g.y * g.y + g.z * g.z), speck = (r.z - .5);
@@ -151,7 +161,7 @@ void main() {
   vec3 c = shine(dye, n, open, speck, s.b);
   float warm = s.a + speck * .1 * s.a;
   c += dye * WARM * lamps * (.35 * smoothstep(.06, .1, warm) + .4 * smoothstep(.3, .36, warm) + .5 * warm);
-  o = vec4(air(c, p), 1.);
+  o = vec4(sea(air(c, p), p, texture(grain, p.xz * .031).x - .5), 1.);
 }`;
 
 export function land(kit, now, ways, spots) {

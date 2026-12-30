@@ -1,56 +1,62 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Who is on which car, and what that does to it. Whoever is called jumps in from where the finger was, the car gives way under
-// him, and he stays on board to the end. A heavy one makes a car that goes up hang back, and one that goes down run ahead.
-import { inside } from './cars.js';
+// Who is on which car, and what that does to it. Botch drives PRANAV: he pulls the lever, and the water runs. Fetch rides in
+// GARG as its weight: when it jumps, GARG is lighter than the other car, and off they go. Guests jump in from where the finger
+// was, and stay on board to the end. A heavy one makes a car that goes up hang back, and one that goes down run ahead.
+import { FLOOR, inside, ROOF } from './cars.js';
 import { GUESTS } from './folk.js';
 import { rows } from './solid.js';
-import { clip, ease, mix, sin, cos, PI, TAU } from './paintbox.js';
+import { clip, ease, mix, sin, cos, PI, TAU, atan2 } from './paintbox.js';
 
-const STAND = 3.18, // what they stand on, or a dog could not see over the wall
-  BIG = 1.42, // and everybody is a little larger than life, or nobody would be seen on a phone
-  TIME = 0.95; // seconds of a jump
+const TIME = 0.95, // seconds of a jump
+  // everybody is larger than life, or nobody would be seen on a phone, and those two are larger still
+  DRIVER = { big: 1.86, up: FLOOR + 0.68, z: 0.2 },
+  GUEST = { big: 1.45, up: FLOOR + 1.0, z: 0.3 },
+  TOP = { big: 1.35, up: ROOF + 0.82, z: 0.2 }; // on the roof of the second cabin
 
 export function aboard(cars, people) {
   const riders = [];
-  const cabin = cars.map((car) => ({ y: 0, v: 0, tilt: 0, w: 0 }));
+  const cabin = cars.map(() => ({ y: 0, v: 0, tilt: 0, w: 0 }));
   let called = 0,
-    across = { t: 1, to: 0 };
-  const seats = cars.map((car, side) => {
-    // the outer places first, so that two of them never cover each other
-    const n = Math.max(3, Math.floor((car.W - 0.5) / 1.12)),
-      all = Array.from({ length: n }, (_, i) => ((i + 0.5) / n - 0.5) * (car.W - 0.7));
-    return { all, taken: new Array(n).fill(null), side };
+    across = { t: 1, to: 0 },
+    swing = 0, // of the bell
+    ringing = 0;
+  const seats = cars.map((car) => {
+    const wide = car.W / 2 - 0.7,
+      list = [{ x: 0, part: 0, ...DRIVER }];
+    for (const x of wide > 2.6 ? [-wide, wide] : [-wide - 0.05, wide + 0.05])
+      list.push({ x, part: 0, ...GUEST });
+    if (wide > 2.6) for (const x of [-1.72, 1.72]) list.push({ x, part: 0, ...GUEST });
+    for (const x of wide > 2.6 ? [-2, 0, 2] : [-1.3, 1.3]) list.push({ x, part: 1, ...TOP });
+    return list.map((seat) => ({ ...seat, who: null }));
   });
-  const free = (side, near = 0) => {
-    const s = seats[side];
-    let best = -1;
-    s.all.forEach((x, i) => {
-      if (!s.taken[i] && (best < 0 || Math.abs(x - near) < Math.abs(s.all[best] - near))) best = i;
+  const free = (side, near) => {
+    let best = null;
+    seats[side].forEach((seat, i) => {
+      if (!i || seat.who) return;
+      const far = Math.abs(seat.x - near) + seat.part * 20;
+      if (!best || far < best.far) best = { far, seat };
     });
-    return best;
+    return best?.seat;
   };
-  function sit(who, side, near, from = null) {
-    const i = free(side, near);
-    if (i < 0) return null;
+  function sit(who, side, seat, from = null, weight = 1) {
     const r = {
       who: people[who],
       side,
-      seat: i,
+      seat,
+      from,
+      weight,
       t: from ? 0 : 1,
-      from: from ?? [0, 0, 0],
       age: 7 * riders.length,
-      weight: 1,
-      turn: 0,
       hop: 0,
+      yaw: 0,
+      big: seat.big,
     };
-    seats[side].taken[i] = r;
+    seat.who = r;
     riders.push(r);
     return r;
   }
-  const botch = sit('botch', 0, -9),
-    fetch = sit('fetch', 1, 9);
-  botch.weight = 0.9;
-  fetch.weight = 0.5;
+  const botch = sit('botch', 0, seats[0][0], null, 0.9),
+    fetch = sit('fetch', 1, seats[1][0], null, 0.7);
   // somebody lands: the car goes down, and leans to the side where he came in
   function thump(side, x, weight) {
     cabin[side].v += 2.4 * weight;
@@ -64,35 +70,41 @@ export function aboard(cars, people) {
     thump,
     // `from`: where he jumps from, in metres of the car
     call(side, from) {
-      if (free(side) < 0) side = 1 - side;
-      if (called >= GUESTS.length || free(side) < 0) return null;
+      if (called >= GUESTS.length) return null;
+      let seat = free(side, from[0]);
+      if (!seat) seat = free((side = 1 - side), from[0]);
+      if (!seat) return null;
       const [who, weight] = GUESTS[called++];
-      const r = sit(who, side, from[0], from);
-      r.weight = weight;
-      return r;
+      return sit(who, side, seat, from, weight);
     },
     // everybody jumps once
     hurrah(side) {
       riders.forEach((r, i) => r.side === side && r.t >= 1 && (r.hop = 1 + 0.12 * (i % 4)));
       cabin[side].v -= 2;
     },
-    // Botch goes over into the other car
+    hop(r) {
+      r.hop = 1;
+    },
+    ring() {
+      ringing = 2.4;
+    },
+    // Botch goes over into the other car, and takes the place that is next to it
     over(to) {
       if (across.to === to) return false;
-      across = { t: 0, to };
-      const was = botch.side,
-        i = free(to, to ? -9 : 9);
-      if (i < 0) return false;
-      seats[was].taken[botch.seat] = null;
-      seats[to].taken[i] = botch;
-      Object.assign(across, { side: was, seat: seats[was].all[botch.seat] });
-      Object.assign(botch, { side: to, seat: i });
-      cabin[was].v -= 2.6;
+      const seat = to ? free(1, -9) : seats[0][0];
+      if (!seat) return false;
+      across = { t: 0, to, side: botch.side, from: botch.seat };
+      botch.seat.who = null;
+      seat.who = botch;
+      Object.assign(botch, { side: to, seat });
+      cabin[1 - to].v -= 2.6;
       return true;
     },
     jump(to) {
       if (across.to !== to) this.over(to);
       across.t = 1;
+      botch.big = botch.seat.big;
+      ringing = 0;
       for (const r of riders) r.t = 1;
       for (const c of cabin) Object.assign(c, { y: 0, v: 0, tilt: 0, w: 0 });
     },
@@ -103,27 +115,32 @@ export function aboard(cars, people) {
     hang(t) {
       across.t = t;
     },
-    step(dt) {
+    // `look`: where each car's people look, in the world
+    step(dt, stands, look) {
       const landed = [];
+      ringing = Math.max(0, ringing - dt);
+      swing += dt;
       if (across.t < 1) {
-        across.t += dt / 1.05;
+        across.t += dt / 1.15;
         if (across.t >= 1) {
           across.t = 1;
-          thump(botch.side, seats[botch.side].all[botch.seat], 1.3);
+          thump(botch.side, botch.seat.x, 1.4);
           landed.push(botch);
         }
       }
+      botch.big += (botch.seat.big - botch.big) * Math.min(1, dt * 4);
       for (const r of riders) {
         r.age += dt;
-        r.hop = Math.max(0, r.hop - dt * 1.6);
+        r.hop = Math.max(0, r.hop - dt * 1.5);
         if (r.t < 1) {
           r.t += dt / TIME;
           if (r.t >= 1) {
             r.t = 1;
-            thump(r.side, seats[r.side].all[r.seat], r.weight);
+            thump(r.side, r.seat.x, r.weight);
             landed.push(r);
           }
         }
+        this.turn(r, stands, look, Math.min(1, dt * 5));
       }
       for (const c of cabin) {
         c.v += (-46 * c.y - 5.2 * c.v) * dt;
@@ -133,76 +150,102 @@ export function aboard(cars, people) {
       }
       return landed;
     },
-    // draws them. `stands` are the front cabins of the two cars, `busy` how much Botch pulls at a chain
-    draw(solid, stands, { near, t, calm, busy = 0, shade }) {
+    turn(r, stands, look, k) {
+      const s = stands[r.side]?.[r.seat.part];
+      if (!s) return;
+      const d = [0, 1, 2].map((i) => look[r.side][i] - s.o[i]);
+      const x = d[0] * s.x[0] + d[2] * s.x[2],
+        z = d[0] * s.z[0] + d[2] * s.z[2];
+      let a = atan2(x, z) - r.yaw;
+      a = atan2(sin(a), cos(a));
+      r.yaw += a * k;
+    },
+    // draws them. `busy` is how far the lever is pulled, 0 to 1
+    draw(solid, stands, how, { t, calm, busy = 0, glad = 0 }) {
+      const flat = { x: 0, y: 0 };
       for (const r of riders) {
-        const { who } = r,
-          s = stands[r.side],
-          x = seats[r.side].all[r.seat];
-        let p = [x, STAND, who.name === 'cow' ? 0.1 : 0.35],
+        const { who, seat } = r,
+          s = stands[r.side][seat.part];
+        let p = [seat.x, seat.up, seat.z],
           roll = 0,
-          k = BIG * s.k,
           at;
-        const beat = calm ? 0 : sin(t * 2.1 + r.age * 1.3);
+        const k = r.big * s.k,
+          flies = r === botch && across.t < 1,
+          beat = calm ? 0 : sin(t * 2.1 + r.age * 1.3);
         const hop = r.hop > 0 && r.hop < 1 ? sin(r.hop * PI) : 0;
-        p[1] += hop * 0.9;
-        if (r === botch && across.t < 1) {
+        p[1] += hop * (r === fetch ? 1.9 : 0.9);
+        if (flies) {
           // in the world, because the two cars move
-          const a = inside(stands[across.side], [across.seat, STAND, 0.6]),
+          const f = across.from,
+            a = inside(stands[across.side][f.part], [f.x, f.up, 0.6]),
             b = inside(s, p),
             q = across.t;
           at = [0, 1, 2].map((i) => mix(a[i], b[i], q));
-          at[1] += 4 * q * (1 - q) * 3.6 * s.k;
-          at[2] += 4 * q * (1 - q) * 1.6 * s.k;
-          roll = (r.side ? -1 : 1) * TAU * ease(q) * (calm ? 0.06 : 1);
+          at[1] += 4 * q * (1 - q) * 3.4 * s.k;
+          at[2] += 4 * q * (1 - q) * 1.8 * s.k;
+          roll = calm ? -0.3 : (r.side ? -1 : 1) * TAU * ease(q);
           at[1] += (1 - cos(roll)) * 0.9 * k;
         } else if (r.t < 1) {
           const q = r.t,
-            hops =
-              q < 0.45 ? sin((q / 0.45) * PI) * 1.2 : sin(((q - 0.45) / 0.55) * PI) * 2.2 + (q - 0.45) * 0.6;
+            high =
+              q < 0.45 ? sin((q / 0.45) * PI) * 1.2 : sin(((q - 0.45) / 0.55) * PI) * 2.6 + (q - 0.45) * 0.6;
           p = p.map((v, i) => mix(r.from[i], v, i === 1 ? q ** 1.4 : q));
-          p[1] += hops;
-          roll = q > 0.45 ? (r.from[0] < x ? -1 : 1) * TAU * ease((q - 0.45) / 0.55) : 0;
+          p[1] += high;
+          roll = q > 0.45 ? (r.from[0] < seat.x ? -1 : 1) * TAU * ease((q - 0.45) / 0.55) : 0;
         }
         at ??= inside(s, p);
         const lean = roll + beat * 0.035,
-          squash = 1 + (calm ? 0 : 0.015 * sin(t * 3.4 + r.age));
+          squash = 1 + (calm ? 0 : 0.015 * sin(t * 3.4 + r.age)),
+          cy = cos(r.yaw),
+          sy = sin(r.yaw);
+        const right = [0, 1, 2].map((i) => s.x[i] * cy - s.z[i] * sy),
+          Z = [0, 1, 2].map((i) => s.z[i] * cy + s.x[i] * sy);
         const c = cos(lean),
           n = sin(lean),
-          X = [s.x[0] * c, n, s.x[2] * c],
-          Y = [-s.x[0] * n * squash, c * squash, -s.x[2] * n * squash];
-        const how = { near, shade, big: s.k };
-        solid.draw(who.body, rows(at, X, Y, s.z, k), how);
-        const hand = (side, w, tip = 0) => {
+          X = [right[0] * c, n, right[2] * c],
+          Y = [-right[0] * n * squash, c * squash, -right[2] * n * squash];
+        const its = how[r.side];
+        solid.draw(who.body, rows(at, X, Y, Z, k), its);
+        // an arm hangs from its shoulder. `w` turns it outwards and up
+        const hand = (side, w) => {
           const [ax, ay, az] = who.at,
-            o = [0, 1, 2].map((i) => at[i] + (X[i] * ax * side + Y[i] * ay + s.z[i] * az) * k),
+            o = [0, 1, 2].map((i) => at[i] + (X[i] * ax * side + Y[i] * ay + Z[i] * az) * k),
             cw = cos(w),
-            sw = sin(w),
-            ct = cos(tip),
-            st = sin(tip);
+            sw = sin(w);
           const U = [0, 1, 2].map((i) => (X[i] * cw + Y[i] * sw) * side),
-            V0 = [0, 1, 2].map((i) => -X[i] * sw + Y[i] * cw),
-            V = [0, 1, 2].map((i) => V0[i] * ct + s.z[i] * st),
-            Z = [0, 1, 2].map((i) => -V0[i] * st + s.z[i] * ct);
-          solid.draw(who.limb, rows(o, U, V, Z, k), how);
+            V = [0, 1, 2].map((i) => -X[i] * sw + Y[i] * cw);
+          solid.draw(who.limb, rows(o, U, V, Z, k), its);
         };
-        if (who.wags) hand(1, calm ? 0.3 : sin(t * 11 + r.age) * 0.55);
+        if (who.wags) hand(1, calm ? 0.3 : sin(t * (11 + 7 * glad) + r.age) * 0.55);
         else if (who.swings) hand(1, sin(t * 2.6 + r.age) * (calm ? 0 : 0.25) + cabin[r.side].tilt * 6);
         else if (who.sways) hand(1, sin(t * 1.1 + r.age) * (calm ? 0 : 0.1) - cabin[r.side].tilt * 3);
         else {
-          // an arm goes up and waves now and then, and so do both when he flies
-          const wave = calm ? 1 : clip(sin(t * 0.7 + r.age * 2.3) * 3 - 1.2),
-            up = r === botch && across.t < 1 ? 1 : wave;
-          const side = who.at[0] < 0 ? -1 : 1;
-          const w = mix(0.24, 2.5 + (calm ? 0 : 0.35 * sin(t * 9)), up);
-          hand(1, side * w);
+          // an arm goes up and waves now and then, and both do when he flies or when the two cars meet
+          const up = flies ? 1 : Math.max(glad, calm ? 1 : clip(sin(t * 0.7 + r.age * 2.3) * 3 - 1.2)),
+            side = who.at[0] < 0 ? -1 : 1,
+            w = mix(0.24, 2.5 + (calm ? 0 : 0.35 * sin(t * 9 + r.age)), up);
+          const lever = r === botch && !r.side && !flies ? 1 : 0;
+          hand(1, side * mix(w, 1.75 - 0.75 * busy, lever));
           if (who.both)
             hand(
               -1,
-              r === botch ? -mix(mix(0.24, 2.7, across.t < 1 ? 1 : 0), 2.75 + 0.2 * sin(t * 12), busy) : -0.5,
+              -side * mix(0.34, 2.5 + (calm ? 0 : 0.35 * sin(t * 9 + 2)), flies ? 1 : lever ? up : glad),
             );
         }
       }
+      // the lever stands at his right hand, the bell at Fetch's
+      const [a, b] = [stands[0][0], stands[1][0]];
+      solid.draw(people.lever, turned(a, [1.72, FLOOR + 1.7, 0.75], 0.42 - 0.95 * busy), how[0]);
+      const ring = ringing > 0 ? sin(swing * 15) * 0.75 * clip(ringing) : 0.06 * sin(swing * 2 + flat.x);
+      solid.draw(people.post, turned(b, [1.5, FLOOR + 1.9, 0.95], 0), how[1]);
+      solid.draw(people.bell, turned(b, [0.88, FLOOR + 4.5, 0.95], calm ? 0.2 : ring), how[1]);
     },
   };
 }
+const turned = (s, p, w) => {
+  const c = cos(w),
+    n = sin(w),
+    X = [0, 1, 2].map((i) => s.x[i] * c + s.y[i] * n),
+    Y = [0, 1, 2].map((i) => -s.x[i] * n + s.y[i] * c);
+  return rows(inside(s, p), X, Y, s.z, s.k);
+};

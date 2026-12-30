@@ -87,46 +87,52 @@ const PAINT = [
         }
     }
   },
-  // inside a car: warm wood, a lamp, and heads over the backs of the seats
+  // inside a car: warm wood, a lamp under a green shade, curtains, and the backs of the seats
   (c, r) => {
     const g = c.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0, '#fff0b4');
-    g.addColorStop(0.5, '#ffc763');
-    g.addColorStop(1, '#e98a35');
+    g.addColorStop(0, '#fff3c0');
+    g.addColorStop(0.55, '#ffd078');
+    g.addColorStop(1, '#ef9a3f');
     c.fillStyle = g;
     c.fillRect(0, 0, 256, 256);
-    c.fillStyle = '#fffbe0';
-    c.beginPath();
-    c.ellipse(128, 26, 46, 20, 0, 0, 7);
-    c.fill();
-    for (const [x, high, wide, hat] of [
-      [58, 118, 44, 1],
-      [150, 96, 48, 0],
-      [226, 132, 38, 2],
-    ]) {
-      c.fillStyle = '#8c3f22';
+    c.strokeStyle = 'rgb(190 100 30 / .28)';
+    c.lineWidth = 4;
+    for (let x = 32; x < 256; x += 32) {
       c.beginPath();
-      c.ellipse(x, high + 40, wide * 0.5, wide * 0.6, 0, 0, 7);
-      c.fill();
-      c.beginPath();
-      c.roundRect(x - wide * 0.86, high + 66, wide * 1.72, 200, wide * 0.6);
-      c.fill();
-      if (hat === 1) {
-        c.fillRect(x - wide * 0.75, high + 14, wide * 1.5, 8);
-        c.fillRect(x - wide * 0.42, high - 18, wide * 0.84, 34);
-      } else if (hat === 2) {
-        c.beginPath();
-        c.arc(x, high + 26, wide * 0.52, PI, 0);
-        c.fill();
-        c.beginPath();
-        c.arc(x, high - 4, 8, 0, 7);
-        c.fill();
-      }
+      c.moveTo(x, 0);
+      c.lineTo(x, 200);
+      c.stroke();
     }
-    c.fillStyle = '#6b2b1b';
-    for (let i = 0; i < 4; i++) {
+    c.fillStyle = '#fffdf0';
+    c.beginPath();
+    c.ellipse(128, 58, 34, 15, 0, 0, 7);
+    c.fill();
+    c.fillStyle = '#2f7a64';
+    c.beginPath();
+    c.moveTo(84, 56);
+    c.quadraticCurveTo(128, 4, 172, 56);
+    c.fill();
+    c.fillRect(125, 0, 6, 24);
+    // curtains, held back
+    for (const s of [0, 1]) {
+      c.save();
+      if (s) c.setTransform(...((m) => [-m.a, 0, 0, m.d, 256 * m.a, 0])(c.getTransform()));
+      c.fillStyle = '#c8482c';
       c.beginPath();
-      c.roundRect(i * 64 + 4, 208 + 5 * r(), 56, 80, 14);
+      c.moveTo(0, 0);
+      c.lineTo(70, 0);
+      c.quadraticCurveTo(62, 74, 18, 118);
+      c.quadraticCurveTo(34, 170, 30, 214);
+      c.lineTo(0, 214);
+      c.fill();
+      c.fillStyle = '#8e2a1a';
+      c.fillRect(0, 112, 26, 9);
+      c.restore();
+    }
+    c.fillStyle = '#8a4526';
+    for (let i = 0; i < 2; i++) {
+      c.beginPath();
+      c.roundRect(i * 128 + 8, 196 + 6 * r(), 112, 90, 26);
       c.fill();
     }
   },

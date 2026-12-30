@@ -4,7 +4,7 @@
 // and the frame lies on the slope, so on the steep piece at the top the second cabin climbs above the first.
 import { Build } from './build.js';
 import { glyph } from './letters.js';
-import { INSIDE, PLANKS } from './skins.js';
+import { INSIDE } from './skins.js';
 import { along, beside } from './rail.js';
 import { rows } from './solid.js';
 import { PI, cos, sin, hypot } from './paintbox.js';
@@ -135,41 +135,81 @@ export function* build(gl, words, now) {
       front.rod([s * (W / 2 - 0.02), WALL + 0.1, 1.3], [s * (W / 2 - 0.02), WALL + 0.1, -1.2], 0.07, 6);
     yield;
     // the letters
-    let x = -(W - 0.62) / 2;
-    for (const c of word) {
-      const g = glyph(c);
-      front.ink(CREAM, { gloss: 0.85, glow: 0.42 });
-      front.cut(g.loops, x, (FLOOR + WALL) / 2 - size / 2, 1.36, 1.66, size, 0.045);
-      x += g.wide * size + GAP;
-      yield;
-    }
-    // the wall behind the balcony, warm from the inside
-    const cabin = (b, z, y0, y1, lit) => {
-      b.ink(DEEP, { gloss: 0.4 }).box(0, (y0 + y1) / 2, z, W - 0.24, y1 - y0, 0.2);
-      const n = Math.max(2, Math.round(W / 1.7)),
-        step = (W - 0.6) / n;
-      for (let i = 0; i < n; i++) {
-        const q = -(W - 0.6) / 2 + step * (i + 0.5);
-        b.ink(0xffffff, { skin: INSIDE, glow: lit });
-        b.quad(
-          [q - step / 2 + 0.1, y1 - 1.75, z + 0.12],
-          [q + step / 2 - 0.1, y1 - 1.75, z + 0.12],
-          [q + step / 2 - 0.1, y1 - 0.25, z + 0.12],
-          [q - step / 2 + 0.1, y1 - 0.25, z + 0.12],
-          [i * 0.5 + side * 0.3, 0.05, i * 0.5 + 0.5 + side * 0.3, 0.8],
-        );
-        b.ink(CREAM, { gloss: 0.4 });
-        for (const s of [-1, 1]) b.box(q + s * (step / 2 - 0.07), y1 - 1, z + 0.14, 0.09, 1.6, 0.08);
-        b.box(q, y1 - 1.78, z + 0.14, step, 0.09, 0.1);
+    const name = function* (b) {
+      let x = -(W - 0.62) / 2;
+      for (const c of word) {
+        const g = glyph(c);
+        b.ink(CREAM, { gloss: 0.85, glow: 0.42 });
+        b.cut(g.loops, x, (FLOOR + WALL) / 2 - size / 2, 1.36, 1.66, size, 0.045);
+        x += g.wide * size + GAP;
+        yield;
       }
     };
-    cabin(front, -1.16, FLOOR, ROOF, 0.9);
-    front.ink(BRASS, { gloss: 0.9 });
-    for (const s of [-1, 1])
-      front.rod([s * (W / 2 - 0.12), WALL, 1.18], [s * (W / 2 - 0.12), ROOF - 0.1, 1.18], 0.075, 6);
-    roof(front, W + 0.36, ROOF, -1.42, 1.5, true);
+    yield* name(front);
+    // the balcony is open, so that everybody can be seen. Behind them is only a low wall
+    front
+      .ink(DEEP, { gloss: 0.4 })
+      .box(0, (FLOOR + WALL) / 2 - 0.2, -1.2, W - 0.1, WALL - FLOOR - 0.4, 0.16, { cut: 0.04 });
+    // a row of lit windows, `y0` to `y1`
+    const windows = (b, z, y0, y1, lit) => {
+      const n = Math.max(2, Math.round(W / 1.9)),
+        step = (W - 0.5) / n;
+      for (let i = 0; i < n; i++) {
+        const q = -(W - 0.5) / 2 + step * (i + 0.5);
+        b.ink(0xffffff, { skin: INSIDE, glow: lit });
+        b.quad(
+          [q - step / 2 + 0.1, y0, z],
+          [q + step / 2 - 0.1, y0, z],
+          [q + step / 2 - 0.1, y1, z],
+          [q - step / 2 + 0.1, y1, z],
+          [0.02, 0.02, 0.98, 0.98],
+        );
+        b.ink(CREAM, { gloss: 0.4 });
+        for (const s of [-1, 1])
+          b.box(q + s * (step / 2 - 0.05), (y0 + y1) / 2, z + 0.03, 0.12, y1 - y0 + 0.12, 0.1);
+        for (const y of [y0, y1]) b.box(q, y, z + 0.03, step, 0.12, 0.12);
+      }
+    };
     for (const s of [-1, 1]) lamp(front, s * (W / 2 - 0.62), 1.28, 1.24, 0.4);
     front.ink(IRON, { gloss: 0.6 }).box(0, 0.42, 1.0, W * 0.72, 0.2, 0.24, { cut: 0.05 });
+    // on each side the sign of the line: its great wheel
+    const sign = (b, x, y, z, r) => {
+      for (const s of [-1, 1]) {
+        const o = [s * x, y, z],
+          f = [s, 0, 0];
+        b.ink(CREAM, { gloss: 0.7, glow: 0.3 }).lathe(
+          o,
+          f,
+          [
+            [r * 0.8, 0],
+            [r * 0.8, 0.08],
+            [r, 0.08],
+            [r, 0],
+          ],
+          20,
+        );
+        b.lathe(
+          o,
+          f,
+          [
+            [0, 0.09],
+            [r * 0.24, 0.08],
+            [r * 0.24, 0],
+          ],
+          10,
+        );
+        for (let i = 0; i < 6; i++) {
+          const w = (i / 6) * PI * 2;
+          b.rod(
+            [o[0] + s * 0.03, y, z],
+            [o[0] + s * 0.03, y + r * 0.85 * sin(w), z + r * 0.85 * cos(w)],
+            r * 0.07,
+            4,
+          );
+        }
+      }
+    };
+    sign(front, W / 2 + 0.01, (FLOOR + WALL) / 2, 0.05, 0.86);
     // the glass stands at the outer end
     const gx = out * (W / 2 + 0.24);
     front.ink(BRASS, { gloss: 1 });
@@ -218,8 +258,19 @@ export function* build(gl, words, now) {
 
     const back = new Build();
     back.ink(IRON, { gloss: 0.3 }).box(0, FLOOR - 0.12, 0, W, 0.24, 2.6, { cut: 0.05 });
-    back.ink(RED, { gloss: 0.75 }).box(0, FLOOR + 1.2, 0, W - 0.1, 2.4, 2.5, { cut: 0.06 });
-    cabin(back, 1.1, FLOOR + 2.2, ROOF, 0.9);
+    back.ink(DEEP, { gloss: 0.5 }).box(0, (FLOOR + ROOF) / 2, 1.1, W - 0.1, ROOF - FLOOR, 0.2);
+    windows(back, 1.22, FLOOR + 0.9, ROOF - 0.3, 0.9);
+    // its other end looks up the mountain, and has the name as well
+    back.ink(RED, { gloss: 0.75 }).box(0, FLOOR + 1.2, -0.1, W, 2.4, 2.4, { cut: 0.06 });
+    const other = { o: [0, 0, 0], x: [-1, 0, 0], y: [0, 1, 0], z: [0, 0, -1] };
+    const was = back.frame;
+    back.frame = other;
+    back.ink(DEEP, { gloss: 0.5 }).box(0, FLOOR + 3.5, 1.1, W - 0.1, ROOF - FLOOR - 2.2, 0.2);
+    windows(back, 1.22, WALL + 0.3, ROOF - 0.3, 0.9);
+    yield* name(back);
+    for (const s of [-1, 1]) lamp(back, s * (W / 2 - 0.62), 1.5, 1.24, 0.34);
+    back.frame = was;
+    sign(back, W / 2 + 0.01, FLOOR + 1.2, -0.1, 0.86);
     // its two sides
     for (const s of [-1, 1]) {
       const sx = s * (W / 2 - 0.12);
@@ -236,7 +287,6 @@ export function* build(gl, words, now) {
         [0.1, 0.05, 0.8, 0.8],
       );
     }
-    back.ink(0x7b3a22, { skin: PLANKS }).box(0, FLOOR + 3.4, -1.15, W - 0.2, ROOF - FLOOR - 0.1, 0.16);
     roof(back, W + 0.3, ROOF, -1.4, 1.5, true);
     for (const s of [-1, 0, 1]) lamp(back, s * (W * 0.32), ROOF + (s ? 0.25 : 0.52), 1.42, s ? 0.2 : 0.3);
     yield;

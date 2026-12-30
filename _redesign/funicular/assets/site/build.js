@@ -50,8 +50,12 @@ export class Build {
   }
   // four corners, going round against the clock as seen from outside. `uv` says which part of the skin, or it goes by metres
   quad(a, b, c, d, uv = null, n = null) {
-    n ??= unit(cross(minus(b, a), minus(d, a)));
-    if (!Number.isFinite(n[0])) n = unit(cross(minus(c, b), minus(d, b)));
+    if (!n) {
+      n = unit(cross(minus(b, a), minus(d, a)));
+      // two of its corners can be one
+      if (hypot(...n) < 0.5) n = unit(cross(minus(c, b), minus(a, b)));
+      if (hypot(...n) < 0.5) n = [0, 1, 0];
+    }
     let t;
     if (uv) {
       const [u0, v0, u1, v1] = uv;

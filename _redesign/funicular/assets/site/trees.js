@@ -2,7 +2,7 @@
 // The forest: one picture with four firs, and a small sheet for each tree, from the far ones to the near ones in one draw.
 // The picture holds no colours. Red is how much light a bough gets from the left, green from the right, and blue is where
 // snow lies. So the same trees stand there at dawn, at noon and at night.
-import { BACK, GORGE, lineX } from './rail.js';
+import { BACK, GORGE, lineX, TUNNEL } from './rail.js';
 import { MAP } from './land.js';
 import { AIR, LIT } from './light.js';
 import { abs, random, ease, clip } from './paintbox.js';
@@ -54,7 +54,7 @@ void main() {
   float side = mix(m.r, m.g, sun.w), lit = side * how.x;
   vec3 dye = mix(mix(vec3(.18, .38, .37), vec3(.28, .47, .38), how.y), vec3(.93, .95, .94), smoothstep(1. - how.w * .85, 1.05 - how.w * .85, m.b) * step(.01, how.w));
   vec3 c = dye * (shade * (.62 + .5 * max(m.r, m.g)) + sunlight * lit * 1.05 + WARM * warm * (.4 + .6 * m.r));
-  o = vec4(air(c, p), 1.) * t.a;
+  o = vec4(veil(air(c, p), p), 1.) * t.a;
 }`;
 
 // one fir, 128 by 256, its foot in the middle below
@@ -169,8 +169,9 @@ export function trees(kit, now, land) {
       if (abs(off) < wide && t > -0.12) continue;
       if (t > GORGE.from - 0.02 && t < GORGE.to + 0.02 && abs(off) < 9) continue;
       if (z > 2 && z < 66 && abs(x + 2 - z * 0.24) < 9 + z * 0.1) continue;
+      if (t > TUNNEL.from - 0.03 && t < TUNNEL.to + 0.03 && abs(off) < 12) continue;
       if (steep > 1.55 || y < -9) continue;
-      const line = 80 + 14 * (clump - 0.5);
+      const line = 76 + 14 * (clump - 0.5);
       const chance = ease((line - y) / 16) * clip(0.25 + clump * 1.1) * (steep > 1.1 ? 0.5 : 1);
       if (r() > chance) continue;
       const big =
