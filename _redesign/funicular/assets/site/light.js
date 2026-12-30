@@ -157,7 +157,7 @@ const DAY = [
   hour(3.6, {
     cloud: 0xffab70,
     under: 0x7a5c90,
-    thickness: 0.6,
+    thickness: 0.2,
     high: 14,
     side: 1,
     edge: -20,

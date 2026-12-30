@@ -26,7 +26,7 @@ import { mail } from './mail.js';
 import { mist } from './mist.js';
 import { burst } from './burst.js';
 import { goods } from './lift.js';
-import { along, LONG, onTrack } from './rail.js';
+import { along, BACK, CREST, LONG, onTrack } from './rail.js';
 import { clip, cos, ease, max, min, mix, sin } from './paintbox.js';
 
 const canvas = document.querySelector('canvas.world');
@@ -341,8 +341,10 @@ async function start() {
           n = q.y,
           s = day.sun,
           high = s[0] * n[0] + s[1] * n[1] + s[2] * n[2];
-        // from far away, where they are larger than life, it would fall into the sky
-        if (big[i] > 2 || sunAt(day, p.x, p.y) < 0.9 || high < 0.12) return;
+        // from far away, where they are larger than life, it would fall into the sky, and so it would beside the crest
+        // when the sun is low
+        const low = -p.z / BACK > CREST.from ? 0.5 : 0.12;
+        if (big[i] > 2 || sunAt(day, p.x, p.y) < 0.9 || high < low) return;
         const o = [0, 1, 2].map((k) => q.o[k] - 0.1 * n[k]);
         stands[i].forEach((r, j) =>
           solid.draw(car.parts[j], fallen(r.rows, s, o, n), {
