@@ -238,6 +238,39 @@ html:not(.lit, .developing) .front .stop:not(.key) {
 :is(.lit, .developing) .front .key {
   margin-top: 0;
 }
+/* two links on an enamel sign, on the door of the loader */
+[data-starting] .front .exits.exits.exits {
+  position: fixed;
+  top: calc(0.7rem + env(safe-area-inset-top));
+  left: 50%;
+  right: auto;
+  width: max-content;
+  transform: translateX(-50%);
+}
+[data-starting] .front .exits.exits.exits :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding-block: 0;
+}
+[data-starting] .front .exits.exits.exits::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0.35rem -1.1rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(#fffaf0, #fbecd0);
+  box-shadow:
+    0 0 0 0.12rem #d9a24a,
+    0 0 0 0.17rem #fff0c0,
+    0 0 0 0.24rem #7a4315,
+    0.15rem 0.5rem 1rem 0.2rem #02181cb0;
+}
+@media (max-height: 480px) {
+  [data-starting] .front .exits.exits.exits {
+    left: 73vw;
+  }
+}
 /* the loader stands in the first door, in front of all the others */
 [data-starting] .front .key {
   z-index: 1;
@@ -503,6 +536,10 @@ html:not(.lit, .developing) .front .entries li + li {
   }
 }
 @media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+  /* what has gone up to the sign keeps its room here */
+  [data-starting] .front .key .menu nav {
+    margin-bottom: 46px;
+  }
   .front {
     --exits-size: 1.02rem;
   }
