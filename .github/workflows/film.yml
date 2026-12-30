@@ -1,0 +1,56 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+# For a short time only: films of the worlds of claude/give-back, live and changed. This branch goes away again.
+name: Film the worlds that got their drama back
+on: push
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        when: [now, live]
+        world: [truck, kingdom, quill, petrichor, kabuto, mountain, doodles, culture, marble, groove]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: master
+          path: live
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Browser
+        working-directory: _redesign/_tools
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Film
+        run: |
+          mv live ../live
+          mkdir -p out
+          where=.
+          if [ "${{ matrix.when }}" = live ]; then where=../live; fi
+          (cd $where && _redesign/_tools/worlds check --read ${{ matrix.world }} > /tmp/read.txt 2>&1) || true
+          tail -5 /tmp/read.txt
+          python3 -m http.server 8123 -d "$(python3 -c 'import tempfile; print(tempfile.gettempdir())')/pgtgrly-worlds/now/site" > /dev/null 2>&1 &
+          sleep 1
+          plan=$(python3 -c "import json; print(json.dumps(json.load(open('films.json'))['${{ matrix.world }}']['${{ matrix.when }}']))")
+          timeout 1200 node _redesign/_tools/browser/record.mjs ${{ matrix.world }} http://localhost:8123 out "$plan" || true
+          python3 - <<'PY'
+          import base64, glob
+          for f in sorted(glob.glob('out/*.jpg')):
+              s = base64.b64encode(open(f, 'rb').read()).decode()
+              for i in range(0, len(s), 30000):
+                  print('FRAME', f[4:8], s[i:i + 30000])
+          PY
