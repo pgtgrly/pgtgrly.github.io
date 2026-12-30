@@ -1,0 +1,22 @@
+<style>
+#first-view{background: #101820; --words: 40svh;}
+#first-view .l-back{background: #101820;}
+#first-view .l-shaft{position: absolute; left: 50%; top: 0; bottom: 0; width: min(86vw, 30rem); translate: -50% 0; overflow: hidden; background: linear-gradient(90deg, #05090d, #3d4d5a 16% 24%, #1c2830 25% 75%, #3d4d5a 76% 84%, #05090d);}
+#first-view .l-shaft .l-floors{position: absolute; inset: 0 0 auto; height: 520svh; transform: translateY(calc(var(--p) * -400svh)); background: repeating-linear-gradient(#0000 0 25svh, #0a1218 25svh 25.6svh, #8fa3ad 25.6svh 26svh, #5a6b75 26svh 27.6svh, #0a1218 27.6svh 28.4svh);}
+#first-view .l-floors::before{content: ''; position: absolute; left: 25%; width: 50%; inset-block: 0; background: radial-gradient(3.4rem 4.4rem at 50% 60%, #0a1015 97%, #0000) 0 0 / 100% 28.4svh, linear-gradient(#0000 60%, #0a1015 0) 0 0 / 6.8rem 28.4svh; opacity: 0.8;}
+#first-view .l-lamp{position: absolute; left: 50%; top: 0; width: 0; height: 0; transform-origin: 0 -10svh; animation: l-hangs 2.6s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-hangs{from { transform: rotate(-3deg); } to { transform: rotate(3deg); }}
+#first-view .l-lamp::before{content: ''; position: absolute; left: -1px; top: -10svh; width: 2px; height: 32svh; background: #c9b48a;}
+#first-view .l-lamp i{position: absolute; left: -26rem; top: calc(26svh - 26rem); width: 52rem; height: 52rem; border-radius: 50%; background: radial-gradient(closest-side, #fff3d0b3, #ffd28a59 18%, #ffb85a1f 45%, #0000);}
+#first-view .l-lamp svg{position: absolute; left: -2rem; top: 21svh; width: 4rem; height: 6rem;}
+#first-view .l-dim{position: absolute; inset: 0; background: linear-gradient(#0000 40svh, #06090dcc 52svh);}
+#first-view[data-open] .l-floors{animation: l-lands 0.5s both cubic-bezier(0.2, 0.6, 0.3, 1);}
+@keyframes l-lands{from { transform: translateY(-400svh); } to { transform: translateY(-416svh); }}
+#first-view[data-open] .l-lamp i{animation: l-wide 0.7s both;}
+@keyframes l-wide{to { transform: scale(3); }}
+#first-view[data-open] .loader{animation: loader-out 0.45s 0.3s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A lamp goes down the shaft on a rope, and you go with it. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-shaft"><div class="l-floors l-goes"></div></div><div class="l-dim"></div><div class="l-lamp"><i></i><svg viewBox="0 0 64 96"><path d="M22 8h20l4 10H18z" fill="#c98a3a"/><path d="M16 20h32l5 50H11z" fill="#fff0c0"/><path d="M16 20h32l5 50H11zM32 20v50M13 45h38" fill="none" stroke="#7a4a1c" stroke-width="4"/><path d="M8 70h48v10H8z" fill="#c98a3a"/><path d="M32 34q9 12 0 22-9-10 0-22z" fill="#ff9a2a"/><path d="M22 8q10-14 20 0" fill="none" stroke="#c9b48a" stroke-width="3"/></svg></div></div>

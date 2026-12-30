@@ -1,0 +1,24 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A drop falls into still water, and another, and the red sun comes up behind them. {% endcomment -%}
+<style>
+#first-view { background: #f1efe8; color: #17161a; --words: 41svh; }
+.back { background: linear-gradient(#f7f5ef, #e6e2d8); }
+.sun { position: absolute; left: calc(50% - min(24vw, 11svh)); top: calc(26svh - min(24vw, 11svh)); width: min(48vw, 22svh); aspect-ratio: 1; }
+.sun i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 44% 40%, #e2604a, #cf3f2c 70%, #cf3f2ccc); transform: translateY(calc((1 - var(--p)) * 105%)); }
+.sun { overflow: hidden; }
+.level { position: absolute; left: 16vw; right: 16vw; top: calc(26svh + min(24vw, 11svh)); height: 2px; background: linear-gradient(90deg, #0000, #17161a80, #0000); }
+.fall { position: absolute; left: 50%; top: calc(26svh + min(24vw, 11svh)); width: 0; height: 0; }
+.fall b { position: absolute; left: -0.45rem; top: -0.9rem; width: 0.9rem; height: 1.2rem; border-radius: 50% 50% 50% 50% / 74% 74% 34% 34%; background: #17161a; animation: drips 2.4s infinite cubic-bezier(0.6, 0, 1, 0.7); will-change: transform; }
+@keyframes drips { 0% { transform: translateY(-30svh) scale(0.7); } 34%, 100% { transform: translateY(0.6rem); opacity: 0; } 33% { transform: translateY(0); opacity: 1; } }
+.fall i { position: absolute; left: -9rem; top: -1.3rem; width: 18rem; height: 2.6rem; border-radius: 50%; border: 2px solid #17161a; box-sizing: border-box; opacity: 0; animation: ripples 2.4s infinite linear; will-change: transform, opacity; }
+.fall i + i { animation-name: ripples-late; }
+@keyframes ripples { 0%, 33% { transform: scale(0.02); opacity: 0; } 36% { opacity: 0.7; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes ripples-late { 0%, 44% { transform: scale(0.02); opacity: 0; } 47% { opacity: 0.5; } 100% { transform: scale(0.72); opacity: 0; } }
+.cloud { position: absolute; left: 50%; top: calc(26svh + min(24vw, 11svh)); width: 14rem; height: 9svh; margin-left: -7rem; }
+.cloud i { position: absolute; left: var(--x); top: 0; width: 4.6rem; height: 100%; border-radius: 0 0 50% 50% / 0 0 90% 90%; background: radial-gradient(50% 92% at 50% 0, #17161acc, #17161a4d 52%, #17161a00 96%); transform-origin: 50% 0; transform: scale(calc(0.2 + var(--p) * var(--k))); }
+#first-view[data-open] .cloud i { animation: spreads 0.8s both cubic-bezier(0.3, 0, 0.6, 1); }
+@keyframes spreads { 50% { opacity: 1; } to { transform: scale(7); opacity: 0; } }
+#first-view[data-open] .fall { animation: loader-out 0.1s both; }
+#first-view[data-open] :is(.back, .sun, .level) { animation: loader-out 0.45s 0.3s both; }
+</style>
+<div class="back"></div><div class="art"><div class="sun"><i class="goes"></i></div><div class="level"></div><div class="cloud"><i class="goes" style="--x:33%;--k:1.1"></i><i class="goes" style="--x:14%;--k:.7"></i><i class="goes" style="--x:54%;--k:.8"></i></div><div class="fall"><b></b><i></i><i></i></div></div>

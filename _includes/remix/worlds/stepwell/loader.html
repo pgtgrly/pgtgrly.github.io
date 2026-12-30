@@ -1,0 +1,17 @@
+<style>
+#first-view{background: #2b211e; --words: 43svh;}
+#first-view .l-back{background: linear-gradient(#caa67a, #a87f58 40svh, #3a2a22 54svh, #2b211e);}
+#first-view .l-well{position: absolute; left: 50%; top: 27.5svh; width: 0; height: 0; --d: min(88vw, 39svh);}
+#first-view .l-well i{--s: calc(var(--d) * (1 - var(--i) * 0.105)); --on: clamp(0, var(--q) * 9 - var(--i), 1); position: absolute; width: var(--s); height: var(--s); left: calc(var(--s) / -2); top: calc(var(--s) / -2 + var(--i) * 0.16rem); box-sizing: border-box; border: calc(var(--d) * 0.052) solid; border-color: #6a4a38 #4a3428 #7a5842 #5a4032;}
+#first-view .l-well i::before{content: ''; position: absolute; inset: calc(var(--d) * -0.052); border: calc(var(--d) * 0.052) solid; border-color: #e0b888 #b8895e #ffe0ae #d9ab78; opacity: var(--on);}
+#first-view .l-well i::after{content: ''; position: absolute; inset: calc(var(--d) * -0.052); background: repeating-linear-gradient(90deg, #0000 0 0.9rem, #3a261a4d 0.9rem 1.02rem); -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(var(--d) * 0.052) no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(var(--d) * 0.052) no-repeat; mask: linear-gradient(#000 0 0) top / 100% calc(var(--d) * 0.052) no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(var(--d) * 0.052) no-repeat;}
+#first-view .l-water{position: absolute; left: calc(var(--d) * -0.05); top: calc(var(--d) * -0.05 + 1.5rem); width: calc(var(--d) * 0.1); height: calc(var(--d) * 0.1); background: linear-gradient(135deg, #3ac0b0, #0f5a5a); animation: l-glints 1.8s infinite alternate ease-in-out; will-change: transform;}
+@keyframes l-glints{from { transform: scale(0.9); } to { transform: scale(1.06); }}
+#first-view[data-open] .l-well{animation: l-down 0.85s both cubic-bezier(0.7, 0, 0.8, 0.4);}
+@keyframes l-down{65% { opacity: 1; } to { transform: scale(7.5); opacity: 0; }}
+#first-view[data-open] .l-back{animation: loader-out 0.45s 0.35s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The sun climbs, and its light goes down the well one step at a time. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-well"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><div class="l-water"></div></div></div>

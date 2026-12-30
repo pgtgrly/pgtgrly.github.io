@@ -1,13 +1,17 @@
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 {%- comment -%}
-  Words first. This is part of the first screen, never a modal or a fixed splash. It can scroll
-  away while the scene is being made. It stays hidden without scripts and leaves no gap behind it.
+  What a visitor sees while the world is made: the name, the first line and the menu, and the world's own loader. The page
+  can't be scrolled until everything is there that a scroll needs (PG, 30 December 2026). It opens by itself, always.
+  MAKING.md, "The loader", says how a world draws one and what it can tell this script. Without scripts it stays hidden.
 {%- endcomment -%}
 {%- assign first_person = site.data.things -%}
-<div id="first-view" hidden style="--monogram:url(/remix/worlds/{{ site.data.look.name }}/icon.svg);--paper:{{ site.data.look.theme_color }};--type:{{ site.data.look.first_ink | default: 'var(--ink)' }}">
+{%- assign look = site.data.look.name -%}
+<div id="first-view"{% unless site.data.look.name_first %} class="bare"{% endunless %} hidden{% if page.weight %} data-weight="{{ page.weight }}"{% endif %}{% if site.data.look.loading == 'own' %} data-own{% endif %}{% if site.data.look.walk %} data-walk{% endif %} style="--monogram:url(/remix/worlds/{{ look }}/icon.svg);--paper:{{ site.data.look.theme_color }};--type:{{ site.data.look.first_ink | default: 'var(--ink)' }}">
+  <div class="loader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+    {%- if site.data.look.loader %}{% include {{ site.data.look.loader }} %}{% else %}<div class="first-mark"><i></i></div>{% endif -%}
+  </div>
   {%- if site.data.look.name_first %}
   <div class="name-first">
-    <div class="first-mark" aria-hidden="true"></div>
     <strong>{{ first_person.name | escape }}</strong>
     <span>{{ first_person.bio | escape }}</span>
     <div class="first-links" role="navigation" aria-label="Site">
@@ -15,61 +19,237 @@
     </div>
   </div>
   {% endif -%}
-  <span class="first-note" role="status">Setting the scene</span>
+  <p class="first-note"><span role="status">Setting the scene</span> <button type="button">Skip the wait</button></p>
 </div>
 <script>
-(function (root, view) {
-  if (!('noModule' in HTMLScriptElement.prototype) || !window.WebGL2RenderingContext) return;
-  var watching = new MutationObserver(check), timer;
-  function done() {
+(function (d, root, view) {
+  var LONGEST = 20000, // ms: after this it opens, whatever is missing
+    DRIFT = 12000, // ms that the loader goes on moving by itself towards the next mark, so it never stands still
+    CALM = [6, 100, 2500], // pictures in a row, ms at most between two of them, and ms after which a slow device has waited enough
+    UP = '.flat, .plain, .drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving';
+  var tell, waits = [], own = view.hasAttribute('data-own'), walks = view.hasAttribute('data-walk'), held = /[?&](u|still)\b/.test(location.search), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // For a world's scripts, as window.loading. Everything here can be called at any time, also when nothing is locked.
+  var api = window.loading = {
+    on: false, // is the page locked?
+    to: function (x) { mark(0.5 + 0.42 * Math.min(1, Math.max(0, x)), 0.02); }, // how much of the scene is made, 0 to 1
+    wait: function (work) { waits.push(work); return work; }, // don't open before this promise has settled
+    done: function () { ready(); }, // the scene is there. A class like lit on the root says the same
+    opened: new Promise(function (go) { tell = go; }) // when the page can be scrolled: the moment for an opening to begin
+  };
+  // Nothing to wait for: whatever a world says later, there is nothing to open
+  if (!('noModule' in HTMLScriptElement.prototype) || !window.WebGL2RenderingContext) return over = true, tell();
+
+  /* ---- how far it is ---- */
+  // The drawing runs on --p, with --pt and --pe as the time and the pace of its transitions. They run beside the page's own
+  // work, so a loader made of transforms goes on while a script or the graphics card keeps the page busy.
+  var from = 0, first = 0, aim = 0, since = 0, last = 0, paces = !still && window.CSS && CSS.supports('transition-timing-function', 'linear(0, 1)');
+  var steps = function (f) { return [[0, 0], [0.04, f], [0.2, f + (1 - f) * 0.35], [0.45, f + (1 - f) * 0.62], [0.75, f + (1 - f) * 0.84], [1, 1]]; };
+  function shown() {
+    if (!paces) return aim;
+    var x = (performance.now() - since) / DRIFT, k = steps(first), i = 1;
+    if (x >= 1) return aim;
+    while (k[i][0] < x) i++;
+    return from + (aim - from) * (k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (x - k[i - 1][0]) / (k[i][0] - k[i - 1][0]));
+  }
+  function set(p, ms, pace) {
+    var s = (own ? root : view).style;
+    s.setProperty('--pt', ms + 'ms');
+    s.setProperty('--pe', pace);
+    s.setProperty('--p', p.toFixed(4));
+    view.firstElementChild.setAttribute('aria-valuenow', Math.round(last * 100));
+    d.dispatchEvent(new CustomEvent('loading', { detail: last }));
+  }
+  // Quickly to `to`, then slowly on by `more`. It never goes back.
+  function mark(to, more) {
+    if (over || !api.on || to <= last) return;
+    last = to;
+    if (!paces) return aim = to, set(to, still ? 0 : 500, 'ease-out');
+    from = shown();
+    to = Math.max(from + 0.004, to);
+    aim = Math.min(0.985, to + more);
+    first = aim > from ? Math.min(1, (to - from) / (aim - from)) : 1;
+    since = performance.now();
+    set(aim, DRIFT, 'linear(' + steps(first).map(function (k) { return k[1].toFixed(3) + ' ' + k[0] * 100 + '%'; }).join(', ') + ')');
+  }
+  // The scripts are what takes long on a slow line. The page knows what they weigh together.
+  var weight = +view.dataset.weight || 0, got = 0, seen = {}, arrivals;
+  function arrived(list) {
+    list.forEach(function (e) {
+      if (!/\/remix\/.*\.m?js$/.test(e.name) || seen[e.name]) return;
+      seen[e.name] = 1;
+      got += e.encodedBodySize || 0;
+    });
+    var part = weight ? Math.min(1, got / weight) : 0;
+    mark(0.04 + 0.46 * part, part > 0.96 || !weight ? 0.42 : 0.09);
+  }
+
+  /* ---- when it opens ---- */
+  var over = false, up = false, quiet = 0, begun = performance.now(), timers = [], watching = new MutationObserver(check);
+  function check() {
+    if (root.matches(UP)) ready();
+    // The canvas can refuse a context after load, even when the browser has WebGL. Check again when the scene removes its starting class.
+    else if (d.readyState === 'complete') loaded();
+  }
+  // The page has loaded and no scene has said a word. On a slow line its scripts may still be on the way, and a slow device may
+  // be busy with them. Only when nothing has happened for a while is there no scene to wait for.
+  function loaded() {
+    if (held) return root.matches('.js, .deep, .developing') || finish();
+    if (quiet || over) return;
+    var n = 0, was = -1;
+    quiet = setInterval(function () {
+      n = got === was && got >= weight * 0.9 && !root.matches('.js, .deep, .developing') ? n + 1 : 0;
+      was = got;
+      if (n > 9) finish();
+    }, 300);
+  }
+  function broken(e) { if (e.target.tagName === 'SCRIPT' && e.target.type === 'module') open(); }
+  // A script that breaks may have been the scene. Give the rest a moment to show that it wasn't
+  function wrong(e) { if (e.message && !up) timers.push(setTimeout(function () { if (!up) open(); }, 3000)); }
+  function outside(e) {
+    if (own ? e.target.closest('main, footer') : !view.contains(e.target) && !e.target.closest('.exits, .skip')) open(); // somebody goes on with the keyboard
+  }
+  function late() {
+    if (d.hidden) return d.addEventListener('visibilitychange', function () { timers.push(setTimeout(late, LONGEST / 2)); }, { once: true });
+    open();
+  }
+  function ready() {
+    if (up || over) return;
+    up = true;
+    if (held || !api.on) return finish();
+    if (walks) mark(0.6, 0.02);
+    else mark(0.93, 0.05);
+    settle(0);
+  }
+  // What a world asked to wait for, then its letters, then a walk to its stops if it needs one, then pictures without a standstill
+  function settle(n) {
+    var all = waits.slice(n);
+    Promise.all(all.map(function (w) { return Promise.resolve(w).catch(function () {}); })).then(function () {
+      if (over) return;
+      if (waits.length > n + all.length) return settle(n + all.length);
+      Promise.race([d.fonts ? d.fonts.ready : 0, new Promise(function (go) { setTimeout(go, 2000); })]).then(function () {
+        if (walks) { walks = false; return walk(1, function () { mark(0.93, 0.05); settle(n + all.length); }); }
+        calm(CALM[0], finish);
+      });
+    });
+  }
+  function calm(many, then) {
+    var was, row = 0, best = 1e9, end = performance.now() + CALM[2];
+    requestAnimationFrame(function look(t) {
+      if (over) return;
+      if (was !== undefined) {
+        var gap = t - was;
+        best = Math.min(best, gap);
+        row = gap < Math.max(CALM[1], best * 1.4) ? row + 1 : 0;
+      }
+      was = t;
+      if (row >= many || performance.now() > end) then();
+      else requestAnimationFrame(look);
+    });
+  }
+  // walk: true in look.yml. A world that makes a stop when it comes into view has them all in view once, behind the loader:
+  // from one to the next, half way between them too, and back. Scripts that it fetched on the way ask for a second round.
+  var from0;
+  function walk(round, then) {
+    var tops = [].map.call(d.querySelectorAll('[data-stop], .stop'), function (e) { return e.getBoundingClientRect().top + scrollY; }),
+      end = root.scrollHeight - innerHeight, path = [], i = 0, had = got;
+    if (tops.length < 2) for (tops = [0]; tops[tops.length - 1] < end;) tops.push(tops[tops.length - 1] + innerHeight);
+    tops.concat(end).forEach(function (y, k) { if (k) path.push((tops[k - 1] + y) / 2); path.push(y); });
+    from0 = scrollY;
+    (function step() {
+      if (over) return;
+      scrollTo({ top: path[i], behavior: 'instant' });
+      mark(0.6 + 0.3 * i / path.length, 0.02); // the second round adds nothing
+      frames(2, function () {
+        if (++i < path.length) return step();
+        scrollTo({ top: from0, behavior: 'instant' });
+        from0 = undefined;
+        frames(20, function () { // a camera takes a moment to come back
+          if (got > had && round < 2) return walk(round + 1, then);
+          then();
+        });
+      });
+    })();
+  }
+  function frames(n, then) {
+    requestAnimationFrame(function () { if (n > 1) frames(n - 1, then); else if (!over) then(); });
+  }
+  // The loader comes to its end first, if anybody has seen it
+  function finish() {
+    if (over) return;
+    if (held || still || !api.on || performance.now() - begun < 380) return open();
+    last = 1;
+    set(1, 300, 'ease-out');
+    over = true;
+    setTimeout(open, 330, true);
+  }
+  function open(ended) {
+    if (over && ended !== true) return;
+    over = true;
     watching.disconnect();
-    clearTimeout(timer);
+    if (arrivals) arrivals.disconnect();
+    timers.forEach(clearTimeout);
+    clearInterval(quiet);
+    d.removeEventListener('focusin', outside);
+    removeEventListener('error', broken, true);
+    removeEventListener('error', wrong);
+    removeEventListener('load', loaded);
+    if (from0 !== undefined) scrollTo({ top: from0, behavior: 'instant' });
+    api.on = false;
+    root.removeAttribute('data-loading');
+    performance.mark('opened');
+    if (back) place();
+    tell();
+    if (held || own) return away();
+    view.setAttribute('data-open', '');
+    // as long as its way out takes, and no longer
+    requestAnimationFrame(function () {
+      var ends = view.getAnimations ? view.getAnimations({ subtree: true }).map(function (a) { return a.effect.getComputedTiming().endTime - (a.currentTime || 0); }).filter(function (ms) { return ms < 1600; }) : [];
+      setTimeout(away, Math.max.apply(0, ends.concat(still ? 0 : 60)));
+    });
+    setTimeout(away, 1800);
+  }
+  // Back from a post to the same place. The browser knows it only on the page as it was before the scene, which is shorter.
+  var back = 0, here = root.dataset.look + location.pathname;
+  addEventListener('pagehide', function () {
+    try { sessionStorage.setItem('place', JSON.stringify([here, Math.round(api.on && back || (from0 === undefined ? scrollY : from0)), innerWidth])); } catch (e) {}
+  });
+  try {
+    var was = JSON.parse(sessionStorage.getItem('place'));
+    if (was[0] === here && was[2] === innerWidth && performance.getEntriesByType('navigation')[0].type === 'back_forward') back = was[1];
+  } catch (e) {}
+  // A world can still move its parts about in the moment that it opens, and takes the visitor along
+  function place() {
+    var moved = false, hands = ['wheel', 'touchstart', 'keydown', 'mousedown'], stop = function () { moved = true; };
+    hands.forEach(function (h) { addEventListener(h, stop, { once: true, passive: true }); });
+    [0, 80, 400, 900].forEach(function (ms) {
+      setTimeout(function () { if (!moved) scrollTo({ top: back, behavior: 'instant' }); }, ms);
+    });
+  }
+  function away() {
     view.hidden = true;
     root.removeAttribute('data-starting');
-    document.removeEventListener('focusin', focus);
-    removeEventListener('scroll', read);
-    removeEventListener('error', failed, true);
-    removeEventListener('load', loaded);
   }
-  function focus(e) { if (!view.contains(e.target) && !e.target.closest('.exits, .skip')) done(); }
-  // Some plain opening sections are shorter than the picture that will
-  // replace them. Once the visitor reads on, uncover their links. A large
-  // text size can put the stand-in's own links below the fold.
-  function read() {
-    if (scrollY <= 8) return;
-    var edge = view.getBoundingClientRect().bottom;
-    if (edge >= innerHeight - 8) return;
-    removeEventListener('scroll', read);
-    var links = document.querySelectorAll('main a[href], .app a[href], footer a[href]');
-    for (var i = 0; i < links.length; i++) {
-      var link = links[i], r = link.getBoundingClientRect();
-      if (r.width < 2 || r.height < 2 || r.top >= edge || r.bottom < 0) continue;
-      // Some scenes hold unseen labels in a fixed stack. They have no text
-      // to read yet. Leave the opening in place until the picture arrives.
-      if (link.closest('[hidden], [inert], [aria-hidden="true"]')) continue;
-      for (var node = link; node && node !== document.body; node = node.parentElement) {
-        var style = getComputedStyle(node);
-        if (style.position === 'fixed' || style.visibility !== 'visible' || !+style.opacity) break;
-      }
-      if (node === document.body) return done();
-    }
+
+  if (!own) {
+    view.hidden = false;
+    if (view.querySelector('.name-first')) root.setAttribute('data-starting', '');
   }
-  function failed(e) { if (e.target.tagName === 'SCRIPT' && e.target.type === 'module') done(); }
-  function loaded() { if (!root.matches('.js, .deep, .developing')) done(); }
-  function check() {
-    if (root.matches('.flat, .plain, .drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving')) done();
-    // The canvas can refuse a context after load, even when the browser
-    // has WebGL. Check again when the scene removes its starting class.
-    else if (document.readyState === 'complete') loaded();
-  }
-  view.hidden = false;
-  if (view.firstElementChild.classList.contains('name-first')) root.setAttribute('data-starting', '');
+  if (!held) {
+    api.on = true;
+    root.setAttribute('data-loading', '');
+    d.addEventListener('focusin', outside);
+    addEventListener('error', wrong);
+    timers.push(setTimeout(late, LONGEST));
+    view.querySelector('.first-note button').addEventListener('click', open);
+    mark(0.04, 0.12);
+    try {
+      arrivals = new PerformanceObserver(function (l) { arrived(l.getEntries()); });
+      arrivals.observe({ type: 'resource', buffered: true });
+    } catch (e) { arrived([]); }
+  } else timers.push(setTimeout(open, 12000));
   watching.observe(root, { attributes: true, attributeFilter: ['class'] });
-  document.addEventListener('focusin', focus);
-  if (root.hasAttribute('data-starting')) addEventListener('scroll', read, { passive: true });
-  addEventListener('error', failed, true);
+  addEventListener('error', broken, true);
   addEventListener('load', loaded, { once: true });
-  timer = setTimeout(done, 12000);
   check();
-})(document.documentElement, document.getElementById('first-view'));
+})(document, document.documentElement, document.getElementById('first-view'));
 </script>

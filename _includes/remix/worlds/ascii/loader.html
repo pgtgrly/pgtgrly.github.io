@@ -1,0 +1,34 @@
+<style>
+#first-view{background: #ffd8cb; color: #43358c; --words: 34svh;}
+#first-view .l-box{display: grid; align-content: center; font: 700 min(4.2vw, 1.15rem) / 1.15 ui-monospace, Menlo, Consolas, monospace; white-space: pre; text-align: left;}
+#first-view .l-dog{color: #e5432f; transform: translateX(calc(var(--p) * 58%));}
+#first-view .l-dog b{display: block; font-weight: 700; height: 4.6em; overflow: hidden;}
+#first-view .l-dog i{display: block; font-style: normal; animation: l-runs 0.42s infinite steps(2); will-change: transform;}
+@keyframes l-runs{to { transform: translateY(-9.2em); }}
+#first-view .l-bar{position: relative; height: 1.2em;}
+#first-view .l-bar span{position: absolute; inset: 0; color: #43358c59;}
+#first-view .l-bar i{position: absolute; inset: 0; font-style: normal; overflow: hidden; width: round(calc(1ch + var(--q) * 30ch), 1ch);}
+#first-view .l-typed::before{counter-reset: n var(--n); content: 'loading world ... ' counter(n) '% ';}
+#first-view .l-typed::after{content: '_'; animation: l-blinks 1s infinite steps(2, jump-none);}
+@keyframes l-blinks{from { opacity: 0; } to { opacity: 1; }}
+#first-view .l-rain{position: absolute; inset: 0 0 auto; height: 13svh; overflow: hidden; font: 700 0.8rem/1.3 ui-monospace, Menlo, monospace; color: #43358c40; word-break: break-all; text-align: left; -webkit-mask: linear-gradient(#0000, #000 30%, #0000); mask: linear-gradient(#0000, #000 30%, #0000);}
+#first-view[data-open] .l-dog{transition: none; animation: l-off 0.5s both cubic-bezier(0.5, 0, 1, 0.6);}
+@keyframes l-off{from { transform: translateX(58%); } to { transform: translateX(190%); }}
+#first-view[data-open]{animation: loader-out 0.4s 0.3s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A dog made of letters runs along a line that is being typed. {% endcomment -%}
+
+<div class="l-art"><div class="l-rain">if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;if(x){return y;}//;for(i=0;i&lt;n;i++)a[i]*=2;</div><div class="l-box"><div class="l-dog l-goes"><b><i>        __
+ \\_____/ o\__
+  |  __    ___|
+  /_/  \_\\
+        __
+  \_____/ o\__
+ /|  __    ___|
+    \ \  / /
+        __
+ \\_____/ o\__
+  |  __    ___|
+  /_/  \_\\</i></b></div><div class="l-bar"><span>[..............................]</span><i>[##############################]</i></div>
+<div class="l-typed"></div></div></div>

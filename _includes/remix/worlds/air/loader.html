@@ -1,0 +1,21 @@
+<style>
+#first-view{background: #0a0d14; --words: 39svh;}
+#first-view .l-waves i{position: absolute; left: 50%; top: 27svh; width: 90vmax; height: 90vmax; margin: -45vmax; border-radius: 50%; box-shadow: inset 0 0 0 2px #ff4fa0, inset 0 0 0 4px #5affd8, inset 0 0 0 6px #5a7cff, inset 0 0 2.4rem #5a7cff33; opacity: 0; animation: l-rings 2.6s calc(var(--i) * 0.433s - 2.6s) infinite linear; will-change: transform, opacity;}
+@keyframes l-rings{0% { transform: scale(0.04); opacity: 0.9; } 70% { opacity: 0.25; } 100% { transform: scale(1); opacity: 0; }}
+#first-view .l-waves{opacity: calc(0.25 + var(--p) * 0.75);}
+#first-view .l-fork{position: absolute; left: calc(50% - 3.4rem); top: calc(27svh - 7rem); width: 6.8rem; height: 17rem;}
+#first-view .l-fork b{position: absolute; top: 0; width: 1.1rem; height: 10rem; border-radius: 0.55rem 0.55rem 0 0; background: linear-gradient(90deg, #6a748c, #f4f8ff 34%, #a9b4cc 60%, #4a5268); transform-origin: 50% 100%; animation: l-hums 0.07s infinite alternate linear; will-change: transform;}
+#first-view .l-fork b.l-l{left: 0.9rem; --to: -1.3deg;}
+#first-view .l-fork b.l-r{right: 0.9rem; --to: 1.3deg;}
+@keyframes l-hums{to { transform: rotate(var(--to)); }}
+#first-view .l-fork u{position: absolute; left: 0.9rem; right: 0.9rem; top: 9.4rem; height: 2.6rem; border: 1.1rem solid #a9b4cc; border-top: 0; border-radius: 0 0 2.5rem 2.5rem; box-sizing: border-box;}
+#first-view .l-fork u::after{content: ''; position: absolute; left: calc(50% - 0.5rem); top: 1.4rem; width: 1rem; height: 4.6rem; border-radius: 0 0 0.5rem 0.5rem; background: linear-gradient(90deg, #6a748c, #dfe7f8 40%, #59627a);}
+#first-view .l-fork s{position: absolute; left: -3.2rem; right: -3.2rem; top: 0; bottom: 5rem; border-radius: 50%; background: radial-gradient(closest-side, #5affd84d, #5a7cff26 60%, #0000); opacity: var(--p);}
+#first-view[data-open] .l-waves i{animation: l-blast 0.6s calc(var(--i) * 0.05s) both ease-out;}
+@keyframes l-blast{from { transform: scale(0.05); opacity: 1; } to { transform: scale(2.4); opacity: 0; }}
+#first-view[data-open]{animation: loader-out 0.45s 0.25s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} A tuning fork, and the air it pushes together and pulls apart. {% endcomment -%}
+
+<div class="l-art"><div class="l-waves l-goes"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div><div class="l-fork"><s class="l-goes"></s><b class="l-l"></b><b class="l-r"></b><u></u></div></div>

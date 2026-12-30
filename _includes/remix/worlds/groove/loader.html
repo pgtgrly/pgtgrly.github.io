@@ -1,0 +1,20 @@
+<style>
+#first-view{background: #120b08; --words: 43svh;}
+#first-view .l-back{background: radial-gradient(70% 40% at 60% 20%, #4a2412, #1c100a 60%, #120b08);}
+#first-view .l-disc{position: absolute; left: 50%; top: 28svh; --d: min(88vw, 40svh); width: var(--d); height: var(--d); margin: calc(var(--d) / -2); border-radius: 50%;}
+#first-view .l-disc .l-turns{position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, #120b08 2%, #e2512a 2.4% 31%, #7a2412 32%, #0b0908 33%, #0000 34%), repeating-radial-gradient(circle, #0b0908 0 1.6px, #2a2320 1.6px 3px); animation: l-spins 1.8s infinite linear; will-change: transform;}
+#first-view .l-turns::after{content: 'PG'; position: absolute; left: 0; right: 0; top: 37%; font: 700 1.2rem/1 var(--head); color: #ffd98a;}
+@keyframes l-spins{to { transform: rotate(360deg); }}
+#first-view .l-disc::after{content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 20deg, #0000 0 4%, #ffd9a859 9%, #0000 15% 50%, #ffd9a840 58%, #0000 66%); -webkit-mask: radial-gradient(closest-side, #0000 33%, #000 34%); mask: radial-gradient(closest-side, #0000 33%, #000 34%);}
+#first-view .l-disc .l-played{position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, #0000 calc(97% - var(--q) * 60%), #ff7a3a4d calc(98% - var(--q) * 60%), #ff7a3a1a);}
+#first-view .l-tone{position: absolute; left: calc(50% + min(44vw, 20svh) * 0.92); top: calc(28svh - min(44vw, 20svh) * 0.98); width: 0; height: 0; transform: rotate(calc(6deg + var(--p) * 25deg));}
+#first-view .l-tone svg{position: absolute; left: calc(min(44vw, 20svh) * -0.19); top: calc(min(44vw, 20svh) * -0.16); width: calc(min(44vw, 20svh) * 0.38); height: calc(min(44vw, 20svh) * 1.62);}
+#first-view[data-open] .l-tone{animation: loader-out 0.15s both;}
+#first-view[data-open] .l-disc{animation: l-down 0.8s both cubic-bezier(0.7, 0, 0.9, 0.5); transform-origin: 50% 88%;}
+@keyframes l-down{65% { opacity: 1; } to { transform: scale(9); opacity: 0; }}
+#first-view[data-open] .l-back{animation: loader-out 0.4s 0.4s both;}
+</style>
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The needle finds its way across the record. {% endcomment -%}
+
+<div class="l-back"></div><div class="l-art"><div class="l-disc"><div class="l-turns"></div><div class="l-played"></div></div><div class="l-tone l-goes"><svg viewBox="0 0 76 324"><circle cx="38" cy="32" r="26" fill="#3a2a20"/><circle cx="38" cy="32" r="14" fill="#c9a35a"/><path d="M38 32v204q0 18-10 34" fill="none" stroke="#e9dcc8" stroke-width="7" stroke-linecap="round"/><path d="M14 262l24 10-14 40-20-8z" fill="#c9a35a"/><path d="M8 306l-2 14" stroke="#fff" stroke-width="3"/></svg></div></div>

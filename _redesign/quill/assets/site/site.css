@@ -427,9 +427,6 @@ html:not(.js) .live,
     left: var(--gutter);
     top: max(4.75rem, 18svh);
   }
-  #first-view .first-note {
-    left: 29%;
-  }
   .s-studio .room {
     min-height: max(25rem, 64svh);
   }

@@ -110,6 +110,7 @@
     const stops = [];
     const first = Math.round(await firstPicture());
     try {
+      await window.loading?.opened;
       await wait(1500); // what still loads in the background is part of the first stop's worst frame otherwise
       for (const part of parts()) {
         stops.push(await stop(part));
