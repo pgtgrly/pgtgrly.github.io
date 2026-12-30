@@ -1,1 +1,1 @@
-{"mode": "frames", "machines": 3, "most": 300, "slot": "-hm", "ref": "master", "card": true, "longest": 150000, "shot": true, "names": ["woods", "colony"]}
+{"mode": "cost", "machines": 7, "most": 200, "slot": "-cn", "ref": "claude/world-loaders-next", "card": true, "longest": 120000, "names": ["truck", "varnish", "nighttrain", "morphogen", "wok", "kabuto", "torch"]}
