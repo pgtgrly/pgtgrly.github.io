@@ -10,6 +10,7 @@ import {
   smin,
   smax,
   egg,
+  hypot,
   stitch,
   nets,
   sampler,
@@ -84,7 +85,7 @@ const hollow = (x, y, z) => {
       up = p[4];
     if (up > 0 ? Y > up + 3 || Y < -3 : Y > 3 || Y < up - 3) continue;
     const k = clamp((X * p[3] + Y * up + Z * p[5]) / p[6]);
-    d = smin(d, Math.hypot(X - p[3] * k, Y - up * k, Z - p[5] * k) - p[7], 1.1);
+    d = smin(d, hypot(X - p[3] * k, Y - up * k, Z - p[5] * k) - p[7], 1.1);
   }
   return d;
 };

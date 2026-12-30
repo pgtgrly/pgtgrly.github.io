@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // A plainer version of a shape: all points of a piece that lie in one small cube become one point.
 import * as T from './three.min.js';
+import { hypot } from './shape.js';
 
 // Rows of four whole numbers, each of them once. Numbered in the order in which they came
 class Rows {
@@ -101,7 +102,7 @@ export function gather(g, cube, pieces) {
     const { array, itemSize: wide } = g.attributes[name],
       l = sum(array, which, sides.size, wide);
     for (let p = 0; p < sides.size; p++) {
-      const long = name === 'normal' ? Math.hypot(l[p * 3], l[p * 3 + 1], l[p * 3 + 2]) || 1 : count[p];
+      const long = name === 'normal' ? hypot(l[p * 3], l[p * 3 + 1], l[p * 3 + 2]) || 1 : count[p];
       for (let i = 0; i < wide; i++) l[p * wide + i] /= long;
     }
     out.setAttribute(name, new T.BufferAttribute(l, wide));
