@@ -74,15 +74,47 @@ Numbers of 29 December, phone size: first picture 345 ms; script 1.7 / 2 ms; gap
 
 **Here, on any machine**
 
-- [ ] Just before the dark at the last stop, a close-up of any single spot shows a crescent, not a dot.
-- [ ] The panel behind the words gets darker as the sun goes.
-- [ ] A tapped spot is still there at the last stop.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
-- [ ] `worlds check heliostat` finds nothing.
+- [x] Just before the dark at the last stop, a close-up of any single spot shows a crescent, not a dot.
+- [x] The panel behind the words gets darker as the sun goes.
+- [x] A tapped spot is still there at the last stop.
+- [x] The counter (SPEED.md, S0) passes at the light level.
+- [x] `worlds check heliostat` finds nothing.
 
 **On a Mac, a phone, or with a person**
 
 - [ ] A whole frame costs less than 1 ms on the M2 at the light level.
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
 
-**After building:** new score, date, and what was not tested.
+## After building, 30 December 2026
+
+**17 of 20**, by the one who built it, from still pictures and rows of pictures in time. Nobody else has scored it yet.
+
+| Test | Before | Now | Why |
+|---|---|---|---|
+| Opening | 1 | 2 | One ray, one mirror, one spot on a black cliff. Then ten, then all of them climb and are the name within three seconds |
+| Name | 1 | 2 | It is made of light on rock, and it is the thing that changes all the way down |
+| Journey | 1 | 2 | One camera path. The mirror as tall as the window, the wiped mirror, the tower and the field of crescents are between the stops, not at them |
+| Light | 1 | 2 | One sun. The rock behind the words is lit by it and falls to about a quarter of its light before the dark |
+| Depth | 1 | 1 | Mirrors, lamp and glider pass close. The cliff itself is a flat wall with painted relief, and only the full level shifts it a little |
+| Alive | 1 | 1 | The spots have motors and push each other, and the toys play by themselves. But once a figure stands, its spots only tremble |
+| Tap | 2 | 2 | The nearest mirrors turn, spots gather under the finger, one stays, and it is there as a crescent at the last stop |
+| Payoff | 1 | 2 | Shadow over the rock, black sun, stars, lamps in the cliff, then one bead of sun and the name leaps back |
+| Cast | 1 | 1 | Botch wipes the mirror that lights the middle of the sunflower, and both of them hold the lamp for the apps. Fetch has nothing of its own to do |
+| Retell | 1 | 2 | The one where every dot of the name turns into a crescent, because each was a picture of the sun |
+
+**The counter at the light level:** nothing over a limit. Words after 0.2 s, picture after 0.9 s, longest standstill 244 ms while loading and 80 ms while scrolling, script 3.5 ms with the processor slowed six times, 8 programs, none linked late, 0.45 million dots, nothing sent or copied while running, 0.52 million dots of canvas.
+
+**What it is made of:** `flight.js` and `swarm.js`, now in the shared parts. 260 spots and 220 mirrors at the light level, up to 1,000 of each at the full one, but about 420 spots on a phone, where more would run into each other. Rock and sky are worked out once while loading. After that one pass over the whole window draws rock, floor, sky, sun and moon. The first and the last stop take four draws at the light level, the apps 14.
+
+**Different from the plan, and why**
+
+- The letters that turned over are gone with the steel letters. Mirrors turn instead, and their spots move.
+- No panel behind the words any more. They lie on the rock with a soft shade, and the posts are on a banner that the glider pulls.
+- The giant mirror stands in the valley from the start. It doesn't rise up on the way.
+- The flash of the first bead and its glare are in the same pass as the sky, not in one of their own.
+- The moon doesn't wait. At the last stop it goes round in 40 seconds, dark for seven of them, and a tap moves it on.
+- Magnet Mob's magnet pulls the spots of the frame round the app. The name is not in sight there, so it can't go dark.
+- Still is not one wall with two sheets. It is nine held pictures along the path, and the change from one to the next goes through dark.
+- At the last stop the letters are looser than at the first, so that each crescent has some dark round it.
+
+**Not tested:** the time on any graphics card, the M2 and the weak phone included, so both boxes above stay open. Safari. A real phone. The sounds by ear. How the opening feels when somebody sees it for the first time.

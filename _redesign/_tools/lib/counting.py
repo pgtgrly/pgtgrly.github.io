@@ -97,6 +97,8 @@ def run(args):
 
     browser.run("counts.mjs", {"site": server.url, "names": names, "atOnce": at_once, "limits": limits, "still": [n for n in names if still(n)]}, hear)
     repo.keep("counts", repo.results("counts") | {n: c | {"on": repo.today()} for n, c in rows.items()})
+    if missing := [n for n in names if n not in rows]:
+        repo.stop(f"Not counted, because the browser stopped: {', '.join(missing)}. What it said is above.")
     print()
     show(rows)
     return 0 if len(rows) == len(names) and not any(c["over"] for c in rows.values()) else 1

@@ -84,6 +84,15 @@ body {
   justify-content: center;
   align-items: flex-start;
 }
+/* the next place's card comes up on one side: what is still being said keeps to the other */
+@media (min-width: 46.01rem) {
+  .way[data-way='space'] .say:last-child {
+    left: 38%;
+  }
+  .way[data-way='leaf'] .say:last-child {
+    right: 38%;
+  }
+}
 .way .aside.aside.aside {
   position: sticky;
   top: 76svh;
@@ -109,6 +118,10 @@ body {
 }
 .way .aside.aside.aside::before {
   display: none; /* there is nothing else to look at */
+}
+/* the second one waits until the first is gone */
+.way[data-way='leaf'] .say {
+  height: 58svh;
 }
 /* how wide the window is */
 .size.size.size.aside {
@@ -320,7 +333,11 @@ body {
 .talks p {
   text-wrap: balance;
   padding: 0.8rem 1rem 0.85rem;
-  background: rgb(31 15 90 / 0.86); /* the shadow of its world */
+  /* the shadow of its world, and what light gets to it. stage.js says where that is */
+  background:
+    radial-gradient(17rem circle at var(--lx, -60rem) var(--ly, 0), rgb(255 176 96 / 0.34), #0000),
+    rgb(31 15 90 / 0.86);
+  box-shadow: var(--sx, 0) var(--sy, 14px) 1.9rem rgb(17 4 62 / 0.55);
   border-radius: 20px;
 }
 .talks .when {
@@ -495,6 +512,19 @@ html:not(.lit) :is([data-bang], [data-throw]) {
   }
   .way.long {
     height: 140svh;
+  }
+  /* not before the last of the talks has gone past it */
+  .way[data-way='space'] .say:first-child {
+    top: calc(var(--at) - 8svh);
+    height: 43svh;
+  }
+  .way[data-way='leaf'] .say {
+    top: calc(var(--at) - 19svh);
+    height: 37svh;
+  }
+  .way[data-way='leaf'] .say:last-child {
+    top: calc(var(--at) - 13svh);
+    height: 48svh;
   }
   .top {
     position: absolute;

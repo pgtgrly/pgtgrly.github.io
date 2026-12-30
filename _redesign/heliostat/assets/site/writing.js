@@ -93,23 +93,21 @@ export function words(rows, box, { gap, thick = 1, leading = 0.2, slim = 3.1, mo
   });
   return out;
 }
-// Exactly n places: some left out where there are too many. Where there are too few, some mirrors send their light to a place
-// that has one already, or into `spare`
+// Exactly n places: some left out where there are too many. Where there are too few, the others share a place with one that
+// is there. With `spare`, a box, a few of them lie loosely in that, and the rest look at the ground, where nobody sees them
 export function exactly(places, n, random, spare) {
   const out = places.slice(),
     m = out.length;
   while (out.length > n) out.splice(Math.floor(random() * out.length), 1);
   while (out.length < n) {
     const k = out.length - m;
-    out.push(
-      spare
-        ? [
-            spare.x + (((k * 0.7549) % 1) - 0.5) * spare.w,
-            spare.y + (((k * 0.5698 + 0.21) % 1) - 0.5) * spare.h,
-          ]
-        : [...places[(k * 7) % m]],
-    );
+    if (!spare) out.push([...places[(k * 7) % m]]);
+    else if (k < 34)
+      out.push([
+        spare.x + (((k * 0.7549) % 1) - 0.5) * spare.w,
+        spare.y + (((k * 0.5698 + 0.21) % 1) - 0.5) * spare.h,
+      ]);
+    else out.push([spare.x + (((k * 0.7549) % 1) - 0.5) * spare.w, -30]);
   }
   return out;
 }
-export const oval = (x, y, w, h = w, from = 0, to = 360) => bow(x, y, w, h, from, to, 60);

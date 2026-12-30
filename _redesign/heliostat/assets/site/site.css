@@ -339,13 +339,14 @@ p.aside:has(button[data-tap]) {
 }
 :is(.lit, .developing) .eclipse .caption {
   align-self: start;
-  padding: 1.6rem 6vw 2rem;
+  padding: 1.6rem 6vw 5rem;
   text-align: center;
   --aside-side: auto;
 }
 :is(.lit, .developing) .eclipse .caption::before {
   inset: 0;
-  background: linear-gradient(transparent, rgb(var(--shade) / 0.5) 3rem);
+  /* darker than the rock is in the shadow of the moon, or it would be seen as a panel */
+  background: linear-gradient(transparent, rgb(3 3 9 / 0.5) 4rem calc(100% - 4rem), transparent);
   mask-image: none;
 }
 :is(.lit, .developing) .eclipse .actions {
@@ -396,7 +397,8 @@ p.aside:has(button[data-tap]) {
   }
   :is(.lit, .developing) .front .eclipse .caption::before {
     inset: 0;
-    mask-image: linear-gradient(transparent, #000 3rem);
+    background: linear-gradient(transparent, rgb(3 3 9 / 0.5) 3rem);
+    mask-image: none;
   }
   .again {
     width: 100%;

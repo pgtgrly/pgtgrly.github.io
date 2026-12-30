@@ -44,6 +44,7 @@ const MORE = 1.24; // a picture shows this much more than the window
 const CLOSER = 2.35; // and the next one is so many times as close
 const FINE = 0.8; // dots for each px of the page
 const KEPT = 1.45; // stops from here that a picture is kept for
+const ROUGH = 0.5; // of the dots: for the way back, which goes by at speed
 const SOFT = 0.07; // of its width: the edge where one picture goes over into the next
 const HOVER = 45; // metres above the ground when the grass comes up
 const WALKED = WALK.filter((_, i) => i % 3 === 0 || i > WALK.length - 11);
@@ -63,39 +64,57 @@ export function flights(places, views, { s, S, pen, next, cast, ships, dogs }) {
     paint,
     { w = (W * MORE) / z, h = (H * MORE) / z, fine = FINE, solid = true } = {},
   ) {
-    const f = { use, x, y, z, w, h, q: null, busy: false };
-    f.make = function* () {
-      const q = yield* S.canvas(
-        w * z,
-        h * z,
-        (c) => {
-          const stage = { ...s, W: w * z, H: h * z, near: c, fire: lost, time: 4, light: false, sharp: fine };
-          paint(c, stage, [x, y, z]);
-        },
-        { scale: fine, solid },
-      );
-      if (f.busy) f.q = q;
-      else S.drop(q); // nobody is waiting for it any more
-    };
+    // `has` and `busy` say how fine: 0 not at all, 1 as it should be
+    const f = { use, x, y, z, w, h, q: null, has: 0, busy: 0 };
+    f.make = (much) =>
+      function* () {
+        const q = yield* S.canvas(
+          w * z,
+          h * z,
+          (c, from, to) => {
+            const stage = {
+              ...s,
+              W: w * z,
+              H: h * z,
+              near: c,
+              fire: lost,
+              time: 4,
+              light: false,
+              sharp: fine * much,
+              band: [from, to], // the strip that is painted now
+            };
+            paint(c, stage, [x, y, z]);
+          },
+          { scale: fine * much, solid },
+        );
+        if (f.busy !== much) return S.drop(q); // nobody is waiting for it any more
+        S.drop(f.q);
+        f.q = q;
+        f.has = much;
+      };
     all.push(f);
     return f;
   }
   const fall = (use, from, to, n, view, paint, how) =>
     Array.from({ length: n }, (_, i) => still(use, view(from * (to / from) ** (i / (n - 1))), paint, how));
   const steps = (from, to) => Math.max(2, Math.ceil(Math.log(to / from) / Math.log(CLOSER)) + 1);
-  // what is near gets painted, what is far is given back
+  // What is near gets painted, what is far is given back. At the last place all of it is wanted once more, for the way back
   function keep(u) {
+    let more = false;
     for (const f of all) {
-      const off = Math.min(...f.use.map((at) => Math.abs(at - u)));
-      if (off > KEPT) {
+      const off = Math.min(...f.use.map((at) => Math.abs(at - u))),
+        much = off <= KEPT ? 1 : u > 3.99 || f.has === ROUGH ? ROUGH : 0;
+      if (!much) {
         if (f.q) S.drop(f.q);
         f.q = null;
-        f.busy = false;
-      } else if (!f.busy) {
-        f.busy = true;
-        next.add(f.make, { at: f.use.reduce((a, b) => (Math.abs(b - u) < Math.abs(a - u) ? b : a)) });
+        f.has = f.busy = 0;
+      } else if (f.busy < much) {
+        f.busy = much;
+        more = true;
+        next.add(f.make(much), { at: f.use.reduce((a, b) => (Math.abs(b - u) < Math.abs(a - u) ? b : a)) });
       }
     }
+    return more;
   }
   const boxOf = (f, [vx, vy, z]) => {
     const [x, y, w, h] = [W / 2 + (f.x - vx) * z, H / 2 + (f.y - vy) * z, f.w * z, f.h * z];
@@ -123,9 +142,9 @@ export function flights(places, views, { s, S, pen, next, cast, ships, dogs }) {
       put(top);
       return true;
     }
-    let under = null;
+    let under;
     for (let j = i; j-- > 0 && !under;) if (covers(there[j].box)) under = there[j];
-    if (!under && !bare) under = there.slice(0, i).at(-1) ?? null;
+    under ??= there.slice(0, i).at(-1); // or whatever there is
     const [x0, y0, x1, y1] = top.box,
       [a, b] = [(x1 - x0) * SOFT, (y1 - y0) * SOFT];
     if (under) {
@@ -654,8 +673,8 @@ export function flights(places, views, { s, S, pen, next, cast, ships, dogs }) {
     putAway() {
       for (const f of all) {
         if (f.q) S.drop(f.q);
-        f.busy = false;
         f.q = null;
+        f.has = f.busy = 0;
       }
     },
   };

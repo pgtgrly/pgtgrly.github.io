@@ -14,6 +14,7 @@ import { hexagon, worker } from './plant.js';
 import { fetch } from './fetch.js';
 import { font } from './faces.js';
 import { draw as mark } from './marks.js';
+import { bar, linear, radial } from './finish.js';
 import { toyFor } from './toys/toy.js';
 import { GUEST, HAND } from './toys/fall.js';
 import { COIN, GATE } from './toys/crowd.js';
@@ -234,8 +235,7 @@ export function model(app, { after = null, light = false, seed = 7 } = {}) {
       b = toy.bodies;
     // the pipe that it comes out of
     const [mx, my] = at(toy.mouth + 0.16 * Math.sin(toy.age * 0.5) * Math.sin(toy.age * 0.13 + 1), 0);
-    slab(c, mx - 15 * z, my - 24 * z, 30 * z, 40 * z, 6 * z, '#8fb0ee');
-    slab(c, mx - 19 * z, my + 8 * z, 38 * z, 11 * z, 5 * z, '#4562ad');
+    figure(c, 'spout', [1.1, 1.2], spout, mx, my - 2 * z, 40 * z, { keep: 90 });
     // he sat down to see where it comes from
     fetch(c, {
       x: x + r * 0.36,
@@ -316,9 +316,35 @@ export function crate(c, letter, late, x, y, size, turn) {
     `crate ${letter} ${late}`,
     [1.08, 1.14, 0, 0.02],
     (q) => {
-      slab(q, -0.5, -0.43, 1, 1, 0.2, late ? '#c97a1e' : '#c04f97');
-      slab(q, -0.5, -0.5, 1, 0.96, 0.2, late ? '#ffc23d' : '#ff8cc4');
-      slab(q, -0.39, -0.4, 0.78, 0.74, 0.14, late ? '#fff0a6' : '#fff2f9');
+      // sugar: a glossy edge, a softly lit face, and light coming back from below
+      bar(
+        q,
+        -0.5,
+        -0.43,
+        1,
+        1,
+        0.2,
+        late ? ['#c97a1e', '#8a3f2a', '#ffb648'] : ['#c04f97', '#7a2a86', '#ff8cc4'],
+      );
+      bar(
+        q,
+        -0.5,
+        -0.5,
+        1,
+        0.96,
+        0.2,
+        late ? ['#ffc23d', '#f08a2c', '#fff3b0'] : ['#ff8cc4', '#e2589f', '#ffe0f0'],
+      );
+      bar(
+        q,
+        -0.39,
+        -0.4,
+        0.78,
+        0.74,
+        0.14,
+        late ? ['#fff0a6', '#ffcf5e', '#fffdf0'] : ['#fff2f9', '#ffc2e0', '#ffffff'],
+      );
+      slab(q, -0.36, -0.46, 0.4, 0.035, 0.02, 'rgba(255,255,255,.85)');
       q.fillStyle = '#2a0f4a';
       q.textAlign = 'center';
       q.textBaseline = 'middle';
@@ -342,24 +368,46 @@ function fizz(c, x, y, size, turn, time) {
     'fizz',
     [0.92, 1.16, 0, -0.5],
     (q, i) => {
-      for (const side of [-1, 1]) oval(q, side * 0.13, -0.02, 0.13, 0.045, '#ff9a34');
-      oval(q, 0, -0.42, 0.32, 0.42, '#1b2550');
-      oval(q, 0.02, -0.36, 0.235, 0.33, '#fff6e6');
+      for (const side of [-1, 1])
+        oval(
+          q,
+          side * 0.13,
+          -0.02,
+          0.13,
+          0.045,
+          linear(q, 0, -0.06, 0, 0.03, [0, '#ffc04a'], [1, '#e2632c']),
+        );
+      oval(
+        q,
+        0,
+        -0.42,
+        0.32,
+        0.42,
+        radial(q, -0.12, -0.62, 0, 0.62, [0, '#4a63b8'], [0.42, '#26326e'], [1, '#121640']),
+      );
+      oval(
+        q,
+        0.02,
+        -0.36,
+        0.235,
+        0.33,
+        radial(q, -0.04, -0.46, 0, 0.4, [0, '#ffffff'], [0.6, '#fff3e0'], [1, '#d9c2ea']),
+      );
       for (const side of [-1, 1]) {
         q.save();
         q.translate(side * 0.28, -0.52);
         q.rotate(side * (i % 2 ? -0.95 : -0.45));
-        oval(q, 0, 0.13, 0.075, 0.19, '#2b3a78');
+        oval(q, 0, 0.13, 0.075, 0.19, linear(q, -0.07, 0, 0.07, 0, [0, '#4f68c0'], [1, '#1b2458']));
         q.restore();
       }
       disc(q, 0.02, -0.68, 0.2, '#fff6e6');
       eyes(q, 0.02, -0.7, 0.036, 0.09, '#121a3c', i > 1 ? 4.2 : 0);
       oval(q, 0.02, -0.62, 0.075, 0.04, '#ff9a34');
-      q.fillStyle = '#ffd447';
+      q.fillStyle = radial(q, -0.07, -0.95, 0, 0.27, [0, '#fff6b8'], [0.4, '#ffd447'], [1, '#f0922a']);
       q.beginPath();
       q.arc(0, -0.82, 0.2, Math.PI, 0);
       q.fill();
-      slab(q, -0.25, -0.85, 0.52, 0.06, 0.03, '#f2a92c');
+      bar(q, -0.25, -0.85, 0.52, 0.06, 0.03, ['#ffc23d', '#d9762a', '#fff0a6']);
       slab(q, -0.03, -1.03, 0.06, 0.2, 0.03, '#ffe89a');
     },
     x,
@@ -378,11 +426,11 @@ function gate(c, { text, good }, wide, x, y, size) {
 function panel(c, text, good, wide) {
   const [edge, dark, face] = good ? ['#7ff0b8', '#12805f', '#0c4a55'] : ['#ff9ab8', '#a83a5e', '#4a1f45'];
   c.globalAlpha = 0.72;
-  slab(c, -wide / 2, -0.5, wide, 1, 0.08, face);
+  bar(c, -wide / 2, -0.5, wide, 1, 0.08, [face, good ? '#062a3a' : '#2a0f36', good ? '#1c8a80' : '#8a3a6e']);
   c.globalAlpha = 1;
-  for (const side of [-1, 1]) slab(c, side * (wide / 2 - 0.05) - 0.05, -0.62, 0.1, 1.12, 0.05, edge);
-  slab(c, -wide / 2 - 0.02, -0.72, wide + 0.04, 0.24, 0.12, dark);
-  slab(c, -wide / 2 - 0.02, -0.74, wide + 0.04, 0.17, 0.08, edge);
+  for (const side of [-1, 1])
+    bar(c, side * (wide / 2 - 0.05) - 0.06, -0.62, 0.12, 1.12, 0.05, [edge, dark, '#ffffff'], true);
+  bar(c, -wide / 2 - 0.03, -0.75, wide + 0.06, 0.25, 0.1, [edge, dark, '#ffffff']);
   c.save();
   c.scale(0.01, 0.01);
   c.fillStyle = '#ffffff';
@@ -397,7 +445,7 @@ function panel(c, text, good, wide) {
 function road(c) {
   const [top, near, far] = [-0.43, 1.16, 1 / 7],
     front = top + 0.93 * near;
-  c.fillStyle = '#0c4a55';
+  c.fillStyle = linear(c, 0, top + 0.93 * far, 0, front, [0, '#2f9f9a'], [0.35, '#15707a'], [1, '#0a3a4e']);
   c.beginPath();
   c.moveTo(-0.5 * far, top + 0.93 * far);
   c.lineTo(0.5 * far, top + 0.93 * far);
@@ -407,7 +455,8 @@ function road(c) {
   for (let i = 0; i < 9; i++) {
     const k = 1 / (1 + 6 * (i / 9)),
       y = top + 0.93 * k;
-    slab(c, -0.46 * k, y - 0.02 * k, 0.92 * k, 0.028 * k, 0.01, i % 2 ? '#0f5f66' : '#12707a');
+    slab(c, -0.46 * k, y - 0.02 * k, 0.92 * k, 0.032 * k, 0.01, 'rgba(5,40,58,.4)');
+    slab(c, -0.46 * k, y - 0.026 * k, 0.92 * k, 0.014 * k, 0.007, 'rgba(150,255,220,.3)');
   }
   for (const side of [-1, 1])
     line(
@@ -416,9 +465,14 @@ function road(c) {
         [side * 0.5 * far, top + 0.93 * far],
         [side * 0.49 * near, front],
       ],
-      0.018,
-      '#39c795',
+      0.02,
+      linear(c, 0, top + 0.93 * far, 0, front, [0, '#7ff0b8'], [1, '#2a9f8a']),
     );
+}
+
+function spout(c) {
+  bar(c, -0.375, -0.55, 0.75, 1, 0.14, ['#8fb0ee', '#35479f', '#f0f8ff'], true);
+  bar(c, -0.48, 0.25, 0.96, 0.28, 0.12, ['#5f7fd0', '#26307f', '#c8dcff'], true);
 }
 
 // half as wide as `half` says, on a ring one unit big
@@ -431,10 +485,10 @@ function paddle(c, half) {
     c.arc(0, 0, r, -half * k, half * k);
     c.stroke();
   };
-  arc(0.965, 0.085, '#12805f');
-  arc(0.95, 0.07, '#4fd46b');
-  arc(0.935, 0.022, '#e4fb8a', 0.86);
-  slab(c, 0.97, -0.05, 0.1, 0.1, 0.03, '#ffc23d');
+  arc(0.965, 0.085, '#0c5f58');
+  arc(0.95, 0.074, radial(c, 0, 0, 0.91, 0.99, [0, '#c8ff9a'], [0.35, '#4fd46b'], [1, '#12805f']));
+  arc(0.93, 0.018, '#f4ffc0', 0.86);
+  bar(c, 0.965, -0.055, 0.11, 0.11, 0.03, ['#ffc23d', '#c97a1e', '#fff6c0']);
 }
 
 function crystal(c, x, y, size, turn, cracked) {

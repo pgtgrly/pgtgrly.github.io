@@ -43,15 +43,18 @@ export function land(c, s, view, n, time, lit = 0) {
     q.translate(-vx, -vy);
   }
   const box = { x0: vx - s.W / 2 / z, x1: vx + s.W / 2 / z, y0: vy - s.H / 2 / z, y1: vy + s.H / 2 / z };
-  if (box.y0 < 0) above(c, box, n, time, z, fire);
-  ground(c, near, box, n);
-  if (box.y0 < 20) {
-    house(c, n, time, s, z);
-    for (const [i, x] of [-560, -400, 40, 180].entries()) plant(near, x, i, n, time);
+  // only what can be seen, or what is in the strip that is being painted now
+  const [high, low] = s.band ? s.band.map((y) => vy + (y - s.H / 2) / z) : [box.y0, box.y1],
+    seen = (x, y, r) => x + r > box.x0 && x - r < box.x1 && y + r > high && y - r < low;
+  if (box.y0 < 0 && high < 12) above(c, box, n, time, z, fire, seen);
+  if (low > -30) ground(c, near, box, n);
+  if (high < 20) {
+    if (seen(PANE[0], -220, 260)) house(c, n, time, s, z);
+    for (const [i, x] of [-560, -400, 40, 180].entries()) if (seen(x, -60, 150)) plant(near, x, i, n, time);
   }
-  under(near, box, time);
-  plant(near, -150, 7, n, time, true, z);
-  potato(near, ...POTATO, 1.5, time, 0, lit);
+  if (low > 0) under(near, box, time);
+  if (seen(-150, -90, 190)) plant(near, -150, 7, n, time, true, z);
+  if (seen(...POTATO, 130)) potato(near, ...POTATO, 1.5, time, 0, lit);
   if (n > 0.3) {
     // the window is what is awake
     const [px, py] = PANE;
@@ -78,7 +81,7 @@ export function land(c, s, view, n, time, lit = 0) {
   if (lit > 0) s.lamp = [...put(...POTATO), 1.25 * lit, 62 * z];
 }
 
-function above(c, { x0, x1, y0 }, n, time, z, fire) {
+function above(c, { x0, x1, y0 }, n, time, z, fire, seen) {
   const sky = K.sky[0].map((k, i) => blend(k, K.sky[1][i], n));
   c.fillStyle = down(c, -620, 0, ...sky);
   c.fillRect(x0 - 5, y0 - 5, x1 - x0 + 10, 5 - y0 + 5);
@@ -87,6 +90,7 @@ function above(c, { x0, x1, y0 }, n, time, z, fire) {
       const x = between(i * 3, -1300, 1300),
         y = between(i * 7, -900, -190),
         on = n * (0.4 + 0.6 * Math.abs(Math.sin(time * between(i, 0.4, 1.6) + i)));
+      if (!seen(x, y, 12)) continue;
       if (i % 11 === 0) twinkle(c, x, y, 7, thin('#fff3d0', on));
       else disc(c, x, y, between(i, 0.8, 2), thin('#fff3d0', on));
     }
@@ -116,6 +120,7 @@ function above(c, { x0, x1, y0 }, n, time, z, fire) {
     const x = ((((between(i * 5, 0, 2800) + time * between(i, 5, 11)) % 2800) + 2800) % 2800) - 1400,
       y = between(i * 9, -560, -240),
       w = between(i * 3, 80, 150);
+    if (!seen(x, y, w * 1.2)) continue;
     cloud(c, x, y, w, i, { alpha: 1 - n, flat: 0.8 });
     cloud(c, x, y, w, i, { alpha: n * 0.8, flat: 0.8, tones: NIGHTLY });
   }
@@ -140,27 +145,24 @@ function above(c, { x0, x1, y0 }, n, time, z, fire) {
     c.moveTo(x0 - 10, 10);
     for (let x = x0 - 10; x < x1 + 30; x += Math.max(6, 20 / Math.max(1, z * 0.5))) c.lineTo(x, at(x));
     c.lineTo(x1 + 30, 10);
-    c.fill();
+    if (seen((x0 + x1) / 2, -115, 130)) c.fill();
     if (i === 1)
-      for (let k = 0; k < 5; k++)
-        mill(c, -900 + k * 420 + dice(k) * 80, at(-900 + k * 420 + dice(k) * 80), n, time + k * 2, k);
+      for (let k = 0; k < 5; k++) {
+        const x = -900 + k * 420 + dice(k) * 80;
+        if (seen(x, at(x) - 60, 80)) mill(c, x, at(x), n, time + k * 2, k);
+      }
     if (i >= 1)
       for (let k = 0; k < 26; k++) {
         const x = between(k * 7 + i * 40, -1300, 1300),
           r = between(k + i, 9, 17) * (0.6 + i * 0.22),
           y = at(x);
-        tree(c, x, y, r, k, n);
+        if (seen(x, y - r, r * 2)) tree(c, x, y, r, k, n);
       }
     if (i === 2)
-      for (let k = 0; k < 7; k++)
-        cottage(
-          c,
-          -1000 + k * 300 + dice(k * 3) * 120,
-          at(-1000 + k * 300 + dice(k * 3) * 120) + 3,
-          n,
-          k,
-          time,
-        );
+      for (let k = 0; k < 7; k++) {
+        const x = -1000 + k * 300 + dice(k * 3) * 120;
+        if (seen(x, at(x) - 10, 42)) cottage(c, x, at(x) + 3, n, k, time);
+      }
   }
 }
 const TREES = [

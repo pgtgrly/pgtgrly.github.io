@@ -163,6 +163,10 @@ function more({ up, big }) {
       };
       requestAnimationFrame(tick);
     });
+  // A tap on a book in the picture may well open it. Stay here: the numbers of the page behind it are no use.
+  window.navigation?.addEventListener('navigate', (e) => {
+    if (e.cancelable && !e.hashChange) e.preventDefault();
+  });
   // somewhere to tap on each stop that is no link and no button
   S.stops = () => {
     const named = [...document.querySelectorAll('.stop')];
@@ -245,21 +249,16 @@ async function go(context, url, limits) {
       canvases: __count.canvases(),
     }));
   };
-  let S = await read();
-  let gone = false;
-  try {
-    const stops = await page.evaluate(() => __count.stops());
-    for (let i = 0; i < stops; i++) {
-      const at = await page.evaluate((i) => __count.show(i), i);
-      await wait(350);
-      if (at) await page.touchscreen.tap(...at);
-      await wait(500);
-    }
-    S = await read();
-  } catch (e) {
-    if (!/navigation|destroyed/i.test(e.message)) throw e;
-    gone = true; // a tap on the scene led somewhere else. What was read before it still holds
+  const stops = await page.evaluate(() => __count.stops());
+  for (let i = 0; i < stops; i++) {
+    const at = await page.evaluate((i) => __count.show(i), i);
+    await wait(350);
+    if (at) await page.touchscreen.tap(...at);
+    await wait(500);
   }
+  const S = await read();
+  // never pass off the numbers of another page as this one's
+  if ((up && !S.up) || S.programs < begin.programs) throw new Error('it went to another page on the way');
   const during = (from, to) => S.pictures.filter((p) => p.shown && p.at > from && p.at <= to);
   // a standstill counts where it touches; the last one before the scroll belongs to the loading
   const longest = (from, to) =>
@@ -292,7 +291,6 @@ async function go(context, url, limits) {
     memory: +S.canvases[1].toFixed(2),
     rest: Math.round((rest.length * REST) / Math.max(1, rested.at - bottom.at - 400)),
     errors: S.errors,
-    gone,
   };
 }
 
@@ -323,7 +321,6 @@ export function over(c, limits, still = false) {
   );
   most(c.memory, limits.memory, `${c.memory} million dots of canvas`);
   most(c.rest, still ? 0 : limits.rest, `drew ${c.rest} pictures in three seconds of rest`);
-  if (c.gone) out.push('a tap on the scene opened another page');
   for (const e of new Set(c.errors)) out.push('an error: ' + e);
   return out;
 }
