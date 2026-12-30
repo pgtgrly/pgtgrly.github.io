@@ -9,7 +9,7 @@
 //   g.change(app);  g.step(dt, progress, speed, said);  g.tap(x, z, far);  g.put(shop);  g.loud: how much the wood shakes from it
 import { toyFor } from './toys/toy.js';
 import { gather, box, ball, lathe, peg, tube, pill, card, cutout, at, on, spin, scaled, METAL, LAMP, PRINT, THIN, Z } from './solids.js'; // prettier-ignore
-import { sin, cos, PI, TAU, mix, max, abs, clip, hypot, ease } from './paintbox.js';
+import { sin, cos, PI, TAU, mix, max, abs, clip, ease } from './paintbox.js';
 import { font } from './faces.js';
 
 const CELL = 1 / 16, // of the sheet of pictures, for one letter
@@ -112,7 +112,9 @@ export function games(shop, full, sand) {
   const pearl = make((g) => g.put(ball(1, 20, 14), at(0, 0, 0), PEARL)),
     rosin = make((g) => g.put(ball(1, 6, 3, 1.15), at(0, 0, 0), AMBER)),
     pick = make((g) => {
-      const far = (x, z) => hypot(x * 0.85, z + 0.12 * (1 - x * x)) - 0.5 + 0.18 * (z + 0.5);
+      // three sides with round corners, the long tip looks to the middle
+      const side = (v) => Math.exp(8 * v),
+        far = (x, z) => Math.log(side(z - 0.34) + side(0.92 * abs(x) - 0.4 * z - 0.4)) / 8;
       g.put(cutout({ x0: -0.8, x1: 0.8, z0: -0.8, z1: 0.8, step: 0.08, far, thick: 0.16 }), at(0, 0.18, 0), { dye: [0.9, 0.35, 0.08], gloss: 1, kind: THIN }); // prettier-ignore
     });
   // the paper cone that sand runs out of
@@ -127,10 +129,11 @@ export function games(shop, full, sand) {
   const flat = (x, y) => [(x - 0.5) * 15, 0, (y - 0.5) * 15 - 5.2];
   // the road of the crowd: its size tells how far somebody is
   const HIGH = 1 / 14;
+  const deep = (far) => mix(3.2, -13, far ** 0.62);
   const road = (x, size) => {
     const far = clip((HIGH / max(1e-3, size) - 1) / 6),
       side = (x - 0.5) / (size / HIGH);
-    return [side * 13.5, 0, mix(3.2, -13, far ** 0.62), far];
+    return [side * 13.5, 0, deep(far), far];
   };
   const small = document.createElement('canvas');
   function letter(text, wide, column, row, ink, high) {
@@ -217,15 +220,14 @@ export function games(shop, full, sand) {
         }
       } else if (kind === 'crowd') {
         let n = 0;
+        // the bridges stand still, and the crowd comes to them
+        toy.gates.forEach((q, i) => {
+          if (i < 4) shop.put(gates[i], at(q.side * 3.6, 0, deep(q.far), 6.4), { glow: q.lit * 0.5 });
+        });
         for (let i = 0; i < b.length; i += 8) {
-          const [x, y, a, size, what, life] = [b[i], b[i + 1], b[i + 2], b[i + 3], b[i + 4], b[i + 5]],
+          const [x, y, a, size, what] = [b[i], b[i + 1], b[i + 2], b[i + 3], b[i + 4]],
             [px, , pz, far] = road(x, size);
-          if (what === 2) {
-            const who = toy.who?.[i / 8] ?? 0,
-              q = toy.gates[who];
-            if (q) shop.put(gates[who % 4], on(at(px, 0, pz, 6.2), spin(0, 0, 0)), { glow: life * 0.5, left: far > 0.97 ? 0 : 1 }); // prettier-ignore
-            continue;
-          }
+          if (what === 2) continue;
           // how far over the road he is: the toy says where he is seen, the road where he would stand
           const feet = toy.at((x - 0.5) / (size / HIGH) / 0.5, far)[1],
             up = max(0, ((feet - y) / max(1e-3, size)) * 1.7);
@@ -256,7 +258,7 @@ export function games(shop, full, sand) {
         shop.put(pick, on(at(mid[0] + cos(A) * R * 0.98, 0.05, mid[2] + sin(A) * R * 0.98, R * paddle.half * 1.5), spin(0, PI / 2 - A + PI, 0))); // prettier-ignore
       } else if (g.pour) {
         const [x, z] = g.pour;
-        shop.put(cone, on(at(x - 0.35, 10.5, z), spin(0, 0, -0.5 + 0.06 * sin(clock * 9))), { dim: true });
+        shop.put(cone, on(at(x - 0.35, 8.4, z), spin(0, 0, -0.5 + 0.06 * sin(clock * 9))), { dim: true });
       }
     },
   };

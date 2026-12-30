@@ -113,6 +113,10 @@ export function world(kit, next, held) {
     const { board: front, high: tall } = s.frames[4],
       last = { x: 0, y: 8, w: W, h: front.y - max(0, tall - H) - 46 };
     const mid = { x: 0, y: H * 0.16, w: W, h: H * 0.68 };
+    // the round shoulder of the back stands a little in the way there
+    const stage = box(1, left);
+    if (!broad) stage.h -= 58;
+    const toys = fitted([[-8, 0, 2], [8, 0, 2], [-8.6, 9, -16], [10, 11.6, -16]], [0, 3, -6], 54, 0.5, 0, f(stage));
     paths = {
       broad,
       sheet: way([
@@ -121,8 +125,8 @@ export function world(kit, next, held) {
         [0.4, pose([1.2, 0.4, 4.5], 8.2, 0.24, 0.32, f(all, 5.2, 6))],
         [0.56, pose([0.4, 0.5, -1.5], 7.6, 0.17, -0.1, f(all, 5.6, 6))],
         [0.72, pose([-0.4, 1.4, -8.5], 17, 0.24, -0.2, f(mid, 11, 11))],
-        [0.92, pose([0, 4.4, -6], 52, 0.33, 0, f(box(1, left), 18, 17.4))],
-        [1, pose([0, 4.4, -6], 52, 0.33, 0, f(box(1, left), 18, 17.4)), true],
+        [0.9, toys],
+        [1, toys, true],
         [1.2, pose([0, 4.6, -8], 46, 0.24, 0.05, f(mid, 19, 17))],
         [1.4, pose([0.6, 4.2, -2], 26, 0.13, 0.24, f(mid, 14, 15))],
         [1.62, pose([0.2, 4.6, 8], 21, 0.2, 0.34, f(mid, 12, 14))],
@@ -318,6 +322,7 @@ export function world(kit, next, held) {
       swing = 0.34 * loud * sin(t * 7) * ease(1 - abs(u - 0.48) / 0.24) + 0.05 * loud * sin(t * 31);
     shop.put(places.wall, HERE, { glow: 1, dim: false });
     shop.put(places.bench);
+    shop.put(places.lamp, HERE, { dim: false });
     shop.put(places.sheet, HERE, { swing });
     // Botch at the edge with his bow, or behind the plane
     const leap = sin(PI * hop) * 5;
@@ -366,6 +371,7 @@ export function world(kit, next, held) {
     if (outside) {
       shop.put(places.wall, HERE, { glow: 1, dim: false });
       shop.put(places.bench);
+      shop.put(places.lamp, HERE, { dim: false });
     } else {
       shop.put(violin.inside, m);
       // what stands out there, as somebody in here has it
@@ -488,10 +494,10 @@ export function world(kit, next, held) {
         bare: true,
         toLamp: lamp,
         lampAt: [-6 + 5 * sin(t * 0.23), 2, 30],
-        lampHot: paper ? [1.7, 1.28, 0.84] : [2.0, 1.35, 0.8],
+        lampHot: paper ? [1.7, 1.28, 0.84] : [0.82, 0.5, 0.3],
         reach: [2600, 300, 100, 0],
-        over: paper ? [0.5, 0.42, 0.36] : [0.2, 0.17, 0.24],
-        under: paper ? [0.42, 0.3, 0.22] : [0.18, 0.1, 0.09],
+        over: paper ? [0.5, 0.42, 0.36] : [0.15, 0.12, 0.16],
+        under: paper ? [0.42, 0.3, 0.22] : [0.14, 0.08, 0.07],
         dusk: [0.12, 0.17, 0.34],
         mood: [0.5, 0, 1, 1],
       }),

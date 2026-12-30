@@ -49,15 +49,16 @@ export function* bench(shop, full) {
   yield;
 
   /* the lamp: a foot, an arm with two joints, a tin shade */
-  const [lx, ly, lz] = LAMP_AT;
-  g.put(lathe([[0.4, 1.3], [0.7, 0.9, 1], [2.7, 0.55], [2.9, 0]], 26), at(lx - 6, BENCH, lz - 4), TIN);
-  g.put(tube([[lx - 6, BENCH, lz - 4], [lx - 7, 4, lz - 5], [lx - 7.4, 9, lz - 5.4]], 0.2, 8), at(0, 0, 0), BRASS);
-  g.put(ball(0.5, 14, 10), at(lx - 7.4, 9.2, lz - 5.4), BRASS);
-  g.put(tube([[lx - 7.4, 9.2, lz - 5.4], [lx - 2, ly + 5.4, lz - 1.6], [lx, ly + 3.6, lz]], 0.2, 8), at(0, 0, 0), BRASS);
+  const l = gather(), // it throws no shadow: the light comes out of it
+    [lx, ly, lz] = LAMP_AT;
+  l.put(lathe([[0.4, 1.3], [0.7, 0.9, 1], [2.7, 0.55], [2.9, 0]], 26), at(lx - 6, BENCH, lz - 4), TIN);
+  l.put(tube([[lx - 6, BENCH, lz - 4], [lx - 7, 4, lz - 5], [lx - 7.4, 9, lz - 5.4]], 0.2, 8), at(0, 0, 0), BRASS);
+  l.put(ball(0.5, 14, 10), at(lx - 7.4, 9.2, lz - 5.4), BRASS);
+  l.put(tube([[lx - 7.4, 9.2, lz - 5.4], [lx - 2, ly + 5.4, lz - 1.6], [lx, ly + 3.6, lz]], 0.2, 8), at(0, 0, 0), BRASS);
   const tilt = on(at(lx, ly, lz), spin(0.1, 0, 0.42));
-  g.put(lathe([[0.5, 3.9], [0.9, 3.6], [1.15, 2.6], [1.7, 2.1], [3.9, -0.6], [4, -0.8]], 30), tilt, TIN);
-  g.put(lathe([[3.9, -0.8], [3.8, -0.6], [1.6, 2], [0, 2.2]], 30), tilt, { dye: [1, 0.78, 0.42], kind: LAMP });
-  g.put(ball(1.05, 16, 10), on(tilt, at(0, 0.3, 0)), { dye: [1, 0.95, 0.75], kind: LAMP });
+  l.put(lathe([[0.5, 3.9], [0.9, 3.6], [1.15, 2.6], [1.7, 2.1], [3.9, -0.6], [4, -0.8]], 30), tilt, TIN);
+  l.put(lathe([[3.9, -0.8], [3.8, -0.6], [1.6, 2], [0, 2.2]], 30), tilt, { dye: [1, 0.78, 0.42], kind: LAMP });
+  l.put(ball(1.05, 16, 10), on(tilt, at(0, 0.3, 0)), { dye: [1, 0.95, 0.75], kind: LAMP });
 
   /* what lies about */
   const early = gather(); // it is gone when the sheet is
@@ -123,7 +124,7 @@ export function* bench(shop, full) {
   yield;
   const sheet = yield* shop.build(s);
   yield;
-  return { bench: table, sheet, air: shop.make(air), wall: shop.make(wall) };
+  return { bench: table, sheet, lamp: shop.make(l), air: shop.make(air), wall: shop.make(wall) };
 }
 const backside = ({ p, n, f }) => ({ p, n: n.map((v) => -v), f: f.map((_, i) => f[i - (i % 3) + [0, 2, 1][i % 3]]) });
 // the sheet has corners enough to swing, and round edges

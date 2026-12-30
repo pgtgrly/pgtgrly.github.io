@@ -131,7 +131,7 @@ export function sand(plate, { most, size, seed = 1809 }) {
         crowd[cell(i)]--;
         x[i] = px + bell() * 0.16;
         z[i] = pz + bell() * 0.16;
-        y[i] = 13 + 2 * dice();
+        y[i] = 7 + 2 * dice();
         vx[i] = bell() * 0.3;
         vz[i] = bell() * 0.3;
         vy[i] = -8;

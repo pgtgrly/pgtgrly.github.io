@@ -325,6 +325,14 @@ html:not(.developing, .lit) .front :is(.live, .view) {
 .front .bench h2 {
   margin-bottom: 0;
 }
+/* while its wood isn't cut yet */
+:is(.lit, .developing) .stop:not(.sheet, .made) .board {
+  background: #431309;
+  border-radius: 1.2rem;
+}
+:is(.lit, .developing) :is(.plank, .label):not(.made) .board {
+  background: #efdcb0;
+}
 /* burnt into spruce, and written on paper */
 :is(.lit, .developing) :is(.plank, .label) {
   --ink: #2c140a;
