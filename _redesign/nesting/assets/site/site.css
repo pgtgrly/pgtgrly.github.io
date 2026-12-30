@@ -271,7 +271,7 @@ html:not(.developing, .lit) :is(.head, .room, .seam, .front .live) {
 .seam {
   height: 4.6rem;
 }
-.doll h2 {
+.doll :is(h2:not(.vh), .named) {
   font: 400 clamp(1.5rem, 2.6vw, 2.5rem) / 1.12 var(--head);
   margin: 0.2em 0 0.28em;
   text-wrap: balance;

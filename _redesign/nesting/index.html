@@ -34,6 +34,7 @@ layout: null
     <div class="belly">
       <div class="room" data-room></div>
       <div class="words">
+        <h2 class="vh" id="family-title">{{ t.studio.name }}</h2>
         {% if game %}{% include apps-start.html %}
           {% for game in apps %}{% include app.html %}
           <div class="app">
@@ -43,7 +44,7 @@ layout: null
           </div>
           {% endfor %}
         {% include apps-end.html %}{% endif %}
-        <h2 id="family-title">{{ t.studio.name }}</h2>
+        <p class="named" aria-hidden="true">{{ t.studio.name }}</p>
         <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
         <p>{{ cast_line }}</p>
         <p class="line"><a class="go" href="{{ t.studio.url }}">{{ t.say.studio }}</a><button class="live knock" type="button" data-tap>Play with it</button></p>

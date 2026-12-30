@@ -180,7 +180,9 @@ void main() {
   c = mix(painted, leaf, gold);
   c = mix(c, colour.rgb * colour.rgb * glow * 2.0 * t.rgb, step(0.01, glow));
   c = mix(c, air, min(far, 1.0) * step(far, 1.0));
-  c *= 1.0 - 0.1 * hush;
+  // under dark words the wood is paler, under light ones the lacquer is deeper
+  float calmer = hush * quiet[k].z;
+  c = mix(c, vec3(0.86, 0.68, 0.44), max(0.0, calmer)) * (1.0 - 0.1 * hush * step(calmer, 0.0) + min(0.0, calmer));
   float a = t.a * (1.0 - max(0.0, far - 1.0)) * mix(1.0, smoothstep(0.0, soft, nv), step(0.001, soft));
   o = vec4(finish(c) * a, a);
 }`;

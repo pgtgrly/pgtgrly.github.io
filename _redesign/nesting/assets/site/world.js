@@ -28,6 +28,8 @@ import { lighting, SUNS, BARK } from './light.js';
 import { apps } from './apps.js';
 
 const LOW = [0.12, 0.3]; // of a window's height: how far below its upper edge the eye is, at home and in a doll
+// how much paler (or, below zero, deeper) each of them is behind her words
+const PAPER = [0, 0, 0, 0.55, -0.3];
 const SHINE = [1, 1, 0.9, 0.45, 1];
 const noise = (name) => document.dispatchEvent(new CustomEvent('noise', { detail: name }));
 const root = document.documentElement;
@@ -52,7 +54,6 @@ export function world(kit, next, held) {
     dolls,
     last = 0,
     since = 0, // seconds since the biggest doll was put on the table
-    trial = null, // somewhere small to draw, instead of the page
     closing = null, // seconds since somebody knocked at the last one
     struck = {}; // when each of the ten was hit
 
@@ -114,8 +115,9 @@ export function world(kit, next, held) {
     return { lid: half, cup: half };
   };
   // `sway` is how she moves by herself: lean and tip in radians, up in half widths
-  function halvesOf(i, o, hall, far, sway, d = dolls[i]) {
-    const look = { layer: i, marks: 30, shine: SHINE[i], wood: BARK[i], hall, far, soft: 0.05 };
+  function halvesOf(i, o, hall, far, sway, soft = 0.05) {
+    const d = dolls[i],
+      look = { layer: i, marks: 30, shine: SHINE[i], wood: BARK[i], hall, far, soft };
     let lower = wide(at(0, -o.cup.y, o.cup.z), o.cup.r / d.R, o.cup.tall, o.cup.r / d.R),
       upper = wide(at(0, -o.lid.y, o.lid.z), o.lid.r / d.R, o.lid.tall, o.lid.r / d.R);
     if (sway) {
@@ -128,9 +130,8 @@ export function world(kit, next, held) {
     b.put(d.upper, upper, { ...look, marks: 6 });
     return { lower, upper };
   }
-  function person(s, i, o, look, sway) {
-    const m = halvesOf(i, o, look.hall, look.far ?? 0, sway),
-      outer = { ...look, hall: look.hall === 2 ? 0 : look.hall };
+  function person(s, i, o, look, sway, m = halvesOf(i, o, look.hall, look.far ?? 0, sway)) {
+    const outer = { ...look, hall: look.hall === 2 ? 0 : look.hall };
     const f = s.finger && s.t - s.finger.t < 6 ? s.finger : null,
       face = -m.upper[7] - dolls[i].line.head;
     const finger = f && [
@@ -168,7 +169,7 @@ export function world(kit, next, held) {
     });
   }
   function clear(s, ink) {
-    kit.onto(trial);
+    kit.onto(null);
     s.gl.clearColor(...ink, 1);
     s.gl.clear(s.gl.COLOR_BUFFER_BIT | s.gl.DEPTH_BUFFER_BIT);
   }
@@ -202,6 +203,7 @@ export function world(kit, next, held) {
           d: dolls[i],
           crown: dolls[i].crown + gone,
           words: wordsOf(s, i, gone),
+          paper: PAPER[i],
           open: i ? ease(p / 0.2) : 0,
         },
         coming &&
@@ -209,14 +211,18 @@ export function world(kit, next, held) {
             d: coming,
             ...pose,
             words: pose.g < 1 ? null : wordsOf(s, i + 1, pose.crown - coming.crown),
+            paper: PAPER[i + 1],
           },
       ],
     });
     clear(s, values.behind);
+    // The nearest walls come first and hide what is behind them, so none of that is worked out in vain
+    const within = now && p > 0.42 && halvesOf(i, now, 2, 0, null, 0);
+    const hazes = old.map(({ away }) => clip(0.42 * away) * 0.75);
+    old.forEach(({ k, o }, n) => halvesOf(k, o, 0, hazes[n], null, 0));
     if (i === 0) home.draw(s, now, p);
-    for (const { k, o, away } of old.reverse()) {
-      const far = clip(0.42 * away) * 0.75;
-      halvesOf(k, o, 0, far);
+    for (const [n, { k, o, away }] of [...old.entries()].reverse()) {
+      const far = hazes[n];
       if (away < 1) shell(s, k, o, { q: 1, hall: 0, far, run: s.t + k * 2.2, gone: clip((p - 0.04) / 0.12) });
     }
     if (now) {
@@ -236,8 +242,8 @@ export function world(kit, next, held) {
     for (const k in sway) sway[k] *= quiet;
     sway.lean = (sway.lean ?? 0) + knocks.lean(i) * quiet;
     if (i === 0) sway.up += peek(knocks.since[0]) * quiet;
-    const m = person(s, i, now ?? whole(d, d.crown + gone), { hall: now ? 2 : 0 }, sway);
-    if (i === 0 && home.far < 1) {
+    const m = person(s, i, now ?? whole(d, d.crown + gone), { hall: now ? 2 : 0 }, sway, within || undefined);
+    if (i === 0 && !within) {
       ten.painted(since, m, { hall: 0 });
       table(s, since, dolls[0].R);
       ten.draw(since, home.place, { hall: 0, far: home.far }, { knock });
@@ -364,22 +370,18 @@ export function world(kit, next, held) {
     });
   }
   async function rehearse(s) {
-    const { gl } = s,
-      depth = gl.createRenderbuffer();
-    trial = kit.target(64, 64);
-    gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
-    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, 64, 64);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, trial.f);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, depth);
+    const { gl } = s;
+    gl.canvas.style.visibility = 'hidden';
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, 0, 64, 64);
     draw(s);
+    gl.disable(gl.SCISSOR_TEST);
     const drawn = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
     for (let k = 0; k < 200 && gl.clientWaitSync(drawn, 0, 0) === gl.TIMEOUT_EXPIRED; k++)
       await new Promise((go) => setTimeout(go, 16));
     gl.deleteSync(drawn);
-    gl.deleteRenderbuffer(depth);
-    kit.drop(trial);
-    trial = null;
+    gl.canvas.style.visibility = '';
   }
   // how far the page is through the studio
   const progress = (s) => clip((s.u - 0.55) / 0.95);

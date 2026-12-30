@@ -110,7 +110,7 @@ export function lighting(s, v, { from, to, t, halls, dolls, pane, dawn }) {
     beyond: both((k) => halls[k].beyond),
     bark: both((k) => halls[k].bark.map((x) => x * x)),
     calm: both(box),
-    quiet: both((k) => [dolls[k]?.words ? (dolls[k].quiet ?? 1) : 0, 40, 0, 0]),
+    quiet: both((k) => [dolls[k]?.words ? (dolls[k].quiet ?? 1) : 0, 40, dolls[k]?.paper ?? 0, 0]),
     lamps: both((k) =>
       lampOf(dolls[k]?.d, (dolls[k]?.crown ?? 0) + (dolls[k] ? dolls[k].d.S - dolls[k].d.crown : 0)),
     ),

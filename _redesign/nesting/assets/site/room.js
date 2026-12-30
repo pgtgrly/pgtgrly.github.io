@@ -119,14 +119,16 @@ export function room(b, full, crew) {
         wide(on(place(-17 * R, 0.1 * R, -3.5 * R), turn(0, 0, 0, 1, 0, -PI / 2)), 0.34 * R, 34 * R, 0.34 * R),
         { ...wood, far, dye: [0.16, 0.42, 0.44] },
       );
-      b.put(table, wide(place(0, 0, 0.2 * R), 40 * R, R, 7.6 * R), {
-        ...wood,
-        far,
-        dye: [1.02, 0.72, 0.44],
-        cell: [0.1, 0, 7, 1.6],
-        shine: 0.55,
-      });
-      shade(0, 0, R * 1.05, 0.7);
+      const above = p < 0.5; // later the table is out of sight
+      if (above)
+        b.put(table, wide(place(0, 0, 0.2 * R), 40 * R, R, 7.6 * R), {
+          ...wood,
+          far,
+          dye: [1.02, 0.72, 0.44],
+          cell: [0.1, 0, 7, 1.6],
+          shine: 0.55,
+        });
+      if (above) shade(0, 0, R * 1.05, 0.7);
 
       // the shelf, a little out of focus because it is further away
       const haze = { far: Math.max(far, 0.16), soft: 0.3 },
@@ -163,6 +165,7 @@ export function room(b, full, crew) {
         }
         x += w * 0.8;
       }
+      if (!above) return;
       // on the table: what she was painted with
       for (const [x, z, w, k] of [
         [-1.72, -1.5, 0.5, 0],

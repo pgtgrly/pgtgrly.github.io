@@ -43,7 +43,7 @@ function strips(around, list) {
         [p1, 1],
       ])
         // prettier-ignore
-        corners.push(r * s, y + dy, r * c, normal[0] * s, normal[1], normal[0] * c, (a / TAU) * 6, v * 0.16, kind);
+        corners.push(r * s, y + dy, r * c, normal[0] * s, normal[1], normal[0] * c, kind === SKIN ? 0.5 : (a / TAU) * 6, kind === SKIN ? 0.5 : v * 0.16, kind);
       if (i < n) {
         const q = first + i * 2;
         faces.push(q, q + 2, q + 1, q + 1, q + 2, q + 3);
