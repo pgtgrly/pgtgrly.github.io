@@ -291,6 +291,11 @@ async function engrave() {
     if (still && !pinned) wake();
     if (!pinned && todo.length) nextPlate = setTimeout(() => whenVisible().then(next), 120);
   };
+  // behind the loader one plate after another, and the rest later
+  while (window.loading?.on && !pinned && todo.length > 1 && !signal.aborted) {
+    figs.inkOf(todo.shift());
+    await new Promise((r) => setTimeout(r));
+  }
   if (pinned) while (todo.length) next();
   else nextPlate = setTimeout(() => whenVisible().then(next), 900);
 }
@@ -413,6 +418,7 @@ async function begin() {
     { once: true },
   );
   const complete = Promise.all(done);
+  if (!band && !spare) window.loading?.wait(complete);
   if (pinned) return forTests(complete);
   complete.catch(chart);
   if (still) return addEventListener('scroll', wake, { passive: true, signal });

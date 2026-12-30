@@ -198,6 +198,19 @@ const tidy = () => {
     for (const p of photo) if (p.of === s.v.id) p.of = null;
   }
 };
+// The page opens when the next clearing can be seen as well, and the wood between the two.
+let letIn;
+if (band == null && pin == null) window.loading?.wait(new Promise((go) => (letIn = go)));
+const open = () => {
+  if (!letIn) return;
+  const next = room.get(V[(Math.round(S.u) + 1) % 6].id)?.plate,
+    round = soft || weak ? 6 : FACES.filter((v) => room.get(v.id)?.plate?.done).length,
+    k = Math.min(next?.k ?? 0, 3, WANT) / Math.min(3, WANT);
+  window.loading.to(0.4 * k + 0.1 * round);
+  if (k < 1 || round < 6) return;
+  letIn();
+  letIn = null;
+};
 const show = () => {
   if (!shown) {
     shown = true;
@@ -238,6 +251,7 @@ export const loop = (now) => {
           ? work(cur.plate && cur.plate.k < 3 && !soft ? 2 : 1)
           : true;
     if (cur.plate?.k >= Math.min(3, WANT)) show();
+    open();
     if (shown) draw();
     if (raw < 1.5 && raw > 0 && shown) {
       slow = raw > 1 / 34 ? slow + raw : Math.max(0, slow - raw * 0.7);
