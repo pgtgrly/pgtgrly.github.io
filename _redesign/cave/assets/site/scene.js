@@ -17,6 +17,7 @@ import {
   paints,
   resize,
   u,
+  rested,
 } from './stage.js';
 import { columns } from './stone/columns.js';
 import { flicker } from './lamp.js';
@@ -126,10 +127,11 @@ function tick(dt) {
   aim(L, e, land, time);
   if (!was || calm) at.copy(goal);
   if (!was && !arrive) at.x = e.x - (L.W / e.s) * 0.56;
-  arrive = clamp(arrive + dt / 0.8);
+  const shut = window.loading?.on && !calm; // the lamp waits outside until the page opens
+  if (!shut) arrive = clamp(arrive + dt / 0.8);
   const before = at.x - (was?.x ?? e.x);
   if (was && !calm) at.x += e.x - was.x;
-  at.lerp(goal, 1 - Math.exp(-dt * (arrive < 1 ? 1.1 + arrive * 3 : look.at ? 4 : 9)));
+  if (!shut) at.lerp(goal, 1 - Math.exp(-dt * (arrive < 1 ? 1.1 + arrive * 3 : look.at ? 4 : 9)));
   // only the lamp makes them run, and walking along the wall carries it
   carry(at.x - e.x - before, (scrollY - scrolled) / L.H);
   scrolled = scrollY;
@@ -175,6 +177,18 @@ await document.fonts.ready;
 root.classList.add('developing', 'lit');
 build();
 tick(1 / 60);
+// Nobody walks along the wall yet: paint all of it, a piece between two pictures
+if (window.loading?.on)
+  window.loading.wait(
+    (async () => {
+      const many = todo.flat().length;
+      for (let left; (left = todo.flat().length) && window.loading.on;) {
+        todo.find((jobs) => jobs.length).shift()();
+        window.loading.to(1 - left / many);
+        await rested();
+      }
+    })(),
+  );
 await Promise.all([prepare(), land.ready, parts[STUDIO].ready()]);
 tick(0.001);
 draw();

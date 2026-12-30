@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One line of flour. Scrolling lets it run on: it leaves the last G of the name, goes round everything there is to read, and by
 // morning it has gone round all of it. The window is the eye of whoever is looking; words lie still on the stone when it holds still.
+import { early } from './linking.js';
 import { bookmark } from './reader.js';
 import { apps } from './apps.js';
 import { whileVisible } from './visible.js';
@@ -57,7 +58,7 @@ const begin = async () => {
   live.us = live.u = uOf(scrollY / live.H);
   if (!quiet) pourLine(line.len * 0.42);
   tick(0.05);
-  if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, eye.cam);
+  if (early(look.r.getContext())) await look.warm(scene, eye.cam);
   draw();
   root.classList.add('lit');
   let timer = 0,

@@ -3,7 +3,7 @@
 #first-view .loader{position: absolute; inset: 0; z-index: -1;}
 #first-view .name-first{margin-top: 34svh;}
 #first-view .l-board .l-back{background: radial-gradient(circle, #0f3a2c 1.6px, #0000 2.2px) 0 0 / 26px 26px, radial-gradient(80% 50% at 50% 28%, #0c3a2b, #04120e);}
-#first-view .l-board .l-pcb{position: absolute; left: 50%; top: 10svh; width: min(92vw, 30rem, 62svh); translate: -50% 0;}
+#first-view .l-board .l-pcb{position: absolute; left: 50%; top: 10svh; width: min(92vw, 30rem, 54svh); translate: -50% 0;}
 #first-view .l-board svg{display: block; width: 100%; overflow: visible; fill: none; stroke-linejoin: round; stroke-linecap: round;}
 #first-view .l-board .l-live{stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - var(--q));}
 #first-view .l-board .l-led{opacity: clamp(0.08, (var(--q) - var(--at)) * 24, 1);}
@@ -16,7 +16,7 @@
 #first-view[data-open] .l-board .l-pcb{animation: l-surge 0.6s both;}
 #first-view[data-open] .l-board .l-back{animation: loader-out 0.45s 0.18s both;}
 @keyframes l-surge{25% { filter: brightness(2.6) drop-shadow(0 0 1rem #ffc65c); } 100% { opacity: 0; transform: scale(1.12); filter: brightness(1.6); }}
-@media (max-height: 480px){#first-view .l-board .l-pcb{width: 52svh; top: 0; opacity: 0.5;}}
+@media (max-height: 480px){#first-view .l-board .l-readout{scale: 0.7;}}
 </style>
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 {%- comment %} The current finds its way along the copper, and each lamp it passes comes on. {% endcomment -%}

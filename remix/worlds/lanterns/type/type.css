@@ -1,23 +1,16 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 @font-face {
-font-family: 'Zen Antique Soft';
-src: url('/remix/worlds/lanterns/type/zen-antique-soft-400.woff2') format('woff2');
+font-family: 'Klee One';
+src: url('/remix/worlds/lanterns/type/klee-one-400.woff2') format('woff2');
 font-weight: 400;
 font-style: normal;
 font-display: swap;
 }
 @font-face {
-font-family: 'Kiwi Maru';
-src: url('/remix/worlds/lanterns/type/kiwi-maru-400.woff2') format('woff2');
-font-weight: 400;
-font-style: normal;
-font-display: swap;
-}
-@font-face {
-font-family: 'Kiwi Maru';
-src: url('/remix/worlds/lanterns/type/kiwi-maru-500.woff2') format('woff2');
-font-weight: 500;
+font-family: 'Klee One';
+src: url('/remix/worlds/lanterns/type/klee-one-600.woff2') format('woff2');
+font-weight: 600;
 font-style: normal;
 font-display: swap;
 }

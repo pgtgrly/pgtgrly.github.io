@@ -156,7 +156,7 @@ w.dial.read();
 w.dial.time();
 advance(Math.min(0.05,raw));
 draw();
-if(w.room.busy||raw>1.5)return;
+if(w.room.busy||raw>1.5||window.loading?.busy)return;
 
 pace.slow=raw>1/34?pace.slow+Math.min(raw,0.5):Math.max(0,pace.slow-raw*0.5);
 if(pace.slow>1.6&&pace.scale>0.5){

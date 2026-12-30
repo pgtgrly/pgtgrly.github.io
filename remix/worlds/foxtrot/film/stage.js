@@ -3,6 +3,7 @@
 
 import{compileScene}from'/remix/parts/linking.js';
 import*as T from'/remix/parts/kit/three.min.js';
+import{fetched}from'/remix/parts/kit/fetch.js';
 import{town}from'../town/land.js';
 import{rig}from'../town/rig.js';
 import{angle}from'../town/places.js';
@@ -149,6 +150,7 @@ lens.small.warm(gl,lens.half),
 lens.soft.warm(gl,lens.h1),
 lens.print.warm(gl,null),
 ]);
+await fetched(gl,this.scene,this.cam,{main:lens.set});
 }finally{
 gl.setRenderTarget(target);
 }

@@ -67,6 +67,9 @@ display: block;
 aspect-ratio: 1200 / 630;
 max-height: 74vh;
 width: 100%;
+}
+
+html:not([data-loading]) .front .hob::before {
 background: url('/remix/worlds/kitchen/og.jpg') 50% 42% / cover;
 }
 .front h1 {

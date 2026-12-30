@@ -364,4 +364,6 @@ window.photograph = (u, warm = 30) => {
   scrollTo({ top: u * innerHeight, behavior: 'instant' });
   run(warm);
 };
-await start();
+const all = start();
+window.loading?.wait(all); // all tracks are cut before the page opens
+await all;

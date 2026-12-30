@@ -467,7 +467,7 @@ mask: none;
 }
 
 
-:root:is(:not(.js), .plain) .front {
+:root:is(:not(.js, [data-loading]), .plain) .front {
 display: grid;
 grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
 gap: 1.4rem;

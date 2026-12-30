@@ -77,6 +77,20 @@ made={};
 all.studio=all.lids=null;
 },
 
+async whole(warm){
+const n=KINDS.length+Math.min(apps.list.length,PAINT_LIMIT);
+for(let i=0;i<n&&window.loading.on&&!w.signal.aborted;i++){
+if(i<KINDS.length)all.get(i,false);
+else{
+all.studio?.gate?.ready(i-KINDS.length);
+all.studio?.letters.ready(i-KINDS.length);
+}
+window.loading.to((i+1)/(n+1));
+await new Promise((go)=>setTimeout(go));
+}
+if(window.loading.on&&!w.signal.aborted)await warm();
+},
+
 rest(i=1){
 const k=i-KINDS.length;
 if(w.signal.aborted||k>=Math.min(apps.list.length,PAINT_LIMIT))return;

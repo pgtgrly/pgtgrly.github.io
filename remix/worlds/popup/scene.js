@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{early}from'/remix/parts/linking.js';
 import{bookmark,afterTurn,onRestart}from'/remix/parts/reader.js';
 import{whenIdle,whileVisible}from'/remix/parts/visible.js';
 import{sheets,fonts,wipe}from'./leaves.js';
@@ -70,7 +71,7 @@ state.last=0;
 state.slow=0;
 state.t0=0;
 const adapt=(raw)=>{
-if(raw>1.5||document.hidden)return;
+if(raw>1.5||document.hidden||window.loading?.busy)return;
 raw=Math.min(raw,0.5);
 state.slow=raw>1/38?state.slow+raw:Math.max(0,state.slow-raw*0.5);
 if(state.slow>1.4&&look.scale>0.5){
@@ -93,7 +94,8 @@ const raw=Math.max(0,now-state.last)/1000;
 state.last=now;
 if(!(band&&scrollY>state.H+40)){
 const dt=Math.min(0.05,raw);
-if(state.open<1){
+
+if(state.open<1&&!window.loading?.on){
 state.t0+=Math.min(raw,0.3);
 state.open=clamp((state.t0-0.35)/1.5);
 state.open=state.open<1?ease(state.open):1;
@@ -150,6 +152,18 @@ document.title+=' ready';
 return;
 }
 state.open=still||scrollY>innerHeight*0.5||band?1:0;
+
+if(window.loading?.on&&!band&&!spare)
+window.loading.wait(
+(async()=>{
+for(let i=0;i<N&&!signal.aborted;i++){
+build(i);
+window.loading.to((i+0.5)/N);
+await new Promise((go)=>requestAnimationFrame(go));
+}
+if(early(look.r.getContext()))await look.warm(scene,cam);
+})(),
+);
 state.pos=where();
 if(still){
 run(band?6:spare?9:24);
@@ -189,7 +203,7 @@ whenIdle(
 ()=>{
 if(signal.aborted)return;
 build(i);
-if(!spare&&look.r.getContext().getExtension('KHR_parallel_shader_compile'))look.warm(scene,cam);
+if(!spare&&early(look.r.getContext()))look.warm(scene,cam);
 if(!spare)rest(i+1);
 },
 {fallback:30},

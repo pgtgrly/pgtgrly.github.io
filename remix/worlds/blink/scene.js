@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{early}from'/remix/parts/linking.js';
 import{whenIdle}from'/remix/parts/visible.js';
 import{effectsButton}from'/remix/parts/sound/button.js';
 import{measureSheets,readSheet,sheetFocus}from'./sheets.js';
@@ -1095,7 +1096,7 @@ dirty=2;
 tick(0.016);
 };
 function adapt(raw){
-if(still||document.hidden||raw>1.5||(soft&&!dirty))return;
+if(still||document.hidden||raw>1.5||window.loading?.busy||(soft&&!dirty))return;
 raw>1/38?(slow+=Math.min(raw,0.4)):(slow=Math.max(0,slow-raw*0.5));
 if(slow>1.6&&look.scale>0.4){
 slow=-1;
@@ -1121,7 +1122,7 @@ const warm=async()=>{
 shoot();
 light(0);
 scene.updateMatrixWorld();
-if(gl.getExtension('KHR_parallel_shader_compile'))await look.warm(scene,cam);
+if(early(gl))await look.warm(scene,cam);
 };
 const reveal=()=>{
 root.classList.remove('developing');

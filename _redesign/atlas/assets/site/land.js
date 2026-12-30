@@ -86,6 +86,7 @@ export function size() {
   state.aT = g.target(cw, ch, [['rgba8', true]]);
   state.all = true;
 }
+let made; // tells the loader that the last hill is there
 function begin() {
   state.work?.terminate();
   state.ready = false;
@@ -112,7 +113,10 @@ function begin() {
     gl.FLOAT,
     new Float32Array(P.gw * P.gh * 4).fill(0).map((_, i) => (i % 4 ? 0 : -3)),
   );
-  P.quick = calm || pin !== null;
+  // Behind the loader nobody can watch it grow, so all of it is made there without a pause
+  P.quick = calm || pin !== null || !!window.loading?.on;
+  made?.();
+  window.loading?.wait(new Promise((go) => (made = go)));
   const pen = new Pen();
   for (const [t, c, h, on] of P.names)
     engrave(pen, t, c, h, on === 'water' ? [0.2, 0.42, 0.56, 0.85] : [0.16, 0.13, 0.16, 0.92], {
@@ -132,6 +136,7 @@ function begin() {
 }
 export const fail = () => {
   state.dead = true;
+  made?.();
   state.work?.terminate();
   root.classList.remove('js', 'lit');
   map.style.transform = '';
@@ -168,6 +173,7 @@ function heard({ data: m }) {
   }
   if (m.id === 'done') {
     state.ready = true;
+    made?.();
     root.classList.add('grown');
   }
   if (m.id === 'settled') {

@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Walking round the cloud. Hundreds of things hang on threads in one place, and from a few spots on the ring round them they add up to something.
+import { early } from './linking.js';
 import { surface } from './surface.js';
 import { bookmark, readingApp } from './reader.js';
 import { lenses, framePicture } from './labels.js';
@@ -123,6 +124,10 @@ const wantU = () => {
   return LAST;
 };
 const pace = { slow: 0, heavy: 0, dpr: 1, last: 0 };
+function dots() {
+  const sharp = devicePixelRatio || 1;
+  return held ? Math.min(sharp, 2) : Math.min(sharp, w.small ? 2 : 1.6) * pace.dpr;
+}
 function size() {
   const W = root.clientWidth,
     H = innerHeight;
@@ -136,8 +141,7 @@ function size() {
   root.classList.toggle('wide', layout === 'wide');
   root.classList.toggle('tall', layout === 'tall');
   root.style.setProperty('--s', s.toFixed(4));
-  const sharp = devicePixelRatio || 1;
-  w.hall.size(W, H, held ? Math.min(sharp, 2) : Math.min(sharp, w.small ? 2 : 1.6) * pace.dpr, s);
+  w.hall.size(W, H, dots(), s);
   w.hall.roof.visible = layout === 'wide';
   w.repaint();
   swarm.size();
@@ -154,7 +158,8 @@ function walkOn(dt) {
     w.u = w.still ? to : w.u + (to - w.u) * (1 - Math.exp(-dt * 13));
     if (Math.abs(to - w.u) < 0.0004) w.u = to;
     if (Math.abs(to - w.u) > 0.02 && walk.X) walk.X *= Math.exp(-dt * 4);
-    if (intro > 0) intro = w.still || wantU() > 0.03 ? 0 : Math.max(0, intro - dt / 1.9);
+    if (intro > 0 && !window.loading?.on)
+      intro = w.still || wantU() > 0.03 ? 0 : Math.max(0, intro - dt / 1.9);
   }
   // The cloud turns to show its depth only at the entrance. All the later inscriptions stay aligned.
   sway.X = 0;
@@ -406,8 +411,10 @@ async function start() {
     if (hit > 1) w.sound.play('thud', { size, hit });
   };
   // While the hall is being lit, leave the entire illustrated page usable.
-  if (w.hall.look.r.getContext().getExtension('KHR_parallel_shader_compile'))
+  if (early(w.hall.look.r.getContext())) {
+    w.hall.look.size(root.clientWidth || innerWidth, innerHeight, dots()); // a program is made for the sheet that it draws on
     await Promise.all([w.hall.scene, w.hall.mirScene].map((scene) => w.hall.look.warm(scene, w.hall.cam)));
+  }
   const restore = bookmark();
   boards.app = apps.app;
   label(apps.app);

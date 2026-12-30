@@ -76,6 +76,24 @@ const choices=Array.from(counts(colour))
 return(limit)=>choices.find((n)=>n<=limit)??0;
 }
 
+export function software(gl){
+const card=gl.getExtension('WEBGL_debug_renderer_info');
+return/swiftshader|llvmpipe|software|basic render/i.test(
+gl.getParameter(card?card.UNMASKED_RENDERER_WEBGL:gl.RENDERER),
+);
+}
+
+
+export async function caughtUp(gl){
+const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),
+since=performance.now();
+if(!fence)return;
+gl.flush();
+do await new Promise((go)=>setTimeout(go));
+while(performance.now()-since<3000&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED);
+gl.deleteSync(fence);
+}
+
 
 
 
