@@ -646,7 +646,19 @@ export function world(kit, held) {
       covered =
         plank && top <= 0 && open <= 0 && s.y + H < s.frames[2].top + (wood.hole.y - wood.hole.long * 0.6);
     shop.start();
-    if (covered) shop.clear(NIGHT);
+    // what a board will cover is not drawn first. On a phone the back is as wide as the window, but for its round shoulders
+    let [from, to] = [0, 1];
+    if (!paths.broad)
+      for (const [k, over, under] of [[1, 150, -130], [4, 20, 1e4]]) {
+        const f = s.frames[k],
+          y = f.top - s.y + f.board.y;
+        if (!wood[LIES_ON[k]] || y + over > H || y + f.board.h + under < 0) continue;
+        if (y + f.board.h + under >= H) to = min(to, (y + over) / H);
+        else if (y + over <= 0) from = max(from, (y + f.board.h + under) / H);
+      } // prettier-ignore
+    const hidden = to <= from;
+    if (!hidden) shop.only(from, to);
+    if (covered || hidden) shop.clear(NIGHT);
     else if (u < 2.02) {
       shop.clear(NIGHT);
       sheetPlace(s, seen(paths.sheet.at(min(u, 1.9)), W, H));
@@ -663,6 +675,7 @@ export function world(kit, held) {
       );
       violinPlace(s, seen(cam, W, H, outside ? STANDS : null), outside);
     }
+    shop.only();
     if (plank) {
       // through the hole: it comes towards us, and its middle to the middle of the window
       const { x, y } = wood.hole,

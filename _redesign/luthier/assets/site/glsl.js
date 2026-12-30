@@ -145,6 +145,13 @@ void main() {
     vec4 t = texture(sheet, wood.xy);
     c *= t.rgb * t.rgb;
     alpha *= t.a;
+    if (mine.y > .9) {
+      // the walls of the room, far away and out of focus: no grain, no shadow, no varnish
+      vec3 l = lampAt - p;
+      c *= mix(under, over, N.y * .5 + .5) + dusk * max(0., dot(N, toDusk)) * .5 + lampHot * reach.x / (reach.x + dot(l, l)) * max(0., dot(N, toLamp)) + mine.y;
+      o = vec4(finish(mix(c, haze, clamp((far - reach.y) / reach.z, 0., .92) + mine.z)) * alpha, alpha);
+      return;
+    }
   }
   float grain = stuff.y * 2., flame = stuff.z * 2.;
   vec4 g = texture(timber, vec2(wood.x + .4 * wood.z, wood.y * .52) * .09);
@@ -185,7 +192,7 @@ void main() {
   if (kind == 1) {
     out3 = c * (light * .3 + mirror(R, .3 * (1. - gloss)) * 1.25 * colour.a + lamp * spot * 2.6 + lamp * pow(max(0., dot(R, toLamp)), 5.) * .7 * on);
   } else {
-    out3 += gloss * (mirror(R, .3) * skin * 2. * colour.a + lamp * spot * .55);
+    if (gloss > .12) out3 += gloss * (mirror(R, .3) * skin * 2. * colour.a + lamp * spot * .55);
   }
   // the window behind draws a thin cool edge
   out3 += dusk * pow(1. - nv, 4.) * .28 * colour.a * (.3 + .7 * up);

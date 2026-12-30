@@ -81,7 +81,13 @@ export function workshop(kit, full) {
 
   let list = [],
     dimRows = NOWHERE,
-    front = null; // the page's own canvas, or something else for a while
+    front = null, // the page's own canvas, or something else for a while
+    band = null; // the rows of the window that can be seen, when something will lie over the others
+  const trim = (on) => {
+    if (!on || !band || front) return gl.disable(gl.SCISSOR_TEST);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, band[0], gl.canvas.width, band[1]);
+  };
 
   // until the card has done all that it was asked for, without the page having to wait for it
   async function idle() {
@@ -204,6 +210,7 @@ export function workshop(kit, full) {
         ...[...y.map((v) => v * k), -dot(y) * k],
         ...[...toLamp.map((v) => v * d), -dot(toLamp) * d],
       ];
+      trim(false);
       gl.bindFramebuffer(gl.FRAMEBUFFER, room);
       gl.viewport(0, 0, side, side);
       gl.enable(gl.DEPTH_TEST);
@@ -218,6 +225,7 @@ export function workshop(kit, full) {
       }
       gl.disable(gl.POLYGON_OFFSET_FILL);
       kit.onto(front);
+      trim(true);
     },
     solid(more) {
       const { bare, ...rest } = more;
@@ -253,6 +261,14 @@ export function workshop(kit, full) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       g.draw(n, again);
       gl.depthMask(true);
+    },
+    // only the rows from y0 to y1 are drawn from here on, in parts of the window's height. Nothing: all of them
+    only(y0 = 0, y1 = 1) {
+      const { height } = gl.canvas,
+        low = Math.max(0, Math.floor((1 - y1) * height)),
+        high = Math.min(height, Math.ceil((1 - y0) * height));
+      band = low > 0 || high < height ? [low, Math.max(0, high - low)] : null;
+      trim(true);
     },
     // what comes now stands in front of all that was drawn
     nearer() {
