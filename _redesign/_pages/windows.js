@@ -7,28 +7,11 @@
 //   w.play(dt)                      a step and a picture
 //   w.tap(x, y)                     in points
 import { COIN, Crowd, GATE } from '../_base/assets/site/toys/crowd.js';
-import { Grains, WALL } from '../_base/assets/site/toys/grains.js';
 import { CRYSTAL, PADDLE, Rim, SHARD, TRAIL } from '../_base/assets/site/toys/rim.js';
 import { clamp, dice, mix, smooth } from '../_base/assets/site/toys/play.js';
-import { CHEER, STAND, coin, gate, magnet, post, troop } from './army.js';
-
-class Window {
-  fit(c, w, h) {
-    Object.assign(this, { c, w, h });
-    this.made();
-    this.draw(0);
-  }
-  go(progress, speed) {
-    this.toy.go(progress, speed);
-  }
-  play(dt) {
-    this.toy.step(dt);
-    this.draw(dt);
-  }
-  tap(x, y) {
-    this.toy.tap(x / this.w, y / this.h);
-  }
-}
+import { CHEER, coin, gate, magnet, post, troop } from './army.js';
+import { crystal } from './gem.js';
+import { SandWindow, Window } from './sand.js';
 
 // --- Magnet Mob: the road, the gates, and whoever comes down it
 class CrowdWindow extends Window {
@@ -115,50 +98,6 @@ class CrowdWindow extends Window {
   }
 }
 
-// --- Drizzl
-const HUES = [[], [83, 232, 227], [241, 158, 220], [241, 191, 104], [143, 155, 255]];
-class SandWindow extends Window {
-  constructor(level) {
-    super();
-    this.level = level;
-  }
-  made() {
-    const cells = clamp((this.w * this.h) / 9, 6000, this.level === 'full' ? 15000 : 7000);
-    this.toy = new Grains({ room: [this.w, this.h], level: this.level, seed: 4, cells, mouth: 0.62 });
-    this.toy.settle();
-    const { cols, rows } = this.toy;
-    this.sheet = document.createElement('canvas');
-    [this.sheet.width, this.sheet.height] = [cols, rows];
-    this.s = this.sheet.getContext('2d');
-    this.image = this.s.createImageData(cols, rows);
-    this.dots = new Uint32Array(this.image.data.buffer);
-    // The same four shades in the same places, so that it looks like grains and not like paint.
-    const roll = dice(9);
-    this.shade = Uint8Array.from({ length: 1024 }, () => Math.floor(roll() * 4));
-    this.inks = new Uint32Array(1024);
-    for (let k = 1; k < HUES.length; k++)
-      for (let s = 0; s < 4; s++) {
-        const [r, g, b] = HUES[k].map((v) => Math.min(255, Math.round(v * [1, 0.9, 0.78, 1.1][s])));
-        this.inks[k * 4 + s] = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
-      }
-  }
-  draw() {
-    const { c, w, h, toy, dots, inks, shade } = this;
-    const { cols, rows, field } = toy;
-    for (let i = 0; i < field.length; i++)
-      dots[i] = field[i] && field[i] !== WALL ? inks[field[i] * 4 + shade[(i * 7 + (i >> 5)) & 1023]] : 0;
-    const b = toy.bodies;
-    for (let i = 0; i < b.length; i += 8) {
-      const at = Math.floor(b[i + 1] * rows) * cols + Math.floor(b[i] * cols);
-      if (at >= 0 && at < dots.length) dots[at] = inks[b[i + 4] * 4 + ((i >> 3) & 3)];
-    }
-    this.s.putImageData(this.image, 0, 0);
-    c.clearRect(0, 0, w, h);
-    c.imageSmoothingEnabled = false;
-    c.drawImage(this.sheet, 0, 0, w, h);
-  }
-}
-
 // --- AFTERARC
 class RingWindow extends Window {
   constructor(level) {
@@ -230,40 +169,6 @@ class RingWindow extends Window {
     c.strokeStyle = '#e6fff6';
     c.stroke();
   }
-}
-
-export function crystal(c, r, cracked) {
-  const [t, b, l, q, m] = [
-    [0, -r],
-    [0, r * 1.15],
-    [-r * 0.8, -r * 0.06],
-    [r * 0.8, -r * 0.06],
-    [0, r * 0.12],
-  ];
-  for (const [ink, ...points] of [
-    ['#f0fff5', t, m, l],
-    ['#bff9df', t, q, m],
-    ['#52b5ac', m, q, b],
-    ['#79ddc1', l, m, b],
-  ]) {
-    c.beginPath();
-    for (const at of points) c.lineTo(...at);
-    c.closePath();
-    c.fillStyle = ink;
-    c.fill();
-  }
-  if (!cracked) return;
-  c.beginPath();
-  for (const at of [
-    [-0.5, -0.4],
-    [-0.1, -0.05],
-    [-0.2, 0.3],
-    [0.35, 0.55],
-  ])
-    c.lineTo(at[0] * r, at[1] * r);
-  c.lineWidth = Math.max(1.2, r * 0.12);
-  c.strokeStyle = '#06211f';
-  c.stroke();
 }
 
 // --- Lexora: a page of small letters, and a word that comes together out of them, gets thinner, goes, and comes back heavier.

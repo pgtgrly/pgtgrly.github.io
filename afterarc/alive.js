@@ -181,6 +181,42 @@ b[i + 7] += 2.2 * STEP;
 return { STEP, NUMBERS, clamp, mix, smooth, turn, dice, apart, Toy };
 })();
 const m2 = (() => {
+function crystal(c, r, cracked) {
+const [t, b, l, q, m] = [
+[0, -r],
+[0, r * 1.15],
+[-r * 0.8, -r * 0.06],
+[r * 0.8, -r * 0.06],
+[0, r * 0.12],
+];
+for (const [ink, ...points] of [
+['#f0fff5', t, m, l],
+['#bff9df', t, q, m],
+['#52b5ac', m, q, b],
+['#79ddc1', l, m, b],
+]) {
+c.beginPath();
+for (const at of points) c.lineTo(...at);
+c.closePath();
+c.fillStyle = ink;
+c.fill();
+}
+if (!cracked) return;
+c.beginPath();
+for (const at of [
+[-0.5, -0.4],
+[-0.1, -0.05],
+[-0.2, 0.3],
+[0.35, 0.55],
+])
+c.lineTo(at[0] * r, at[1] * r);
+c.lineWidth = Math.max(1.2, r * 0.12);
+c.strokeStyle = '#06211f';
+c.stroke();
+}
+return { crystal };
+})();
+const m3 = (() => {
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const LATE = { full: 24, light: 45 }; // milliseconds between two pictures. More than that, too often, and it gets lighter
@@ -366,7 +402,8 @@ return { power, on, clock, scroll, scrolled, taps, surface, layer, box, shaped, 
 })();
 const m0 = (() => {
 const { clamp, dice, mix, smooth, turn } = m1;
-const { box, clock, layer, letters, on, power, scroll, scrolled, shaped, surface, taps } = m2;
+const { crystal } = m2;
+const { box, clock, layer, letters, on, power, scroll, scrolled, shaped, surface, taps } = m3;
 const SLOW = 0.95; // of the ring's width, each second, at the first catch
 const FASTER = 0.045; // with each catch, up to
 const FAST = 1.5;
@@ -747,40 +784,12 @@ if (says !== l.says) l.el.style.transform = l.says = says;
 }
 picture();
 }
-function crystal(x, y, r, jolt, cracked) {
+function gemAt(x, y, r, jolt, cracked) {
 c.save();
 c.translate(x, y);
 c.rotate(jolt * 0.4);
 c.scale(1 + jolt * 0.2, 1 + jolt * 0.2);
-const [t, b, l, q, m] = [
-[0, -r],
-[0, r * 1.15],
-[-r * 0.8, -r * 0.06],
-[r * 0.8, -r * 0.06],
-[0, r * 0.12],
-];
-for (const [ink, ...points] of [
-['#f0fff5', t, m, l],
-['#bff9df', t, q, m],
-['#52b5ac', m, q, b],
-['#79ddc1', l, m, b],
-]) {
-c.beginPath();
-points.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
-c.closePath();
-c.fillStyle = ink;
-c.fill();
-}
-if (cracked) {
-c.beginPath();
-c.moveTo(-r * 0.5, -r * 0.4);
-c.lineTo(-r * 0.1, -r * 0.05);
-c.lineTo(-r * 0.2, r * 0.3);
-c.lineTo(r * 0.35, r * 0.55);
-c.lineWidth = Math.max(1.2, r * 0.1);
-c.strokeStyle = '#06211f';
-c.stroke();
-}
+crystal(c, r, cracked);
 c.restore();
 }
 function picture() {
@@ -831,7 +840,7 @@ c.stroke();
 }
 for (const g of gems)
 if (g.is === 'gem' && g.grown > 0 && g.y > top - 30 && g.y < top + H + 30)
-crystal(g.x + g.dx * g.jolt, g.y + g.dy * g.jolt, g.r * smooth(g.grown), g.jolt, g.hits);
+gemAt(g.x + g.dx * g.jolt, g.y + g.dy * g.jolt, g.r * smooth(g.grown), g.jolt, g.hits);
 for (const s of shards) {
 c.save();
 c.translate(s.x, s.y);

@@ -4,6 +4,7 @@
 // sections stand behind crystal, and the ball breaks it when you reach them. At the end the ring closes round the button.
 // A tap is Blast: a ring of force runs out from the finger and shatters everything on the screen.
 import { clamp, dice, mix, smooth, turn } from '../_base/assets/site/toys/play.js';
+import { crystal } from './gem.js';
 import { box, clock, layer, letters, on, power, scroll, scrolled, shaped, surface, taps } from './stage.js';
 
 const SLOW = 0.95; // of the ring's width, each second, at the first catch
@@ -420,40 +421,12 @@ function step(dt, now) {
 }
 
 // --- one picture
-function crystal(x, y, r, jolt, cracked) {
+function gemAt(x, y, r, jolt, cracked) {
   c.save();
   c.translate(x, y);
   c.rotate(jolt * 0.4);
   c.scale(1 + jolt * 0.2, 1 + jolt * 0.2);
-  const [t, b, l, q, m] = [
-    [0, -r],
-    [0, r * 1.15],
-    [-r * 0.8, -r * 0.06],
-    [r * 0.8, -r * 0.06],
-    [0, r * 0.12],
-  ];
-  for (const [ink, ...points] of [
-    ['#f0fff5', t, m, l],
-    ['#bff9df', t, q, m],
-    ['#52b5ac', m, q, b],
-    ['#79ddc1', l, m, b],
-  ]) {
-    c.beginPath();
-    points.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
-    c.closePath();
-    c.fillStyle = ink;
-    c.fill();
-  }
-  if (cracked) {
-    c.beginPath();
-    c.moveTo(-r * 0.5, -r * 0.4);
-    c.lineTo(-r * 0.1, -r * 0.05);
-    c.lineTo(-r * 0.2, r * 0.3);
-    c.lineTo(r * 0.35, r * 0.55);
-    c.lineWidth = Math.max(1.2, r * 0.1);
-    c.strokeStyle = '#06211f';
-    c.stroke();
-  }
+  crystal(c, r, cracked);
   c.restore();
 }
 
@@ -507,7 +480,7 @@ function picture() {
   }
   for (const g of gems)
     if (g.is === 'gem' && g.grown > 0 && g.y > top - 30 && g.y < top + H + 30)
-      crystal(g.x + g.dx * g.jolt, g.y + g.dy * g.jolt, g.r * smooth(g.grown), g.jolt, g.hits);
+      gemAt(g.x + g.dx * g.jolt, g.y + g.dy * g.jolt, g.r * smooth(g.grown), g.jolt, g.hits);
   for (const s of shards) {
     c.save();
     c.translate(s.x, s.y);

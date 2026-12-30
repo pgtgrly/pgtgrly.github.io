@@ -468,6 +468,12 @@ a:focus-visible, button:focus-visible {
   object-fit: cover;
   border-radius: inherit;
 }
+/* What lies loose in the pack. studio/alive.js puts it there. */
+.blister .loose { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+.pack--dz .loose { background: #0b0a10; image-rendering: pixelated; }
+.pack--aa .loose { background: linear-gradient(rgba(8, 33, 37, 0) 40%, rgba(8, 33, 37, .8)); }
+.pack--mm .loose { background: linear-gradient(rgba(16, 26, 80, 0) 46%, rgba(16, 26, 80, .6)); }
+.pack--lx .loose { background: linear-gradient(rgba(32, 59, 53, 0) 45%, rgba(32, 59, 53, .45)); }
 .blister::before, .blister::after {
   content: "";
   position: absolute;
