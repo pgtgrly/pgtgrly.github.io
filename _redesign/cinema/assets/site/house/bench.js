@@ -56,7 +56,7 @@ export function bench(w) {
         A * 2 + 6,
         0.1,
         9,
-        { ...DARKWOOD, c: [0.3, 0.12, 0.1], gloss: 0.2, us: 3, vs: 3 },
+        { ...DARKWOOD, c: [0.34, 0.13, 0.1], gloss: 0.03, us: 3, vs: 3 },
         0,
       );
       // baskets on wheels, with film falling over the edge

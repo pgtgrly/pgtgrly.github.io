@@ -8,9 +8,9 @@ import { TAU, chain, luck, move, scale, turn } from './sums.js';
 export const LONG = 13.4;
 export const LAMP = [0, 3.18, 0.22]; // where its light sits
 export const CHIMNEY = [0, 3.95, -0.75];
-const GREEN = { ...PLATE, c: [0.12, 0.42, 0.3], bump: 0.7, gloss: 0.74, metal: 0.2 },
+const GREEN = { ...PLATE, c: [0.1, 0.3, 0.27], bump: 0.7, gloss: 0.74, metal: 0.3 },
   SOOT = { ...PLATE, c: [0.2, 0.19, 0.23], gloss: 0.6 },
-  FIRE = { c: [1, 0.42, 0.1], glow: 0.9 },
+  FIRE = { c: [1, 0.3, 0.06], glow: 0.62 },
   SPOKE = { c: [0.74, 0.12, 0.08], gloss: 0.6 };
 const AHEAD = turn('x', Math.PI / 2); // what was up looks forward
 

@@ -88,6 +88,8 @@ export function stalls(w) {
     lit = 0;
   own.time = 0;
   own.open = 0; // seconds since the curtain began to move
+  own.shut = 1; // the curtain
+  own.lights = 1; // of the house, before the film begins
   const burns = Array.from({ length: 5 }, () => Object.assign([0, 0, 0, 0], { hot: 0, big: 1 }));
 
   // how far away it is in this shot, when nobody has scrolled
@@ -97,6 +99,7 @@ export function stalls(w) {
   own.tick = (dt, v, { place = 'front', cheer = 0, eye } = {}) => {
     own.time += dt;
     own.open += dt;
+    own.lights = own.landed ? 0 : 1 - smooth(own.open / 1.5);
     const o = own.open;
     at += dt;
     const film_ = place === 'away' || place === 'end'; // the film starts again when nobody is behind the cloth
@@ -124,7 +127,8 @@ export function stalls(w) {
     own.nose = nose;
     if (place === 'away') return played.tick(dt);
     // curtain
-    const shut = own.jump ? 0 : 1 - smooth((o - 0.25) / 2.1);
+    const shut = own.landed ? 0 : 1 - smooth((o - 0.35) / 2.0);
+    own.shut = shut;
     wind = Math.max(wind * Math.exp(-dt * 0.9), clamp(speed / 26) * step(-1, 4, nose) * step(46, 20, nose));
     if (Math.abs(shut - opened) > 1e-4 || wind > 0.03) hang((opened = shut), wind);
     rag.tick(
@@ -219,7 +223,7 @@ export function stalls(w) {
   const cream = [1.0, 0.95, 0.84];
   own.values = (cam) => {
     const e = own.engineAt(),
-      out = nose > -0.3 && nose < 46,
+      out = nose > -0.3 && nose < 60,
       under = out && nose > 8,
       lamp = through(e, [0, LAMP[1], 1.6]),
       glow = 0.4 + 0.6 * smooth(own.open / 2);
@@ -233,20 +237,24 @@ export function stalls(w) {
       lampU: [r.a, 0, 0],
       lampV: [0, (r.top - r.low) / 2, 0],
       lampN: [0, 0, 1],
-      lampK: [17, 0.35, w.film.fuzz, 0.42],
+      lampK: [17 * (1 - 0.86 * own.shut), 0.35, w.film.fuzz, 0.42], // most of it stays behind the curtain
       spot: under
-        ? [...through(e, [0, -0.7, -6.7]), 11]
+        ? nose > r.eye + 8
+          ? [0.6, eye0[1] + 2.2, r.eye - 1.5, 15] // the door at the back is open, and lights everybody who looks round
+          : [...through(e, [0, -0.7, -6.7]), 11]
         : out
           ? [...lamp, 9]
           : [-r.a * 0.62, r.stage + 1.9, 3.5, 4.2],
       // the fire in it lights everybody that it goes over
       spotK: under
-        ? [1, 0.42, 0.13, 9 * lit * step(8, 15, nose) * step(r.eye + 13, r.eye + 7, nose)]
+        ? nose > r.eye + 8
+          ? [1, 0.76, 0.5, 3.2 * step(r.eye + 8, r.eye + 14, nose)]
+          : [1, 0.36, 0.1, 5 * lit * step(8, 15, nose) * step(r.eye + 8, r.eye + 5, nose)]
         : out
           ? [1, 0.82, 0.5, 5.5 * lit * step(8.4, 6, nose)]
           : [1, 0.6, 0.26, 2.4 * glow],
-      above: dye[1].map((q) => 0.012 + 0.05 * q),
-      below: over([0.12, 0.062, 0.026], dye[1], 0.05),
+      above: dye[1].map((q, i) => 0.012 + 0.05 * q + [0.42, 0.27, 0.13][i] * own.lights),
+      below: over([0.12, 0.062, 0.026], dye[1], 0.05).map((q, i) => q + [0.4, 0.2, 0.08][i] * own.lights),
       haze: [cam.z[2] < 0 && cam.eye[2] > 0.3 ? 0.006 : 0.012, 0.9, 0.35, 0],
       throwA: [...r.lens, 2.6],
       hole: rag.hole(),
@@ -332,7 +340,7 @@ export function stalls(w) {
       size = near(d).k * 0.036 + 0.004,
       still_ = nose < 0 ? 1 : 0;
     const o = own.open,
-      land = own.landed ? 1 : smooth((o - 1.0) / 1.1);
+      land = own.landed ? 1 : 0.55 + 0.45 * smooth((o - 0.2) / 0.9);
     const bw = 0.455,
       bh = (bw * wide * name.high) / high;
     own.nameBox = [0.5, 1 - bh - 0.045, bw, bh];
@@ -513,6 +521,12 @@ export function stalls(w) {
     folk.settle();
   };
   own.again = () => {
+    own.landed = false;
+    own.shut = own.lights = 1;
+    burns.forEach((b) => ((b[2] = 0), (b.hot = 0)));
+    rag.heal();
+    steam.clear();
+    folk.settle();
     own.open = 0;
     own.landed = false;
     at = 0;

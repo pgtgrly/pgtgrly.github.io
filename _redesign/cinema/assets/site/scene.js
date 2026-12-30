@@ -19,7 +19,7 @@ if (house) {
     .forEach((button) =>
       button.addEventListener('click', () => house.act(() => house.tapped(button.closest('.stop')))),
     );
-  document.querySelector('.line a[href="#top"]')?.addEventListener('click', (e) => {
+  document.querySelector('.end a[href="#top"]')?.addEventListener('click', (e) => {
     e.preventDefault();
     house.again();
     scrollTo({ top: 0, behavior: house.calm ? 'instant' : 'smooth' });

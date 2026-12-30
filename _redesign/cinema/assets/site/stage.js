@@ -137,6 +137,7 @@ export async function stage() {
     screen.show();
   }
   function frame(t) {
+    if (window.loading?.busy) return (last = t);
     const real = (t - last) / 1000 || 0.016,
       dt = Math.min(0.05, real),
       was = s.y;
@@ -287,6 +288,7 @@ export async function stage() {
     where();
     show();
     run();
+    window.loading?.opened?.then(() => screen.opened());
   }
   window.world = s;
   return s;

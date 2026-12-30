@@ -29,6 +29,7 @@ import { clamp, mix, over, smooth, step } from './sums.js';
 
 const DOTS = { full: 2600000, light: 430000, still: 520000 }, // of the canvas
   FILM = { full: 1024, light: 448, still: 512 }; // how wide the small picture is
+const WARM = [0, 0.3, 0.45, 0.7, 0.9, 1, 1.4, 2, 2.4, 3, 3.3, 3.6, 3.9, 4];
 const LEAVES = 3.42; // here the lens is, and behind it the house
 
 export async function world(canvas, s) {
@@ -126,7 +127,32 @@ export async function world(canvas, s) {
       else await next.hurry();
       await caughtUp(gl);
     },
-    async all() {},
+    async all() {
+      const { loading } = window;
+      if (s.still || !loading?.on) return;
+      // every place once, as large as a stamp: after this the card has seen everything
+      const was = s.u;
+      stamp = true;
+      for (const u of WARM) {
+        if (!loading.on) break;
+        s.u = u;
+        house.settle(clamp(u));
+        own.tick(0.016);
+        own.show();
+        loading.to(0.7 + (0.3 * WARM.indexOf(u)) / WARM.length);
+        await new Promise((go) => setTimeout(go));
+      }
+      stamp = false;
+      s.u = was;
+      ended = 0;
+      house.settle(clamp(was));
+      if (scrollY < 20) house.again();
+      loading.to(1);
+    },
+    // the page can be scrolled from now on
+    opened() {
+      if (!s.still && scrollY < 20) house.again();
+    },
     before() {
       if (!s.still && scrollY < 20) house.again();
     },
@@ -158,7 +184,7 @@ export async function world(canvas, s) {
         cam = (w.cam = eye());
       house.play(name, s.still);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.viewport(0, 0, stamp ? 64 : canvas.width, stamp ? 96 : canvas.height);
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
       gl.clearColor(0.012, 0.006, 0.014, 1);
@@ -231,7 +257,8 @@ export async function world(canvas, s) {
       kit.putAway();
     },
   };
-  let stand = 0;
+  let stand = 0,
+    stamp = false;
   // the last picture: the name as light in the smoke, and the lens that it comes from
   function lettersInSmoke(cam) {
     const [x, y, far] = cam.see(house.r.lens);
@@ -329,9 +356,16 @@ export async function world(canvas, s) {
     } while (!q.done);
     return q.value;
   };
+  const to = (x) => window.loading?.to(x);
+  to(0.05);
   w.tiles = await steps(tiles(kit));
+  to(0.3);
   name = await steps(lettering(kit));
-  for (const part of [house, set, cutting, room]) await steps(part.build());
+  to(0.36);
+  for (const [i, part] of [house, set, cutting, room].entries()) {
+    await steps(part.build());
+    to([0.5, 0.56, 0.6, 0.64][i]);
+  }
   await kit.ready();
   w.rays.make(name, 1.15);
   return own;

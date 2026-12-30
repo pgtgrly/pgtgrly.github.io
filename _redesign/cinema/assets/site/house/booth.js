@@ -158,6 +158,12 @@ export function booth(w) {
           );
       }
       // the lens looks out to the left
+      // a lamp on a wire, over Botch's shoulder
+      b.at([upright ? 1.62 : 3.4, 7.55, 1.1], () => {
+        b.rod([0, 0.3, 0], [0, 6, 0], 0.014, BLACK, { seg: 4, caps: false });
+        b.lathe([[0.05, 0.42], [0.12, 0.3], [0.16, 0.16], [0.5, -0.06], [0.52, -0.1], [0.48, -0.08], [0.14, 0.1]], n, { ...CASE, c: [0.1, 0.34, 0.3], gloss: 0.85 }); // prettier-ignore
+        b.ball(0, -0.06, 0, 0.15, { c: [1, 0.86, 0.56], glow: 1 }, { seg: 12, rows: 8 });
+      });
       // the wall behind, with shelves and tins
       b.skin(
         1,
@@ -259,8 +265,8 @@ export function booth(w) {
       lampV: [0, 1.5, 0],
       lampN: [0, 0, 1],
       lampK: [9 * beat, 0.7, w.film.fuzz, 0.3],
-      spot: [upright ? -2.6 : -4.5, 7.6, 4.2, 11],
-      spotK: [1, 0.76, 0.46, 3.4 * beat],
+      spot: [upright ? 1.62 : 3.4, 7.2, 1.1, 10],
+      spotK: [1, 0.72, 0.4, 6.5],
       above: [0.2, 0.22, 0.3],
       below: [0.34, 0.18, 0.1],
       haze: [0.008, 0.4, 0.2, 0],
