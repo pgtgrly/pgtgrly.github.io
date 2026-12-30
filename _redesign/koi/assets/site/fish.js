@@ -18,6 +18,7 @@ const FORM = `
 uniform vec4 body;    // which row of the picture, how many joints, 0 a koi / 1 a dragon, 1: a shoal
 uniform vec4 fin;     // how far the side fins stand out, how they beat, how much everything ripples, how long the veils are
 uniform float ember;  // how much it shines by itself
+uniform float whole;  // how long a dragon is, in its own thickness
 uniform vec4 clock;   // seconds, 1: this is the sun's picture, how much of the head is a koi's, how gold it is
 `;
 const VERTEX = `${HEAD}
@@ -63,9 +64,11 @@ vec3 girth(float s) {
     float w = pow(nose, 0.62) * rest;
     return vec3(0.098 * w + 0.006, 0.098 * w * (0.86 + 0.3 * smoothstep(0.05, 0.4, t)) + 0.006, 0.088 * w + 0.004);
   }
-  // a dragon is as thick as its line says, and thin at both ends
-  float w = mix(smoothstep(0.0, 0.02, s) * 0.42 + 0.58, pow(clamp(s / 0.03, 0.0, 1.0), 0.55), clock.z) * pow(smoothstep(1.001, 0.90, s), 0.75);
-  return vec3(w, w * 0.95, w * 0.9) * 1.0;
+  return vec3(1);
+}
+// a dragon is as thick as its line says. Its end is thin, and as long as its head is still a koi's, that is round
+float stout(float b) {
+  return mix(1.0, pow(clamp(b / 3.4, 0.0, 1.0), 0.55), clock.z) * pow(clamp((whole - b) / 9.0, 0.0, 1.0), 0.7);
 }
 void main() {
   part = at.z;
@@ -78,6 +81,7 @@ void main() {
     float s = body.z < 0.5 ? at.x * 0.76 : at.x;
     line(s, P, T, U, R);
     vec3 S = cross(U, T), g = girth(s), e = girth(min(1.0, s + 0.004));
+    if (body.z > 0.5) R.x *= stout(R.y);
     float a = at.y * 6.2831853, c = cos(a), d = sin(a), high = c > 0.0 ? g.y : g.z;
     // a little squarer than an egg
     p = P + (S * d * g.x + U * c * high) * R.x;
@@ -121,8 +125,9 @@ void main() {
     float side = k == 7 ? 1.0 : -1.0, s = at.x;
     line(s, P, T, U, R);
     vec3 S = cross(U, T) * side, g = girth(s);
-    float len = R.x * g.x * (0.95 + 0.35 * sin(R.y * 1.7)) * at.y, w = sin(t * 3.0 - R.y * 2.1 + side) * 0.35;
-    p = P + U * g.y * R.x * 0.9 + (S * (0.75 + 0.2 * w) + U * 0.45) * len + T * len * (0.7 + 0.3 * w);
+    R.x *= stout(R.y);
+    float len = R.x * g.x * 1.05 * at.y, w = sin(t * 3.0 - R.y * 2.1 + side) * 0.35;
+    p = P + U * g.y * R.x * 0.9 + (S * (0.42 + 0.2 * w) + U * 0.62) * len + T * len * (0.7 + 0.3 * w);
     n = normalize(U - S * 0.5);
     skin = vec4(R.y, at.y, s, R.x);
   }
@@ -224,19 +229,22 @@ void main() {
       }
       thin = 0.25;
     } else {
-      float round = 14.0, big = skin.w * 6.2831853 / round;
+      float round = 18.0;
       // so that no scale is cut in two all scales are counted along the line, in its own thickness
       vec2 lean, id;
-      vec2 q = vec2(skin.x, skin.y / 6.2831853 * round);
+      vec2 q = vec2(skin.x * 2.95, skin.y / 6.2831853 * round);
       vec3 r = scales(q, round, lean, id);
-      float belly = smoothstep(-0.52, -0.62, up), gold = clamp(clock.w + (hash(id) - 0.5) * 0.35 * clock.w, 0.0, 1.0);
-      float grow = 0.5 + 0.5 * sin(r.x * 44.0);
-      vec3 deep = mix(pearl, vec3(0.78, 0.30, 0.055), gold * smoothstep(0.95, -0.35, up)), edge = mix(pearl, vec3(1.0, 0.70, 0.22), gold);
-      c = mix(deep, edge, 0.25 + 0.75 * r.y);
-      c *= (0.35 + 0.65 * r.z) * (0.84 + 0.32 * hash(id)) * (0.90 + 0.10 * grow);
-      N = normalize(N + T * (0.12 + 0.35 * r.y) + (T * lean.x - S * lean.y) * 0.30 - T * (1.0 - r.z) * 0.4 + S * (texture(stuff, q * 0.6).b - 0.5) * 0.25);
+      float belly = smoothstep(-0.52, -0.62, up), gold = clock.w * (clock.z > 0.5 ? smoothstep(4.0, 30.0, skin.x) : 1.0);
+      gold = clamp(gold + (hash(id) - 0.5) * 0.4 * gold, 0.0, 1.0);
+      // a scale grows in rings, is thin at its edge, and holds more colour where it comes out from under the next
+      float ages = 0.5 + 0.5 * sin(r.x * 52.0 + 3.0 * texture(stuff, id * 0.37 + lean * 0.12).b), fan = 0.5 + 0.5 * sin(atan(lean.y, lean.x + 0.9) * 34.0);
+      float fall = smoothstep(0.95, -0.35, up);
+      vec3 deep = mix(pearl * vec3(0.80, 0.86, 0.94), mix(vec3(0.86, 0.40, 0.09), vec3(0.62, 0.07, 0.03), fall * 0.8 + 0.25 * hash(id + 3.0)), gold), edge = mix(pearl, vec3(1.0, 0.76, 0.30), gold);
+      c = mix(deep, edge, 0.10 + 0.55 * smoothstep(0.35, 0.9, r.x) + 0.35 * r.y);
+      c *= (0.24 + 0.76 * r.z) * (0.80 + 0.36 * hash(id)) * (0.90 + 0.12 * ages) * (0.95 + 0.07 * fan);
+      N = normalize(N + T * (0.10 + 0.40 * r.y) + (T * lean.x - S * lean.y) * 0.34 - T * (1.0 - r.z) * 0.4 + (T * cos(r.x * 52.0) * 0.05 + S * sin(atan(lean.y, lean.x + 0.9) * 34.0) * 0.05));
       // what is under it are plates, right across
-      float plate = fract(skin.x * 0.5), pe = smoothstep(0.80, 0.98, plate);
+      float plate = fract(skin.x * 1.1), pe = smoothstep(0.80, 0.98, plate);
       vec3 pc = vec3(0.93, 0.78, 0.52) * (0.60 + 0.4 * smoothstep(0.0, 0.22, plate)) + vec3(0.2, 0.1, 0.02) * pe;
       c = mix(c, pc, belly);
       N = normalize(mix(N, normalize(n) + T * (0.5 * pe - 0.2), belly));
@@ -245,7 +253,7 @@ void main() {
       thin = 0.3;
       // while its head is still a koi's, it still has its spot
       if (clock.z > 0.5) {
-        vec2 d = vec2((s - 0.012) / 0.006, side / 0.55);
+        vec2 d = vec2((skin.x - 1.35) / 0.62, side / 0.6);
         c = mix(c, red, smoothstep(1.04, 0.94, length(d)) * step(0.0, up));
       }
     }
@@ -265,13 +273,19 @@ void main() {
     thin = 1.0;
     N *= sign(dot(N, v));
   } else {
-    // tongues of a mane, red with a tip of fire
-    float x = skin.x * 0.42, f = fract(x), w = skin.y, id = floor(x);
-    float lean = clamp(f - w * 0.35, 0.0, 1.0), tongue = 1.0 - pow(abs(lean * 2.0 - 0.62) / 0.62, 1.4);
-    float h = tongue * (0.72 + 0.4 * hash(vec2(id, 3.0)));
-    a = smoothstep(h, h - 0.10, w) * smoothstep(0.995, 0.97, skin.z) * smoothstep(0.004, 0.02, skin.z);
+    // tongues of a mane, one over the other, red with a tip of fire
+    float w = skin.y;
+    a = 0.0;
+    c = vec3(0.7, 0.03, 0.01);
+    for (int i = 0; i < 2; i++) {
+      float x = skin.x * 0.95 + float(i) * 0.5 - w * 0.55 + 0.10 * sin(w * 5.0 + skin.x), f = abs(fract(x) - 0.5) * 2.0, id = floor(x) + float(i) * 50.0;
+      float h = (0.62 + 0.42 * hash(vec2(id, 3.0))) * (1.0 - 0.25 * float(i)), e = 1.0 - w / h;
+      float m = smoothstep(-0.02, 0.05, e - f * f * 0.9);
+      c = mix(c, mix(vec3(0.72, 0.02, 0.01), vec3(1.0, 0.44, 0.07), smoothstep(0.35, 1.0, w / h)) * (0.75 + 0.35 * (1.0 - f)) * (0.85 + 0.3 * hash(vec2(id, 7.0))), m);
+      a = max(a, m);
+    }
+    a *= smoothstep(1.5, 4.0, skin.x) * smoothstep(whole - 0.5, whole - 3.0, skin.x);
     if (a < 0.02) discard;
-    c = mix(vec3(0.62, 0.02, 0.01), vec3(1.0, 0.36, 0.05), smoothstep(0.1, 0.95, w));
     thin = 1.0;
     gloss = 0.4;
     N *= sign(dot(N, v));
@@ -288,7 +302,7 @@ void main() {
 
 export function fishes(kit, full) {
   const { gl } = kit,
-    program = kit.program(cut(FRAGMENT, full), VERTEX, ['at', 'own0', 'own1']);
+    program = kit.program(cut(FRAGMENT, kit.hdr), VERTEX, ['at', 'own0', 'own1']);
   const spine = kit.texture(false, gl.NEAREST);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, JOINTS, 4, 0, gl.RGBA, gl.FLOAT, null);
 
@@ -360,10 +374,10 @@ export function fishes(kit, full) {
       gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, n * 8), gl.DYNAMIC_DRAW);
     },
     // sun: 1 for the sun's own picture. fin: how far out, beat, ripple, how long. koi: how much of the head is a koi's. gold, ember
-    draw(values, which, { n = 2, t = 0, sun = 0, fin = [1, 0, 1, 1], koi = 0, gold = 0, ember = 0, seed = 0 } = {}) {
+    draw(values, which, { n = 2, t = 0, sun = 0, fin = [1, 0, 1, 1], koi = 0, gold = 0, ember = 0, seed = 0, whole = 1e4 } = {}) {
       if (which === SHOAL && !shoal) return;
       const m = meshes[which];
-      kit.use(program, { ...values, spine, body: [which === DRAGON ? 2 : 0, n, which === DRAGON ? 1 : 0, which === SHOAL ? 1 : 0], fin, clock: [t, sun, koi, gold], ember }); // prettier-ignore
+      kit.use(program, { ...values, spine, body: [which === DRAGON ? 2 : 0, n, which === DRAGON ? 1 : 0, which === SHOAL ? 1 : 0], fin, clock: [t, sun, koi, gold], ember, whole }); // prettier-ignore
       values.shadow?.(program);
       gl.bindVertexArray(m.all);
       gl.enable(gl.DEPTH_TEST);

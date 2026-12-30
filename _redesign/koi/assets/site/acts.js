@@ -61,9 +61,12 @@ export function cast(shop, people) {
         botch(put, on(at(x, 0.1, m.wide ? mix(r.z0, r.z1, 0.62) : r.z0 - 0.3, m.wide ? 0.42 : 0.3), spin(0, 0.3, 0)), { nod: -0.25, left: [-1.4, 3.4, 3], right: [1.4, 3.4 + 0.3 * sin(t * 2), 3], ...open }); // prettier-ignore
       }
       if (u > 3.6) {
-        const z = m.end.z1 - 0.6;
-        botch(put, on(at(-W * 0.27, 0.1, z, 0.24), spin(0, 0.45, 0)), { nod: -0.55, turn: -0.2, left: [-2.2, 3, 1.4], right: [2.6, 8.2, 0.8], ...open, joy: 1 });
-        fetch(put, on(at(-W * 0.27 + 1.15, 0.1, z + 0.15, 0.25), spin(0, -0.2, 0)), { sit: 1, nod: -0.5, wag: sin(t * 9), ...open });
+        // out of the way of all words, and with the best view of the name
+        const z = m.end.z1 + (m.wide ? 0.4 : 0.1),
+          x = m.wide ? W * 0.3 : W * 0.2,
+          k = m.wide ? 0.3 : 0.19;
+        botch(put, on(at(x, 0.06, z, k), spin(0, -0.3, 0)), { nod: -0.45, turn: -0.2, left: [-2.6, 7.4, 0.8], right: [2.2, 3, 1.4], ...open, joy: 1 });
+        fetch(put, on(at(x + 5.4 * k, 0.06, z + 0.1, k * 1.06), spin(0, -0.5, 0)), { sit: 1, nod: -0.45, wag: sin(t * 9), ...open });
       }
       void [mid, ease];
     },

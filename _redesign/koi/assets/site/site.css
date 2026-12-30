@@ -286,7 +286,7 @@ html:not(.developing, .lit) .front :is(.live, .view) {
   padding-inline: 1rem;
 }
 :is(.lit, .developing) .night {
-  --room: 60svh;
+  --room: 63svh;
 }
 .night .words {
   padding: 0.4rem clamp(1.3rem, 6vw, 2.6rem) 1rem;

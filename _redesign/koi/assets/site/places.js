@@ -256,12 +256,12 @@ export function* places(shop, thin, full) {
         const U = river.mood(z)[3],
           part = U % 1;
         side = -side;
-        if (U > 0.03 && U < 3.72 && (part < 0.16 || part > 0.8)) continue;
-        if (U >= 3.45) continue;
+        if (U < 0.36 || U > 3.3 || part < 0.17 || part > 0.8) continue;
         if (U > 1.22 && U < 1.72) continue;
         const [c, w] = river.shape(z);
         const kind = U < 1.3 ? 0 : U < 2.2 ? 2 : 1;
-        grove.push({ x: c + side * (w * 1.13 + 0.7 + dice()), z, side, k: Math.floor(dice() * 3), size: 0.8 + 0.4 * dice(), turn: (dice() - 0.5) * 0.9, kind, seed: dice() });
+        // on a narrow screen they only reach in from the side
+        grove.push({ x: c + side * (w * 1.1 + (river.half < 5 ? 2.5 : 1.0) + dice()), z, side, k: Math.floor(dice() * 3), size: 0.8 + 0.4 * dice(), turn: (dice() - 0.5) * 0.9, kind, seed: dice() });
       }
       for (let i = 0; i < 230; i++) {
         const U = i < 120 ? 1.6 + 0.3 * dice() : 1.16 + 0.3 * dice(),

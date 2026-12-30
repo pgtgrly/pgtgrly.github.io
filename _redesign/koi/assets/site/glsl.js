@@ -17,6 +17,7 @@ uniform vec4 rows[4];
 uniform vec3 eye, sunDir, sunCol, zenith, horizon, scatter, absorb, leafy;
 uniform vec4 river;   // how rough the water is, foam, how strong the net of light on the bed is, how much of the sky leaves hide
 uniform vec4 flow;    // how far the water has run, seconds, how strongly things below swim, glitter
+uniform float moon;
 uniform vec4 rocks[${ROCKS}]; // where stones part the stream: x, z, how wide, how much foam
 uniform vec2 pace;     // one dot of that map
 uniform vec4 traced;  // the part of the river that the small map of rings and wakes shows: x, z, 1 / wide, 1 / long
@@ -120,6 +121,8 @@ vec3 sky(vec3 r, vec2 P) {
   vec3 c = mix(horizon, zenith, pow(clamp(r.y, 0.0, 1.0), 0.6));
   float s = max(0.0, dot(r, sunDir));
   c += sunCol * (pow(s, 6.0) * 0.10 + pow(s, 90.0) * 0.6);
+  // at night the moon itself lies on the water
+  c += moon * vec3(1.0, 0.97, 0.88) * smoothstep(0.99935, 0.99955, s) * (0.8 + 0.5 * texture(stuff, r.xz * 5.0).b);
   vec2 q = P + r.xz / max(r.y, 0.2) * 7.0;
   float l = texture(stuff, q * 0.043).b * 0.65 + texture(stuff, q * 0.17).b * 0.35;
   float leaves = smoothstep(0.62 - river.w * 0.35, 0.70 - river.w * 0.35, l);
@@ -171,9 +174,10 @@ vec3 wet(vec3 c, vec3 p, vec3 v, float sun) {
 // How a picture is finished. At the full level the light itself is kept, and film.js does the rest.
 export const FINISH = `
 uniform vec2 dots;
-uniform vec4 grade;   // exposure, how dark the corners are, how warm, saturation
+uniform vec4 grade;   // exposure, how dark the corners are, where words begin (from below), saturation
 vec3 finish(vec3 c) {
-  c = max(c * grade.x, 0.0);
+  // whatever goes on behind words, they can be read
+  c = max(c * grade.x, 0.0) * (1.0 - 0.80 * smoothstep(grade.z + 0.05, grade.z - 0.05, gl_FragCoord.y / dots.y));
   c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14);
   c = pow(clamp(c, 0.0, 1.0), vec3(0.4545));
   c = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, grade.w);

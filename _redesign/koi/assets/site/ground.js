@@ -75,7 +75,7 @@ void main() {
 
 export function ground(kit, full) {
   const { gl } = kit,
-    program = kit.program(cut(FRAGMENT, full), VERTEX, ['at']),
+    program = kit.program(cut(FRAGMENT, kit.hdr), VERTEX, ['at']),
     [across, along] = full ? [96, 200] : [48, 104];
   const at = new Float32Array((across + 1) * (along + 1) * 2),
     faces = new Uint16Array(across * along * 6);

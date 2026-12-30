@@ -11,18 +11,28 @@ import { places } from './places.js';
 import { boards } from './boards.js';
 import { crew } from './crew.js';
 import { cast } from './acts.js';
+import { dragon } from './dragon.js';
+import { games } from './games.js';
+import { extras } from './extras.js';
+import { sprays } from './spray.js';
+import { apps } from './apps.js';
+import { lettered } from './letters.js';
 import { ROCKS } from './glsl.js';
-import { fishes, KOI } from './fish.js';
+import { fishes, KOI, SHOAL } from './fish.js';
 import { swimmer } from './swim.js';
-import { leaves } from './leaves.js';
+import { leaves, PETAL } from './leaves.js';
 import { petals } from './petals.js';
 import { tracing } from './trace.js';
+import { film } from './film.js';
 import words from './words.js';
+
+const SWIM = [0.55, 0, 0.8, 1]; // how those of the shoal hold their fins
 
 export function world(kit, held) {
   const { gl } = kit,
     full = level.now === 'full',
-    shop = workshop(kit, full),
+    reel = full ? film(kit) : null,
+    shop = ((kit.hdr = !!reel), workshop(kit, full)),
     painted = tiles(kit, { fine: full }),
     bed = ground(kit, full),
     fish = fishes(kit, full),
@@ -30,6 +40,8 @@ export function world(kit, held) {
     thin = leaves(kit, full),
     loose = thin.crowd(full ? 2700 : 1400),
     flock = petals(loose, full),
+    drops = thin.crowd(full ? 420 : 200),
+    spray = sprays(drops, full ? 420 : 200),
     mem = tracing(kit, full),
     floats = boards(shop);
   const table = kit.texture(false, gl.LINEAR);
@@ -38,10 +50,15 @@ export function world(kit, held) {
     path,
     side, // what stands along the river
     people,
-    acts;
-  const now = { run: 0, gate: 0, turned: 0, mid: 0, wet: 0 },
+    acts,
+    big,
+    toys,
+    more,
+    eyes = null; // the last camera
+  const now = { run: 0, gate: 0, turned: 0, mid: 0, wet: 0, fed: 0, room: null },
     parts = new Float32Array(ROCKS * 4),
-    rings = [];
+    rings = [],
+    food = []; // petals that were thrown to it: [x, z, seconds]
 
   const queue = [];
   const work = (ms) => {
@@ -56,6 +73,15 @@ export function world(kit, held) {
     function* () {
       people = yield* crew(shop);
       acts = cast(shop, people);
+    },
+    function* () {
+      big = yield* dragon(shop, fish, full);
+    },
+    function* () {
+      more = yield* extras(shop, fish, full);
+    },
+    function* () {
+      toys = yield* games(shop, full);
     },
   ];
 
@@ -107,16 +133,34 @@ export function world(kit, held) {
     mem.size(v + 1.5, high * 1.35);
     koi.long = min(2.3, max(1.9, v * 0.27));
     flock.area({ x0: -river.half - 0.5, x1: river.half + 0.5, near: high * 0.62, far: -high * 0.7 });
-    const b = river.box(s.frames[0], s.frames[0].view),
-      name = words.name.trim().split(/\s+/),
-      rows = W > H * 0.9 ? [name.join(' ')] : name,
-      w = min(b.x1 - b.x0, rows.length === 1 ? (b.z1 - b.z0) * 4.4 : 99) * 0.9,
-      h = min((b.z1 - b.z0) / (rows.length + 0.8), rows.length === 1 ? w * 0.19 : w * 0.31),
-      room = (b.z1 - b.z0 - h * rows.length) / (rows.length + 1);
-    flock.size(rows, rows.map((_, i) => ({ x: -w / 2, y: b.z0 + room + i * (h + room), w, h })), h * 0.17); // prettier-ignore
+    // the name, once in petals and once as a dragon
+    const name = words.name.trim().split(/\s+/),
+      rows = W > H * 0.9 ? [name.join(' ')] : name;
+    const fit = (b, from = 0, to = 0) => {
+      const free = b.z1 - b.z0 - from - to,
+        w = min(b.x1 - b.x0, rows.length === 1 ? free * 4.4 : 99) * 0.9,
+        h = min(free / (rows.length + 0.5), rows.length === 1 ? w * 0.19 : w * 0.31),
+        room = (free - h * rows.length) / (rows.length + 1);
+      return rows.map((_, i) => ({ x: -w / 2, y: b.z0 + from + room + i * (h + room), w, h }));
+    };
+    const start = fit(river.box(s.frames[0], s.frames[0].view)),
+      end = fit(river.box(s.frames.at(-1), s.frames.at(-1).view), 0.6, 1.5);
+    flock.size(rows, start, start[0].h * 0.17);
+    // words that lie on the water itself have no petals among them
+    flock.quiet = [s.frames[0], s.frames.at(-1)].map((f) => river.box(f, f.words));
+    big?.size(lettered(rows, end), river.z(s.frames.at(-1).top), end[0].h);
     floats.size(river, s.frames);
     side?.size(river, s.frames, floats.edges, (u) => zOf(s, u));
     acts?.size(s, river, side, floats.edges);
+    const slab = river.box(s.frames[2], s.frames[2].board),
+      raft = river.box(s.frames[1], s.frames[1].board),
+      play = river.box(s.frames[1], s.frames[1].view),
+      wide = W > H,
+      m = river.z(s.frames[1].top);
+    if (more) more.edges = floats.edges;
+    more?.size(river, (u) => zOf(s, u), slab, wide);
+    now.room = wide ? { x0: raft.x1 + 1.6, x1: river.half - 1.0, z0: m - high * 0.36, z1: m + high * 0.36 } : { x0: -river.half + 1.5, x1: river.half - 0.9, z0: play.z0 + 1.5, z1: play.z1 - 0.7 }; // prettier-ignore
+    toys?.room(now.room);
   }
 
   function draw(s) {
@@ -131,21 +175,36 @@ export function world(kit, held) {
       far = max(top, mid - 60) - 2,
       near = (eye.floor(W / 2, H, 0)?.[1] ?? mid + 12) + 1,
       face = { u, t: s.t, gate: now.gate, turned: now.turned, mid };
+    eyes = eye;
     shop.start();
     floats.put(near, far);
     side.put(near, far, face);
     side.hang(near, far);
     acts.put(s, face, near, far);
+    more.lit = [];
+    more.put(u, s.t, mid, near, far);
+    if (u > 0.62 && u < 1.34) toys.put();
     loose.start();
     flock.put(mid, 0.03 + 0.05 * clip(0.5 - u), now.name, 0.3);
+    for (const [x, z] of food) loose.put(PETAL, x, 0.03, z, 0.13, [x * 9, 0, 0.2], 0.2, 0.5);
     loose.send();
-    koi.lay(mid);
+    spray.put();
+    const others = more.shoal(u, s.t, mid, { x: koi.x, z: mid + koi.z }, near, far);
+    big.eye = eye.at;
+    big.put(s, eye, mid, s.t, [koi.x, koi.y, mid + koi.z]);
+    if (big.koi) {
+      big.lay(koi);
+      fish.spine(KOI, koi.joints, koi.N);
+    } else koi.lay(mid);
     const look = koi.look(s.t),
+      small = big.shown === 'none', // it is still the koi
       reach = max(river.half * 2, H / river.k),
       mids = clip((mid - top) / 40);
     shop.dim(l.sunDir, [eye.at[0], 0, mix(mid, mid - 8, mids)], reach * mix(1.3, 2.0, mids), () => {
       const v = { ...shop.rows, rows: eye.rows };
-      fish.draw(v, KOI, { ...look, sun: 1 });
+      if (small) fish.draw(v, KOI, { ...look, sun: 1 });
+      if (others) fish.draw(v, SHOAL, { sun: 1, t: s.t, fin: SWIM });
+      big.draw(v, 1);
       thin.draw(v, [loose], { sun: true });
       thin.draw(v, [side.canopy], { sun: true, solid: true });
     });
@@ -164,20 +223,45 @@ export function world(kit, held) {
       flow: [now.run, s.t, 1, 1],
       rocks: parts,
       bank: [river.first, 1 / river.long, 0, 0],
+      moon: 6 * (clip(1 - u * 3) + clip((u - 3.6) * 6)),
       dots: [gl.canvas.width, gl.canvas.height],
       shadow: shop.shadow,
       ...shop.rows,
     };
-    kit.onto(null);
+    // the last words are on the water itself. When the big one goes by it must not take them along
+    const f = s.frames.at(-1);
+    values.grade = [l.grade[0], l.grade[1], u > 3.5 && f.words ? 1 - (f.top + f.words.y - s.y - 12) / H : -1, l.grade[3]];
+    if (reel) reel.start();
+    else kit.onto(null);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     shop.solid(values);
     thin.draw(values, [side.canopy], { solid: true });
     gl.disable(gl.BLEND);
     bed.draw(values, eye, s);
-    fish.draw(values, KOI, look);
-    thin.draw(values, [loose]);
+    if (others) fish.draw(values, SHOAL, { t: s.t, fin: SWIM });
+    if (small) fish.draw(values, KOI, look);
+    big.draw(values);
+    thin.draw(values, [loose, drops]);
+    reel?.show(values, mix(0.05, 0.09, clip((u - 2.6) * 2)));
   }
+
+  // something falls in: a ring, foam, drops, and the petals make room
+  function wave(x, z, hard) {
+    mem.poke(x, z, 0.24, -0.07 * hard, 0.35 * hard);
+    spray.splash(x, z, 0.55 + 0.35 * hard, Math.round((full ? 16 : 8) * min(1.6, hard)));
+    rings.push({ x, z, r: 0.1, push: 7 * hard });
+    if (rings.length > 5) rings.shift();
+  }
+  function feed(x, z) {
+    wave(x, z, 0.8);
+    food.push([x, z, 0]);
+    if (food.length > 5) food.shift();
+    said('plop');
+  }
+  const said = (what, power = 1) => {
+    now.heard?.(what, power);
+  };
 
   // what follows from the place on the page alone
   function follow(s) {
@@ -194,6 +278,8 @@ export function world(kit, held) {
         window.loading?.to(1 - queue.length / (all + 1));
       }
       layout(s);
+      toys.change(s.app);
+      toys.settle();
     },
     idle: async () => {},
     begin() {},
@@ -204,6 +290,7 @@ export function world(kit, held) {
     jump(s) {
       const mid = river.z(s.y);
       follow(s);
+      big.set(s.u);
       mem.clear();
       flock.jump(mid, now.name);
       koi.x = river.mood(mid)[2];
@@ -220,8 +307,22 @@ export function world(kit, held) {
       const run = still ? 0.05 : 1.1 + 3.4 * now.wet;
       now.run += dt * run;
       // it slips back when the river gets too fast for it, and wins it all back
-      const lane = river.mood(mid + koi.z + 1.2)[2];
-      koi.step(dt, s.t, { x: lane + 0.12 * sin(s.t * 0.8), y: -0.34 + 0.12 * koi.work, z: -now.wet * 1.9 + 0.25 * sin(s.t * 0.43), speed: s.speed });
+      const lane = river.mood(mid + koi.z + 1.2)[2],
+        bite = food[0];
+      const want = bite && fast < 1.2 ? { x: bite[0], z: bite[1] - mid - 0.25, y: -0.1, quick: 1.9 } : { x: lane + 0.12 * sin(s.t * 0.8), z: -now.wet * 1.9 + 0.25 * sin(s.t * 0.43), y: -0.34 + 0.12 * koi.work }; // prettier-ignore
+      koi.step(dt, s.t, { ...want, speed: s.speed });
+      for (const f of food) ((f[2] += dt), (f[1] -= run * 0.25 * dt));
+      if (bite && (hypot(bite[0] - koi.x - 0.8 * sin(koi.head), bite[1] - mid - koi.z - 0.8) < 0.34 || bite[2] > 6)) {
+        food.shift();
+        if (bite[2] <= 6) {
+          mem.poke(bite[0], bite[1], 0.3, -0.05, 0.2);
+          spray.splash(bite[0], bite[1], 0.5, full ? 10 : 5);
+          now.fed++;
+          said('gulp');
+        }
+      }
+      for (const r of rings) ((r.r += dt * 2.6), (r.push *= 1 - dt * 1.1));
+      while (rings.length && rings[0].push < 0.35) rings.shift();
       const nose = mid + koi.z + koi.long * 0.42;
       mem.poke(koi.x + sin(koi.head) * 0.8, nose, 0.2, 0.004 + 0.02 * koi.work, 0.3 * koi.work * clip(koi.work - 0.3));
       // water against the raft
@@ -229,16 +330,71 @@ export function world(kit, held) {
       mem.step(mid, dt, run * 0.8, still ? 1 : 0);
       flock.step(dt, s.t, { name: now.name, run: run * 0.8, koi: { x: koi.x, z: mid + koi.z, vx: koi.vx, vz: koi.vz, push: 0.3 + 0.7 * koi.work }, rings, mid, inShape: s.u < 0.2 ? null : river.shape }); // prettier-ignore
       acts.step(s, dt);
+      if (s.u > 0.62 && s.u < 1.34) {
+        toys.step(dt, clip((s.u - 0.75) / 0.5), s.speed);
+        for (const e of toys.said) {
+          const hard = { land: 0.5, pop: 1.3, gate: 0.4, fling: 1, bounce: 0.35, shatter: 0.8 }[e.what] ?? 0;
+          if (hard) wave(e.x, e.z, hard * (e.power > 1 && e.what === 'pop' ? 1.5 : 1));
+          if (e.what === 'pop' || e.what === 'fling') acts.mind.joy = 1;
+          said(e.what, e.power);
+        }
+      }
+      more.step(dt, s.u);
+      for (const e of more.said) {
+        const { x, z, k } = more.pipe;
+        if (e.what === 'pour') {
+          mem.poke(x + 1.3 * k, z, 0.3, 0.02, 0.35);
+          if (dice() < 0.6) spray.splash(x + 1.3 * k, z, 0.55, 2);
+        } else said(e.what);
+      }
+      for (const q of more.sent) if (q.z === null) [q.x, q.z] = [river.half * (dice() - 0.2) * 0.5, mid + (river.H / river.k) * 0.1];
+      // white water throws up mist
+      const wild = river.mood(mid)[0];
+      if (wild > 0.3 && dice() < dt * 60 * wild) {
+        const z = mid + (dice() - 0.6) * 12,
+          [c, w] = river.shape(z);
+        spray.mist(c + (dice() - 0.5) * w * 1.6, z, 0.6, 0.6 + wild, 0.05 + 0.08 * wild);
+      }
+      spray.step(dt);
+      if (big.koi && !now.leapt) {
+        now.leapt = true;
+        wave(koi.x, mid + koi.z + 0.6, 2.2);
+        said('leap');
+      } else if (big.time <= 0) now.leapt = false;
+      if (!s.held) big.step(dt, s.u, fast);
+      else if (big.passing) big.b += dt * 4;
       now.mid = mid;
     },
     draw,
-    tap() {},
-    press() {},
-    change() {},
+    // the water answers wherever it is touched, and something in it comes to see
+    tap(s, x, y) {
+      const p = eyes?.floor(x, y, 0);
+      if (!p) return;
+      const { x0, x1, z0, z1 } = now.room;
+      if (s.i === 1 && s.p < 0.1 && p[0] > x0 - 0.5 && p[0] < x1 + 0.5 && p[1] > z0 - 1 && p[1] < z1 + 0.6) toys.tap(p[0], p[1]);
+      if (s.u > 1.7 && s.u < 2.3 && hypot(p[0] - more.pipe.x, p[1] - more.pipe.z + 0.6) < 2) more.tip();
+      feed(...p);
+    },
+    press(s, k) {
+      const mid = river.z(s.y);
+      if (k === 1) toys.tap(mix(now.room.x0, now.room.x1, 0.3 + 0.4 * dice()), mix(now.room.z0, now.room.z1, 0.4));
+      else if (k === 2) more.tip();
+      else if (k === 3) more.let();
+      else if (k === 4 && big.arrived) {
+        const [x, z] = [big.head[3] - 1.5 - dice(), big.head[11] + 0.5 * dice()];
+        big.bite ??= { x, z, t: 0 };
+        wave(x, z, 0.9);
+        said('plop');
+      } else feed(koi.x + (dice() - 0.5) * 3, mid + koi.z + 0.4 + 1.6 * dice());
+      if (k === 1 || k === 3) acts.mind.joy = 1;
+    },
+    change(s) {
+      toys.change(s.app);
+    },
   };
 }
 const dice = (() => {
   let v = 7;
   return () => (v = (Math.imul(1664525, v) + 1013904223) >>> 0) / 4294967296;
 })();
-void [hypot, cos];
+void [cos, apps];

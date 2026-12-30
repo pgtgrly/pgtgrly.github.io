@@ -114,7 +114,7 @@ void main() { o = vec4(1.0); }`;
 export function workshop(kit, full) {
   const { gl } = kit,
     side = full ? 2048 : 768;
-  const solid = kit.program(cut(FRAGMENT, full), VERTEX, PLACES),
+  const solid = kit.program(cut(FRAGMENT, kit.hdr), VERTEX, PLACES),
     dim = kit.program(DIM, DIM_VERTEX, PLACES);
   const dark = kit.texture(false, gl.LINEAR);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, side, side, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null); // prettier-ignore

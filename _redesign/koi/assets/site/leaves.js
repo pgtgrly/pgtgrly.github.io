@@ -162,7 +162,7 @@ void main() {
 
 export function leaves(kit, full) {
   const { gl } = kit,
-    program = kit.program(cut(FRAGMENT, full), VERTEX, ['at', 'own0', 'own1', 'own2']);
+    program = kit.program(cut(FRAGMENT, kit.hdr), VERTEX, ['at', 'own0', 'own1', 'own2']);
   const side = 4,
     at = [],
     f = [];

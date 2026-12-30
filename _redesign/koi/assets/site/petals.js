@@ -22,6 +22,7 @@ export function petals(crowd, full) {
   return {
     N,
     lines: [],
+    quiet: [],
     // rows of the name and the boxes they fill, on the river
     size(rows, boxes, w) {
       thick = w;
@@ -135,7 +136,8 @@ export function petals(crowd, full) {
       for (let i = 0; i < N; i++) {
         const own = i >= LOOSE;
         const left = own ? rest : many;
-        const s = size[i] * clip((left - late[i]) * 12 + 1) * (own ? 1 : 1);
+        let s = size[i] * clip((left - late[i]) * 12 + 1);
+        for (const q of this.quiet) s *= clip(max(q.x0 - x[i], x[i] - q.x1, q.z0 - z[i], z[i] - q.z1) * 3);
         if (s < 0.004) continue;
         const dz = z[i] - mid;
         if (dz < area.far - 1.5 || dz > area.near + 2) continue;
