@@ -208,7 +208,7 @@ export function playing(kit, { level }) {
     draw(bits, e) {
       if (!toy) return;
       const { name, bodies: b } = toy,
-        z = -9 * e,
+        z = 2 * e,
         X = (x) => room.x + x * room.w,
         Y = (y) => -room.y - y * room.h;
       if (name === 'grains') {

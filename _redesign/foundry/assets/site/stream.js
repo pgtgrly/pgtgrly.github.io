@@ -17,8 +17,8 @@ out float wide1;
 void main() {
   vec3 v = small > 0.5 ? vec3(0, 0, -1) : normalize(at + shift - eye);
   vec3 s = normalize(cross(dir, v) + vec3(1e-4, 0, 0));
-  p = at + shift + s * how.x * how.z * 1.5;
-  q = vec3(how.x * 1.5, how.y, how.w);
+  p = at + shift + s * how.x * how.z * AROUND;
+  q = vec3(how.x * AROUND, how.y, how.w);
   wide1 = how.z;
   gl_Position = seen(p);
 }`;
@@ -41,7 +41,12 @@ void main() {
   float t = heat - x * x * 0.10 + (m.a - 0.5) * 0.16 - (1.0 - m.r) * 0.05;
   vec3 c = hot(t);
   if (small > 0.5) o = vec4(c * WARM * a, a);
-  else o = give(c, a);
+  else {
+    // and the glow that the eye makes of it
+    float g = exp(-max(abs(q.x) - 0.6, 0.0) * 1.15) * smoothstep(3.4, 1.8, abs(q.x)) * smoothstep(-30.0 * px, 6.0 * px, head - q.y) * smoothstep(-30.0 * px, 6.0 * px, q.y - tail);
+    vec3 halo = vec3(1.0, 0.42, 0.10) * g * (0.75 + 0.5 * n.b);
+    GIVE
+  }
 }`;
 
 // places: [x, y, z, how wide, how loose]. The corners are rounded, and short steps in between make it bend
@@ -78,7 +83,10 @@ export function path(places, step) {
 
 export function streams(kit, { fine }) {
   const { gl } = kit,
-    paint = kit.program(PAINT(fine), BAND, ['at', 'dir', 'how']);
+    paint = kit.program(
+      PAINT(fine).replace('GIVE', fine ? 'o = vec4((c * a + halo * (1.0 - a)) * bright, a);' : 'o = vec4(film(c * bright) * a + film(halo * bright) * (1.0 - a), a);'), // prettier-ignore
+      BAND.replaceAll('AROUND', '3.4'),
+      ['at', 'dir', 'how']);
   return {
     band(places, step) {
       const way = path(places, step),

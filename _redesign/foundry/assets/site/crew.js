@@ -118,7 +118,7 @@ export function crew(solid) {
       set(b.head, head);
       set(b.eyes, times(head, stand([look[0] * 3, look[1] * 3 - 1, 0], { big: [1, max(0.08, 1 - blink), 1] })));
       set(b.wire, times(head, stand([-9, 24, -4], { turn: [0, 0, 0.25 + wag * 0.5] })));
-      set(b.visor, times(head, stand([0, 1, 0], { turn: [-visor * 1.2, 0, 0], big: 1.02 })));
+      set(b.visor, times(head, stand([0, 1, 0], { turn: [-visor * 0.98, 0, 0], big: 1 })));
       let held;
       ['left', 'right'].forEach((arm, i) => {
         const s = i ? 1 : -1,

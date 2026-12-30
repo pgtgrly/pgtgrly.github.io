@@ -34,9 +34,9 @@ void main() {
   vec2 b = vec2(p.x, p.y - time * 210.0 * px) / (74.0 * px);
   vec4 w = texture(crust, b * vec2(0.8, 0.5)), z = texture(crust, b * vec2(1.7, 1.2) + 0.4);
   float way = smoothstep(1.15 + 0.35 * d.y, 0.1, abs(d.x)) * smoothstep(-1.1, 0.0, d.y);
-  float foam = smoothstep(0.62, 0.86, w.a * 0.6 + z.b * 0.55 + way * 0.32) * way * boil, ball = smoothstep(0.16, 0.05, z.r) * smoothstep(0.5, 0.7, w.a) * way * min(boil * 2.0, 1.0);
+  float foam = smoothstep(0.66, 0.95, w.a * 0.6 + z.b * 0.55 + way * 0.25) * way * boil * smoothstep(-0.2, 0.9, d.y), ball = smoothstep(0.16, 0.05, z.r) * smoothstep(0.5, 0.7, w.a) * way * min(boil * 2.0, 1.0);
   c += (vec3(0.5, 0.75, 0.8) * (0.3 + dot(l, vec3(0.7))) + l * 0.4) * foam + vec3(0.6, 0.9, 0.9) * (0.15 + l) * ball * 0.4;
-  float a = in1 * (0.62 + 0.3 * deep + 0.3 * foam);
+  float a = in1 * (0.34 + 0.4 * deep + 0.4 * foam);
   // the pane: a streak of what is in the room
   c += (cold * 1.6 + l * 0.05) * smoothstep(0.02, 0.0, abs(fract(q.x * 0.8 + q.y * 0.35) - 0.5) - 0.06) * 0.6;
   c = mix(vec3(0), c + air(p.xy) * 0.5, in1);

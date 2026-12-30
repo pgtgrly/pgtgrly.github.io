@@ -78,10 +78,11 @@ async function start() {
       copied = true;
       const [name, talks, studio] = k.beds;
       const rect = (w) => [w.x0, w.top, w.x1 - w.x0, w.base - w.top],
-        flat = (m) => [m.x, m.y, m.w, m.h];
-      beds.copy(name, k.end.bed, name.words.map((w, i) => [rect(w), rect(k.end.words[i])]).filter((p) => p[1]));
-      beds.copy(talks, k.end.bed, talks.moulds.map((m, i) => [flat(m), flat(k.end.bells[i])]));
-      beds.copy(studio, k.end.bed, studio.moulds.map((m, i) => [flat(m), flat(k.end.plates[i])]));
+        flat = (m) => [m.x, m.y, m.w, m.h],
+        there = ([x, y, w, h]) => [x + k.end.more, y + k.end.more, w, h];
+      beds.copy(name, k.end.bed, name.words.map((w, i) => k.end.words[i] && [rect(w), there(rect(k.end.words[i]))]).filter(Boolean));
+      beds.copy(talks, k.end.bed, talks.moulds.map((m, i) => [flat(m), there(flat(k.end.bells[i]))]));
+      beds.copy(studio, k.end.bed, studio.moulds.map((m, i) => [flat(m), there(flat(k.end.plates[i]))]));
     } else if (q < 0.05) copied = false;
     return q;
   }
@@ -107,10 +108,10 @@ async function start() {
     if (h.strike && near(s, h.y, 0.9)) {
       shaken = 1;
       for (const side of [-1, 1])
-        fly.burst(h.x + side * h.bar.w * 0.5, h.y + 12 * e, 40 * e, { n: 46 * how.much, flakes: 10, speed: 900, to: [side * 0.75, 0.28, 0.35], wild: 0.42, e, lives: 1 }); // prettier-ignore
-      fly.burst(h.x, h.y + 14 * e, 74 * e, { n: 40 * how.much, flakes: 8, speed: 620, to: [0, 0.3, 0.9], wild: 0.75, e });
+        fly.burst(h.x + side * h.bar.w * 0.5, h.y + 12 * e, -70 * e, { n: 46 * how.much, flakes: 10, speed: 900, to: [side * 0.75, 0.28, 0.35], wild: 0.42, e, lives: 1 }); // prettier-ignore
+      fly.burst(h.x, h.y + 14 * e, -30 * e, { n: 40 * how.much, flakes: 8, speed: 620, to: [0, 0.3, 0.9], wild: 0.75, e });
       for (let i = -1; i < 2; i += 2)
-        clouds.puff({ x: h.x + i * h.w * 0.3, y: h.y - 150 * e, z: 90 * e, vx: i * 120 * e, vy: 12 * e, size: 46 * e, grow: 1.8, lives: 1.8, thick: 0.4, cold: 3 }); // prettier-ignore
+        clouds.puff({ x: h.x + i * h.w * 0.3, y: h.y - 140 * e, z: 10 * e, vx: i * 120 * e, vy: 12 * e, size: 46 * e, grow: 1.8, lives: 1.8, thick: 0.4, cold: 3 }); // prettier-ignore
       noise('hammer', 0.9);
     }
     if (near(s, t.y, 0.9)) {
@@ -222,7 +223,7 @@ async function start() {
       if (near(s, k.tank.y, 1)) small.put(BLOB, ...k.tank.bell, 0, k.tank.size * 0.9, k.tank.size * 0.9, 0, k.tank.heat, 0.5); // prettier-ignore
       if (near(s, k.hammer.y, 1)) {
         const h = k.hammer;
-        small.put(BLOB, h.x, h.y + 20 * e, 60 * e, h.bar.w * 0.72, 46 * e, 0, h.heat, 0.7 + h.shock);
+        small.put(BLOB, h.x, h.y + 20 * e, -40 * e, h.bar.w * 0.66, 58 * e, 0, h.heat, 0.55 + h.shock);
       }
       clouds.draw(small);
       small.send();
@@ -230,7 +231,7 @@ async function start() {
       const common = { sand: tile.sand, crust: tile.crust, time, px: e, ...games.look };
       const flat = lamp.begin(0, -y - H);
       gl.disable(gl.BLEND);
-      const seen = k.beds.filter(inside);
+      const seen = [...k.beds, k.floor].filter(inside);
       for (const b of seen) beds.shine(b, { ...common, rows: flat, share: 1 });
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
@@ -345,7 +346,7 @@ async function start() {
         thick = (w.r - w.inner) * 0.36 * Math.sqrt(w.load[i]);
       const [x, y] = [w.x + sin(a) * r, w.y + cos(a) * r];
       small.put(CAST, x, y, w.deep / 2 + 2 * e, long * 1.18, thick * 1.18, -a, w.heat[i], 1, i * 0.13, games.bar);
-      small.put(BLOB, x, y, w.deep / 2 + 4 * e, long * 1.6, long * 1.6, 0, w.heat[i], 0.35 * w.load[i]);
+      small.put(BLOB, x, y, w.deep / 2 + 4 * e, long * 1.6, long * 1.6, 0, w.heat[i], 0.2 * w.load[i]);
     }
   }
   await drive(gl, canvas, plan);

@@ -53,6 +53,9 @@ export function pour(pieces, e) {
         if (q.band) {
           q.band.head = q.t < 0 ? -1 : 260 * e * q.t + (G * e * q.t * q.t) / 2;
           if (q.band.head > q.band.long) q.band.head = q.band.long + 50;
+          // the last of it: the stream gets an end as well
+          const t = q.ends ? q.t - 0.75 : -1;
+          q.band.tail = t > 0 ? 260 * e * t + (G * e * t * t) / 2 : -1e4;
         }
         if (q.bed) q.bed.t = q.t;
         if (q.plug) q.plug.plug = q.t;

@@ -35,7 +35,7 @@ vec2 spot(vec2 p) { return (p - area.xy) * area.zw; }
 // what shines through the smoke between here and the eye
 vec3 air(vec2 at) {
   vec2 s = spot(at);
-  return (texture(tight, s).rgb * 0.05 + texture(mid, s).rgb * 0.06 + texture(wide, s).rgb * 0.05) * scale.x;
+  return (texture(tight, s).rgb * 0.085 + texture(mid, s).rgb * 0.08 + texture(wide, s).rgb * 0.05) * scale.x;
 }
 // light on something at p that looks towards n. deep: how far it is from the iron, in front or behind
 vec3 lit(vec3 p, vec3 n, float deep, float size) {

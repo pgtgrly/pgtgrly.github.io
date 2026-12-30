@@ -55,7 +55,7 @@ void main() {
   float t = c.a * warm;
   if (t > 0.02) {
     float split = smoothstep(0.35, 0.05, dirt.r);
-    col = mix(col, vec3(0.0), min(t * 2.0, 0.8)) + hot(t - 0.12 * (1.0 - split) * smoothstep(0.95, 0.6, t) + (dirt.b - 0.5) * 0.16);
+    col = mix(col, vec3(0.0), min(t * 2.0, 0.8)) + hot(t - 0.14 * (1.0 - split) * smoothstep(1.0, 0.7, t) + (dirt.b - 0.5) * 0.3 - (1.0 - abs(dot(nn, v))) * 0.24);
   }
   col += c.rgb * c.rgb * s.b * 5.0;
   vec2 here = eye.xy + (p.xy - eye.xy) * eye.z / (eye.z - deep);

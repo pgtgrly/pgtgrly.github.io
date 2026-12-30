@@ -26,8 +26,11 @@
   --exits-ink: #fff0d8;
   --exits-size: 1rem;
   --exits-gap: 1.2rem;
+  --exits-side: 0px;
   --exits-weight: 700;
   --side: 1.35rem;
+  /* how much taller the letters are than in the font: the name takes what the window has */
+  --t: 1.4;
   /* the edge of a box that hangs in the hall */
   --edge: 0px;
   --way: 90svh;
@@ -125,7 +128,7 @@
 .pour {
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+  min-height: calc(100svh - 34 * var(--e));
 }
 .pour .menu {
   padding: 0.5rem calc(var(--side) + 3rem) 0 var(--side);
@@ -139,7 +142,7 @@
 }
 .pour .bed {
   flex: 1;
-  margin-top: calc(100svh * 0.125);
+  margin-top: calc(100svh * 0.13);
   padding-top: calc(100svh * 0.045);
 }
 .front h1 {
@@ -147,30 +150,49 @@
   font: 900 calc((100vw - 2 * var(--side)) * 0.247)/0.63 var(--head);
   text-transform: uppercase;
   color: #ff9a3c;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 .front h1 span {
   display: block;
   width: fit-content;
-  transform: scaleY(1.45);
+  transform: scaleY(var(--t));
   transform-origin: top;
   white-space: nowrap;
 }
 .front h1 span + span {
   font-size: 1.5em;
-  margin-top: 0.62em;
+  margin-top: 0.4em;
 }
-.front h1 span:last-child {
-  margin-bottom: 0.45em;
+.front h1 span {
+  margin-bottom: calc((var(--t) - 1) * 0.63em);
 }
 :is(.lit, .developing) .front h1 {
   color: transparent;
 }
 .pour .words {
-  margin-top: 2.6rem;
+  margin: 2.6rem 1.1rem 0 0;
 }
 .lead {
   font-size: 1.12em;
   font-weight: 700;
+}
+
+@media (max-width: 760px) and (min-height: 700px) {
+  .front {
+    --t: 1.62;
+  }
+}
+@media (max-width: 760px) and (min-height: 790px) {
+  .front {
+    --t: 1.86;
+  }
+}
+.pour .menu .exits.exits.exits.exits {
+  position: static;
+  margin: 0;
+  padding: 0;
 }
 
 /* ---- talks ---- */
@@ -216,6 +238,9 @@
 }
 
 /* ---- the studio ---- */
+.front .about h2 {
+  font-size: clamp(2.35rem, 4vw, 4.4rem);
+}
 .studio .bed {
   padding-top: calc(74 * var(--e));
 }
@@ -298,9 +323,6 @@
   .front h1 span + span {
     margin: 0.42em 0 0 auto;
     font-size: 1.42em;
-  }
-  .front h1 span:last-child {
-    margin-bottom: 0;
   }
   .pour .words {
     position: absolute;
@@ -398,9 +420,6 @@ html:not(.lit, .developing) .front .bed {
   padding: 1.6rem var(--side);
   border-block: 0.7rem solid #3a3b43;
   background: radial-gradient(120% 70% at 50% 0, #6b3514, #2a1a14 60%, #1a1312);
-}
-html:not(.lit, .developing) .front h1 span:last-child {
-  margin-bottom: 0.7em;
 }
 html:not(.lit, .developing) .front .pour .words {
   position: static;

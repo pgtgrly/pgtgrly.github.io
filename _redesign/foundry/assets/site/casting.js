@@ -29,7 +29,8 @@ export function* casting({ beds, face, k, old }) {
     f = frames.at(-1),
     v = f.view,
     texts = [...document.querySelectorAll('h1 span')].map((q) => q.textContent.toUpperCase());
-  const h = v.h - (wide ? 60 : 26) * e,
+  const above = wide ? 30 * e : 50, // a place for the menu
+    h = v.h - above - 14 * e,
     w = min(v.w - 26 * e, h * (wide ? 1.05 : 0.86)),
     px = w / 340, // how large it is, next to a phone
     mid = w / 2,
@@ -61,7 +62,7 @@ export function* casting({ beds, face, k, old }) {
   const branch = (list, bar) =>
     all([
       line([[list[0]?.x + list[0]?.w / 2 || mid, bar], [list.at(-1)?.x + list.at(-1)?.w / 2 || mid, bar]], T), // prettier-ignore
-      ...list.flatMap((m) => [shape(m.d, m), line([[m.x + m.w / 2, bar], [m.x + m.w / 2, m.y + m.h * 0.93]], 7 * px)]), // prettier-ignore
+      ...list.flatMap((m) => [shape(m.d, m), line([[m.x + m.w / 2, bar], [m.x + m.w / 2, m.y + m.h * 0.84]], 7 * px)]), // prettier-ignore
     ]);
   const spokes = 8,
     wheel = (c) => {
@@ -86,15 +87,19 @@ export function* casting({ beds, face, k, old }) {
     { draw: all([line([[mid, bar3], [mid, bar2]], T * 1.3), line([[w * 0.05, bar2], [w * 0.95, bar2]], T), ...(b ? [b.draw, ...legs(b, bar2)] : [])]), from: [mid, bar3 - 4 * px], to: [mid, bar2], secs: 4, lag: 0.3 }, // prettier-ignore
     ...(b ? [{ draw: all([line([[mid, b.top + 12 * px], [mid, bar1]], T * 1.2), line([[w * 0.05, bar1], [w * 0.95, bar1]], T), a.draw, ...legs(a, bar1)]), from: [mid, b.top], to: [mid, bar1], secs: 4, lag: 0.3 }] : []), // prettier-ignore
   ];
-  // on a page of its own, around the middle
-  const bed = yield* beds.bed({ x: -w / 2, y: -h / 2, w, h, regions, px, old });
+  // on a page of its own, around the middle, with some sand on every side
+  const more = 34 * px,
+    moved = ([a, b]) => [a + more, b + more],
+    set = (r) => ({ ...r, from: moved(r.from), to: moved(r.to), draw: (c) => (c.save(), c.translate(more, more), r.draw(c), c.restore()) }); // prettier-ignore
+  const bed = yield* beds.bed({ x: -w / 2 - more, y: -h / 2 - more, w: w + 2 * more, h: h + 2 * more, regions: regions.map(set), px, old }); // prettier-ignore
   Object.assign(bed, { bare: true, deepest: [0, 15 * px], calm: null, i: 4, t: 9, plug: -1 });
-  const home = { x: v.x + v.w / 2, y: v.y + v.h / 2 + (wide ? 0 : 4 * e) },
+  const home = { x: v.x + v.w / 2, y: v.y + above + h / 2 },
     close = max((W / w) * 1.75, ((H / h) * 1.35) || 1);
   const top = f.top,
     begins = k.beds[3].y + k.beds[3].h; // the lower edge of the last box
   return {
     bed,
+    more,
     words: [a, b].filter(Boolean),
     bells,
     plates,
@@ -105,7 +110,7 @@ export function* casting({ beds, face, k, old }) {
     big: 1,
     gone: 0,
     middle: [0, 0, 0],
-    stand: { x: home.x + (wide ? w * 0.36 : w * 0.36), low: -(v.y + v.h) + 2 * e, big: wide ? 0.62 : 0.46 },
+    stand: { x: home.x + w * (wide ? 0.4 : 0.38), low: k.ground(home.x + w * (wide ? 0.4 : 0.38)), big: wide ? 0.7 : 0.5 },
     // where it hangs, for a page that is `y` px down
     place(y, t, calm) {
       const from = begins - H * 0.55,

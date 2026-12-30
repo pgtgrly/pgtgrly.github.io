@@ -32,7 +32,7 @@ export function sparks(most) {
           v = speed * e * (0.3 + 0.9 * roll() ** 2),
           r = wild * Math.sqrt(1 - Math.min(1, b * b));
         const flake = i >= n;
-        born(x, y, z, (to[0] + Math.cos(a) * r) * v, (to[1] + b * 0.7) * v, (to[2] + Math.sin(a) * r) * v, lives * (0.5 + roll()) * (flake ? 2 : 1), size * e * (flake ? 3.2 + roll() * 4 : 0.6 + roll() * 0.8), flake ? 1 : 0); // prettier-ignore
+        born(x, y, z, (to[0] + Math.cos(a) * r) * v, (to[1] + b * 0.7) * v, (to[2] + Math.sin(a) * r) * v, lives * (0.5 + roll()) * (flake ? 2 : 1), size * e * (flake ? 1.6 + roll() * 2.6 : 0.6 + roll() * 0.8), flake ? 1 : 0); // prettier-ignore
       }
     },
     step(dt, e) {

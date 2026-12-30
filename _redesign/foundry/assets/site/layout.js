@@ -3,7 +3,7 @@
 import { max, min } from './paintbox.js';
 import { clay } from './clay.js';
 import { HEARD, name, pigs, tree, word } from './moulds.js';
-import { hammer, hangs, tank, trough, wheel } from './works.js';
+import { brace, hammer, tank, tied, trough, wheel } from './works.js';
 import { box } from './boxes.js';
 import { fall } from './pour.js';
 
@@ -69,8 +69,8 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
   };
   const pour = (bed, i) => {
     const last = k.pieces.length === 1;
-    k.pieces.push({ bed, after: last ? -1 : bed.y - H * 0.8, page: [bed.y, bed.y + bed.h], lasts: bed.secs - 0.35, i }); // prettier-ignore
-    k.pieces.push({ plug: bed, i, after: max(H * 0.06, bed.y + bed.h - H * 1.02), page: [bed.y + bed.h - 9, bed.y + bed.h], lasts: 0.35 }); // prettier-ignore
+    k.pieces.push({ bed, after: last ? -1 : bed.y - H * 0.8, page: [bed.y, bed.y + bed.h], lasts: bed.secs - 0.1, i }); // prettier-ignore
+    k.pieces.push({ plug: bed, i, after: max(H * 0.06, bed.y + bed.h - H * 1.02), page: [bed.y + bed.h - 9, bed.y + bed.h], lasts: 0.1 }); // prettier-ignore
   };
 
   /* ---- the name ---- */
@@ -154,8 +154,14 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
       two = [[left - 74 * e, at(0.7), near + 6 * e], [to - 26 * e, at(0.86), 4 * e]]; // prettier-ignore
     trough(k, c, one);
     trough(k, c, two);
-    hangs(k, c, [one[0].with(0, from - 20 * e), one[1]], at.long / e / 2);
-    hangs(k, c, [two[0], two[1].with(0, to - 50 * e)], at.long / e / 2);
+    // it hangs on slanting chains from the box above, like a drawbridge, and the lower one stands on the box below
+    for (const s of [-1, 1]) {
+      const side = s * 27 * e;
+      tied(k, c, [left + 40 * e + side, at(0.4) + 8 * e, near * 0.92 - side], [left + 60 * e + side * 1.6, at(0) + 6 * e, 4 * e]); // prettier-ignore
+      tied(k, c, [from - 64 * e, at(0.29), 18 * e + side], [from - 70 * e, at(0) + 2 * e, 6 * e + side * 0.4]);
+      brace(k, c, [left - 20 * e + side, at(0.72) - 16 * e, near * 0.94 - side], [left + 30 * e + side * 1.5, -b1.y - 4 * e, 8 * e]); // prettier-ignore
+      brace(k, c, [to - 62 * e, at(0.85) - 16 * e, 18 * e + side], [to - 62 * e, -b1.y - 4 * e, 6 * e + side * 0.5]);
+    }
     k.lumps.push(solid.lump(c, { from: at.page[0] - 200, to: at.page[1] + 200 }));
     run(
       [drop(b0, from), [from, at(0.12), 2 * e, 4.6 * e, 0.1], [from - 6 * e, one[0][1] + 2, 0, 7 * e, 0], [from - 40 * e, at(0.27) + (at(0.4) - at(0.27)) * 0.1, near * 0.1, 11 * e, 0], [left + 10 * e, at(0.4) + 1, near * 0.97, 11 * e, 0], [left - 26 * e, at(0.4) - 26 * e, near + 6 * e, 8 * e, 0.05], [left - 50 * e, at(0.5), near + 8 * e, 5.4 * e, 0.3], [left - 58 * e, two[0][1] - 1, near + 4 * e, 7 * e, 0.1], [left - 30 * e, at(0.7) + (at(0.86) - at(0.7)) * 0.12, near * 0.9, 11 * e, 0], [to - 40 * e, at(0.86) - 1, 14 * e, 11 * e, 0], [to - 6 * e, at(0.9), 5 * e, 7 * e, 0], [to, -b1.y - 18 * e, 4 * e, 6 * e, 0]], // prettier-ignore
@@ -174,8 +180,13 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
       to = b2.x + in2;
     const line = [[from + 16 * e, at(0.8), 30 * e], [to + 30 * e, at(0.93), 40 * e]]; // prettier-ignore
     trough(k, c, line);
+    for (const t of [0.12, 0.5, 0.88])
+      for (const s of [-1, 1]) {
+        const p = line[0].map((v, i) => v + (line[1][i] - v) * t);
+        brace(k, c, [p[0] + s * 4 * e, p[1] - 14 * e, p[2] - 20 * e], [p[0] + s * 26 * e, -b2.y, -30 * e], 4);
+      }
     k.lumps.push(solid.lump(c, { from: at.page[0], to: at.page[1] + 100 }));
-    k.hammer = hammer(k, solid, { x: W * (wide ? 0.44 : 0.44), y: at(0.545), w: W * (wide ? 0.62 : 0.72) });
+    k.hammer = hammer(k, solid, { x: W * (wide ? 0.44 : 0.44), y: at(0.545), w: W * (wide ? 0.56 : 0.72), high: at.long * 0.545 - 20 * e });
     run(
       [drop(b1, from), [from, at(0.3), 0, 4.6 * e, 0.25], [from - 4 * e, at(0.8) + 1, 30 * e, 7 * e, 0.2], [from - 36 * e, at(0.8) + (at(0.93) - at(0.8)) * 0.1, 31 * e, 11 * e, 0], [to + 44 * e, at(0.93) - 1, 40 * e, 11 * e, 0], [to + 6 * e, at(0.955), 18 * e, 7 * e, 0], [to, -b2.y - 18 * e, 4 * e, 6 * e, 0]], // prettier-ignore
       { page: at.page },
@@ -200,7 +211,12 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
       out = [[x + r * 0.2, y - r - 34 * e, 10 * e], [to - 30 * e, -b3.y + 52 * e, 8 * e]];
     trough(k, c, line);
     trough(k, c, out);
-    hangs(k, c, line, 330);
+    const under = k.tank.y - k.tank.h / 2 - 14 * e;
+    for (const s of [-1, 1]) {
+      tied(k, c, [from - 30 * e, line[0][1] + 6 * e, 38 * e + s * 22 * e], [k.tank.x + k.tank.w * 0.46, under, -40 * e + s * 30 * e]); // prettier-ignore
+      tied(k, c, [line[1][0] + 34 * e, line[1][1] + 8 * e, 12 * e + s * 24 * e], [line[1][0] + 34 * e, under, -40 * e + s * 30 * e]); // prettier-ignore
+    }
+    brace(k, c, [to - 60 * e, -b3.y + 44 * e, -10 * e], [to - 60 * e, -b3.y, -10 * e]);
     k.lumps.push(solid.lump(c, { from: at.page[1] - 260 * e, to: b3.y + 100 }));
     run(
       [drop(b2, from), [from, at(0.4), 0, 4.6 * e, 0.25], [from - 4 * e, line[0][1] + 1, 38 * e, 7 * e, 0.3], [from - 34 * e, line[0][1] - 7 * e, 36 * e, 11 * e, 0], [line[1][0] + 8 * e, line[1][1], 11 * e, 11 * e, 0], [x + r * 0.17, line[1][1] - 20 * e, 6 * e, 7 * e, 0], [x + r * 0.13, y + r * 0.86, 4 * e, 7 * e, 0]], // prettier-ignore
@@ -222,6 +238,24 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
       page: [b3.y + b3.h, b3.y + b3.h + H * 1.5],
       more: { ends: true },
     });
+  }
+  /* ---- what fell off: a heap of sand, and the last words on it ---- */
+  {
+    const { bed: b, view: v } = frames.at(-1),
+      up = (wide ? 80 : 62) * e,
+      at = { x: -20, y: b.y - up, w: W + 40, h: max(b.h + up, v.y + v.h - b.y + up) + 60 };
+    k.floor = Object.assign(yield* beds.bed({ ...at, regions: [], px: e, old: old?.floor }), {
+      heap: wide ? [at.h * 0.7, 0.16, 0.3] : [50 * e, 0.8, 0.34],
+      calm: calm([{ x: b.x + 8 * e, y: b.y, w: wide ? b.w : b.w - 16 * e, h: b.h - 20 * e }]),
+      deepest: [1, 0],
+      clock: [-1, 1, 0, 0.42],
+      i: 9,
+    });
+    // where one can stand on it
+    k.ground = (x) => {
+      const f = Math.exp(-(((x - at.x) / at.w - k.floor.heap[1]) ** 2) / k.floor.heap[2] ** 2);
+      return -at.y - k.floor.heap[0] * (1 - f) - 7 * e;
+    };
   }
   return k;
 }

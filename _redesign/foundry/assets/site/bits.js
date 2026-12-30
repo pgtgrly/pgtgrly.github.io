@@ -47,9 +47,11 @@ void main() {
     a = smoothstep(1.0, 0.0, abs(q.y)) * smoothstep(-1.0, 0.7, q.x) * smoothstep(1.0, 0.75, q.x);
     c = hot(k.y + 0.12 * smoothstep(0.2, 0.9, q.x)) * k.z * a;
   } else if (k.x < 1.5) {
-    float e = max(abs(q.x + 0.3 * q.y), abs(q.y - 0.2 * q.x) + 0.2 * q.x * q.x);
+    // a flake of scale: black, and hot where it broke off
+    vec4 n = texture(crust, q * 0.13 + k.w);
+    float e = max(abs(q.x + 0.35 * q.y), abs(q.y - 0.3 * q.x)) + 0.25 * r + (n.b - 0.5) * 0.5;
     solid = smoothstep(1.0, 0.86, e) * k.z;
-    c = (hot(k.y) * smoothstep(0.35, 1.0, e) + texture(mid, spot(p.xy)).rgb * scale.x * 0.05 + hot(k.y - 0.2)) * solid;
+    c = (hot(k.y) * smoothstep(0.45, 1.0, e + (n.a - 0.5) * 0.7) + hot(k.y - 0.26) * n.b + texture(mid, spot(p.xy)).rgb * scale.x * 0.04) * solid;
   } else if (k.x < 2.5) {
     vec4 n = texture(crust, q * 0.17 + vec2(k.w, k.w * 3.7 - time * 0.02)), m = texture(crust, q * 0.31 + vec2(k.w * 2.3 + time * 0.013, k.w));
     float f = smoothstep(1.0, 0.1, r + (n.a - 0.5) * 1.1) * smoothstep(0.25, 0.75, m.b * 0.6 + n.a * 0.5);

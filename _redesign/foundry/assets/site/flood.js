@@ -87,6 +87,26 @@ export function* flood({ w, h, map }, regions) {
       }
     }
     order.forEach((i, q) => (when[i] = clock + (secs * q) / order.length));
+    // parts of a shape that hang together with nothing are fed from behind, when the iron stands next to them
+    for (let i = n - 1; i >= 0; i--) {
+      if (map[i] !== r || seen[i]) continue;
+      const part = [i];
+      seen[i] = 1;
+      for (let q = 0; q < part.length; q++)
+        for (const j of [part[q] - 1, part[q] + 1, part[q] - w, part[q] + w])
+          if (j >= 0 && j < n && map[j] === r && !seen[j] && Math.abs((j % w) - (part[q] % w)) < 2) {
+            seen[j] = 1;
+            part.push(j);
+          }
+      let near = start,
+        far = 1e9;
+      for (const j of order) {
+        const d = ((j % w) - (i % w)) ** 2 + (((j / w) | 0) - ((i / w) | 0)) ** 2;
+        if (d < far) [near, far] = [j, d];
+      }
+      part.sort((a, b) => b - a);
+      part.forEach((j, q) => (when[j] = Math.min(clock + secs, when[near] + (secs * (q + 1)) / (part.length + order.length * 0.6)))); // prettier-ignore
+    }
     // the way that the iron goes on taking once everything is full
     if (to) {
       const drain = (goal) => {

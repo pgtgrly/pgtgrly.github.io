@@ -45,6 +45,7 @@ ${HOT}${LIGHT}${METAL}${out(fine)}
 uniform sampler2D sand;
 uniform vec4 calm[4]; // where words stand: left, low, right, high. The sand is smoothed there, and lies in the shade
 uniform vec2 deepest; // how deep the hollows are, and how thick the casting is
+uniform vec3 heap; // sand that lies loose: how high it is heaped, where, and how broad
 uniform float gone; // how much of the sand has fallen off already
 uniform vec3 turned[3]; // which way the casting's own right, up and front look
 vec2 slope(float d) {
@@ -110,14 +111,22 @@ ${
     vec3 dirt = grit * (lit(p, nn, -3.0, px) + cold * (1.6 + 2.5 * max(nn.y, 0.0)));
     // it is thin over the iron, and the iron shines through where it splits
     float split = texture(crust, q / (170.0 * px) + 0.2).r;
-    dirt += hot(0.86) * smoothstep(0.05 + 0.10 * gone, 0.0, split) * smoothstep(8.0 * px, -6.0 * px, d) * smoothstep(0.0, 0.25, gone) * 0.7;
-    c = mix(c, dirt, on);
-    all = max(all, on);
+    dirt += hot(0.74) * smoothstep(0.05 + 0.10 * gone, 0.0, split) * smoothstep(8.0 * px, -6.0 * px, d) * smoothstep(0.0, 0.25, gone) * 0.7;
+    c = mix(c * all, dirt, on);
+    all = mix(all, 1.0, on);
+    c /= max(all, 1e-3);
   }
   c += air(p.xy) * all;
   o = give(c, all);`
     : `
   vec4 a = texture(sand, q / (290.0 * px)), b = texture(sand, q / (93.0 * px) + 0.31);
+  float crest = 99.0;
+  if (heap.x > 0.0) {
+    float x = (uv.x - heap.y) / heap.z, f = exp(-x * x);
+    crest = (box.y + box.w - heap.x * (1.0 - f) - q.y) / px + (a.b - 0.5) * 9.0 - 7.0;
+    if (crest < 0.0) discard;
+    g = normalize(vec2(-2.0 * x * f * heap.x / (heap.z * box.z), -1.0));
+  }
   float still = 0.0, rim = 0.0;
   for (int i = 0; i < 4; i++) {
     vec2 e = max(calm[i].xy - q, q - calm[i].zw);
@@ -126,7 +135,7 @@ ${
     still = max(still, smoothstep(5.0, -4.0, k));
     rim = max(rim, smoothstep(9.0, 3.0, abs(k - 3.0)) * step(e.x, 90.0));
   }
-  float lip = smoothstep(6.5 * px, 0.0, d), edge = smoothstep(-0.6, 0.6, d / w);
+  float lip = max(smoothstep(6.5 * px, 0.0, d), smoothstep(26.0, 0.0, crest)), edge = smoothstep(-0.6, 0.6, d / w);
   // which way the sand looks here: every grain, the rounded edge of a mould, and what the trowel left
   vec2 s = ((a.rg - 0.5) * 1.5 + (b.rg - 0.5) * 1.1) * (1.0 - still * 0.72) - g * lip * 1.3;
   vec3 n = normalize(vec3(s, 1.0));
@@ -255,6 +264,7 @@ export function sand(kit, { fine, dots, cell }) {
     put: b.put ?? FLAT,
     turned: b.turned ?? [1, 0, 0, 0, 1, 0, 0, 0, 1],
     gone: b.gone ?? 1,
+    heap: b.heap ?? [0, 0.5, 1],
   });
   return {
     bed,

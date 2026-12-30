@@ -118,8 +118,8 @@ export function acting(k, crew) {
       if (hammer.strike) vy = 330;
       jump = max(0, jump + vy * dt);
       vy = jump > 0 ? vy - 1500 * dt : 0;
-      const x = hammer.x - hammer.w * 0.5 - (k.wide ? 30 : 4) * e,
-        z = 128 * e;
+      const x = max(44 * e, hammer.x - hammer.w * 0.5 - 24 * e),
+        z = 18 * e;
       crew.botch({
         at: [x + 8 * e, hammer.floor + jump * 0.35 * e, z],
         big: 1.02 * e,

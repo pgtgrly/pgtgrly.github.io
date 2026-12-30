@@ -91,8 +91,7 @@ export function name({ words, cup, w, h, px, wide }) {
     regions.push({ draw: row(b, l2, r2), from: [l2, low(b)], to: [r2, low(b)], secs: 1.05, lag: 0.34 });
     end = [r2, low(b)];
   }
-  regions.push({ draw: line([end, [end[0], h + 9]], T), from: end, to: [end[0], h], secs: 0.3, lag: 0.1, later: true });
-  return { regions, out: end[0], gate: end[1] + T * 0.6 };
+  return { regions, ...plug(regions, end, h, px, T) };
 }
 
 // Things that make themselves heard, one for each talk, on a square of 100 by 100. They stand on the middle of its lower edge
@@ -147,7 +146,7 @@ export function tree({ rows, main, cup, exit, h, px, foot = 9 }) {
         line([to, [far, y]], T),
         ...row.moulds.flatMap((m) => [
           shape(m.d, m),
-          line([[m.x + m.w / 2, y], [m.x + m.w / 2, m.y + m.h * 0.93]], (m.gate ?? 9) * px), // prettier-ignore
+          line([[m.x + m.w / 2, y], [m.x + m.w / 2, m.y + m.h * 0.84]], (m.gate ?? 9) * px), // prettier-ignore
         ]),
       ]),
       from: at,
@@ -161,8 +160,14 @@ export function tree({ rows, main, cup, exit, h, px, foot = 9 }) {
       at = [exit, y];
     } else at = to;
   });
-  regions.push({ draw: line([at, [at[0], h + 9]], T), from: at, to: [at[0], h], secs: 0.35, lag: 0.1, later: true });
-  return { regions, out: at[0], gate: at[1] + T * 0.6 };
+  return { regions, ...plug(regions, at, h, px, T) };
+}
+// down to the lower end of the box, where a plug holds it back
+function plug(regions, at, h, px, T) {
+  const gate = [at[0], h - 38 * px];
+  regions.push({ draw: line([at, gate], T), from: at, to: gate, secs: 0.25, lag: 0.1 });
+  regions.push({ draw: line([gate, [at[0], h + 9]], T), from: gate, to: [at[0], h], secs: 0.1, lag: 0.1, later: true });
+  return { out: at[0], gate: gate[1] + T * 0.55 };
 }
 // where the iron falls in
 export const funnel = (x, px) => (c) => {
@@ -188,6 +193,5 @@ export function pigs({ bars, main, cup, h, px }) {
     regions.push({ draw: all([line([at, to], T), line([to, [m.x + m.w - 4 * px, y]], 7 * px), shape(m.d, m)]), from: at, to, secs: 0.42, lag: 0.2 }); // prettier-ignore
     at = to;
   }
-  regions.push({ draw: line([at, [main, h + 9]], T), from: at, to: [main, h], secs: 0.35, lag: 0.1, later: true });
-  return { regions, out: main, gate: at[1] + T * 0.6 };
+  return { regions, ...plug(regions, at, h, px, T) };
 }

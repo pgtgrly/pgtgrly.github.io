@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What stands between the boxes: the drop hammer, the tank, and the wheel. Each has bones of its own, a clock of its own, and
 // says what it throws about.
-import { clay, stand } from './clay.js';
+import { aim, clay, stand } from './clay.js';
 import { CLAY, HOOK } from './boxes.js';
 import { BRICK, chain, DARK, PAINT, RUST, STEEL } from './hall.js';
 import { TAU, clip, cos, ease, max, min, mix, sin } from './paintbox.js';
@@ -13,35 +13,36 @@ const bright = ['#8f949f', { metal: 0.9, rough: 0.22, dirt: 0.35 }],
 
 /* ---- a hammer as wide as the window ---- */
 // x: its middle, y: the top of the anvil, w: how wide the head is
-export function hammer(k, solid, { x, y, w }) {
+export function hammer(k, solid, { x, y, w, high }) {
   const { e } = k,
     c = clay(),
     bones = solid.bones(),
     head = 168 * e,
     lift = 215 * e,
+    back = -112 * e, // it stands behind the boxes
     bar = { w: w * 0.5, flat: 26 * e, tall: 58 * e };
   const set = (i, m) => bones.set(m, i * 12);
   // what stands still: anvil, foot, two slides, a beam above
   c.paint(...DARK);
-  c.at([x, y - 40 * e, -10 * e], () => c.box(w * 0.66, 80 * e, 190 * e, 9 * e));
-  c.at([x, y - 118 * e, -20 * e], () => c.box(w * 0.9, 80 * e, 250 * e, 10 * e));
+  c.at([x, y - 40 * e, back - 10 * e], () => c.box(w * 0.66, 80 * e, 190 * e, 9 * e));
+  c.at([x, y - 118 * e, back - 20 * e], () => c.box(w * 0.9, 80 * e, 250 * e, 10 * e));
   c.paint(...bright);
-  c.at([x, y - 5 * e, -10 * e], () => c.box(w * 0.6, 12 * e, 170 * e, 3 * e));
+  c.at([x, y - 5 * e, back - 10 * e], () => c.box(w * 0.6, 12 * e, 170 * e, 3 * e));
   c.paint(...RUST);
-  c.at([x, y - 176 * e, -20 * e], () => c.box(w * 1.25, 40 * e, 330 * e, 6 * e));
+  c.at([x, y - 176 * e, back + 20 * e], () => c.box(w * 1.25, 40 * e, 330 * e, 6 * e));
   for (const s of [-1, 1]) {
     c.paint(...PAINT);
-    c.at([x + s * w * 0.545, y + 190 * e, -60 * e], () => c.box(44 * e, 720 * e, 110 * e, 6 * e));
+    c.at([x + s * w * 0.545, y - 170 * e + (high + 170 * e) / 2, back - 60 * e], () => c.box(44 * e, high + 170 * e, 110 * e, 6 * e));
     c.paint(...bright);
-    c.at([x + s * w * 0.515, y + 190 * e, 0], () => c.box(12 * e, 720 * e, 26 * e, 2 * e));
+    c.at([x + s * w * 0.515, y - 170 * e + (high + 170 * e) / 2, back], () => c.box(12 * e, high + 170 * e, 26 * e, 2 * e));
     c.paint(...STEEL);
     for (let i = 0; i < 9; i++)
-      c.at([x + s * w * 0.545, y + (-130 + i * 80) * e, -2 * e], () => c.ball(6 * e, 6 * e, 4 * e, 8));
+      c.at([x + s * w * 0.545, y + (-130 + i * 80) * e, back - 2 * e], () => c.ball(6 * e, 6 * e, 4 * e, 8));
   }
   c.paint(...PAINT);
-  c.at([x, y + 560 * e, -60 * e], () => c.box(w * 1.2, 90 * e, 140 * e, 8 * e));
+  c.at([x, y + high - 40 * e, back - 60 * e], () => c.box(w * 1.2, 90 * e, 140 * e, 8 * e));
   c.paint(...RUST);
-  c.at([x, y + 680 * e, -60 * e], () => c.rod(74 * e, 170 * e, 20));
+  c.at([x, y + high + 90 * e, back - 60 * e], () => c.rod(74 * e, 170 * e, 20));
   // the head
   c.on(1).paint(...STEEL);
   c.at([0, head / 2 + 26 * e, 0], () => c.box(w, head, 176 * e, 12 * e));
@@ -66,7 +67,7 @@ export function hammer(k, solid, { x, y, w }) {
     x, y, w, bar, // prettier-ignore
     t: 1.2,
     blows: 0,
-    heat: 0.8,
+    heat: 0.64,
     height: 1, // of the head
     floor: y - 156 * e,
     shock: 0,
@@ -82,13 +83,13 @@ export function hammer(k, solid, { x, y, w }) {
         q.strike = true;
         q.blows++;
         q.shock = 1;
-        q.heat = 1.05;
+        q.heat = 0.98;
         q.tall = 0;
       }
       const t = q.t;
       q.height = t < 0.12 ? 0.03 * sin((t / 0.12) * Math.PI) : t < 1.75 ? ease((t - 0.12) / 1.5) : t < 2.5 ? 1 : 1 - ((t - 2.5) / 0.2) ** 2; // prettier-ignore
       q.tall = t < 0.5 ? 0 : ease((t - 0.7) / 0.6);
-      q.heat += (0.78 - q.heat) * min(1, dt * 0.9);
+      q.heat += (0.64 - q.heat) * min(1, dt * 1.3);
       q.shock *= Math.exp(-dt * 6);
       return was;
     },
@@ -98,8 +99,8 @@ export function hammer(k, solid, { x, y, w }) {
     pose() {
       const thick = mix(bar.flat, bar.tall, q.tall),
         low = max(q.height * lift, 0);
-      set(1, stand([x, y + thick * (q.tall > 0.02 && q.height < 0.2 ? 1 : 1) + low, -4 * e]));
-      set(2, [1, 0, 0, x, 0, thick, 0, y + thick / 2, 0, 0, mix(bar.tall, bar.flat, q.tall) + 20 * e, 0]);
+      set(1, stand([x, y + thick * (q.tall > 0.02 && q.height < 0.2 ? 1 : 1) + low, back - 4 * e]));
+      set(2, [1, 0, 0, x, 0, thick, 0, y + thick / 2, 0, 0, mix(bar.tall, bar.flat, q.tall) + 20 * e, back]);
       lump.warm = q.heat;
     },
   };
@@ -239,9 +240,9 @@ export function wheel(k, solid, { x, y, r, many }) {
       for (let i = 0; i < n; i++) {
         const a = (((i / n) * TAU + q.a) % TAU) + (q.a < 0 ? TAU : 0),
           b = a % TAU; // 0 above, clockwise
-        if (iron && b > 0.02 && b < 0.42) {
+        if (iron && b < TAU / n + 0.06) {
           q.load[i] = min(1, q.load[i] + dt * 2.6);
-          q.heat[i] = 1.05;
+          q.heat[i] = 0.94;
         }
         if (b > 2.25 && b < 5 && q.load[i] > 0) {
           q.load[i] = max(0, q.load[i] - dt * 2.4);
@@ -285,12 +286,21 @@ export function trough(k, c, places) {
     });
   }
 }
-// two chains from high above, one at each end
-export function hangs(k, c, [a, b], up = 420) {
-  const { e } = k;
-  for (const p of [a, b])
-    for (const s of [-1, 1]) {
-      c.paint(...DARK);
-      chain(c, p[0] + s * 30 * e * (k.wide ? 1 : 0.9), p[1] + up * e, p[1] - 4 * e, p[2] - s * 10 * e, 6.5 * e, 2 * e, e);
-    }
+// a chain from one place to another: [x, y, z]
+export function tied(k, c, a, b, r = 6.5) {
+  const { e } = k,
+    d = b.map((v, i) => v - a[i]),
+    long = Math.hypot(...d),
+    n = max(1, Math.round(long / (r * 2.5 * e)));
+  c.paint(...DARK);
+  for (let i = 0; i < n; i++) {
+    const m = aim(a.map((v, j) => v + (d[j] * (i + 0.5)) / n), d, 1);
+    c.put(m, () => c.at([0, 0, 0], { turn: [0, i % 2 ? 1.35 : 0.2, 0], big: [1, 1.55, 1] }, () => c.ring(r * e, r * 0.31 * e, 10, 5))); // prettier-ignore
+  }
+}
+// and a brace of steel
+export function brace(k, c, a, b, r = 5) {
+  const d = b.map((v, i) => v - a[i]);
+  c.paint(...RUST);
+  c.put(aim(a.map((v, i) => v + d[i] / 2), d, 1), () => c.box(r * 2 * k.e, Math.hypot(...d), r * 2 * k.e, 1.5 * k.e));
 }
