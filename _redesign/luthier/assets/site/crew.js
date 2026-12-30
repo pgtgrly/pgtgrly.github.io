@@ -60,7 +60,11 @@ export function* crew(shop) {
         const t = i / 8;
         return [s * (0.62 - 0.12 * sin((t - 0.5) * PI)), mix(2.1, 3.7, t), 0];
       }).map(([x, y]) => [x, y, sqrtZ(line, x, y) + 0.01]);
-      g.put(tube(hole, (t) => 0.07 + 0.03 * sin(PI * t), 6), at(0, 0, 0), INLAY);
+      g.put(
+        tube(hole, (t) => 0.07 + 0.03 * sin(PI * t), 6),
+        at(0, 0, 0),
+        INLAY,
+      );
       g.put(ball(0.13, 10, 6), at(...hole[0]), INLAY).put(ball(0.13, 10, 6), at(...hole.at(-1)), INLAY);
     }
     g.put(peg(0.6, 0.7, 16), at(0, 4.9, 0), EBONY);
@@ -150,7 +154,11 @@ export function* crew(shop) {
     g.put(tube(circle(1.17, 0, 26).map(([x, , z]) => [x, z, -0.5]), 0.05, 6, { closed: true, up: Z }), at(0, 0, 0), INLAY); // prettier-ignore
     g.put(ball(1.0, 18, 10), on(at(0, 0.62, -1.2), scaled(1.12, 0.86, 1.1)), TEAL);
     g.put(pill(0.7, 1.2, 14), on(at(0, 0.7, 1.7), spin(0.45, 0, 0)), SPRUCE);
-    g.put(tube(circle(0.84, 0, 22), 0.2, 8, { closed: true }), on(at(0, 1.65, 2.2), spin(0.45, 0, 0)), COLLAR);
+    g.put(
+      tube(circle(0.84, 0, 22), 0.2, 8, { closed: true }),
+      on(at(0, 1.65, 2.2), spin(0.45, 0, 0)),
+      COLLAR,
+    );
     g.put(ball(0.27, 12, 8), on(at(0, 1.05, 3.02), scaled(1, 1, 0.4)), BRASS);
   });
   const dogHead = yield* make((g) => {
@@ -185,7 +193,21 @@ export function* crew(shop) {
   });
 
   return {
-    botch(put, m, { turn = 0, nod = 0, tip = 0, lean = 0, up = 0, left = [-2.6, 2, 1.4], right = [2.6, 2, 1.4], ...face } = {}) { // prettier-ignore
+    botch(
+      put,
+      m,
+      {
+        turn = 0,
+        nod = 0,
+        tip = 0,
+        lean = 0,
+        up = 0,
+        left = [-2.6, 2, 1.4],
+        right = [2.6, 2, 1.4],
+        ...face
+      } = {},
+    ) {
+      // prettier-ignore
       const b = on(m, at(0, up, 0), spin(0, 0, lean));
       for (const s of [-1, 1]) put(leg, on(m, at(s * 0.85, 0, 0)));
       put(torso, b);
@@ -196,7 +218,24 @@ export function* crew(shop) {
       arm(put, b, [1.62, 4.25, 0.1], right, [0.8, -0.7, -0.4]);
       return h;
     },
-    fetch(put, m, { turn = 0, nod = 0, tip = 0, howl = 0, wag = 0, flap = 0, up = 0, sit = 0, paws = [], legs = [0, 0, 0, 0], ...face } = {}) { // prettier-ignore
+    fetch(
+      put,
+      m,
+      {
+        turn = 0,
+        nod = 0,
+        tip = 0,
+        howl = 0,
+        wag = 0,
+        flap = 0,
+        up = 0,
+        sit = 0,
+        paws = [],
+        legs = [0, 0, 0, 0],
+        ...face
+      } = {},
+    ) {
+      // prettier-ignore
       const b = on(m, at(0, 2.75 + up - sit * 0.6, 0), spin(-sit * 0.75, 0, 0));
       put(body, b);
       const h = on(b, at(0, 2.75, 2.7), spin(sit * 0.75, 0, 0), spin(nod - howl * 0.75, turn, tip));
@@ -204,8 +243,19 @@ export function* crew(shop) {
       put(jaw, on(h, at(0, -1.0, 0.9), spin(0.12 + howl * 0.55, 0, 0)));
       put(ear, on(h, at(-1.62, 0.95, -0.1), spin(0, 0, -0.35 - flap)));
       put(ear, on(h, at(1.6, 1.0, -0.1), spin(0, 0, 2.5 + flap * 0.4), scaled(1, 0.8, 1)));
-      eyes(put, h, { k: 0.62, far: 0.62, z: 1.72, ...face, y: (face.y ?? 0) + 0.7 }, { glow: 0.35, dim: false });
-      for (const [i, [x, z]] of [[-0.82, 1.35], [0.82, 1.35], [-0.86, -1.6], [0.86, -1.6]].entries()) { // prettier-ignore
+      eyes(
+        put,
+        h,
+        { k: 0.62, far: 0.62, z: 1.72, ...face, y: (face.y ?? 0) + 0.7 },
+        { glow: 0.35, dim: false },
+      );
+      for (const [i, [x, z]] of [
+        [-0.82, 1.35],
+        [0.82, 1.35],
+        [-0.86, -1.6],
+        [0.86, -1.6],
+      ].entries()) {
+        // prettier-ignore
         if (paws[i]) {
           const from = moved(b, [x, -0.5, z]),
             to = paws[i],

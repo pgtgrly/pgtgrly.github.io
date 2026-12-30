@@ -31,7 +31,17 @@ export function workshop(kit, full) {
     sand = kit.program(SAND, SAND_VERTEX, SAND_PLACES);
   // the lamp's picture: how far each ray gets
   const dark = kit.texture(false, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, side, side, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.DEPTH_COMPONENT24,
+    side,
+    side,
+    0,
+    gl.DEPTH_COMPONENT,
+    gl.UNSIGNED_INT,
+    null,
+  );
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
   const room = gl.createFramebuffer();
@@ -51,7 +61,17 @@ export function workshop(kit, full) {
   };
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20, 128, 128, 140])); // prettier-ignore
   const holes = kit.texture(false, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA8,
+    1,
+    1,
+    0,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    new Uint8Array([0, 0, 0, 255]),
+  );
   const sheet = kit.texture(false, gl.LINEAR),
     wide = full ? 2048 : 1024;
   gl.texStorage2D(gl.TEXTURE_2D, Math.log2(wide) + 1, gl.RGBA8, wide, wide);
@@ -60,7 +80,7 @@ export function workshop(kit, full) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 41, 71, 0, gl.RED, gl.FLOAT, null);
 
   let list = [],
-    dimRows = null;
+    dimRows = NOWHERE;
 
   function points() {
     const point = (i, size, type, norm, from) => {
@@ -139,7 +159,11 @@ export function workshop(kit, full) {
     build,
     again,
     wide,
-    put(thing, place = HERE, { left = 1, glow = 0, haze = 0, swing = 0, dim = true, two = false, air = false } = {}) {
+    put(
+      thing,
+      place = HERE,
+      { left = 1, glow = 0, haze = 0, swing = 0, dim = true, two = false, air = false } = {},
+    ) {
       if (!thing?.n || left < 0.004) return;
       const own = new Float32Array(16);
       own.set(place);
@@ -254,7 +278,17 @@ export function workshop(kit, full) {
       gl.bindTexture(gl.TEXTURE_2D, sheet);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+      gl.texSubImage2D(
+        gl.TEXTURE_2D,
+        0,
+        x,
+        y,
+        canvas.width,
+        canvas.height,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        canvas,
+      );
     },
     pictures: () => smooth(sheet),
   };

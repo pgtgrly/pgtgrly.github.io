@@ -4,14 +4,17 @@
 // that somebody can live in it.
 //
 //   const v = yield* fiddle(shop);     v.body, v.inside (things for shop.put), v.string(i, t) a place on a string, STRINGS
-import { gather, cutout, cutting, fence, inside, tube, box, peg, ball, lathe, at, on, spin, scaled, bent, X, Z, THIN, METAL, GLOW, unit } from './solids.js'; // prettier-ignore
+import { gather, cutout, cutting, fence, inside, tube, box, peg, ball, lathe, at, on, spin, scaled, bent, X, Z, THIN, METAL, GLOW, SHADE, unit } from './solids.js'; // prettier-ignore
 import { sin, cos, PI, TAU, max, min, abs, hypot, mix, ease, clip } from './paintbox.js';
+import { spot } from './bench.js';
 
 export const RIB = 5, // how high the ribs are
   HOLE = { x: 3.7, z: 1.6, long: 7.6 }; // the middle of a sound hole, and how long it is
 const ARCH = 1.7,
   THICK = 0.34,
   STOP = { nut: -28.4, bridge: 1.6 };
+// the ground of the hall
+export const GROUND = (x, z) => 0.1 - arch(x, z) * 0.75;
 export const TOP = (x, z) => RIB + THICK + arch(x, z);
 
 // half the breadth at z. Two corners on each side, where the bouts meet
@@ -43,13 +46,19 @@ function arch(x, z) {
   // flat at the edge with a small gutter, then up
   const far = clip(-outline(x, z) / 5.2),
     lengthwise = clip(1 - (z / 13.6) ** 4);
-  return ARCH * ease(far) ** 0.8 * (0.55 + 0.45 * lengthwise) - 0.12 * Math.exp(-(((far - 0.13) / 0.06) ** 2));
+  return (
+    ARCH * ease(far) ** 0.8 * (0.55 + 0.45 * lengthwise) - 0.12 * Math.exp(-(((far - 0.13) / 0.06) ** 2))
+  );
 }
 
 // The shape of a sound hole, below 0 inside it. x to the outside, z along the violin, its middle at 0, `long` from end to end
 const STEM = Array.from({ length: 25 }, (_, i) => {
   const t = (i / 24) * 2 - 1;
-  return [0.062 * t + 0.085 * sin(t * PI * 0.94) + 0.05 * t ** 3, t * 0.43, 0.012 + 0.03 * cos((t * PI) / 2.3)];
+  return [
+    0.062 * t + 0.085 * sin(t * PI * 0.94) + 0.05 * t ** 3,
+    t * 0.43,
+    0.012 + 0.03 * cos((t * PI) / 2.3),
+  ];
 });
 export function fhole(x, z, long = 1) {
   const u = x / long,
@@ -114,8 +123,7 @@ export function* fiddle(shop, full) {
   const STEP = full ? 0.25 : 0.4,
     FINE = full ? 0.1 : 0.16;
   const near = { x0: HOLE.x - 2.4, x1: HOLE.x + 2.4, z0: HOLE.z - 4.4, z1: HOLE.z + 4.4 };
-  const patch = (x, z) =>
-    max(near.x0 - abs(x), abs(x) - near.x1, near.z0 - z, z - near.z1);
+  const patch = (x, z) => max(near.x0 - abs(x), abs(x) - near.x1, near.z0 - z, z - near.z1);
   const all = { x0: -8.4, x1: 8.4, z0: -14.4, z1: 14.4, step: STEP };
   function* top(low) {
     const high = (x, z) => TOP(x, z) - (low ? THICK : 0);
@@ -139,7 +147,16 @@ export function* fiddle(shop, full) {
   g.put(tube(edge.filter((_, i) => i % 3 === 0).map(([x, z]) => [x, TOP(x, z) - 0.17, z]), 0.19, 6, { closed: true }), at(0, 0, 0), { ...SPRUCE, from: [3, 2, 1], dye: [0.9, 0.44, 0.12] }); // prettier-ignore
   g.put(tube(line(0.42).filter((_, i) => i % 3 === 0).map(([x, z]) => [x, TOP(x, z) + 0.02, z]), 0.06, 4, { closed: true }), at(0, 0, 0), { dye: [0.12, 0.05, 0.03], gloss: 0.9 }); // prettier-ignore
   yield;
-  g.put(fence([...round].reverse(), () => 0, (x, z) => TOP(x, z) - 0.2, 1), at(0, 0, 0), MAPLE);
+  g.put(
+    fence(
+      [...round].reverse(),
+      () => 0,
+      (x, z) => TOP(x, z) - 0.2,
+      1,
+    ),
+    at(0, 0, 0),
+    MAPLE,
+  );
   g.put(tube(edge.filter((_, i) => i % 3 === 0).map(([x, z]) => [x, -0.1, z]), 0.24, 6, { closed: true }), at(0, 0, 0), MAPLE); // prettier-ignore
 
   yield;
@@ -150,12 +167,19 @@ export function* fiddle(shop, full) {
     const t = i / 8;
     return [0, mix(RIB - 0.4, 5.6, t), mix(-13.6, -28.6, t)];
   });
-  g.put(tube(neck, (t) => mix(1.75, 1.18, min(1, t * 1.4)), 14, { flat: 0.8 }), at(0, 0.2, 0), { ...MAPLE, along: Z });
+  g.put(
+    tube(neck, (t) => mix(1.75, 1.18, min(1, t * 1.4)), 14, { flat: 0.8 }),
+    at(0, 0.2, 0),
+    { ...MAPLE, along: Z },
+  );
   g.put(gridBoard(), at(0, 0, 0), { ...EBONY, along: Z });
   g.put(box(2.7, 0.7, 0.5, 0.1), at(0, 6.65, -28.5), { dye: [0.95, 0.9, 0.78], gloss: 0.7 });
   // the peg box, and the scroll it runs into
   for (const s of [-1, 1])
-    g.put(box(0.5, 1.9, 7.4, 0.14), on(at(s * 0.98, 5.35, -32.2), spin(0.09, s * 0.05, 0)), { ...MAPLE, along: Z });
+    g.put(box(0.5, 1.9, 7.4, 0.14), on(at(s * 0.98, 5.35, -32.2), spin(0.09, s * 0.05, 0)), {
+      ...MAPLE,
+      along: Z,
+    });
   g.put(box(1.7, 0.7, 7.4, 0.1), on(at(0, 4.6, -32.2), spin(0.09, 0, 0)), { ...MAPLE, along: Z, dye: [0.3, 0.1, 0.03] }); // prettier-ignore
   const curl = Array.from({ length: 64 }, (_, i) => {
     const t = i / 63,
@@ -166,7 +190,12 @@ export function* fiddle(shop, full) {
   for (const s of [-1, 0, 1])
     g.put(tube(curl.map(([x, y, z], i) => [x + s * mix(0.62, 1.15, i / 63), y, z]), (t) => mix(0.66, 0.36, t), 10, { up: X }), at(0, 0, 0), { ...MAPLE, along: Z }); // prettier-ignore
   g.put(peg(0.42, 2.9, 16, 0.2), on(at(-1.45, 3.62, -37.4), spin(0, 0, -PI / 2)), MAPLE);
-  [[-1, -30.2], [1, -31.6], [-1, -33.1], [1, -34.5]].forEach(([s, z]) => {
+  [
+    [-1, -30.2],
+    [1, -31.6],
+    [-1, -33.1],
+    [1, -34.5],
+  ].forEach(([s, z]) => {
     g.put(peg(0.3, 4.4, 12, 0.1), on(at(-s * 1.4, 5.5, z), spin(0, 0, (-s * PI) / 2)), EBONY);
     g.put(ball(0.82, 16, 10), on(at(s * 3.5, 5.5, z), scaled(0.95, 0.34, 0.82)), EBONY);
     g.put(ball(0.13, 8, 6), at(s * 4.28, 5.5, z), { dye: [0.95, 0.9, 0.8], gloss: 0.9 });
@@ -206,7 +235,7 @@ export function* fiddle(shop, full) {
     if (part) h.put(inside(part), at(0, 0, 0), { ...RAW, kind: THIN, dye: [1, 0.62, 0.28], shade: dark, from: [3, 2, 1] }); // prettier-ignore
     yield;
   }
-  h.put(yield* cutting({ ...all, step: 0.5, far: (x, z) => outline(x, z) + 0.02, high: (x, z) => 0.1 - arch(x, z) * 0.75, under: 0, walls: false }), at(0, 0, 0), { ...RAW, dye: [0.86, 0.56, 0.3], grain: 0.4, flame: 1.1, along: Z, shade: dark, gloss: 0.18 }); // prettier-ignore
+  h.put(yield* cutting({ ...all, step: 0.5, far: (x, z) => outline(x, z) + 0.02, high: GROUND, under: 0, walls: false }), at(0, 0, 0), { ...RAW, dye: [0.86, 0.56, 0.3], grain: 0.4, flame: 1.1, along: Z, shade: dark, gloss: 0.18 }); // prettier-ignore
   h.put(fence(round.map(([x, z]) => [x, z]), () => 0, (x, z) => TOP(x, z) - THICK, 2), at(0, 0, 0), { ...RAW, dye: [0.88, 0.58, 0.3], flame: 1.1, grain: 0.3, along: [0, 1, 0], shade: 0.72 }); // prettier-ignore
   yield;
   // willow strips along both seams, and blocks in the corners
@@ -222,22 +251,27 @@ export function* fiddle(shop, full) {
   const bar = tube(
     Array.from({ length: 25 }, (_, i) => {
       const z = mix(-10.4, 11, i / 24);
-      return [-1.7, TOP(-1.7, z) - THICK - 0.28 * sin((PI * i) / 24) - 0.02, z];
+      return [-1.7, TOP(-1.7, z) - THICK - 0.56 * sin((PI * i) / 24) - 0.06, z];
     }),
     (t) => 0.12 + 0.52 * sin(PI * clip(t)) ** 0.7,
     8,
   );
   h.put(bar, at(0, 0, 0), { ...RAW, dye: [0.98, 0.78, 0.5], shade: 0.75 });
-  h.put(lathe([[0.42, TOP(1.7, 2.6)], [0.42, -1]], 18), at(1.7, 0, 2.7), { ...RAW, dye: [1, 0.86, 0.6], along: [0, 1, 0], shade: 0.9 }); // prettier-ignore
+  h.put(lathe([[0.42, TOP(1.7, 2.6) - THICK], [0.42, -1]], 18), at(1.7, 0, 2.7), { ...RAW, dye: [1, 0.86, 0.6], along: [0, 1, 0], shade: 0.9 }); // prettier-ignore
 
   yield;
   const hall = yield* shop.build(h);
   yield;
   const dust = shop.make(shafts());
+  // whoever sits in here has a shadow under him
+  const u = gather(),
+    dim = spot(1.5, { dark: 0.75 });
+  u.put(dim.shape, at(0, 0, 0), { dye: [0.1, 0.02, 0.01], kind: SHADE, shade: dim.shade });
   return {
     body,
     inside: hall,
     shafts: dust,
+    under: shop.make(u),
     // t: 0 at the nut, 1 at the bridge
     string: (i, t) => ends[i][0].map((v, j) => mix(v, ends[i][1][j], t)),
   };
@@ -304,10 +338,31 @@ function bridge(crown) {
 
 // where the sun of this house comes in: the light that stands in the dust under each hole. HALL_SUN is where it comes from
 export const HALL_SUN = unit([-0.42, 0.78, 0.46]);
+// Dust in that light: grain i of it, at `t` seconds. It sinks through the shaft it is in, and shivers when the string sounds
+export function mote(i, t, shake) {
+  const s = i % 2 ? 1 : -1,
+    a = (i * 0.618034) % 1,
+    b = (i * 0.414214 + t * 0.02 * (0.4 + a)) % 1,
+    [x, z] = STEM[Math.round(2 + a * (STEM.length - 5))],
+    Z0 = HOLE.z + z * HOLE.long,
+    X0 = s * (HOLE.x + x * HOLE.long + 0.12 * z * HOLE.long + 0.1),
+    y0 = TOP(X0, Z0) - THICK,
+    d = ((y0 + 0.4) * b) / HALL_SUN[1],
+    c = i * 2.4;
+  return [
+    X0 - HALL_SUN[0] * d + 0.5 * sin(t * 0.31 + c) + shake * 0.12 * sin(t * 47 + c),
+    y0 - HALL_SUN[1] * d + 0.16 * sin(t * 0.5 + c * 1.7) + shake * 0.12 * cos(t * 53 + c),
+    Z0 - HALL_SUN[2] * d + 0.4 * cos(t * 0.23 + c),
+  ];
+}
 function shafts() {
   const g = gather();
   for (const s of [-1, 1])
-    for (const [off, dark] of [[-0.25, 0.42], [0.1, 0.5], [0.42, 0.42]]) {
+    for (const [off, dark] of [
+      [-0.25, 0.42],
+      [0.1, 0.5],
+      [0.42, 0.42],
+    ]) {
       const p = [],
         n = [],
         f = [],
@@ -317,7 +372,11 @@ function shafts() {
           X0 = s * (HOLE.x + x * HOLE.long + 0.12 * z * HOLE.long + off),
           y0 = TOP(X0, Z0) - THICK,
           part = sin((PI * (i + 0.6)) / (STEM.length + 0.2)) ** 0.5;
-        for (const [k, v] of [[0, 1], [0.5, 0.8], [1, 0]]) {
+        for (const [k, v] of [
+          [0, 1],
+          [0.5, 0.8],
+          [1, 0],
+        ]) {
           const d = ((y0 + 0.6) * k) / HALL_SUN[1];
           p.push(X0 - HALL_SUN[0] * d, y0 - HALL_SUN[1] * d, Z0 - HALL_SUN[2] * d);
           n.push(0, 1, 0);

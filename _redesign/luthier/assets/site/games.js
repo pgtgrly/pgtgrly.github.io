@@ -8,7 +8,7 @@
 //   const g = games(shop, full, sand);
 //   g.change(app);  g.step(dt, progress, speed, said);  g.tap(x, z, far);  g.put(shop);  g.loud: how much the wood shakes from it
 import { toyFor } from './toys/toy.js';
-import { gather, box, ball, lathe, peg, tube, pill, card, cutout, at, on, spin, scaled, METAL, LAMP, PRINT, THIN, Z } from './solids.js'; // prettier-ignore
+import { gather, box, ball, lathe, peg, tube, pill, card, cutout, cutting, at, on, spin, scaled, METAL, LAMP, PRINT, THIN, Z } from './solids.js'; // prettier-ignore
 import { sin, cos, PI, TAU, mix, max, abs, clip, ease } from './paintbox.js';
 import { font } from './faces.js';
 
@@ -27,7 +27,7 @@ export const cellOf = (column, row, wide = 1, high = 1) => {
   return [a, d, c, d, a, b, c, b];
 };
 
-export function games(shop, full, sand) {
+export function* games(shop, full, sand) {
   let app = null,
     toy = null,
     kind = '',
@@ -35,29 +35,35 @@ export function games(shop, full, sand) {
     pouring = 0,
     clock = 0;
   const lumps = new Float32Array(260 * 16),
-    make = (build) => {
+    // one piece after another, with a breath in between
+    make = function* (build) {
       const g = gather();
       build(g);
-      return shop.make(g);
+      yield;
+      return yield* shop.build(g);
     };
 
   /* ---- the pieces ---- */
   // a tile with a letter on it. The tile is 1 by 1, its letter comes from its own square of the sheet
-  const tiles = Array.from({ length: 8 }, (_, i) =>
-    make((g) => {
+  const tiles = [];
+  for (let i = 0; i < 8; i++)
+    tiles[i] = yield* make((g) => {
       g.put(box(0.94, 0.94, 0.3, 0.07), at(0, 0, 0), PEARL);
       g.put(box(0.99, 0.99, 0.2, 0.05), at(0, 0, -0.08), EBONY);
       const face = card(0.8, 0.8);
       face.uv = cellOf(i, ROW);
       g.put(face, at(0, 0, 0.156), { dye: [1, 1, 1], kind: PRINT, gloss: 0.8 });
-    }),
-  );
-  const hand = make((g) => {
+    });
+  const hand = yield* make((g) => {
     const L = { dye: [1, 0.86, 0.45], kind: LAMP };
-    g.put(pill(0.2, 0.42, 12, 0.24), at(0, 0, 0), L).put(pill(0.075, 0.5, 8), on(at(0, 0.46, 0), spin(0, 0, 0)), L);
+    g.put(pill(0.2, 0.42, 12, 0.24), at(0, 0, 0), L).put(
+      pill(0.075, 0.5, 8),
+      on(at(0, 0.46, 0), spin(0, 0, 0)),
+      L,
+    );
     for (const x of [-0.17, 0.15, 0.27]) g.put(pill(0.07, 0.2, 8), at(x, 0.42 - abs(x) * 0.3, 0.04), L);
   });
-  const bird = make((g) => {
+  const bird = yield* make((g) => {
     g.put(ball(0.5, 18, 12, 1.15), at(0, 0.58, 0), { dye: [0.12, 0.15, 0.24], gloss: 0.8 });
     g.put(ball(0.4, 16, 10, 1.12), at(0, 0.52, 0.16), { dye: [0.98, 0.97, 0.92], gloss: 0.6 });
     for (const s of [-1, 1]) {
@@ -65,34 +71,40 @@ export function games(shop, full, sand) {
       g.put(ball(0.2, 12, 8), on(at(s * 0.5, 0.56, 0), spin(0, 0, s * 0.35), scaled(0.35, 1.5, 0.8)), { dye: [0.12, 0.15, 0.24], gloss: 0.8 }); // prettier-ignore
       g.put(ball(0.16, 10, 8), on(at(s * 0.2, 0.02, 0.16), scaled(1, 0.45, 1.5)), { dye: [1, 0.55, 0.1] });
     }
-    g.put(ball(0.11, 10, 8), on(at(0, 0.74, 0.56), scaled(1.2, 0.7, 1.4)), { dye: [1, 0.55, 0.1], gloss: 0.7 });
+    g.put(ball(0.11, 10, 8), on(at(0, 0.74, 0.56), scaled(1.2, 0.7, 1.4)), {
+      dye: [1, 0.55, 0.1],
+      gloss: 0.7,
+    });
   });
   // somebody turned on the lathe, one high
-  const runner = make((g) => {
+  const runner = yield* make((g) => {
     g.put(lathe([[0, 0.66], [0.13, 0.64], [0.1, 0.56], [0.2, 0.44], [0.24, 0.26], [0.12, 0.08], [0.17, 0]], full ? 12 : 8), at(0, 0, 0), { dye: [0.72, 0.24, 0.08], gloss: 0.85 }); // prettier-ignore
     g.put(ball(0.19, full ? 12 : 8, 6), at(0, 0.8, 0), { dye: [1, 0.86, 0.6], gloss: 0.7 });
   });
-  const coin = make((g) =>
+  const coin = yield* make(
+    (g) =>
     g.put(peg(0.3, 0.09, 16, 0.02), on(at(0, 0.32, -0.04), spin(PI / 2, 0, 0)), { dye: [1, 0.76, 0.26], kind: METAL, gloss: 0.8 }), // prettier-ignore
   );
   // a gate is the bridge of a violin, one wide, 0.62 high. The number stands where the heart would be
-  const gate = (i) =>
-    make((g) => {
-      const far = (x, z) => {
-        const y = -z,
-          a = abs(x),
-          half = mix(0.5, 0.44, clip(y / 0.6)) + 0.06 * ease((0.08 - y) / 0.08);
-        let d = max(a - half, y - 0.66 + x * x * 0.4, -y);
-        d = max(d, -max(a - 0.33 - 0.02 * cos(y * 20), y - 0.36)); // they run through here
-        return d;
-      };
-      g.put(cutout({ x0: -0.6, x1: 0.6, z0: -0.7, z1: 0.02, step: 0.045, far, thick: 0.1 }), on(at(0, 0, 0.05), spin(PI / 2, 0, 0)), MAPLE); // prettier-ignore
-      const face = card(0.6, 0.3);
-      face.uv = cellOf(i * 2, ROW + 1, 2, 1);
-      g.put(face, at(0, 0.49, 0.062), { dye: [1, 1, 1], kind: PRINT, gloss: 0.3 });
-    });
-  const gates = [0, 1, 2, 3].map(gate);
-  const magnet = make((g) => {
+  const gates = [];
+  for (let i = 0; i < 4; i++) {
+    const g = gather();
+    const far = (x, z) => {
+      const y = -z,
+        a = abs(x),
+        half = mix(0.5, 0.44, clip(y / 0.6)) + 0.06 * ease((0.08 - y) / 0.08);
+      let d = max(a - half, y - 0.66 + x * x * 0.4, -y);
+      d = max(d, -max(a - 0.33 - 0.02 * cos(y * 20), y - 0.36)); // they run through here
+      return d;
+    };
+    const cut = yield* cutting({ x0: -0.6, x1: 0.6, z0: -0.7, z1: 0.02, step: 0.045, far, thick: 0.1 });
+    g.put(cut, on(at(0, 0, 0.05), spin(PI / 2, 0, 0)), MAPLE);
+    const face = card(0.6, 0.3);
+    face.uv = cellOf(i * 2, ROW + 1, 2, 1);
+    g.put(face, at(0, 0.49, 0.062), { dye: [1, 1, 1], kind: PRINT, gloss: 0.3 });
+    gates[i] = yield* shop.build(g);
+  }
+  const magnet = yield* make((g) => {
     const arc = Array.from({ length: 21 }, (_, i) => {
       const a = (i / 20) * PI;
       return [0.62 * cos(a), 0.62 * sin(a) + 0.5, 0];
@@ -101,27 +113,58 @@ export function games(shop, full, sand) {
     for (const s of [-1, 1]) g.put(peg(0.25, 0.34, 12, 0.1), at(s * 0.62, -0.2, 0), { dye: [0.85, 0.87, 0.92], kind: METAL, gloss: 0.7 }); // prettier-ignore
   });
   // the ring of the game, inlaid: r is 1
-  const ring = make((g) => {
-    const round = (r) => Array.from({ length: 72 }, (_, i) => [r * sin((i / 72) * TAU), 0, r * cos((i / 72) * TAU)]);
+  const ring = yield* make((g) => {
+    const round = (r) =>
+      Array.from({ length: 72 }, (_, i) => [r * sin((i / 72) * TAU), 0, r * cos((i / 72) * TAU)]);
     g.put(tube(round(1.05), 0.05, 6, { closed: true, flat: 0.5 }), at(0, 0.01, 0), EBONY);
     for (let i = 0; i < 48; i++) {
       const a = (i / 48) * TAU;
       g.put(box(0.115, 0.03, 0.05, 0.008), on(spin(0, a, 0), at(0, 0.035, 1.05)), i % 2 ? PEARL : { dye: [0.1, 0.5, 0.5], gloss: 0.9 }); // prettier-ignore
     }
   });
-  const pearl = make((g) => g.put(ball(1, 20, 14), at(0, 0, 0), PEARL)),
-    rosin = make((g) => g.put(ball(1, 6, 3, 1.15), at(0, 0, 0), AMBER)),
-    pick = make((g) => {
+  const pearl = yield* make((g) => g.put(ball(1, 20, 14), at(0, 0, 0), PEARL)),
+    rosin = yield* make((g) => g.put(ball(1, 6, 3, 1.15), at(0, 0, 0), AMBER)),
+    pick = yield* make((g) => {
       // three sides with round corners, the long tip looks to the middle
       const side = (v) => Math.exp(8 * v),
         far = (x, z) => Math.log(side(z - 0.34) + side(0.92 * abs(x) - 0.4 * z - 0.4)) / 8;
       g.put(cutout({ x0: -0.8, x1: 0.8, z0: -0.8, z1: 0.8, step: 0.08, far, thick: 0.16 }), at(0, 0.18, 0), { dye: [0.9, 0.35, 0.08], gloss: 1, kind: THIN }); // prettier-ignore
     });
   // the paper cone that sand runs out of
-  const cone = make((g) => {
-    g.put(lathe([[1.9, 3.6], [0.14, 0]], 22), at(0, 0, 0), { dye: [0.95, 0.88, 0.72], kind: THIN, gloss: 0 });
-    g.put(lathe([[0.14, 0], [1.88, 3.6]], 22), at(0, 0, 0), { dye: [0.95, 0.88, 0.72], kind: THIN, gloss: 0 });
-    g.put(lathe([[0, 3.35], [1.7, 3.1]], 20), at(0, 0, 0), { dye: [0.1, 0.16, 0.72], gloss: 0.3 });
+  const cone = yield* make((g) => {
+    g.put(
+      lathe(
+        [
+          [1.9, 3.6],
+          [0.14, 0],
+        ],
+        22,
+      ),
+      at(0, 0, 0),
+      { dye: [0.95, 0.88, 0.72], kind: THIN, gloss: 0 },
+    );
+    g.put(
+      lathe(
+        [
+          [0.14, 0],
+          [1.88, 3.6],
+        ],
+        22,
+      ),
+      at(0, 0, 0),
+      { dye: [0.95, 0.88, 0.72], kind: THIN, gloss: 0 },
+    );
+    g.put(
+      lathe(
+        [
+          [0, 3.35],
+          [1.7, 3.1],
+        ],
+        20,
+      ),
+      at(0, 0, 0),
+      { dye: [0.1, 0.16, 0.72], gloss: 0.3 },
+    );
   });
 
   /* ---- where the toy's places are on the sheet ---- */
@@ -162,7 +205,8 @@ export function games(shop, full, sand) {
       toy = toyFor(next, { room, level: full ? 'full' : 'light', seed: 7, start: 3, gates: ['+10', 'x3'] });
       app = next;
       kind = { pop: 'fall', attract: 'crowd', pour: 'grains' }[next.motion] ?? 'rim';
-      if (kind === 'fall') toy.letters.slice(0, 8).forEach((t, i) => t && letter(t, 1, i, ROW, '#1a1230', 0.92));
+      if (kind === 'fall')
+        toy.letters.slice(0, 8).forEach((t, i) => t && letter(t, 1, i, ROW, '#1a1230', 0.92));
       if (kind === 'crowd') toy.gates.forEach((q, i) => i < 4 && letter(q.text, 2, i * 2, ROW + 1, q.good ? '#1c2f9a' : '#8a1c10', 0.8)); // prettier-ignore
       shop.pictures();
     },
@@ -214,8 +258,10 @@ export function games(shop, full, sand) {
           const [x, y, a, size, what, life] = [b[i], b[i + 1], b[i + 2], b[i + 3], b[i + 4], b[i + 5]],
             p = upright(x, y),
             S = size * STAGE.high;
-          if (what < 8) shop.put(tiles[what], on(at(p[0], p[1], p[2], S), spin(-0.1, 0, a)), { glow: life * 0.5 });
-          else if (what === 8) shop.put(hand, on(at(p[0], p[1] - S * 0.2, p[2] + 1.6, S * 1.1), spin(0, 0, a + 0.3)), { left: life, dim: false }); // prettier-ignore
+          if (what < 8)
+            shop.put(tiles[what], on(at(p[0], p[1], p[2], S), spin(-0.1, 0, a)), { glow: life * 0.5 });
+          else if (what === 8)
+            shop.put(hand, on(at(p[0], p[1] - S * 0.2, p[2] + 1.6, S * 1.1), spin(0, 0, a + 0.3)), { left: life, dim: false }); // prettier-ignore
           else shop.put(bird, on(at(p[0], p[1] - S * 0.5, p[2], S), spin(0, 0.3 * sin(clock * 2), a)));
         }
       } else if (kind === 'crowd') {
@@ -264,4 +310,3 @@ export function games(shop, full, sand) {
   };
   return g;
 }
-

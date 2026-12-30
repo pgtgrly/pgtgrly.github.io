@@ -4,7 +4,7 @@
 //   the plank    a new sheet fills the window, and has a sound hole. The way goes through it   (stop 2)
 //   the violin   first from inside (stop 3), then out through the hole, along the strings, and back until all of it is there
 // The same sand serves all three. How far the page has gone is the pitch.
-import { clip, ease, mix, max, min, hypot, sin, cos, abs, PI } from './paintbox.js';
+import { clip, ease, mix, max, min, hypot, sin, cos, abs, random, PI } from './paintbox.js';
 import { level } from './stage/levels.js';
 import { quads } from './stage/swarm.js';
 import { apps } from './apps.js';
@@ -16,7 +16,7 @@ import { sand as sandOn, SHEET } from './sand.js';
 import { lettered, strewn } from './letters.js';
 import { seen, pose, fitted, way } from './view.js';
 import { bench, bow, paintWall, paintRoof, BENCH } from './bench.js';
-import { fiddle, holeSheet, HOLE, HALL_SUN, TOP } from './fiddle.js';
+import { fiddle, holeSheet, HOLE, HALL_SUN, GROUND, mote, TOP } from './fiddle.js';
 import { boards, UNIT } from './boards.js';
 import { games } from './games.js';
 import { plane, PLANE } from './plane.js';
@@ -38,7 +38,11 @@ const BIG = 1.24, // so much larger than they were built
 const STANDS = on(at(-1.6, BENCH + 6.45, -5, 0.44), spin(PI / 2, 0, 0));
 
 // the room as the violin has it: STANDS the other way round
-const AWAY = on(scaled(1 / 0.44, 1 / 0.44, 1 / 0.44), spin(-PI / 2, 0, 0), at(-STANDS[3], -STANDS[7], -STANDS[11]));
+const AWAY = on(
+  scaled(1 / 0.44, 1 / 0.44, 1 / 0.44),
+  spin(-PI / 2, 0, 0),
+  at(-STANDS[3], -STANDS[7], -STANDS[11]),
+);
 
 export function world(kit, held) {
   const full = level.now === 'full',
@@ -47,7 +51,7 @@ export function world(kit, held) {
     many = full ? 14000 : 6000,
     size = full ? 0.105 : 0.15,
     grains = quads(kit.gl, { most: many, parts: [4] });
-  let sand, name, wide, places, who, stick, violin, ship, play, paths; // prettier-ignore
+  let sand, name, wide, loose, places, who, stick, violin, ship, play, paths; // prettier-ignore
   const wood = boards(shop, full);
   // what goes on
   const now = {
@@ -58,16 +62,18 @@ export function world(kit, held) {
     loud: 0,
     bow: 0,
     pull: 0,
+    shown: 0, // pictures so far
     show: -1, // seconds since the opening began
     talk: 0,
-    look: 0, // seconds that somebody looks in at the hole
+    peeped: false,
+    look: 0, // seconds that Fetch still tries the echo in the violin
     pluck: 0,
     touched: [],
     ship: -99,
     swept: false,
     calm: false,
   };
-  const noise = (what) => dispatchEvent(new CustomEvent('noise', { detail: what }));
+  const noise = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what }));
   const tone = (note, loud) => dispatchEvent(new CustomEvent('tone', { detail: { note, loud } }));
 
   /* ---- everything that is made ahead ---- */
@@ -84,8 +90,8 @@ export function world(kit, held) {
     function* () { places = yield* bench(shop, full); },
     function* () { who = yield* crew(shop); },
     function* () { stick = yield* bow(shop); },
-    function* () { shop.picture(paintWall(shop.wide), 0, 0); },
-    function* () { shop.picture(paintRoof(shop.wide), shop.wide / 2, 0); shop.pictures(); },
+    function* () { shop.picture(paintWall(shop.wide), 0, 0); yield; },
+    function* () { shop.picture(paintRoof(shop.wide), shop.wide / 2, 0); yield; shop.pictures(); },
     function* () {
       sand = sandOn(plate, { most: many, size });
       yield;
@@ -93,9 +99,11 @@ export function world(kit, held) {
       wide = strewn(lettered(nameRows, rows), many, 0.66);
       yield;
       name = sand.share(wide);
+      const dice = random(1737);
+      loose = Array.from({ length: many }, () => [(dice() - 0.5) * 15.4, (dice() - 0.5) * 27]);
     },
     // from here on after the first picture
-    function* () { play = games(shop, full, sand); play.change(apps.app); },
+    function* () { play = yield* games(shop, full, sand); yield; play.change(apps.app); },
     function* () { ship = yield* plane(shop); },
     function* () { shop.holes(128, 128, yield* holeSheet(128, 24)); },
     function* () { violin = yield* fiddle(shop, full); },
@@ -109,9 +117,13 @@ export function world(kit, held) {
       all = { x: 0, y: 0, w: W, h: H };
     const box = (k, landscape) => (broad ? landscape : { ...v[k] });
     const f = (b, wideAs = 1, high = 1) => ({ box: b, W, H, wide: wideAs, high });
+    // the same, said by where the eye is
+    const by = ([x, y, z], pitch, yaw, wideAs = 0.95, high = 1.5) => {
+      const front = [sin(yaw) * cos(pitch), -sin(pitch), -cos(yaw) * cos(pitch)];
+      return pose([x + front[0], y + front[1], z + front[2]], 1, pitch, yaw, f(all, wideAs, high));
+    };
     const first = box(0, { x: W * 0.32, y: H * 0.05, w: W * 0.66, h: H * 0.92 }),
-      left = { x: W * 0.03, y: H * 0.08, w: W * 0.46, h: H * 0.8 },
-      right = { x: W * 0.5, y: H * 0.08, w: W * 0.47, h: H * 0.8 };
+      left = { x: W * 0.03, y: H * 0.08, w: W * 0.46, h: H * 0.8 };
     // the last picture has to be whole when the page can't go any further
     const { board: front, high: tall } = s.frames[4],
       last = { x: 0, y: 8, w: W, h: front.y - max(0, tall - H) - 46 };
@@ -119,11 +131,38 @@ export function world(kit, held) {
     // the round shoulder of the back stands a little in the way there
     const stage = box(1, left);
     if (!broad) stage.h -= 58;
-    const toys = fitted([[-8, 0, 2], [8, 0, 2], [-8.6, 9, -16], [10, 11.6, -16]], [0, 3, -6], 54, 0.5, 0, f(stage));
+    const toys = fitted(
+      [
+        [-8, 0, 2],
+        [8, 0, 2],
+        [-8.6, 9, -16],
+        [10, 11.6, -16],
+      ],
+      [0, 3, -6],
+      54,
+      0.5,
+      0,
+      f(stage),
+    );
     paths = {
       broad,
       sheet: way([
-        [0, fitted([[-8.2, 0, 14.6], [8.2, 0, 14.6], [4, 11.9, -17.4]], [0, 0, -4], 66, 0.76, 0, f(first)), true],
+        [
+          0,
+          fitted(
+            [
+              [-8.2, 0, 14.6],
+              [8.2, 0, 14.6],
+              [4, 11.9, -17.4],
+            ],
+            [0, 0, -4],
+            66,
+            0.76,
+            0,
+            f(first),
+          ),
+          true,
+        ],
         [0.2, pose([0, 0, -1], 40, 0.62, 0.12, f(all, 15, 15))],
         [0.4, pose([1.2, 0.4, 4.5], 8.2, 0.24, 0.32, f(all, 5.2, 6))],
         [0.56, pose([0.4, 0.5, -1.5], 7.6, 0.17, -0.1, f(all, 5.6, 6))],
@@ -137,14 +176,18 @@ export function world(kit, held) {
       ]),
       // in the violin's own numbers, inside and out
       violin: way([
-        [2, pose([0, 3, -6], 18.5, 0.02, 0, f(all, 13, 9))],
-        [2.7, pose([0, 3, -6], 18.5, 0.02, 0, f(all, 13, 9))],
+        [2, pose([0, 3.1, -7], 21, 0.02, 0.1, f(all, 13, 9))],
+        [2.42, pose([0.4, 3.1, -7], 20, 0.02, 0.13, f(all, 13, 9))],
+        [2.62, pose([-0.9, 2.5, -6], 13.5, -0.06, -0.05, f(all, 11, 9))],
+        [2.8, pose([-1.6, 2.7, -6], 14.5, 0.0, -0.06, f(mid, 11.5, 9.4))],
         [2.92, pose([-1.3, 2.9, -6], 17.4, 0.05, 0.04, f(box(3, left), 12.4, 10.4))],
         [3, pose([-1.3, 2.9, -6], 17.4, 0.05, 0.04, f(box(3, left), 12.4, 10.4)), true],
-        [3.2, pose([-3.5, 6.4, 1.2], 7.4, -0.72, -0.05, f(all, 6.4, 9))],
-        [3.33, pose([-3.72, 6.7, 1.6], 2.6, -1.15, 0, f(all, 2.4, 3.6))],
-        [3.42, pose([-3.7, 10.6, 0.2], 3, -0.9, 0, f(all, 3, 4.4))],
-        [3.49, pose([-3.3, 9, -3], 6, -0.06, 0.16, f(all, 5, 6))],
+        // up through the sound hole, as somebody climbs out of a hatch: along its slant, and the strings in front
+        [3.12, by([-2.6, 3.2, 8.4], -0.2, 0.02, 0.8, 1.2)],
+        [3.22, by([-4.7, 4.1, 4.1], -0.42, 0.42)],
+        [3.29, by([-4.05, 5.7, 2.5], -0.22, 0.62)],
+        [3.35, by([-3.66, 7.15, 1.6], 0.02, 0.6)],
+        [3.46, by([-3.3, 9, 2.7], 0.06, 0.32)],
         [3.58, pose([-0.5, 9.6, -7], 9.5, 0.12, 0.12, f(all, 4.4, 5))],
         [3.68, pose([0, 9, -9], 17, 0.55, 0.02, f(all, 9, 12))],
         [3.94, ending(f(last))],
@@ -154,7 +197,13 @@ export function world(kit, held) {
   }
   // the last picture is meant in the room, and its path in the violin
   function ending(frame) {
-    const all = [[-8.9, BENCH, 24.4], [8.9, BENCH, 24.4], [-1.6, 21.8, -5], [-11.2, 4, -2], [10.4, 12.6, -7]];
+    const all = [
+      [-8.9, BENCH, 24.4],
+      [8.9, BENCH, 24.4],
+      [-1.6, 21.8, -5],
+      [-11.2, 4, -2],
+      [10.4, 12.6, -7],
+    ];
     const q = fitted(all, [0, 3.6, 0], 84, paths?.broad ? 0.4 : 0.44, 0, frame),
       [x, y, z] = [q[0] - STANDS[3], q[1] - STANDS[7], q[2] - STANDS[11]].map((v) => v / 0.44);
     return [x, z, -y, q[3] + PI / 2, 0, q[5], q[6], q[7]];
@@ -206,20 +255,31 @@ export function world(kit, held) {
       now.swept = false;
       sand.sieve();
       now.note = -1;
-      if (mode === 'end') sand.lay(wide);
     }
     if (mode === 'sheet') {
       if (now.show >= 0) return; // the opening has its own pitches
       sing(s.u < 0.045 ? 0 : pitch(s.u));
     } else if (mode === 'plank') sing(TALKS[now.talk % TALKS.length]);
-    else sing(0);
+    else {
+      // what is left of the sand lies all over the bench, until the violin plays its first tone
+      if (now.note === -1 || (now.note === 0 && s.u < 3.62)) {
+        now.note = -2;
+        now.fresh = 0;
+        sand.lay(loose);
+      }
+      if (s.u > 3.74 && now.note === -2) {
+        sing(0);
+        noise('pluck');
+      }
+    }
   }
 
   /* ---- what is going on ---- */
   const shipAt = (u) => mix(-18.5, 17.5, clip((u - 1.24) / 0.42));
   function step(s, dt) {
     const { u } = s;
-    if (queue.length) work(u > 1.5 ? 30 : now.show >= 0 ? 4 : 10);
+    // the first pictures are dear enough, the page itself is laid out in them
+    if (queue.length && ++now.shown > 4) work(u > 1.5 ? 30 : now.show >= 0 ? 4 : 10);
     if (now.show >= 0) {
       now.show += dt;
       const i = OPENING.findLastIndex(([t]) => now.show >= t);
@@ -229,9 +289,12 @@ export function world(kit, held) {
     decide(s);
     now.fresh = max(0, now.fresh - dt);
     now.look = max(0, now.look - dt);
+    // the first time we are in there he can't help it
+    if (!now.peeped && !now.calm && violin && u > 2.66 && u < 3.05) ((now.peeped = true), peep());
     now.pluck = max(0, now.pluck - dt);
     now.idle += dt;
-    if (now.idle > EVERY && !s.calm) ((now.idle = 0), now.mode !== 'sheet' || u < 0.3 ? (now.fresh = 1.1) : 0);
+    if (now.idle > EVERY && !s.calm)
+      ((now.idle = 0), now.mode !== 'sheet' || u < 0.3 ? (now.fresh = 1.1) : 0);
     const moving = clip(abs(s.speed) * 1.6);
     if (moving > 0.1) now.idle = 0;
     let loud = max(now.fresh > 0 ? 1 : 0, now.mode === 'end' ? 0 : moving * 0.8);
@@ -255,11 +318,11 @@ export function world(kit, held) {
       if (u > 1.24 && z !== now.ship) {
         sand.sweep(z + 0.3);
         now.swept = true;
-        noise('plane');
+        noise([['plane', { gap: 0.32 }]]);
       } else if (u < 1.2 && now.swept) ((now.swept = false), sand.sieve(), (now.note = -1));
       now.ship = z;
     }
-    if (now.mode !== 'end' || u > 3.4) sand.step(dt * now.slow);
+    if (now.mode !== 'end' || u > 3.7) sand.step(dt * now.slow);
     tone(now.mode === 'end' || !now.note ? 24.04 : now.note, now.loud);
   }
   function said(what, power) {
@@ -381,6 +444,7 @@ export function world(kit, held) {
       if (u > 3.1) shop.put(places.wall, AWAY, { glow: 1, dim: false });
     }
     if (outside || u > 2.2) shop.put(violin.body, m);
+    if (outside && u < 3.7) shop.put(violin.inside, m, { dim: false });
     const bowing = now.loud * 0.8 + 0.2,
       swing = sin(t * 1.9) * (0.35 + 0.65 * bowing);
     // the bow lies on the strings, just above the bridge
@@ -411,21 +475,39 @@ export function world(kit, held) {
         open: 0.12,
       });
       shop.put(places.air, HERE, { air: true });
-      shop.dim({ toLamp: LAMP, at: [0, 5, 0], wide: 48 });
+      // close to the strings their shadows have to be finer
+      const near = u < 3.6;
+      shop.dim({ toLamp: LAMP, at: near ? moved(STANDS, [0, 6, 0]) : [0, 5, 0], wide: near ? 17 : 48 });
       shop.solid(look(s, eye));
       drawSand(s, eye, END, LAMP);
       return;
     }
-    // inside: somebody big looks in, and takes the light away while he does
-    const shut = ease(min(now.look, 3.2 - now.look) / 0.5);
-    who.botch(put, on(at(3.4, mix(17, 4.6, ease(now.look > 0 ? min(now.look, 3.2 - now.look) / 0.6 : 0)), -1.5), spin(0.95, 0, 0)), { open: blink(t), turn: 0.1 * sin(t) }); // prettier-ignore
-    shop.put(violin.shafts, m, { air: true, two: true, left: 0.5 * (1 - 0.6 * shut) });
+    // Inside. The bow passes over the sound hole out there, and takes a little of the light with it
+    const shut = 0.34 * ease(1 - abs(swing - 0.7) / 0.4) * bowing,
+      echo = ease(min(now.look, 3.2 - now.look) / 0.3),
+      [x, z] = [0.95, -3.1],
+      sits = on(at(x, GROUND(x, z) + 0.04, z), spin(0, -0.2, 0), scaled(0.25, 0.25, 0.25));
+    shop.put(violin.under, at(x, GROUND(x, z) + 0.05, z), { air: true });
+    who.fetch(put, sits, {
+      howl: echo,
+      sit: 1,
+      nod: mix(-0.1 + 0.1 * sin(t * 0.7), 0, echo),
+      turn: (1 - echo) * 0.45 * sin(t * 0.43),
+      wag: sin(t * (6 + 5 * echo)),
+      open: blink(t, 1),
+      flap: 0.12 * echo * sin(t * 13),
+    });
+    shop.put(violin.shafts, m, {
+      air: true,
+      two: true,
+      left: 0.8 * (1 - shut) * mix(1, 0.15, ease((u - 3.08) / 0.14)),
+    });
     const out = ease((u - 3.24) / 0.12);
     shop.solid(
       look(s, eye, {
         toLamp: HALL_SUN,
         lampAt: [-6, 14, 6],
-        lampHot: [7.5, 4.6, 2.1].map((v) => v * (1 - 0.5 * shut) * mix(1, 0.6, out)),
+        lampHot: [7.5, 4.6, 2.1].map((v) => v * (1 - shut) * mix(1, 0.6, out)),
         reach: [900, 14, u > 3.1 ? 400 : 46, 1],
         hole: [TOP(3.7, HOLE.z) - 0.3, 0, HOLE.z, 1 / 24],
         over: [0.3, 0.15, 0.08],
@@ -435,6 +517,19 @@ export function world(kit, held) {
         mood: [1.5, 0, 1, 1],
       }),
     );
+    if (u < 3.3) dustIn(s, eye, 1 - shut);
+  }
+  // the grains of sand are done for now, and lend their squares to the dust
+  function dustIn(s, eye, light) {
+    const n = full ? 260 : 110,
+      d = grains.data,
+      shake = max(0.3 * now.loud, now.look > 0 ? 1.6 : 0);
+    for (let i = 0; i < n; i++) {
+      d.set(mote(i, s.t, shake), i * 4);
+      d[i * 4 + 3] = ((i * 0.618034) % 1) + 0.0001;
+    }
+    const more = { own: [...HERE, 1, 0, 0, 0], lampWay: HALL_SUN, right: eye.right, upright: eye.up, ink: [1, 0.8, 0.5], sharp: [0, 1, 0, 0.5], stay: 1.3 * light, look: [0.055, 0, 0, eye.each / s.sharp] }; // prettier-ignore
+    shop.sand(grains, n, { ...look(s, eye), ...more, over: [0.6, 0.45, 0.3], lampHot: [2.4, 1.7, 1] }, false);
   }
 
   /* The plank in front of us, with its sand, and those two on top of it as if it were a floor */
@@ -482,6 +577,7 @@ export function world(kit, held) {
   }
   const END = on(at(0, BENCH + 0.02, 10.4), scaled(1.24, 1.24, 1.5));
 
+  const LIES_ON = { 1: 'back', 3: 'label', 4: 'front' };
   // The other boards: their lamp goes slowly from side to side, so that the maple shimmers
   function board(s, eye, k) {
     const m = wood.place(s, k),
@@ -490,7 +586,7 @@ export function world(kit, held) {
       lamp = unit([-0.55 + 0.28 * sin(t * 0.23 + way1 * 1.7), 0.5 + 0.12 * cos(t * 0.31 + way1), 0.66]);
     shop.start();
     shop.put(wood.shades[k], m, { air: true });
-    shop.put([, wood.back, , wood.label, wood.front][k], m);
+    shop.put(wood[LIES_ON[k]], m);
     const paper = k === 3;
     shop.solid(
       look(s, eye, {
@@ -516,7 +612,8 @@ export function world(kit, held) {
       through = open >= 1,
       plank = wood.near(s, 2) && !through && wood.sheet;
     const top = s.frames[2].top - s.y - H * 0.16,
-      covered = plank && top <= 0 && open <= 0 && s.y + H < s.frames[2].top + (wood.hole.y - wood.hole.long * 0.6);
+      covered =
+        plank && top <= 0 && open <= 0 && s.y + H < s.frames[2].top + (wood.hole.y - wood.hole.long * 0.6);
     shop.start();
     kit.onto(null);
     if (covered) shop.clear(NIGHT);
@@ -527,7 +624,13 @@ export function world(kit, held) {
       const cam = paths.violin.at(u),
         outside = cam[1] > TOP(cam[0], cam[2]) - 0.15 && u > 3.2;
       const k = ease((u - 3.2) / 0.16);
-      shop.clear(outside ? NIGHT : !violin ? [0.13, 0.05, 0.03] : [mix(0.98, 0.16, k), mix(0.72, 0.09, k), mix(0.4, 0.09, k)]);
+      shop.clear(
+        outside
+          ? NIGHT
+          : !violin
+            ? [0.13, 0.05, 0.03]
+            : [mix(0.98, 0.16, k), mix(0.72, 0.09, k), mix(0.4, 0.09, k)],
+      );
       violinPlace(s, seen(cam, W, H, outside ? STANDS : null), outside);
     }
     if (plank) {
@@ -537,13 +640,16 @@ export function world(kit, held) {
         py = -(y + s.frames[2].top - s.y) / UNIT,
         k = Math.exp(3.6 * ease(open) * open),
         to = ease(open * 1.5),
-        grow = open > 0 ? on(at(mix(px, W / 2 / UNIT, to), mix(py, -H / 2 / UNIT, to), 0, k), at(-px, -py, 0)) : HERE;
+        grow =
+          open > 0
+            ? on(at(mix(px, W / 2 / UNIT, to), mix(py, -H / 2 / UNIT, to), 0, k), at(-px, -py, 0))
+            : HERE;
       shop.start();
       shop.nearer();
       plankPlace(s, paper, grow);
     }
     for (const k of [1, 3, 4])
-      if (wood.near(s, k) && [, wood.back, , wood.label, wood.front][k]) {
+      if (wood.near(s, k) && wood[LIES_ON[k]]) {
         shop.nearer();
         board(s, paper, k);
       }
@@ -611,7 +717,8 @@ export function world(kit, held) {
       noise('pluck');
     },
     press(s, k) {
-      if (k === 0) knock(s, 1.5 + now.touched.length * 1.7 * (now.touched.length % 2 ? -1 : 1), -9 + now.touched.length * 4.3); // prettier-ignore
+      if (k === 0)
+        knock(s, 1.5 + now.touched.length * 1.7 * (now.touched.length % 2 ? -1 : 1), -9 + now.touched.length * 4.3); // prettier-ignore
       else if (k === 1) knock(s, 0, -4, true);
       else if (k === 2) again();
       else if (k === 3) peep();
@@ -648,6 +755,6 @@ export function world(kit, held) {
   }
   function peep() {
     if (now.look < 0.6) now.look = 3.2;
-    noise('knock');
+    noise('howl');
   }
 }

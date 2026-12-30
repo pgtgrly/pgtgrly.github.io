@@ -176,7 +176,7 @@ void main() {
   float wrap = kind == 4 ? max(0., nl * .8 + .2) : max(0., nl);
   light += lamp * wrap * on;
   vec3 out3 = c * light;
-  if (kind == 3) out3 += c * c * 1.6 * lamp * max(0., -nl) * (1. - .75 * line) * (reach.w > .5 ? .6 : on * .7 + .3);
+  if (kind == 3) out3 += c * c * 1.6 * lamp * max(0., -nl) * (1. - .75 * line) * (reach.w > .5 ? .4 : on * .7 + .3);
   out3 += c * lamp * on * shine * 2.4 * step(0., nl);
   // varnish: a clear skin over the colour. It shows the window and the lamp
   vec3 R = reflect(-v, N);

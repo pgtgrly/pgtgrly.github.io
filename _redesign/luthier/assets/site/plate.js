@@ -124,9 +124,7 @@ export function plate() {
     yield;
     const all = yield* own(a, n);
     yield;
-    for (const { value, parts } of all
-      .sort((p, q) => p.value - q.value)
-      .slice(0, KEEP)) {
+    for (const { value, parts } of all.sort((p, q) => p.value - q.value).slice(0, KEEP)) {
       const shape = new Float32Array(ACROSS * ALONG);
       for (let y = 0; y < ALONG; y++) {
         const row = new Float64Array(TERMS);
@@ -158,7 +156,13 @@ export function plate() {
     waves,
     notes: [],
     *make() {
-      for (const [ox, oy] of [[0, 0], [0, 1], [1, 0], [1, 1]]) { // prettier-ignore
+      for (const [ox, oy] of [
+        [0, 0],
+        [0, 1],
+        [1, 0],
+        [1, 1],
+      ]) {
+        // prettier-ignore
         yield* kind(ox, oy);
         made++;
         yield;

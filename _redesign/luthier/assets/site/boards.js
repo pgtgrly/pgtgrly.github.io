@@ -16,7 +16,15 @@ import { max, min, abs, hypot, cos, sin, PI, TAU, ease, clip, mix } from './pain
 export const UNIT = 40; // px
 const FAR = 44; // how far the eye is away, in units
 
-const MAPLE = { dye: [0.45, 0.125, 0.05], grain: 0.3, flame: 1.5, gloss: 0.6, along: Y, fine: 0.8, tight: 2.3 },
+const MAPLE = {
+    dye: [0.45, 0.125, 0.05],
+    grain: 0.3,
+    flame: 1.5,
+    gloss: 0.6,
+    along: Y,
+    fine: 0.8,
+    tight: 2.3,
+  },
   SPRUCE = { dye: [0.98, 0.88, 0.67], grain: 0.85, gloss: 0.18, along: Y, fine: 1.1 };
 
 // a line round something, moved out by `far`, as a soft shadow
@@ -38,7 +46,10 @@ function shade(line, far, dark = 0.8) {
     f.push(m, m + 1, q, m + 1, q + 1, q, m + 1, m + 2, q + 1, m + 2, q + 2, q + 1);
   });
   let k = 0;
-  return [{ p, n, f }, { dye: [0.12, 0.05, 0.1], kind: SHADE, shade: () => a[k++] }];
+  return [
+    { p, n, f },
+    { dye: [0.12, 0.05, 0.1], kind: SHADE, shade: () => a[k++] },
+  ];
 }
 // what lies flat and looks up, stood up to look at us
 const facing = ({ p, n, f, rim }) => {
@@ -74,7 +85,8 @@ export function boards(shop, full) {
       const s = (waist(pz + 0.2, long, half, round) - waist(pz - 0.2, long, half, round)) / 0.4;
       return (abs(px) - waist(pz, long, half, round)) / hypot(1, min(5, abs(s)));
     };
-    const high = (px, pz) => 0.55 * ease(clip(-far(px, pz) / 3.2)) - 0.1 * Math.exp(-(((-far(px, pz) - 0.55) / 0.2) ** 2));
+    const high = (px, pz) =>
+      0.55 * ease(clip(-far(px, pz) / 3.2)) - 0.1 * Math.exp(-(((-far(px, pz) - 0.55) / 0.2) ** 2));
     const g = gather(),
       step = full ? 0.22 : 0.34;
     const sheet = facing(yield* cutting({ x0: -half * 1.1, x1: half * 1.1, z0: -0.2, z1: long + 0.2, step, far, high, thick: 0.6, under: 0 })); // prettier-ignore
@@ -121,7 +133,10 @@ export function boards(shop, full) {
       L = long / UNIT,
       cut = { x0: hx - L * 0.26, x1: hx + L * 0.26, y0: hy - L * 0.56, y1: hy + L * 0.56 };
     const flat = (a, c, e, h, many = 1) =>
-      grid(1, many, (i, j) => [[mix(a, e, i), mix(c, h, j), 0], [0, 0, 1]]);
+      grid(1, many, (i, j) => [
+        [mix(a, e, i), mix(c, h, j), 0],
+        [0, 0, 1],
+      ]);
     const wood = { ...SPRUCE, from: [2, 0, 5] };
     // the plank round the piece with the hole
     g.put(flat(x0, cut.y1, x1, top, 4), at(0, 0, 0), wood);
@@ -141,16 +156,36 @@ export function boards(shop, full) {
     });
     g.put(facing(hole), at(hx, hy, 0), { ...wood, from: [2 + hx * wood.fine, hy, 5] });
     // the end of the plank, where the years show
-    g.put(box(wideAs, 0.75, 0.7, 0.05), at((x0 + x1) / 2, top - 0.3, -0.37), { ...wood, dye: [0.86, 0.66, 0.42] });
+    g.put(box(wideAs, 0.75, 0.7, 0.05), at((x0 + x1) / 2, top - 0.3, -0.37), {
+      ...wood,
+      dye: [0.86, 0.66, 0.42],
+    });
     const d = gather();
-    d.put(...shade([[x0, top], [x1, top], [x1, top - 3], [x0, top - 3]], 2.2), at(0, 0, -0.7));
+    d.put(
+      ...shade(
+        [
+          [x0, top],
+          [x1, top],
+          [x1, top - 3],
+          [x0, top - 3],
+        ],
+        2.2,
+      ),
+      at(0, 0, -0.7),
+    );
     return [g, d];
   }
 
   /* The label: paper, printed long ago, and it has come loose at the corners */
   function* label(f, W) {
+    yield;
     const { x, w, y, h } = f.board,
-      [a, c, e, d] = [(x + (W < 760 ? 9 : 0)) / UNIT, -(y - 6) / UNIT, (w - (W < 760 ? 18 : 0)) / UNIT, (h + 10) / UNIT];
+      [a, c, e, d] = [
+        (x + (W < 760 ? 9 : 0)) / UNIT,
+        -(y - 6) / UNIT,
+        (w - (W < 760 ? 18 : 0)) / UNIT,
+        (h + 10) / UNIT,
+      ];
     const bend = (i, j) => {
       const corner = (p, q) => max(0, 1 - hypot((i - p) * e, (j - q) * d) / 2.4) ** 2;
       return 0.9 * corner(1, 0) + 1.25 * corner(0, 1) + 0.35 * corner(0, 0) + 0.1 * corner(1, 1);
@@ -169,11 +204,26 @@ export function boards(shop, full) {
         [-dx / l, dy / l, 1 / l],
       ];
     });
-    g.put(paper, at(0, 0, 0), { dye: [0.97, 0.89, 0.7], kind: CLOTH, gloss: 0, grain: 0.16, along: Y, fine: 4 });
+    g.put(paper, at(0, 0, 0), {
+      dye: [0.97, 0.89, 0.7],
+      kind: CLOTH,
+      gloss: 0,
+      grain: 0.16,
+      along: Y,
+      fine: 4,
+    });
     // the printer's double line round it
     const ink = { dye: [0.45, 0.2, 0.1], gloss: 0, kind: CLOTH };
-    for (const [q, r] of [[0.17, 0.028], [0.27, 0.012]]) {
-      const ring = [[a + q, c - q], [a + e - q, c - q], [a + e - q, c - d + q], [a + q, c - d + q]];
+    for (const [q, r] of [
+      [0.17, 0.028],
+      [0.27, 0.012],
+    ]) {
+      const ring = [
+        [a + q, c - q],
+        [a + e - q, c - q],
+        [a + e - q, c - d + q],
+        [a + q, c - d + q],
+      ];
       ring.forEach(([p0, q0], i) => {
         const [p1, q1] = ring[(i + 1) % 4];
         const line = Array.from({ length: 15 }, (_, k) => {
@@ -185,24 +235,56 @@ export function boards(shop, full) {
       });
     }
     const s = gather();
-    s.put(...shade([[a, c], [a + e, c], [a + e, c - d], [a, c - d]], 1.5, 0.75), at(0.1, -0.2, -0.05));
+    s.put(
+      ...shade(
+        [
+          [a, c],
+          [a + e, c],
+          [a + e, c - d],
+          [a, c - d],
+        ],
+        1.5,
+        0.75,
+      ),
+      at(0.1, -0.2, -0.05),
+    );
     return [g, s];
   }
 
   /* The front of the bench. The words are cut into it */
   function* front(f, W, H) {
+    yield;
     const g = gather(),
       { y } = f.board,
       top = -(y - 16) / UNIT,
       long = (max(f.high - y, H) + 200) / UNIT,
       wideAs = (W + 240) / UNIT,
       mid = W / 2 / UNIT;
-    const WALNUT = { dye: [0.36, 0.17, 0.11], grain: 0.75, gloss: 0.42, along: [1, 0, 0], fine: 0.45, from: [4, 1, 2] };
+    const WALNUT = {
+      dye: [0.36, 0.17, 0.11],
+      grain: 0.75,
+      gloss: 0.42,
+      along: [1, 0, 0],
+      fine: 0.45,
+      from: [4, 1, 2],
+    };
     g.put(box(wideAs, 0.9, 1.4, 0.24), at(mid, top - 0.2, 0), { ...WALNUT, dye: [0.6, 0.33, 0.2] });
     g.put(box(wideAs, long, 0.5, 0.02), at(mid, top - 0.6 - long / 2, -0.4), WALNUT);
     const s = gather();
     const x = wideAs / 2;
-    s.put(...shade([[-x, 0], [x, 0], [x, -0.5], [-x, -0.5]], 1.1, 0.8), at(mid, top - 0.45, -0.12));
+    s.put(
+      ...shade(
+        [
+          [-x, 0],
+          [x, 0],
+          [x, -0.5],
+          [-x, -0.5],
+        ],
+        1.1,
+        0.8,
+      ),
+      at(mid, top - 0.45, -0.12),
+    );
     // two screws of the vice, where there is room for them
     if (W >= 760)
       for (const q of [0.62, 0.9]) g.put(ball(0.55, 20, 12), on(at((W * q) / UNIT, top - 3.4, 0), scaled(1, 1, 0.5)), { dye: [0.9, 0.66, 0.3], kind: METAL, gloss: 0.7 }); // prettier-ignore
@@ -231,8 +313,7 @@ export function boards(shop, full) {
         yield;
       }
     },
-    eye: ({ W, H }) =>
-      seen([W / 2 / UNIT, -H / 2 / UNIT, FAR, 0, 0, W / 2 / UNIT / FAR, 0, 0], W, H),
+    eye: ({ W, H }) => seen([W / 2 / UNIT, -H / 2 / UNIT, FAR, 0, 0, W / 2 / UNIT / FAR, 0, 0], W, H),
     top: (s, k) => s.frames[k].top - s.y,
     // seen at all?
     near(s, k) {

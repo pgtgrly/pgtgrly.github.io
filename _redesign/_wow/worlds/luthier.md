@@ -17,6 +17,14 @@ A guitar lies on a bench with the name inlaid in dark wood below the bridge. The
 
 **Keep:** The maple and its shimmer, the inlaid name, the rosette, the plane with its curl, the violin that opens, the puppets, the marquetry panels.
 
+## Three ideas, and one of them
+
+1. **Sand on a singing sheet writes the name.** A maker of violins finds the tone of a sheet with sand on it. The sand can't stay where the wood shakes, so every tone draws a figure, and one of them is the name.
+2. **A house inside a violin.** Somebody lives in there while it is played. The sun comes in through two sound holes, the ceiling booms, and the visitor walks from room to room.
+3. **One shaving without an end.** The page is a ribbon of maple that comes off a plane, the words stand on it, and it curls round everything on the bench.
+
+The first was chosen: it can be told in one sentence, it is true physics, it moves from the first second, and nobody has it on a website. The other two are not lost. The house is the hall that the way goes through at the writing, and the shaving comes off the plane that Fetch rides.
+
 ## The idea
 
 **Dark sand lies on a thin sheet of spruce. Botch draws a bow along the edge, the wood sings, and the sand leaps up and crawls into stars and lattices. The tone slides higher, and at one pitch the figure is the name.**

@@ -51,7 +51,11 @@ export const unit = (v) => {
   const n = hypot(...v) || 1;
   return v.map((q) => q / n);
 };
-export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const cross = (a, b) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
 // stands at `from`, its own y points to `to`
 export function towards(from, to, k = 1) {
   const y = unit(to.map((v, i) => v - from[i])),
@@ -116,10 +120,7 @@ export function lathe(outline, around = 24, part = TAU, first = 0) {
 }
 export const ball = (r = 1, around = 18, high = 12, squash = 1) =>
   lathe(
-    Array.from({ length: high + 1 }, (_, i) => [
-      r * sin((PI * i) / high),
-      r * squash * cos((PI * i) / high),
-    ]),
+    Array.from({ length: high + 1 }, (_, i) => [r * sin((PI * i) / high), r * squash * cos((PI * i) / high)]),
     around,
   );
 export const peg = (r, h, around = 14, round = 0.12, top = r) =>
@@ -251,7 +252,18 @@ export function cutout(what) {
   }
 }
 // the same with breaks
-export function* cutting({ x0, x1, z0, z1, step, far, high = () => 0, thick = 0.2, under = thick, walls = true }) {
+export function* cutting({
+  x0,
+  x1,
+  z0,
+  z1,
+  step,
+  far,
+  high = () => 0,
+  thick = 0.2,
+  under = thick,
+  walls = true,
+}) {
   const nx = Math.ceil((x1 - x0) / step),
     nz = Math.ceil((z1 - z0) / step),
     p = [],
@@ -315,7 +327,8 @@ export function* cutting({ x0, x1, z0, z1, step, far, high = () => 0, thick = 0.
         for (let k = 0; k < ring.length; k++) {
           const a = ring[k],
             b = ring[(k + 1) % ring.length];
-          if (a[3] === 1 && b[3] === 2 && hypot(a[1] - b[1], a[2] - b[2]) > 1e-6) rim.push([a[1], a[2], b[1], b[2]]);
+          if (a[3] === 1 && b[3] === 2 && hypot(a[1] - b[1], a[2] - b[2]) > 1e-6)
+            rim.push([a[1], a[2], b[1], b[2]]);
         }
     }
   }
@@ -425,17 +438,30 @@ export function gather() {
         rest = SLICE;
       for (const { shape, m, look, from } of parts) {
         const { p, n, f, w = p } = shape,
-          { dye = X, grain = 0, flame = 0, gloss = 0.3, kind = WOOD, along = Y, fine = 1, tight = 1, shade = 1 } = look;
+          {
+            dye = X,
+            grain = 0,
+            flame = 0,
+            gloss = 0.3,
+            kind = WOOD,
+            along = Y,
+            fine = 1,
+            tight = 1,
+            shade = 1,
+          } = look;
         const k = hypot(m[0], m[4], m[8]),
           size = kind === PRINT ? 1 : k * fine;
         // which way the tree grew, out in the world, and two ways across it
-        const grew = unit([0, 1, 2].map((r) => m[r * 4] * along[0] + m[r * 4 + 1] * along[1] + m[r * 4 + 2] * along[2])),
+        const grew = unit(
+            [0, 1, 2].map((r) => m[r * 4] * along[0] + m[r * 4 + 1] * along[1] + m[r * 4 + 2] * along[2]),
+          ),
           a = unit(cross(along, Math.abs(along[1]) > 0.8 ? Z : Y)),
           b = cross(a, along);
         const wide = [hypot(m[0], m[4], m[8]), hypot(m[1], m[5], m[9]), hypot(m[2], m[6], m[10])].map((v) => 1 / (v * v || 1)); // prettier-ignore
         for (const v of f) index[i++] = v + c;
         const swap = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]) < 0; // prettier-ignore
-        if (swap) for (let q = i - f.length; q < i; q += 3) [index[q], index[q + 1]] = [index[q + 1], index[q]];
+        if (swap)
+          for (let q = i - f.length; q < i; q += 3) [index[q], index[q + 1]] = [index[q + 1], index[q]];
         for (let q = 0; q < p.length; q += 3, c++) {
           if (!rest--) ((rest = SLICE), yield);
           const [x, y, z] = [p[q], p[q + 1], p[q + 2]],
@@ -457,7 +483,8 @@ export function gather() {
           U[by + 22] = 127 * min(2, flame);
           U[by + 23] = kind;
           const [wx, wy, wz] = [w[q], w[q + 1], w[q + 2]];
-          if (kind === PRINT) ((F[at + 6] = shape.uv[(q / 3) * 2]), (F[at + 7] = shape.uv[(q / 3) * 2 + 1]), (F[at + 8] = 0)); // prettier-ignore
+          if (kind === PRINT)
+            ((F[at + 6] = shape.uv[(q / 3) * 2]), (F[at + 7] = shape.uv[(q / 3) * 2 + 1]), (F[at + 8] = 0)); // prettier-ignore
           else {
             F[at + 6] = (wx * a[0] + wy * a[1] + wz * a[2]) * size + from[0];
             F[at + 7] = (wx * along[0] + wy * along[1] + wz * along[2]) * k * tight + from[1];

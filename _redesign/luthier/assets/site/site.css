@@ -36,7 +36,13 @@ body {
 /* ---- the pages behind it: a sheet of spruce with varnished edges ---- */
 .inner {
   background:
-    repeating-linear-gradient(90deg, #a0682a14 0 1px, transparent 1px 7px, #a0682a0c 7px 8px, transparent 8px 19px),
+    repeating-linear-gradient(
+      90deg,
+      #a0682a14 0 1px,
+      transparent 1px 7px,
+      #a0682a0c 7px 8px,
+      transparent 8px 19px
+    ),
     linear-gradient(90deg, #d9ae6a55, transparent 12%, transparent 88%, #d9ae6a55), var(--bg);
 }
 .inner .mast > .nav {

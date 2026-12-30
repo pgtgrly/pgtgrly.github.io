@@ -5,7 +5,24 @@
 //   const p = yield* plane(shop);
 //   p.put(z, sung)        where its bow is, and how much of the shaving is out, 0 to 1
 //   PLANE                 its measures: where somebody can sit, and where to push
-import { gather, box, peg, ball, tube, lathe, grid, cutout, at, on, spin, scaled, METAL, THIN, X, Z } from './solids.js';
+import {
+  gather,
+  box,
+  peg,
+  ball,
+  tube,
+  lathe,
+  grid,
+  cutout,
+  at,
+  on,
+  spin,
+  scaled,
+  METAL,
+  THIN,
+  X,
+  Z,
+} from './solids.js';
 import { sin, cos, PI, TAU, mix, clip, max, hypot } from './paintbox.js';
 
 export const PLANE = { long: 15, wide: 5.4, high: 3.2, seat: [0, 3.2, -4.4], push: [0, 5.4, -13.2] };
@@ -19,7 +36,10 @@ export function* plane(shop) {
   g.put(box(wide, high, 5.6, 0.18), at(0, high / 2, -2.8), BEECH);
   g.put(box(wide, high, long - 8.4, 0.18), at(0, high / 2, -(long + 8.4) / 2), BEECH);
   for (const s of [-1, 1]) g.put(box(0.55, high, 3.2, 0.1), at(s * (wide / 2 - 0.275), high / 2, -7), BEECH);
-  g.put(box(wide + 0.02, 0.5, long + 0.02, 0.1), at(0, 0.25, -long / 2), { ...BEECH, dye: [0.4, 0.16, 0.08] });
+  g.put(box(wide + 0.02, 0.5, long + 0.02, 0.1), at(0, 0.25, -long / 2), {
+    ...BEECH,
+    dye: [0.4, 0.16, 0.08],
+  });
   // iron, wedge, and a brass button to knock it loose
   const lean = on(at(0, 0.3, -6.5), spin(-0.78, 0, 0));
   g.put(box(3.9, 7, 0.22, 0.05), on(lean, at(0, 3.5, 0)), { dye: [0.8, 0.83, 0.9], kind: METAL, gloss: 0.8 });
@@ -89,4 +109,3 @@ export function* plane(shop) {
     },
   };
 }
-

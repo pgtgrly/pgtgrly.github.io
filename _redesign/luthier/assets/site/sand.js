@@ -207,7 +207,8 @@ export function sand(plate, { most, size, seed = 1809 }) {
             gz = ways[i][1] - z[i],
             d = hypot(gx, gz);
           if (d < 0.05) {
-            if (dice() < loud * 0.35 && !(burst > 0.3)) leap(i, bell() * 0.05, bell() * 0.05, 0.2 + 0.9 * loud * dice() * dice());
+            if (dice() < loud * 0.35 && !(burst > 0.3))
+              leap(i, bell() * 0.05, bell() * 0.05, 0.2 + 0.9 * loud * dice() * dice());
             continue;
           }
           const part = d < 0.7 ? 1 : mix(0.45, 0.9, dice()),
