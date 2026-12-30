@@ -348,6 +348,8 @@ const k=ch+JSON.stringify(o);
 if(!traced.has(k))traced.set(k,trace(ch,o));
 return traced.get(k);
 };
+
+export const know=(ch,o,edge)=>traced.set(ch+JSON.stringify(o),edge);
 function trace(ch,{half=0.92,thin=0.46,flare=0.62,grow=0,k=40}={}){
 const[wide]=GL[ch],
 pad=3,
