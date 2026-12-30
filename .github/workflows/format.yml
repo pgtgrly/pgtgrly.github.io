@@ -1,0 +1,29 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+# For a short time only: puts the scripts of a branch in the repo's own format and says what the linter finds. The result is a patch.
+name: Format
+on:
+  push:
+    paths: ['look/format.json']
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: look }
+      - id: job
+        run: python3 -c "import json; print('ref='+json.load(open('look/look/format.json'))['ref'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with: { path: site, ref: '${{ steps.job.outputs.ref }}', persist-credentials: false }
+      - uses: actions/setup-node@v6
+        with: { node-version: '24' }
+      - run: |
+          mkdir pics && cd site/_redesign && npm ci --ignore-scripts --no-audit --no-fund >/dev/null
+          npx prettier --write "**/*.{js,css}" >/dev/null || true
+          npx eslint . > ../../pics/lint.txt 2>&1 || true
+          cd .. && git diff --binary > ../pics/format.patch; git rev-parse HEAD > ../pics/of.txt; wc -c ../pics/*
+      - run: |
+          cd look && git config user.name Claude && git config user.email noreply@anthropic.com
+          git checkout -q --orphan pics && git rm -rfq . && mv ../pics . && git add -A pics && git commit -q -m "In the format" && git push -q -f origin pics:claude/world-loaders-pics-format
