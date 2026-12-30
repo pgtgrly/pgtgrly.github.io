@@ -14,7 +14,6 @@
 .spring { position: absolute; left: calc(50% - 0.95rem); bottom: 0; width: 1.9rem; height: 20svh; transform-origin: 50% 100%; transform: scaleY(calc(1 - var(--p) * 0.55)); background: repeating-linear-gradient(172deg, #dfe5ea 0 0.28rem, #59626a 0.28rem 0.4rem, #0000 0.4rem 1rem); }
 .shake { position: absolute; inset: 0; animation: strains 0.12s infinite alternate linear; will-change: transform; }
 @keyframes strains { from { transform: translateX(-0.5px); } to { transform: translateX(0.5px); } }
-.score { position: absolute; left: 0; right: 0; top: 0.8svh; }
 #first-view[data-open] .pull { transition: none; animation: fires 0.34s both cubic-bezier(0.3, 0, 0.2, 1); }
 @keyframes fires { from { transform: translateY(11svh); } 35% { transform: translateY(-1svh); } 100% { transform: translateY(-90svh); } }
 #first-view[data-open] .spring { transition: none; animation: springs 0.4s both; }

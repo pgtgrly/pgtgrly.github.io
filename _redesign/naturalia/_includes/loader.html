@@ -5,8 +5,6 @@
 .back { background: radial-gradient(#8a6a3a1c 1px, #0000 1.7px) 0 0 / 11px 9px, radial-gradient(90% 70% at 50% 40%, #f2e8d0, #dccba4); box-shadow: inset 0 0 0 0.8rem #e9dcc0, inset 0 0 0 0.87rem #8a744a; }
 .box svg { fill: none; stroke: #33401f; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .stem { stroke-width: 5; stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - clamp(0, var(--q) * 1.35, 1)); }
-.leaf { transform-box: view-box; }
-.leaf path:first-child { stroke-width: 1.8; }
 .bug { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: clamp(0, (var(--q) - 0.68) * 14, 1); }
 .bug svg { position: absolute; left: 56%; top: 6%; width: 20%; height: 24%; animation: crawls 2.6s infinite steps(8) alternate; will-change: transform; }
 @keyframes crawls { from { transform: translate(0, 0.5rem) rotate(-14deg); } to { transform: translate(0.5rem, -0.6rem) rotate(-6deg); } }

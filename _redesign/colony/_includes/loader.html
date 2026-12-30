@@ -7,7 +7,6 @@
 .bite { transform-box: fill-box; transform-origin: center; }
 .ants { position: absolute; left: -12vw; right: -12vw; height: 3.4rem; overflow: hidden; }
 .ants::before { content: ''; position: absolute; inset: 0 -9.6rem; background: var(--ant) 0 0 / 4.8rem 3.4rem repeat-x; animation: marches 1.5s infinite linear; will-change: transform; }
-.ants.home { transform: scaleX(-1); }
 @keyframes marches { to { transform: translateX(4.8rem); } }
 #first-view[data-open] .ants::before { animation-duration: 0.25s; }
 #first-view[data-open] .box svg { animation: carried 0.6s both cubic-bezier(0.6, 0, 1, 0.6); }

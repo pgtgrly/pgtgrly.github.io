@@ -5,13 +5,9 @@
 .back { background: radial-gradient(90% 70% at 50% 40%, #0000 50%, #5a341a66), linear-gradient(90deg, #0000 33.2%, #6b45222e 33.3%, #fff3d61f 33.6%, #0000 34.4% 66.4%, #6b45222e 66.6%, #fff3d61f 67%, #0000 67.6%), linear-gradient(#e9d8b0, #d9c190); }
 .name-first a { color: #3a2413; }
 .box svg { fill: none; stroke: #6b4526; stroke-width: 1.6; stroke-linecap: round; }
+.keel { animation: heaves 1.5s infinite alternate ease-in-out; }
+@keyframes heaves { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 .way { stroke: #b23a24; stroke-width: 3.6; stroke-dasharray: 1 9; }
-.fog { stroke: #b23a24; }
-.ship { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.ship i { position: absolute; left: 0; top: 0; width: 15%; height: 15%; offset-rotate: 0deg; offset-anchor: 50% 82%; animation: heaves 1.5s infinite alternate ease-in-out; will-change: transform; }
-@keyframes heaves { from { transform: rotate(-7deg); } to { transform: rotate(7deg) translateY(-6%); } }
-.ship svg { width: 100%; height: 100%; fill: #fff6dd; stroke-width: 3; }
-.box > .ship { container-type: size; }
 #first-view[data-open] .loader { animation: folds 0.7s both cubic-bezier(0.6, 0, 0.9, 0.5); transform-origin: 50% 0; }
 @keyframes folds { 15% { transform: perspective(60rem) rotateX(-4deg); } to { transform: perspective(60rem) rotateX(92deg); } }
 </style>
