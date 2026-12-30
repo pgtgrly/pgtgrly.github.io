@@ -20,8 +20,9 @@
 //
 // `shape` gives another figure than a square: { corners: [x, y, z, …], size: 3 }, three corners for each triangle.
 //
-// Cost on an M2: 0.02 ms a step for 260, 0.1 ms for 1,000. On a weak phone take turns: 3, so that only every third one looks
-// for its neighbours in each step. goal() sorts and swaps: 1 ms for 1,000, so call it when something changes, not every time.
+// Cost on a 2.3 GHz server core, in node: 0.02 ms a step for 260 with turns: 3, 0.5 ms for 1,000 with turns: 1. `turns: 3`
+// is for a weak phone: only every third one looks for its neighbours in each step. goal() sorts and swaps, 1 ms for 1,000, so
+// call it when something changes, not every time.
 const STIFF = 5.2, // how quickly a motor wants to be there
   GRIP = 9, // how quickly it reaches the speed it wants. Less grip: further past the goal
   UP = 0.72, // the motor for up and down is weaker

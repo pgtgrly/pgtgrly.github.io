@@ -131,10 +131,12 @@ Some 20 pages say "baked" and mean pictures or numbers that are the same for eve
 
 ## Four changes to MAKING.md that come with this
 
+The first three were made on 30 December 2026.
+
 1. "The card changes, the scene follows": the studio's stop now runs a toy, not an outline. Rewrite the part "Make the app out of the things in the scene" when the toys exist.
 2. "An illustrated scroll can borrow `journey`": new worlds use `flight` and `sheets`. `journey` stays for the worlds that are not rebuilt yet.
 3. "Test at 390 by 844": test at 360 by 820 as well. That is the weak phone.
-4. "The only files are typefaces, `og.jpg` and `icon.png`": add what `worlds bake` makes. Everything is still code, it only ran earlier.
+4. (Not needed so far: `ahead` paints on the visitor's device what was to be baked, and there is nothing to download.) "The only files are typefaces, `og.jpg` and `icon.png`": add what `worlds bake` makes. Everything is still code, it only ran earlier.
 
 ## Safety
 

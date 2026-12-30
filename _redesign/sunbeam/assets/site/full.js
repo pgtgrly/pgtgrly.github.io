@@ -12,6 +12,7 @@ import { sceneRatio } from './surface.js';
 import { GLOW, lamp } from './stage/lamp.js';
 import { LIT } from './moods.js';
 import { forget } from './finish.js';
+import { marks } from './light.js';
 
 const MOST = (navigator.deviceMemory ?? 8) <= 4 ? 1.85e6 : 3.15e6; // more pixels than this cost time and show nothing
 
@@ -63,6 +64,7 @@ export async function full(canvas, s, { places, ways }) {
       s.lamp = s.hearth = s.flash = s.rush = null;
       if (k <= 0.001) all[i].draw(c, s);
       else ways[i](c, s, k, places);
+      marks(near, s, i, all[i] === places.space ? 0 : all[i].lift, k);
       light?.draw({ back: c.canvas, front: near.canvas, glow: fire.canvas }, s, s.mood);
     },
     putAway() {
