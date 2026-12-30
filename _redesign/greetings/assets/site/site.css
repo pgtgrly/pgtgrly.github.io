@@ -283,7 +283,7 @@ main {
 }
 
 /* a browser that can't draw the cards, or runs no scripts: one printed card at the top, and the words under it */
-html:is(:not(.js), .flat) {
+html:is(:not(.js, [data-loading]), .flat) {
   & .window {
     position: static;
     height: min(52.5vw, 82vh); /* the shape of the picture, as long as there is room for words under it */

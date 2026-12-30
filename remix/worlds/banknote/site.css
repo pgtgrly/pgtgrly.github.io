@@ -506,7 +506,7 @@ margin-top: 0.3rem;
 :root:not(.lit) body.front {
 background: #22382f;
 }
-:root:not(.lit) .front::before,
+:root:not(.lit, [data-loading]) .front::before,
 .photo {
 content: '';
 display: block;

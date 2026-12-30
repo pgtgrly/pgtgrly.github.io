@@ -146,14 +146,20 @@ if(pin!=null)return;
 scrollTo({top:step*i,behavior:calm?'instant':'smooth'});
 };
 
+let letIn;
+if(band==null&&pin==null)window.loading?.wait(new Promise((go)=>(letIn=go)));
+
 const jobs=()=>{
 const i=Math.round(S.u),
 id=i%6,
 order=[V[id]];
 
 if(band==null){
-const next=V[(id+1)%6];
-if((room.get(next.id)?.plate?.k??0)<Math.min(WANT,3))order.push(next);
+const next=V[(id+1)%6],
+few=(v)=>(room.get(v.id)?.plate?.k??0)<Math.min(WANT,3);
+
+if(letIn&&!few(order[0]))return[...(few(next)?[next]:[]),...FACES,order[0],next];
+if(few(next))order.push(next);
 order.push(...FACES,next);
 if(!weak)order.push(V[(id+5)%6]);
 }
@@ -198,6 +204,16 @@ room.delete(s.v.id);
 for(const p of photo)if(p.of===s.v.id)p.of=null;
 }
 };
+const open=()=>{
+if(!letIn)return;
+const next=room.get(V[(Math.round(S.u)+1)%6].id)?.plate,
+round=soft||weak?6:FACES.filter((v)=>room.get(v.id)?.over).length,
+k=Math.min(next?.k??0,3,WANT)/Math.min(3,WANT);
+window.loading.to(0.4*k+0.1*round);
+if(k<1||round<6)return;
+letIn();
+letIn=null;
+};
 const show=()=>{
 if(!shown){
 shown=true;
@@ -238,6 +254,7 @@ busy=
 ?work(cur.plate&&cur.plate.k<3&&!soft?2:1)
 :true;
 if(cur.plate?.k>=Math.min(3,WANT))show();
+open();
 if(shown)draw();
 if(raw<1.5&&raw>0&&shown){
 slow=raw>1/34?slow+raw:Math.max(0,slow-raw*0.7);

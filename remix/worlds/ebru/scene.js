@@ -1,101 +1,310 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{journey}from'/remix/parts/journey.js';
-import{paced}from'/remix/parts/surface.js';
-import{rosette}from'./rosette.js';
-import{studio}from'./marblers.js';
-import{garden,bud}from'./garden.js';
-import{quill}from'./quill.js';
-import{water}from'./water.js';
-import{fly,specimen}from'./wings.js';
-import{signature}from'./illuminate.js';
-import{clip,min,max,ease}from'/remix/parts/paintbox.js';
 
-const sheets=[
-{page:signature},
-{page:garden,motif:bud},
-{page:studio,motif:rosette},
-{page:quill},
-{page:specimen,motif:fly},
-];
-const events=['drop','bloom','comb','feather','wings'];
-const sound=(detail)=>document.dispatchEvent(new CustomEvent('noise',{detail}));
-const spills=[];
-const marks=new Float32Array(20);
-const actions=sheets.map(()=>({value:0,goal:0,start:0,time:-2}));
-let hue=0;
-const hues=[2,4,3,5,0,1];
 
-function spread(s,x,y){
-const f=s.frame(0),
-k=min(f.w,f.h);
-const px=(x-f.x)/k;
-const py=(y+s.scroll-f.top-f.y)/k;
-const inside=Math.abs(py)*k<f.h/2&&Math.abs(px)*k<f.w/2;
-const here=inside&&Math.abs(px)+Math.abs(py)>0.002;
-const a=0.76+hue*2.4;
-if(spills.length===5)spills.shift();
-spills.push({
-x:here?px:(Math.sin(a)*0.35*f.w)/k,
-y:here?py:(Math.cos(a)*0.35*f.h)/k,
-radius:0.17+0.075*(0.5+0.5*Math.cos(a)),
-family:hues[hue++%hues.length],
-since:s.t,
+import{card}from'/remix/parts/stage/card.js';
+import{ahead}from'/remix/parts/stage/ahead.js';
+import{level}from'/remix/parts/stage/levels.js';
+import{surface}from'/remix/parts/surface.js';
+import{clip,ease,sin}from'/remix/parts/paintbox.js';
+import{loaded}from'/remix/parts/faces.js';
+import{drive}from'./drive.js';
+import{camera}from'./eye.js';
+import{way,hour,comb,beam,LAST}from'./path.js';
+import{inks,INKS,FALLS}from'./inks.js';
+import{ink,POOLS,EDGE}from'./ink.js';
+import{letters}from'./letters.js';
+import{film}from'./film.js';
+import{solids}from'./solids.js';
+import{crew}from'./work.js';
+import{papers}from'./papers.js';
+import{falling}from'./falling.js';
+import{plays}from'./plays.js';
+
+const noise=(name)=>document.dispatchEvent(new CustomEvent('noise',{detail:name}));
+const canvas=document.querySelector('.world'),
+LONG=1.38,
+HEARD=[
+[0.14,'comb'],
+[1.22,'comb'],
+[2.22,'comb'],
+[3.85,'sheet'],
+],
+NEAR=90;
+
+if(await surface(canvas,{colour:null,depth:true}))await start();
+
+else document.documentElement.classList.remove('js');
+
+async function start(){
+const gl=canvas.getContext('webgl2');
+const deep=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');
+gl.getExtension('OES_texture_float_linear');
+if(!deep&&level.now==='full')level.down('light');
+const fine=level.now==='full'&&!!deep;
+const kit=card(gl),
+jobs=ahead();
+const eye=camera(),
+eye0=camera();
+const parts={
+film:fine?film(kit):null,
+inks:inks(kit,{dots:fine?2048:1024}),
+ink:ink(kit,{fine}),
+name:letters(kit),
+solids:solids(kit,{fine}),
+papers:papers(kit,{fine}),
+};
+const drops=falling(),
+two=crew(parts.solids),
+show=plays(kit,{level:fine?'full':'light',said:(what,name)=>noise(`${name}-${what}`)});
+await Promise.all([kit.ready(),loaded]);
+for(const name of['feast','garden','dusk'])jobs.add(()=>parts.inks.make(name),{at:0});
+await jobs.hurry((j)=>j.at===0);
+
+const h1=document.querySelector('h1'),
+pools=[...document.querySelectorAll('[data-pool]')].map((e)=>({e})),
+stage={e:document.querySelector('[data-show]')};
+let since=0,
+was=0,
+colour=0,
+printed=-1,
+sheet=null,
+stirred=9;
+
+const aim=(e,u,aspect)=>{
+const w=way(u,aspect);
+return e.set(w.at,w.look,w.high,aspect);
+};
+const box=(e)=>{
+const r=e.getBoundingClientRect();
+return{x:r.left+r.width/2,y:r.top+scrollY+r.height/2,w:r.width/2,h:r.height/2};
+};
+
+function played(s){
+if(!stage.w)return null;
+const y=stage.y-scrollY;
+return y<-stage.h||y>s.H+stage.h?null:{y,k:clip(1-y/s.H)};
+}
+
+const wide=()=>Math.min(EDGE-0.25,Math.max(0.5,half+0.03));
+let half=0.4;
+
+const plan={
+*size(s){
+parts.film?.size(canvas.width,canvas.height);
+yield;
+parts.name.make(h1.querySelector('span')??h1,fine?900:512);
+yield;
+
+aim(eye0,0,s.W/s.H);
+const[x,y,w,h]=parts.name.box;
+half=Math.max(
+...[y,y+h].map((v)=>Math.abs(eye0.water(((x+w)/s.W)*2-1,1-(v/s.H)*2)?.[0]??0)),
+);
+for(const p of pools)Object.assign(p,box(p.e));
+if(stage.e){
+Object.assign(stage,box(stage.e));
+if(stage.w)show.fit(stage.w*2,stage.h*2,fine?Math.min(2,s.sharp*1.3):1.1);
+}
+printed=-1;
+},
+
+warm(s){
+gl.enable(gl.SCISSOR_TEST);
+gl.scissor(0,0,1,1);
+for(const u of[1.5,4])draw({...s,u});
+gl.disable(gl.SCISSOR_TEST);
+printed=-1;
+},
+level(){
+parts.film?.size(canvas.width,canvas.height);
+},
+jump(s){
+since=globalThis.inkAt??(s.u>0.02||s.held||s.calm?60:since);
+two.settle(s.u);
+},
+step(s,dt){
+
+if(!window.loading?.on)since+=dt;
+if(s.u>0.03)since=Math.max(since,Math.min(6,since+dt*5));
+for(const[at,name]of HEARD)if(was<at&&s.u>=at&&s.u<at+0.3)noise(name);
+was=s.u;
+if(s.calm)drops.settle();
+drops.step(dt,comb(s.u));
+two.step(dt,s,(x,z,size,n)=>{
+if(!s.calm)drops.drop(x,z,size,n,false,comb(s.u));
 });
+stirred+=dt;
+const on=played(s);
+if(!on)return;
+if(show.now!==(s.app?.slug??'')&&stirred>0.3){
+show.now=s.app?.slug??'';
+show.change(s.app);
+if(s.calm||s.held)show.settle();
+}
+if(!s.calm)show.step(dt,on.k,s.speed);
+},
+tap(s,x,y){
+const on=played(s);
+if(on){
+const a=(x-stage.x)/stage.w/2+0.5,
+b=(y-on.y)/stage.h/2+0.5;
+if(a>0&&a<1&&b>0&&b<1)return show.tap(a,b);
+}
+touch(s,(x/s.W)*2-1,1-(y/s.H)*2);
+},
+press(s,i){
+if(i===0)touch(s,0.1,0.02);
+else touch(s,0.3,-0.42);
+},
+change(){
+stirred=0;
+},
+draw,
+};
+function touch(s,x,y){
+aim(eye,s.u,s.W/s.H);
+const p=eye.water(x,y);
+if(!p||p[3]>9||Math.abs(p[0])>EDGE)return two.hello();
+colour=(colour+3)%8;
+drops.drop(
+p[0],
+p[2],
+0.1*Math.sqrt(p[3]/1.9)*(0.85+0.3*sin(colour*7)),
+colour===7?3:colour,
+true,
+comb(s.u),
+);
+two.see(p[0],p[2]);
+noise('drop');
 }
 
-async function book(){
-const[d]=await Promise.all([
-water(),
-document.fonts.load('700 130px "Cormorant Infant"').catch(()=>{}),
-]);
-if(!d)return;
-journey({
-topInset:56,
-gl:d.gl,
-size:d.size,
-pixels:1780000,
-density:2,
-prepare(s,i){
-d.use(s,i,sheets[i]);
-},
-draw:paced(d.gl,(s)=>{
-for(let n=0;n<spills.length;n++){
-const p=spills[n],
-t=s.calm?1:clip((s.t-p.since)/1.08);
-marks[4*n]=p.x;
-marks[4*n+1]=p.y;
-marks[4*n+2]=p.radius*(1-0.97*(1-t)**4);
-marks[4*n+3]=p.family;
+
+function print(values,w){
+sheet=kit.target(fine?1024:512,fine?1024:512,{reuse:sheet});
+if(printed===drops.kept+w)return;
+printed=drops.kept+w;
+kit.onto(sheet);
+parts.ink({...values,plate:[-w,LAST,2*w,LONG],comb:0.36,still:1});
 }
-d.begin(s.calm?0:s.t,marks,spills.length);
-const scroll=s.scroll;
-for(let i=0;i<sheets.length;i++){
-const f=s.frame(i);
-const y=
-i&&!s.narrow?s.H/2+max(0,f.top-scroll)+min(0,f.end-scroll):f.top+f.y-scroll;
-if(y-f.h/2>=s.H||y+f.h/2<=0)continue;
-const a=actions[i];
-a.value=s.calm?a.goal:a.start+(a.goal-a.start)*ease((s.t-a.time)/0.92);
-d.sheet(s,i,y,sheets[i],a.value);
-}
-}),
-tap(s,x,y,i){
-if(!i)spread(s,x,y);
-else{
-const a=actions[i];
-a.start=a.value;
-a.time=s.t;
-a.goal=a.goal?0:1;
-}
-sound(events[i]);
-},
-change(s,dir){
-const a=actions[2];
-a.start=-dir;
-a.time=s.t;
-a.goal=0;
-},
+
+function draw(s){
+const{W,H,u}=s,
+aspect=W/H,
+light=hour(u),
+time=s.t;
+aim(eye,u,aspect);
+aim(eye0,0,aspect);
+const look=(e,n='')=>({
+[`eye${n}`]:e.at,
+[`front${n}`]:e.front,
+[`right${n}`]:e.right.map((v)=>v*e.across),
+[`up${n}`]:e.up.map((v)=>v*e.high),
 });
+const pool=new Float32Array(POOLS*4),
+open=new Float32Array(POOLS);
+let n=0;
+for(const p of pools){
+const y=p.y-scrollY;
+if(n===POOLS||y-p.h>H+NEAR||y+p.h<-NEAR)continue;
+pool.set([p.x,y,p.w,p.h],n*4);
+open[n++]=1;
 }
-await book().catch((e)=>console.info('The bath could not be drawn.',e));
+drops.numbers();
+parts.solids.begin(eye.at,canvas.height/(2*eye.high));
+const b=beam(u);
+
+b.z+=1.3*(1-ease((since-0.25)/1.15));
+const car=two.draw(b,{u,t:time,lamp:light.lamp,eye:eye.at,wide:aspect>1});
+const on=played(s);
+if(on)show.draw(time);
+
+const laid=ease((u-3.8)/0.03),
+soaked=ease((u-3.81)/0.035),
+w=wide(),
+lamp=[...car.lamp,light.lamp];
+const values={
+...light,
+...look(eye),
+...look(eye0,'0'),
+page:[W,H],
+feast:parts.inks.feast,
+garden:parts.inks.garden,
+dusk:parts.inks.dusk,
+drops:parts.inks.feast.drops,
+inks:INKS.feast.flat(),
+name:parts.name.t,
+box:parts.name.box,
+afloat:ease((since-0.75)/1.1),
+em:parts.name.size??90,
+pool,
+open,
+fresh:drops.fresh,
+mine:drops.mine,
+ring:drops.ring,
+comb:comb(u),
+now:since,
+still:since>FALLS+1.2?1:0,
+breath:s.calm?3:time,
+beam:[b.z,b.high,0.05,0.55],
+riders:car.riders,
+taken:[w-0.03,LAST,LAST+LONG-0.03,laid],
+plate:[0,0,0,0],
+play:show.t,
+stage:on?[stage.x,on.y,stage.w,stage.h]:[0,0,1,1],
+stir:on
+?[
+ease(stirred<0.3?stirred/0.3:1-(stirred-0.3)/0.55),
+stirred<0.3?1-ease((stirred-0.15)/0.15):ease((stirred-0.3)/0.25),
+]
+:[0,0],
+lamp,
+time,
+};
+gl.enable(gl.DEPTH_TEST);
+gl.depthFunc(gl.ALWAYS);
+gl.depthMask(true);
+gl.disable(gl.BLEND);
+const last=u>3.6;
+if(last)print(values,w);
+kit.onto(parts.film?parts.film.main:null);
+parts.ink(values);
+
+
+gl.depthFunc(gl.LESS);
+gl.depthRange(0.6,1);
+const v={
+...light,
+rows:eye.rows,
+eye:eye.at,
+time,
+lamp,
+feast:parts.inks.feast,
+garden:parts.inks.garden,
+dusk:parts.inks.dusk,
+last:sheet,
+soaked,
+};
+const lift=[b.high-0.05,0.05+0.05*clip(b.high),LAST,1],
+from=eye.at[2]+0.3,
+to=eye.at[2]-(fine?15:9);
+
+const row=eye.front[1]>-0.86&&(u<3.06||u>3.6);
+
+gl.enable(gl.BLEND);
+gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+const m={...v,over:-1,faint:0.14+0.2*light.night};
+if(row&&fine)parts.papers.rows(m,from,to);
+if(last)parts.papers.last({...m,faint:0.3},2*w,LONG,lift);
+parts.solids.draw(m);
+gl.depthRange(0.01,0.6);
+gl.disable(gl.BLEND);
+const f={...v,over:1,faint:1};
+parts.solids.draw(f,true);
+if(last)parts.papers.last(f,2*w,LONG,lift);
+if(row)parts.papers.rows(f,from,to);
+gl.depthRange(0,1);
+parts.film?.show(0.05,s.t);
+}
+await drive(gl,canvas,plan);
+}

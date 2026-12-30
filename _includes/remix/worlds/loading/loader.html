@@ -13,6 +13,7 @@
 #first-view[data-open] .l-tube{animation: l-bulges 0.7s both cubic-bezier(0.5, 0, 0.8, 0.5);}
 @keyframes l-bulges{22% { transform: scale(0.96, 1.16); opacity: 1; } 70% { opacity: 1; } to { transform: scale(5, 16); opacity: 0; }}
 #first-view[data-open] :is(.l-back, .l-says){animation: loader-out 0.35s 0.25s both;}
+@media (max-height: 480px){#first-view{--words: 32svh;}}
 </style>
 {%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
 {%- comment %} The oldest loader there is: a tube that fills up. Here it is full of paint. {% endcomment -%}

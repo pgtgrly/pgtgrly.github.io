@@ -344,7 +344,7 @@ html:not(.js) .hello {
 max-width: none;
 padding: 0;
 }
-html:not(.js) .hello::before {
+html:not(.js, [data-loading]) .hello::before {
 content: '';
 display: block;
 width: 100%;

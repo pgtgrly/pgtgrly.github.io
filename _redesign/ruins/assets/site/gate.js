@@ -26,7 +26,7 @@ import { edges } from './font.js';
 import words from './words.js';
 
 // the name comes from the one copy of the words, in two lines, cut as large as the wall allows
-const said = (words.name || 'Pranav Garg')
+export const said = (words.name || 'Pranav Garg')
     .normalize('NFD')
     .toUpperCase()
     .replace(/[^A-Z0-9 .'-]/g, '')
@@ -39,16 +39,15 @@ const said = (words.name || 'Pranav Garg')
           const d = (i) => Math.abs(said.slice(0, i).join(' ').length - said.slice(i).join(' ').length);
           return i && d(i) < d(best) ? i : best;
         }, 1);
-export const GATE = 190,
-  NAME = {
-    h: 7.9,
-    rows: [
-      [said.slice(0, half).join(' '), 22.9],
-      [said.slice(half).join(' '), 13.5],
-    ].filter((r) => r[0]),
-    gap: 2.45,
-    room: innerWidth / innerHeight < 0.9 ? 45.5 : 48.6,
-  };
+const NAME = {
+  h: 7.9,
+  rows: [
+    [said.slice(0, half).join(' '), 22.9],
+    [said.slice(half).join(' '), 13.5],
+  ].filter((r) => r[0]),
+  gap: 2.45,
+  room: 45.5,
+};
 // where each big letter stands: [letter, x of its left side, baseline]
 export const letters = () =>
   NAME.rows.flatMap(([s, y]) => {

@@ -375,6 +375,7 @@ if (apps.app) sights.show?.show(apps.app);
 labelLight();
 if (pinned) page.go(Number(query.get('u')) || 0);
 const prepared = begin().catch(stayPainted);
+window.loading?.wait(prepared); // the painted sky is only for whoever can't have the other one
 
 /* ---- for photographs and tests ---- */
 

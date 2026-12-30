@@ -1,6 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
 
+import{early}from'/remix/parts/linking.js';
 import{whileVisible}from'/remix/parts/visible.js';
 import*as T from'/remix/parts/kit/three.min.js';
 import{Look}from'/remix/parts/kit/look.js';
@@ -370,7 +371,7 @@ if(this.lost)return;
 const renderer=this.look.r;
 
 
-if(!this.warmed&&renderer.getContext().getExtension('KHR_parallel_shader_compile')){
+if(!this.warmed&&early(renderer.getContext())){
 this.warmed=true;
 await this.look.warm(this.scene,this.views.cam,this.eye.show?[this.eye.show]:[]);
 if(this.lost)return;

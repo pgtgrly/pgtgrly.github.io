@@ -367,7 +367,7 @@ if(now-due>=BEAT){
 const beats=Math.max(1,Math.min(5,Math.floor((now-due)/BEAT)));
 due=Math.max(due+BEAT,now-BEAT);
 
-if(hold===0&&took>1){
+if(hold===0&&took>1&&!window.loading?.busy){
 slow=slow*0.8+(took>70?0.2:0);
 if(slow>0.6&&scale>0.4){
 shutter.quicken((scale=Math.max(0.4,scale*0.8)));
@@ -430,7 +430,10 @@ if(ticket===revision&&shutter.n)develop(shutter.was.texture);
 }
 
 
-get(page.where().k,!Q.has('u'));
+const opening=page.where().k,
+first=get(opening,!Q.has('u'));
+
+window.loading?.wait(first.then(()=>shots[opening+1]&&get(opening+1)));
 if(soft&&!proof){
 scale=Q.has('u')?1:0.86;
 detail.taps=3;

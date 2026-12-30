@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
+import{early}from'/remix/parts/linking.js';
 import{whileVisible}from'/remix/parts/visible.js';
 import{bang}from'./jobs/stage.js';
 import'./clock/case.js';
@@ -44,7 +45,7 @@ words();
 
 let slow=0;
 function adapt(raw){
-if(document.hidden||raw>1.5)return;
+if(document.hidden||raw>1.5||window.loading?.busy)return;
 slow=raw>1/38?slow+Math.min(raw,0.5):Math.max(0,slow-raw*0.5);
 if(slow<1.3||look.scale<=0.42)return;
 slow=-1;
@@ -185,7 +186,7 @@ last=time;
 },
 });
 }
-if(look.r.getContext().getExtension('KHR_parallel_shader_compile'))await look.warm(scene,cam);
+if(early(look.r.getContext()))await look.warm(scene,cam);
 if(pinned)pose();
 else if(still)rest();
 else go();

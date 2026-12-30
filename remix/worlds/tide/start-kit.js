@@ -35,7 +35,7 @@ look();
 });
 await sized();
 if(await able()){
-await (["/remix/worlds/tide/scene.js","/remix/parts/reader.js","/remix/worlds/tide/windows.js","/remix/parts/kit/three.min.js","/remix/parts/marks.js","/remix/parts/kit/geo.js","/remix/parts/kit/shape.js","/remix/parts/speller.js","/remix/parts/kit/world.js","/remix/parts/kit/look.js","/remix/parts/kit/warm.js","/remix/parts/linking.js","/remix/parts/visible.js","/remix/worlds/tide/time.js","/remix/worlds/tide/land.js","/remix/parts/kit/strokes.js","/remix/parts/kit/letters.js","/remix/parts/kit/studio.js","/remix/parts/kit/mascot.js","/remix/parts/kit/mascot-flat.js","/remix/worlds/tide/plots.js","/remix/parts/faces.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/tide/scene.js')).catch((e)=>{
+await (["/remix/worlds/tide/scene.js","/remix/parts/reader.js","/remix/worlds/tide/windows.js","/remix/parts/kit/three.min.js","/remix/parts/marks.js","/remix/parts/kit/geo.js","/remix/parts/kit/shape.js","/remix/parts/speller.js","/remix/parts/kit/world.js","/remix/parts/kit/look.js","/remix/parts/linking.js","/remix/parts/visible.js","/remix/parts/kit/fetch.js","/remix/parts/kit/warm.js","/remix/worlds/tide/time.js","/remix/worlds/tide/land.js","/remix/parts/kit/strokes.js","/remix/parts/kit/letters.js","/remix/parts/kit/studio.js","/remix/parts/kit/mascot.js","/remix/parts/kit/mascot-flat.js","/remix/worlds/tide/plots.js","/remix/parts/faces.js"].forEach(href=>{const l=document.createElement("link");l.rel="modulepreload";l.href=href;document.head.append(l)}),import('/remix/worlds/tide/scene.js')).catch((e)=>{
 console.info('The world could not start, so the page is showing its labels alone.',e);
 plain();
 });

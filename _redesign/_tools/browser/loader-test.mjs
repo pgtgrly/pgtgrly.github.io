@@ -14,7 +14,7 @@ const b = await browser();
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const locked = (page) => page.evaluate(() => document.documentElement.hasAttribute('data-loading'));
 const open = (page, ms = 60000) =>
-  page.waitForFunction(() => !document.documentElement.hasAttribute('data-loading'), null, {
+  page.waitForFunction(() => performance.getEntriesByName('opened').length, null, {
     timeout: ms,
     polling: 50,
   });
@@ -141,7 +141,7 @@ await tries('a card that gives no 3D opens it', PHONE, async (page) => {
     };
   });
   await page.goto(at(), { waitUntil: 'commit' });
-  await open(page, 12000);
+  await open(page, 18000);
 });
 await tries('without scripts nothing is locked', { ...PHONE, javaScriptEnabled: false }, async (page) => {
   await page.goto(at(), { waitUntil: 'load' });

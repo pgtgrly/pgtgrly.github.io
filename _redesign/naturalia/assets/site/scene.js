@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The book is opened here: the plates are found on the page, put on the press, and drawn whenever something about them has changed.
 import { whenIdle, whileVisible } from './visible.js';
-import { lowPower } from './surface.js';
+import { caughtUp, lowPower } from './surface.js';
 import { open } from './folio/gl.js';
 import { Press } from './folio/press.js';
 import { Sheet } from './folio/sheet.js';
@@ -231,6 +231,17 @@ else {
     setTimeout(idle, 60);
   };
   setTimeout(idle, 1200);
+  // behind the loader there is nobody to wait for: every plate is got ready there
+  const left = () => sheets.reduce((n, s) => n + (s.due ? 1 + (s.plate.needs?.length ?? 0) : 0), 0);
+  const whole = async () => {
+    for (let s; window.loading.on && (s = sheets.find((one) => one.due));) {
+      s.ready();
+      window.loading.to(1 - left() / jobs);
+      await caughtUp(gl);
+    }
+  };
+  const jobs = Math.max(1, left());
+  window.loading?.wait(whole());
 }
 window.world = {
   run: (n) => {

@@ -11,7 +11,7 @@ const { max, min } = Math;
 /* clocks */
 let slow = 0;
 const adapt = (raw) => {
-    if (raw > 1.5 || document.hidden) return;
+    if (raw > 1.5 || document.hidden || window.loading?.busy) return;
     raw = min(raw, 0.5);
     slow = raw > 1 / 38 ? slow + raw : max(0, slow - raw * 0.5);
     if (slow > 1.4 && look.scale > 0.5) {

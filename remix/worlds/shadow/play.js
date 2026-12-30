@@ -308,7 +308,7 @@ if(acts[now].on>=1&&prepared!==now&&!pending&&acts[now].t>0.8){
 pending=true;
 idle(prepare);
 }
-if(took>1.5)return;
+if(took>1.5||window.loading?.busy)return;
 late=took>SLOW?late+took:Math.max(0,late-took*0.5);
 if(late>1.5&&scale>COARSEST){
 scale=Math.max(COARSEST,scale*0.8);
@@ -357,6 +357,17 @@ flies=moths(w,put);
 go(where());
 for(let i=0;i<60;i++)advance(LONGEST);
 paint(0.016);
+
+if(window.loading?.on&&!PIN&&!lowPower)
+window.loading.wait(
+(async()=>{
+for(let i=0;i<acts.length;i++){
+await new Promise((go_)=>requestAnimationFrame(go_));
+if(!acts[i].made)rehearse(acts[i]);
+window.loading.to((i+1)/acts.length);
+}
+})(),
+);
 if(PIN||still)root.classList.add('now');
 root.classList.remove('developing');
 hand(w,{
