@@ -233,8 +233,8 @@ async function start() {
     const holds = act({ t, u, lamp: light.lamp, plate: all.whole(Math.min(t, HIT)), raise, spin });
     // small bits of the plate go down the river like boats
     const afloat = u > 1.45 && u < 2.62 && ((i, p) => {
-      const j = i - made.pieces.length + 1;
-      if (j <= -46) return null;
+      if (!p.flake) return null;
+      const j = i - made.pieces.length;
       const s1 = 40 + ((((j * 53.7 + s.t * 1.1) % 150) + 150) % 150),
         side = Math.sin(j * 9.1),
         b = parts.gorge.way.place(s1, (side + Math.sign(side) * 0.45) * light.gap * 0.26),

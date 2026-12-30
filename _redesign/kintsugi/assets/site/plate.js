@@ -83,9 +83,10 @@ export function plate(rows, { chips = 260, seed = 5 } = {}) {
         r = size * (0.7 + 0.5 * dice());
       return [m[0] + r * cos(w), m[1] + r * long * sin(w)];
     });
-    const flake = dice() < 0.4;
-    solid(ring, pieces.length, { chip: true, thick: flake ? 0.16 : 0.3 + 0.7 * dice(), from: !flake && dice() < 0.4 ? 0.3 : 0 });
-    pieces.push({ middle: [...m, dish(hypot(...m))[0] - 1.5], reach: size, wide: size, side: 0, chip: true, from: hypot(m[0] - BLOW[0], m[1] - BLOW[1]) }); // prettier-ignore
+    const flake = dice() < 0.4,
+      thick = flake ? 0.16 : 0.3 + 0.7 * dice();
+    solid(ring, pieces.length, { chip: true, thick, from: !flake && dice() < 0.4 ? 0.3 : 0 });
+    pieces.push({ middle: [...m, dish(hypot(...m))[0] - 1.5], reach: size, wide: size, side: 0, chip: true, flake, from: hypot(m[0] - BLOW[0], m[1] - BLOW[1]) }); // prettier-ignore
   }
 
   // the piece that a crack belongs to: the one whose middle is nearest

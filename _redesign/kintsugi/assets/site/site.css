@@ -282,6 +282,13 @@
 .dark .ways {
   margin: 0;
 }
+@media (max-width: 30rem) {
+  .places,
+  .dark .ways {
+    max-width: 17.5rem;
+    margin-inline: auto;
+  }
+}
 
 /* ---- the pages inside: a strip of the rim along the top ---- */
 .inner {

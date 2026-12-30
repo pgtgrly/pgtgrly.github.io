@@ -6,9 +6,9 @@ import { clip, ease, mix, PI } from './paintbox.js';
 // [u, x, y, z, to the right from -z and up in degrees, how much is seen up and down, near]
 const WAY = [
   [0, 0, 88, 392, 0, 5, 0.5, 4],
-  [0.25, 84, 104, 262, -20, 5, 0.54, 3],
-  [0.5, 142, 124, 66, -74, 3, 0.62, 2],
-  [0.75, 98, 146, -96, -142, 1, 0.62, 2],
+  [0.25, 104, 102, 292, -19, 5, 0.54, 3],
+  [0.5, 208, 124, 84, -76, -1, 0.6, 2],
+  [0.75, 142, 150, -128, -137, -6, 0.6, 2],
   [1, 0, 166, -196, -180, -4, 0.54, 3],
   [1.28, 0, 200, -92, -180, -42, 0.6, 3],
   [1.5, 0, 96, -30, -180, -56, 0.72, 1],
@@ -80,7 +80,7 @@ export function way(u, aspect, crack) {
   const last = during(u, 3.42, 4);
   if (last > 0) {
     const all = Math.max(92 / aspect / 370, 0.47 / mix(1, 0.8, wide));
-    at = at.map((v, i) => mix(v, [0, 119 - 370 * all * mix(0.28, 0.15, wide), -330][i], last));
+    at = at.map((v, i) => mix(v, [0, 119 - 370 * all * mix(0.24, 0.15, wide), -330][i], last));
     lift = mix(lift, 0, last);
     high = mix(high, all, last);
   }

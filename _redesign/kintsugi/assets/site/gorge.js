@@ -19,9 +19,9 @@ vec2 broken(float s, float t, float side) {
   float y = max(0.0, (t - LIP) / (1.0 - LIP));
   y = y * (0.35 + 0.65 * y) * ${DEEP.toFixed(1)};
   float a = min(1.0, y * 0.8), out1 = max(0.0, 1.0 - t / LIP);
-  float x = (textureLod(tile, vec2(s * 0.021, y * 0.031 + 0.1), 1.0).r - 0.5) * 5.4 * a
-    + (textureLod(tile, vec2(s * 0.06 + 0.3, y * 0.11), 0.0).g - 0.5) * 2.0 * a
-    + (abs(textureLod(tile, vec2(s * 0.13, y * 0.2), 0.0).r - 0.5) - 0.12) * 1.1 * a;
+  // porcelain breaks in shallow bowls with sharp ridges between them
+  float bowl = abs(textureLod(tile, vec2(s * 0.017 + y * 0.004, y * 0.026 + 0.1), 3.4).r - 0.5), small = abs(textureLod(tile, vec2(s * 0.047 + 0.3, y * 0.071 - s * 0.01), 3.0).g - 0.5);
+  float x = (bowl * 13.0 - 1.5 + small * 4.2 - 0.6) * a;
   return vec2(side * (open * 0.5 + out1 * 2.6 + y * 0.03) + x * min(1.0, open * 0.6), y);
 }
 `;
