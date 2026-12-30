@@ -64,8 +64,8 @@ export function bench(kit, { side, layers }) {
     side,
     // nothing to see, but whatever is behind it need not be worked out
     screen: (shape, m) => put(shape, m, {}, 'screen'),
-    // from here on everything lies in front of what was put before
-    over: () => void runs.push({ over: true }),
+    // what is put in layer 0 lies in front of all in layer 1, however far away it is, and so on up to 3
+    layer: (k) => void runs.push({ layer: k }),
     shape({ corners, faces }, old) {
       const s = old ?? {
         vao: gl.createVertexArray(),
@@ -105,11 +105,9 @@ export function bench(kit, { side, layers }) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       const all = { ...values, skins };
       let now = null;
-      for (const { shape, flat, first, many, over } of runs) {
-        if (over) {
-          gl.depthMask(true);
-          gl.clear(gl.DEPTH_BUFFER_BIT);
-          now = null;
+      for (const { shape, flat, first, many, layer } of runs) {
+        if (layer !== undefined) {
+          gl.depthRange(layer / 4, (layer + 1) / 4);
           continue;
         }
         if (flat !== now) {
@@ -127,6 +125,7 @@ export function bench(kit, { side, layers }) {
       }
       gl.bindVertexArray(null);
       gl.colorMask(true, true, true, true);
+      gl.depthRange(0, 1);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       gl.disable(gl.CULL_FACE);
