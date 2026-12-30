@@ -53,7 +53,7 @@
   opacity: 0;
   pointer-events: none;
 }
-.lit .front .world {
+.lit:not([data-loading]) .front .world {
   opacity: 1;
   transition: opacity 0.25s;
 }
@@ -179,20 +179,16 @@
   mask: conic-gradient(from -60deg, #000 calc(var(--ready, 0) * 360deg), #0000 0);
 }
 /* the real ones are made of brass and air */
-.lit .board h1 {
+.lit:not([data-loading]) .board h1 {
   color: transparent;
 }
-.lit .board h1::before,
-.lit .board h1::after {
+.lit:not([data-loading]) .board h1::before,
+.lit:not([data-loading]) .board h1::after {
   visibility: hidden;
   opacity: 0;
   transition:
     opacity 0.25s,
     visibility 0s 0.25s;
-}
-/* The lamps say it for the eye */
-.front #first-view .first-note {
-  clip-path: inset(50%);
 }
 @media (scripting: enabled) {
   .front .stop.board {

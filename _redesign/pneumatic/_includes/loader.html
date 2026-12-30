@@ -1,0 +1,27 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The bellows pump, and the gauge on the wall climbs into the red. When the house is ready it can't hold on any longer and drops off. The sign above it is the page's own. {% endcomment -%}
+<style>
+#first-view.bare .loader { inset: 0; margin: 0; padding: 0; background: none; border-radius: 0; box-shadow: none; overflow: hidden; }
+#first-view.bare .first-note { left: auto; right: 0; bottom: 2.4rem; width: calc(100% - var(--x) - 57 * var(--u)); padding: 0; transform: none; font-size: 1rem; }
+#first-view { --u: min(100vw / 360, 1.2px); --x: 40%; --d: 1; }
+@media (min-width: 761px) { #first-view { --u: min(0.236svh, 0.16vw, (100svh - 22.5vw) / 255); --x: 61.4%; --d: 0.7; } }
+.floor { position: absolute; inset: auto 0 0; height: calc(33 * var(--u)); background: #f6f0df; }
+.at { position: absolute; left: var(--x); bottom: 0; }
+.tube { position: absolute; left: calc(-7 * var(--u)); bottom: 0; width: calc(14 * var(--u)); height: calc(160 * var(--u)); background: linear-gradient(90deg, #6d4a12, #f7dc7c 30%, #c8942f 55%, #7a5216); }
+.bag { position: absolute; left: calc(-57 * var(--u)); bottom: calc(-8 * var(--u)); width: calc(114 * var(--u)); height: calc(112 * var(--u)); transform-origin: 50% 100%; animation: pumps 0.62s infinite alternate cubic-bezier(0.6, 0, 0.3, 1); will-change: transform; }
+@keyframes pumps { to { transform: scaleY(0.7); } }
+.bag i { position: absolute; inset: calc(17 * var(--u)) 0 0; border-radius: calc(9 * var(--u)); background: linear-gradient(90deg, #7a120a99, #0000 26%, #ffb08a40 40%, #0000 62%, #6d0f0899), repeating-linear-gradient(#f0503a 0, #e2412e calc(10 * var(--u)), #a52a1c calc(17 * var(--u)), #f0503a calc(19 * var(--u))); }
+.bag b { position: absolute; inset: 0 0 auto; height: calc(33 * var(--u)); border-radius: 50%; background: #7a4c31; box-shadow: 0 calc(4 * var(--u)) 0 #d9ad45; }
+.dial { position: absolute; left: calc(-84 * var(--u) * var(--d)); bottom: calc(134 * var(--u)); width: calc(168 * var(--u) * var(--d)); aspect-ratio: 1; }
+.shakes { position: absolute; inset: 0; animation: shakes 0.09s infinite alternate linear; will-change: transform; }
+@keyframes shakes { from { transform: rotate(-0.7deg) scale(1); } to { transform: rotate(0.7deg) scale(1.012); } }
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.needle { position: absolute; inset: 0; transform: rotate(calc(var(--p) * 236deg - 118deg)); }
+.needle i { position: absolute; left: 47.6%; top: 17%; width: 4.8%; height: 42%; background: #16323a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.cap { position: absolute; inset: 43%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0a8, #c8942f 55%, #6d4a12); }
+#first-view[data-open] .dial { animation: drops 0.75s both cubic-bezier(0.5, -0.5, 0.9, 0.6); }
+@keyframes drops { 25% { transform: scale(1.14) rotate(-5deg); } to { transform: translateY(75svh) rotate(75deg); } }
+#first-view[data-open] :is(.floor, .bag, .tube) { animation: loader-out 0.25s both; }
+@media (max-height: 560px) { .at { display: none; } }
+</style>
+<div class="back"></div><div class="art"><div class="floor"></div><div class="at"><div class="tube"></div><div class="bag"><i></i><b></b></div><div class="dial"><div class="shakes"><svg viewBox="0 0 168 168"><defs><linearGradient id="brass" x2="1" y2="1"><stop stop-color="#fff0a0"/><stop offset=".35" stop-color="#c8942f"/><stop offset=".6" stop-color="#f7dc7c"/><stop offset="1" stop-color="#6d4a12"/></linearGradient></defs><ellipse cx="93" cy="97" rx="82" ry="80" fill="#1b5a4f" opacity=".28"/><circle cx="84" cy="84" r="82" fill="url(#brass)"/><circle cx="84" cy="84" r="69" fill="#7a5216"/><circle cx="84" cy="84" r="67" fill="#fff4dc"/><g fill="none" stroke-width="9"><path d="M36.2 109.4A54 54 0 0 1 104.2 33.9" stroke="#1f8f8a"/><path d="M104.2 33.9A54 54 0 0 1 135.6 68.2" stroke="#f4b93c"/><path d="M135.6 68.2A54 54 0 0 1 131.8 109.4" stroke="#e2412e"/></g><circle cx="84" cy="84" r="45" fill="none" stroke="#16323a" stroke-width="7" stroke-dasharray="1.6 10.18" stroke-dashoffset="-15"/></svg><div class="needle goes"><i></i></div><div class="cap"></div></div></div></div></div>

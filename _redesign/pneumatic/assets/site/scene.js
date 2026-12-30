@@ -28,7 +28,7 @@ import { way } from './way.js';
 import { mail } from './mail.js';
 import { word } from './word.js';
 import { drive } from './drive.js';
-import { expect, lamp } from './lamps.js';
+import { expect, held, lamp } from './lamps.js';
 import { ease, max, min, mix } from './paintbox.js';
 
 const canvas = document.querySelector('.world');
@@ -69,7 +69,8 @@ function written(h1) {
 }
 
 async function start() {
-  if (!(await surface(canvas, { depth: !lowPower, colour: false, antialias: true }))) return;
+  if (!(await surface(canvas, { depth: !lowPower, colour: false, antialias: true })))
+    return document.documentElement.classList.remove('js');
   const gl = canvas.getContext('webgl2'),
     kit = card(gl),
     how = HOW[level.now] ?? HOW.light,
@@ -194,6 +195,7 @@ async function start() {
     }
     lumps = [];
     for (const { c, ...q } of more) lumps.push({ ...g.lumps(c.done()), ...q });
+    if (k.office) k.office.extra.drawn = g.lumps(k.office.extra.done());
     yield;
     plot(s);
   }
@@ -275,7 +277,8 @@ async function start() {
       post.lead = leadAt(s.y);
       if (k.intro < OPENING) {
         const was = k.intro;
-        k.intro += dt;
+        // nobody would see it behind the loader
+        if (!held()) k.intro += dt;
         const t = (k.intro - 0.25) / (OPENING - 0.25);
         if (was < 0.06 && k.intro >= 0.06) post.kick(2.2, k.rush, true);
         // each sets off a little faster than the one before

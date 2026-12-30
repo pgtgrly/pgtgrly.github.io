@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Where the page is, and when a picture is due. The wall of the house is the page: it moves with it, dot for dot. `s.y` is
 // how far the page has gone, `s.u` counts the stops: 1.5 is half way from the second to the third.
-import { all, lamp } from './lamps.js';
+import { lamp } from './lamps.js';
 import { apps } from './apps.js';
 import { level, watch } from './stage/levels.js';
 import { afterTurn, bookmark } from './reader.js';
@@ -231,7 +231,6 @@ export async function drive(gl, canvas, plan) {
       await new Promise((go) => setTimeout(go, 16));
     gl.deleteSync(first);
   }
-  all();
   root.classList.add('lit');
   root.classList.remove('developing');
   if (held) {
