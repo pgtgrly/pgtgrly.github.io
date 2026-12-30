@@ -7,81 +7,100 @@ layout: null
 <html lang="en">
 <head>
 {% include site-head.html %}{% include person.html %}
-<script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
 <a href="#chimes" class="skip">Skip to the words</a>
 <canvas aria-hidden="true" class="world"></canvas>
-<header class="stop" data-stop="lock">
-  <div class="menu">
-    <nav aria-label="Site">{% include site-links.html %}</nav>
-    {% include exits.html %}
-  </div>
-  <div class="etching">{% include inner-top.html %}</div>
-  <h1 data-view>{{ t.name }}</h1>
-  <div class="nameplate">
-    <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap to turn the lock.</button></p>
-  </div>
-</header>
-<main id="chimes">
-  <section class="stop room" data-stop="chime" aria-labelledby="bell">
-    <div data-view></div>
-    <div class="leaf">
-      <p class="aside live"><button type="button" data-tap>Tap to strike the bell.</button></p>
-      <h2 id="bell">Talks</h2>
-      <p>{{ t.job }} {{ t.talking }}</p>
-      <ul class="entries">
-        {% for k in t.talks %}
-        <li><a href="{{ k.url }}"><strong>{{ k.short }}</strong><small>{{ k.event }}, {{ k.place }}</small></a></li>
-        {% endfor %}
-      </ul>
+<header class="stop key" data-stop="lock">
+  <div class="hold"><div class="face">
+    <div class="menu">
+      <nav aria-label="Site">{% include site-links.html %}</nav>
+      {% include exits.html %}
     </div>
+    <div class="etching">{% include inner-top.html %}</div>
+    <h1 data-view>{{ t.name }}</h1>
+    <div class="nameplate">
+      <p>{{ t.bio }}</p>
+      <p class="aside live"><button type="button" data-tap>Tap a pin to pick the lock.</button></p>
+    </div>
+  </div></div>
+  <p class="edge">Thirteen pins. A front door makes do with five.</p>
+</header>
+<main>
+  <section class="stop room" id="chimes" data-stop="chime" aria-labelledby="bell">
+    <div class="hold"><div class="face">
+      <div class="view" data-view></div>
+      <div class="leaf">
+        <h2 id="bell">Talks</h2>
+        <p>{{ t.job }} {{ t.talking }}</p>
+        <ul class="entries">
+          {% for k in t.talks %}
+          <li><a href="{{ k.url }}"><strong>{{ k.short }}</strong><small>{{ k.event }}, {{ k.place }}</small></a></li>
+          {% endfor %}
+        </ul>
+        <p class="aside live"><button type="button" data-tap>Tap to strike the bell.</button></p>
+      </div>
+    </div></div>
+    <p class="edge">The oldest pin locks were made of wood. You carried the key on your shoulder.</p>
   </section>
   <section class="stop room verso" data-stop="studio" aria-labelledby="key">
-    <div data-view></div>
-    <div class="leaf">
-      <p class="aside live"><button type="button" data-tap>Tap to lift the pins.</button></p>
-      <h2 id="key">{{ t.studio.name }}</h2>
-      {% if game %}{% include apps-start.html %}
-        {% for game in apps %}{% include app.html %}
-        <div class="app">
-          {% include bow.html %}
-          <h3>{{ game.name }}</h3>
-          <p>{{ game_line }}</p>
-          <a href="{{ game.link }}" class="turn">{{ game.when }}</a>
-        </div>
-        {% endfor %}
-      {% include apps-end.html %}{% endif %}
-      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
-      <p>{{ cast_line }}</p>
-      <a class="turn" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-    </div>
+    <div class="hold"><div class="face">
+      <div class="view" data-view></div>
+      <div class="leaf">
+        <h2 id="key">{{ t.studio.name }}</h2>
+        {% if game %}{% include apps-start.html %}
+          {% for game in apps %}{% include app.html %}
+          <div class="app">
+            <h3>{{ game.name }}</h3>
+            <p>{{ game_line }}</p>
+            <a href="{{ game.link }}" class="turn">{{ game.when }}</a>
+          </div>
+          {% endfor %}
+        {% include apps-end.html %}{% endif %}
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+        <p>{{ cast_line }}</p>
+        <a class="turn" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        <p class="aside live"><button type="button" data-tap>Tap the chamber to play.</button></p>
+      </div>
+    </div></div>
+    <p class="edge">Somebody is scratching behind the steel.</p>
   </section>
   <section class="stop room" data-stop="writing" aria-labelledby="notes">
-    <div data-view></div>
-    <div class="leaf">
-      <p class="aside live"><button type="button" data-tap>Tap to wind the songbird.</button></p>
-      <div class="ruled"><h2 id="notes">Writing</h2><a class="turn" href="/blog/">{{ t.say.posts }}</a></div>
-      <ol class="entries">
-        {% for q in site.posts limit: 5 %}
-        <li><a href="{{ q.url }}"><strong>{{ q.title }}</strong><small>{{ q.date | date: "%B %Y" }}</small></a></li>
-        {% endfor %}
-      </ol>
-    </div>
+    <div class="hold"><div class="face">
+      <div class="view" data-view></div>
+      <div class="leaf">
+        <div class="ruled"><h2 id="notes">Writing</h2><a class="turn" href="/blog/">{{ t.say.posts }}</a></div>
+        <ol class="entries">
+          {% for q in site.posts limit: 5 %}
+          <li><a href="{{ q.url }}"><strong>{{ q.title }}</strong><small>{{ q.date | date: "%B %Y" }}</small></a></li>
+          {% endfor %}
+        </ol>
+        <p class="aside live"><button type="button" data-tap>Tap to wind the bird.</button></p>
+      </div>
+    </div></div>
+    <p class="edge">The last bolt is the heaviest.</p>
   </section>
 </main>
-<footer class="stop room verso" data-stop="vault">
-  <div data-view></div>
-  <div class="leaf">
-    <h2>Find me</h2>
-    <ul class="keys">
-      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
-      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
-      <li><a href="/blog/">{{ t.say.blog }}</a></li>
-    </ul>
-    <p class="keys">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a class="turn" href="#top">Back to the lock</a></p>
-    <p class="aside live"><button type="button" data-tap>Tap to open the little doors.</button></p>
+<footer>
+  <div class="stop again" data-stop="again">
+    <div class="hold"><div class="face">
+      <p class="nameplate live">One full turn. The bolts are back, and the scratching is louder.</p>
+    </div></div>
+  </div>
+  <div class="stop vault" data-stop="vault">
+    <div class="hold"><div class="face">
+      <div class="view" data-view></div>
+      <div class="leaf">
+        <h2>Find me</h2>
+        <ul class="keys">
+          {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+          <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+          <li><a href="/blog/">{{ t.say.blog }}</a></li>
+        </ul>
+        <p class="keys">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the lock</a></p>
+        <p class="aside live"><button type="button" data-tap>A door as thick as a house, for one cat. Tap her.</button></p>
+      </div>
+    </div></div>
   </div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>
