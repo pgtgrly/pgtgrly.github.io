@@ -1,1 +1,1 @@
-{"mode": "both", "machines": 8, "most": 600, "slot": "-bo", "ref": "claude/world-loaders-next", "card": true, "longest": 90000, "times": 2, "names": ["crontab", "platformer", "tide", "popup", "outbreak", "kolam", "kinegram", "planisphere"]}
+{"mode": "both", "machines": 4, "most": 600, "slot": "-bo2", "ref": "claude/world-loaders-next", "card": true, "longest": 90000, "times": 2, "names": ["glass", "longcount", "yarn", "scope"]}
