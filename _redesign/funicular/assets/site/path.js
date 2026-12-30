@@ -82,10 +82,21 @@ const KEYS = [
   { u: 3.46, eye: [-7, 11, 15], aim: AIM, box: [11, 14] },
   { u: 3.7, eye: [6, 22, 40], aim: AIM, box: [18, 26] },
 ];
-// Where the lower end of the line and its upper end are seen when all of it is in sight, in shares of the window
+// Where the lower end of the line and its upper end are seen when all of it is in sight, in shares of the window: in the first
+// picture, and in the last one, where only its middle counts. The line is steep, so a wide window looks at it from the side
 const WHOLE = {
-  wide: { foot: [0.265, 0.84], head: [0.69, 0.47], from: [70, 58, 190] },
-  tall: { foot: [0.34, 0.79], head: [0.66, 0.43], from: [26, 62, 205] },
+  tall: {
+    first: { foot: [0.34, 0.79], head: [0.66, 0.43], from: [26, 62, 205] },
+    last: { foot: [0.3, 0.66], head: [0.72, 0.2], from: [26, 62, 205] },
+  },
+  wide: (r) => ({
+    first: { foot: [0.35 - 0.17 * r, 0.93], head: [0.35 + 0.17 * r, 0.55], from: [150, 62, 170] },
+    last: {
+      foot: [0.5 - 0.17 * r - 0.304 * Math.min(r, 0.625), 1.04],
+      head: [0.5 + 0.17 * r - 0.304 * Math.min(r, 0.625), 0.6],
+      from: [150, 62, 170],
+    },
+  }),
 };
 
 const spot = (d) => {
@@ -98,7 +109,6 @@ function whole(W, H, how) {
     b = spot(LONG - END),
     { from } = how,
     goal = [how.foot[0] * W, how.foot[1] * H, how.head[0] * W, how.head[1] * H];
-  let v = [from[0], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 150];
   const pose = (q) => ({ at: [q[0], from[1], from[2]], look: [q[1], q[2], -50], wide: Math.max(20, q[3]) });
   const miss = (q) => {
     const e = seenFrom(pose(q), W, H),
@@ -106,6 +116,19 @@ function whole(W, H, how) {
       r = e.dot(b);
     return [p[0] - goal[0], p[1] - goal[1], r[0] - goal[2], r[1] - goal[3]];
   };
+  // from one place or another it finds its way
+  let best = null;
+  for (const k of [1, 1.6, 0.8, 2.2, 1.3]) {
+    const v = solve([from[0], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 150 * k * Math.max(1, W / H)], miss),
+      far = hypot(...miss(v)),
+      off = Number.isFinite(far) ? far : 1e9;
+    if (!best || off < best.off) best = { v, off };
+    if (off < 0.05 * H) break;
+  }
+  return pose(best.v);
+}
+// four numbers `v` for which all four of `miss` are nothing, step by step
+function solve(v, miss) {
   for (let k = 0; k < 14; k++) {
     const m = miss(v);
     const rows = m.map((x) => [0, 0, 0, 0, -x]);
@@ -114,12 +137,11 @@ function whole(W, H, how) {
       w[i] += 0.01;
       miss(w).forEach((x, j) => (rows[j][i] = (x - m[j]) / 0.01));
     }
-    // four numbers from four equations
     for (let i = 0; i < 4; i++) {
       let best = i;
       for (let j = i; j < 4; j++) if (Math.abs(rows[j][i]) > Math.abs(rows[best][i])) best = j;
       [rows[i], rows[best]] = [rows[best], rows[i]];
-      if (Math.abs(rows[i][i]) < 1e-9) return pose(v);
+      if (Math.abs(rows[i][i]) < 1e-9) return v;
       for (let j = 0; j < 4; j++)
         if (j !== i) {
           const f = rows[j][i] / rows[i][i];
@@ -128,18 +150,18 @@ function whole(W, H, how) {
     }
     v = v.map((x, i) => x + 0.8 * Math.max(-60, Math.min(60, rows[i][4] / rows[i][i])));
   }
-  return pose(v);
+  return v;
 }
 
 // `rooms`: the free places in the window that the page gives, for 1, 2 and 3, and where the second is when half of its words
 // have gone by, and all. `ground`: how high the land is somewhere
-export function way(W, H, { last, rooms, ground }) {
+export function way(W, H, { rooms, ground }) {
   const tall = clip((H / W - 0.7) / 0.9),
-    ends = tall > 0.5 ? WHOLE.tall : WHOLE.wide,
-    first = whole(W, H, ends),
-    end = whole(W, H, last ?? ends),
+    ends = tall > 0.5 ? WHOLE.tall : WHOLE.wide(H / W),
+    first = whole(W, H, ends.first),
+    end = whole(W, H, ends.last),
     open = { x: 0, y: 0.1 * H, w: W, h: 0.8 * H },
-    more = mix(1.3, 1, tall); // a wide window shows more around the car
+    more = mix(1.14, 1, tall); // a wide window shows more around the car
   const from = (pose, d) => {
     const e = seenFrom(pose, W, H),
       p = e.dot(spot(d).map((v, i) => v + AIM[i]));

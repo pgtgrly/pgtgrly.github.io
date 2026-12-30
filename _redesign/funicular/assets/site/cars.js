@@ -7,7 +7,7 @@ import { glyph } from './letters.js';
 import { INSIDE } from './skins.js';
 import { along, beside } from './rail.js';
 import { rows } from './solid.js';
-import { PI, cos, sin, hypot } from './paintbox.js';
+import { PI, abs, atan2, cos, hypot, max, sin } from './paintbox.js';
 
 export const RED = 0xe04326,
   DEEP = 0x9d2415,
@@ -390,13 +390,23 @@ export function* build(gl, words, now) {
 }
 
 // where the parts of a car stand when its middle is `d` metres up the line and it is drawn `k` times as large as it is
-export function stand(car, d, k, { y: dip = 0, tilt = 0 } = {}) {
+export function stand(car, d, k, { y: dip = 0, tilt = 0, eye = null, toward = 0 } = {}) {
   const out = [],
     here = along(d),
     s = beside(d, car.side, k);
+  const flat = hypot(here.f[0], here.f[2]);
+  if (toward) {
+    // seen from far away it turns its name to us, as a tin car on a map can
+    const x = eye[0] - here.x,
+      z = eye[2] - here.z,
+      aside = atan2(x * here.r[0] + z * here.r[2], (-x * here.f[0] - z * here.f[2]) / flat),
+      w = Math.sign(aside) * max(0, abs(aside) - 0.42) * toward,
+      turn = ([a, b, c]) => [a * cos(w) + c * sin(w), b, c * cos(w) - a * sin(w)];
+    here.f = turn(here.f);
+    here.r = turn(here.r);
+  }
   const o = [here.x + here.r[0] * s, here.y, here.z + here.r[2] * s];
-  const flat = hypot(here.f[0], here.f[2]),
-    z = [-here.f[0] / flat, 0, -here.f[2] / flat],
+  const z = [-here.f[0] / flat, 0, -here.f[2] / flat],
     c = cos(tilt),
     n = sin(tilt),
     x = [here.r[0] * c, -n, here.r[2] * c],

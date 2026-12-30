@@ -4,7 +4,7 @@
 import { loose } from './loose.js';
 import { cos, ease, PI, sin, TAU } from './paintbox.js';
 
-const RAYS = 13,
+const RAYS = 9,
   GOLD = 0xffad2b,
   PALE = 0xffe3a6,
   BEHIND = 8; // metres from the cars
@@ -26,8 +26,8 @@ export function burst(gl) {
           long = 1.7 * far * Math.hypot(eye.across, eye.high) * open ** 1.6;
         behind.start();
         for (let i = 0; i < RAYS; i++) {
-          const w = ((i + 0.5) / RAYS) * TAU + 0.06 * sin(t * 0.21) + 0.1,
-            half = (PI / RAYS) * 0.5 * (0.35 + 0.65 * open);
+          const w = 0.26 + ((i + 0.5) / RAYS) * (PI - 0.52) + 0.05 * sin(t * 0.21),
+            half = (PI / RAYS) * 0.27 * (0.35 + 0.65 * open);
           behind.ink(i % 2 ? GOLD : PALE, { glow: 1 });
           const p = place(o, cos(w - half) * long, sin(w - half) * long),
             q = place(o, cos(w + half) * long, sin(w + half) * long);

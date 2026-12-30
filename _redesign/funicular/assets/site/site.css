@@ -156,6 +156,23 @@
     0 0 0 5px #0a2b41,
     0 11px 0 #061c2c;
 }
+/* and a small one beside the line, where the cars meet */
+.passing {
+  position: relative;
+}
+.front .passing .plate {
+  position: absolute;
+  z-index: 1;
+  top: 103svh;
+  left: 4vw;
+  max-width: 15rem;
+  margin: 0;
+  padding: 0.1rem 0.9rem 0.1rem 2.5rem;
+  background: #0f3f5e;
+  border: 3px solid #fff0cc;
+  border-radius: 10px;
+  box-shadow: 0 6px 0 #061c2c;
+}
 /* the board of departures hangs from a beam that is wider than the window */
 .bridge {
   overflow-x: clip;
@@ -421,10 +438,18 @@
 }
 
 /* wide windows: the words stand beside the picture */
+.front .board::before {
+  right: -2.6rem;
+}
+.front .passing .plate {
+  right: 4vw;
+  left: auto;
+}
 :is(.lit, .developing) .front .first {
   justify-self: end;
-  width: min(44vw, 40rem);
-  padding: 0 5vw max(1.6rem, 6svh) 0;
+  width: min(40vw, 36rem);
+  margin: 0 4vw calc(5svh + 14px) 0;
+  padding: 1.4rem 2rem 0.9rem;
 }
 :is(.lit, .developing) .front :is(.bridge, .snow) {
   grid-template-columns: minmax(0, 1fr) clamp(24rem, 39vw, 42rem);
@@ -438,7 +463,15 @@
 :is(.lit, .developing) .front .bridge .caption {
   grid-area: 1 / 1;
   align-self: end;
-  padding: 2rem 0 max(2rem, 7svh) clamp(1.6rem, 5vw, 6rem);
+  margin: 0 0 6svh clamp(1.4rem, 4vw, 5rem);
+  padding: 0 0 0.8rem;
+}
+.front .board > * {
+  margin-inline: 1.6rem;
+}
+.front .board > h2 {
+  margin-inline: 0;
+  padding: 0.16em 1.6rem 0.1em;
 }
 :is(.lit, .developing) .front .snow .caption {
   align-self: center;
@@ -449,28 +482,27 @@
 }
 :is(.lit, .developing) .front .passing {
   grid-template-columns: minmax(0, 1fr) clamp(24rem, 40vw, 42rem);
-  grid-template-rows: 100svh auto;
-  row-gap: 14svh;
+  grid-template-rows: 118svh auto auto;
 }
 :is(.lit, .developing) .front .passing .picture {
   grid-area: 1 / 1 / 2 / 3;
-  height: 62svh;
+  height: 118svh;
 }
 :is(.lit, .developing) .front .maker {
-  grid-area: 1 / 1 / 2 / 3;
-  align-self: end;
+  grid-area: 2 / 1 / 3 / 3;
   justify-self: center;
   width: min(86vw, 46rem);
-  padding: 0 0 max(1.4rem, 5svh);
+  padding: 2.4rem 2.4rem 2rem;
 }
 :is(.lit, .developing) .front .room {
-  grid-area: 2 / 1;
+  grid-area: 3 / 1;
   height: 100svh;
 }
 :is(.lit, .developing) .front .load {
-  grid-area: 2 / 2;
+  grid-area: 3 / 2;
   align-self: center;
-  padding: 0 clamp(1.6rem, 5vw, 6rem) 0 0;
+  margin-right: clamp(1.4rem, 4vw, 5rem);
+  padding: 1.6rem 1.8rem 1.1rem;
 }
 :is(.lit, .developing) .front .summit .picture {
   grid-area: 1 / 1;
@@ -522,6 +554,13 @@
   :is(.lit, .developing) .front .stop:not(.valley) .caption.board {
     margin: 2.2rem 3.4vw 0;
     padding: 0 0 0.3rem;
+  }
+  .front .board::before {
+    right: -40vw;
+  }
+  .front .passing .plate {
+    right: auto;
+    left: 4vw;
   }
   .front .board > :not(h2) {
     margin-inline: 1rem;

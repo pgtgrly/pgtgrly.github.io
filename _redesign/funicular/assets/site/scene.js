@@ -143,8 +143,10 @@ async function start() {
     s.calm || line.own.bang > 1 ? 0 : 0.012 * s.H * Math.exp(-line.own.bang * 6) * sin(line.own.bang * 46);
   // from far away the cars are as large in the picture as they are close by
   function measure(s) {
-    const want = [mix(0.36, 0.57, tall) * s.W, mix(0.33, 0.56, tall) * s.W],
-      last = mix(0.3, 0.485, tall) * s.W; // at the end both of them have to fit side by side
+    // a wide window is low, so there its height says how large they can be
+    const wide = min(0.29 * s.W, 0.45 * s.H),
+      want = [mix(wide, 0.57 * s.W, tall), mix(wide * 0.92, 0.56 * s.W, tall)],
+      last = mix(min(0.28 * s.W, 0.5 * s.H), 0.485 * s.W, tall); // at the end both of them have to fit side by side
     const far = now < 2 ? 1 - ease(clip(now / 0.5)) : ease(clip((now - 3.56) / 0.44));
     big = cars.map((car, i) => {
       const deep = eye.dot(onTrack(line.own.places[i], i))[2],
@@ -156,6 +158,8 @@ async function start() {
       stand(car, line.own.places[i], big[i], {
         y: crew.cabin[i].y + line.heavy[i],
         tilt: crew.cabin[i].tilt,
+        eye: eye.at,
+        toward: far,
       }),
     );
     looks = [0, 1].map((i) => {
@@ -184,10 +188,9 @@ async function start() {
       const [, one, two, three] = s.frames,
         room = (f, y = 0) => ({ x: f.x, y: f.y - y, w: f.w, h: f.h });
       path = way(s.W, s.H, {
-        last: { foot: [0.3, 0.66], head: [0.72, 0.2], from: [26, 62, 205] },
         rooms: {
           1: room(one),
-          2: room(two),
+          2: { ...room(two), h: mix(0.92 * s.H, two.h, tall) },
           3: room(three),
           still: room(two, 0.18 * (two.end - two.top)),
           half: room(two, (two.end - two.top) / 2),
@@ -236,6 +239,7 @@ async function start() {
     tap(s, x, y, at) {
       if (at === 3) return post.again();
       if (crate.inside(x, y)) return crate.tap(x, y);
+      if (at === 2 && together() > 0.5) return clap();
       const both = stands.map(([a], i) => {
         const p = eye.dot([0, 1, 2].map((k) => a.o[k] + a.y[k] * 4 * a.k));
         const dots = (s.W / 2 / eye.across / p[2]) * a.k;
@@ -262,6 +266,7 @@ async function start() {
     press(s, at) {
       if (at === 3) return post.again();
       if (at === 1) ring();
+      if (at === 2) return clap();
       this.tap(s, s.W * 0.1, s.H * 0.6, at);
     },
     change(s) {
