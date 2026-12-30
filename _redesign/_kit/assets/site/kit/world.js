@@ -534,6 +534,9 @@ export async function start(plan) {
   }
 
   /* making it, a slice at a time */
+  let whole;
+  const all = new Promise((go) => (whole = go)); // the page isn't let go before every stop is made
+  signal.addEventListener('abort', () => whole(), { once: true });
   const work = plan.build(w),
     slice = (ms) => {
       const end = performance.now() + ms;
@@ -544,7 +547,10 @@ export async function start(plan) {
           upTo = 99;
           return;
         }
-        if (typeof r.value === 'number') upTo = r.value;
+        if (typeof r.value === 'number') {
+          upTo = r.value;
+          if (ready) window.loading?.to(0.3 + (0.6 * upTo) / (stops.length || upTo || 1));
+        }
         if (r.value != null) return r.value;
       } while (performance.now() < end);
     };
@@ -677,7 +683,8 @@ export async function start(plan) {
       document.addEventListener('visibilitychange', make, { once: true, signal });
       return;
     }
-    const r = slice(look.low ? (!ready || waiting(u) ? 8 : 4) : !ready ? 14 : waiting(u) ? 16 : 7);
+    const held = window.loading?.on; // nobody scrolls yet, so there is more time for it
+    const r = slice(held ? 24 : look.low ? (!ready || waiting(u) ? 8 : 4) : !ready ? 14 : waiting(u) ? 16 : 7);
     // A painter can wait for a readback without blocking input, animation
     // or the browser. Its next step still observes visibility and time limits.
     if (r?.then) {
@@ -700,9 +707,13 @@ export async function start(plan) {
       }
       if (band && !plan.band?.all) return;
     } else if (still && (r != null || built)) later();
-    if (r !== 'open' && (r != null || built)) look.warm(scene, cam);
+    if (r !== 'open' && (r != null || built)) {
+      const warm = look.warm(scene, cam);
+      if (built) warm.then(whole, whole);
+    }
+    if (built && r === 'open') whole();
     if (!built) {
-      if (ready) timer = setTimeout(make, waiting(u) ? 0 : 9);
+      if (ready) timer = setTimeout(make, held || waiting(u) ? 0 : 9);
       else building = requestAnimationFrame(make);
     }
   };
@@ -722,6 +733,7 @@ export async function start(plan) {
     addEventListener('scroll', wake, { passive: true, signal });
     addEventListener('resize', wake, { signal });
   }
+  if (!band) window.loading?.wait(all);
   make();
   return w;
 }

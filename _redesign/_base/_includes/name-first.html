@@ -116,8 +116,7 @@
     if (up || over) return;
     up = true;
     if (held || !api.on) return finish();
-    if (walks) mark(0.6, 0.02);
-    else mark(0.93, 0.05);
+    if (walks || waits.length) mark(0.6, 0.2);
     settle(0);
   }
   // What a world asked to wait for, then its letters, then a walk to its stops if it needs one, then pictures without a standstill
@@ -127,7 +126,8 @@
       if (over) return;
       if (waits.length > n + all.length) return settle(n + all.length);
       Promise.race([d.fonts ? d.fonts.ready : 0, new Promise(function (go) { setTimeout(go, 2000); })]).then(function () {
-        if (walks) { walks = false; return walk(1, function () { mark(0.93, 0.05); settle(n + all.length); }); }
+        if (walks) { walks = false; return walk(1, function () { settle(n + all.length); }); }
+        mark(0.93, 0.05);
         calm(CALM[0], finish);
       });
     });
