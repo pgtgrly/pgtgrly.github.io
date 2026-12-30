@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The far end of everything. The night is one plate, the threads are short pieces of dotted line, and every galaxy is a cut-out.
-import { TONES } from '../edge.js';
+import { GOLD, TONES } from '../edge.js';
 import { between, disc, glow } from '../draw.js';
 import { night, pinwheel } from '../space.js';
 import { light, trail } from '../light.js';
@@ -29,10 +29,23 @@ export function edge(place, { s, S, pen, next, cast }) {
   const far = galaxies(m * 0.13, false),
     lit = galaxies(m * 0.14, true),
     near = galaxies(34 * s.e, false),
+    gold = cast.film(
+      {
+        w: m * 1.1,
+        h: m * 1.1,
+        n: 3,
+        draw(c, i) {
+          glow(c, 0, 0, m * 0.15, GOLD[0], { steps: 4, strength: 0.16, far: 3 });
+          pinwheel(c, 0, 0, m * 0.42, i * 2 + 1, 1, GOLD);
+          disc(c, 0, 0, m * 0.08, '#fffdf4');
+        },
+      },
+      at - 0.1,
+    ),
     gas = cast.film(
       {
-        w: Math.min(s.W, w * 2 + m * 0.7),
-        h: h * 2 + m * 0.7,
+        w: w * 2 + m * 1.6,
+        h: h * 2 + m * 1.6,
         fine: s.sharp * 0.6,
         draw(c) {
           c.translate(-place.sky.x, -place.sky.y);
@@ -107,6 +120,9 @@ export function edge(place, { s, S, pen, next, cast }) {
           size: r / (m * (on ? 0.14 : 0.13)),
           turn: between(q.i * 7, -0.5, 0.5) + (on ? Math.sin(t * 0.7 + q.i) * 0.2 : 0),
         }),
+      );
+      place.yours(pen, null, s, t, (q, r, turn) =>
+        pen.show(gold, q.i, q.x, q.y, { size: r / (m * 0.42), turn: Math.sin(turn * 0.3) * 0.3 }),
       );
       if (zoom === 1) place.shake(pen);
       S.look(0, rise ? rise * s.H * 0.9 : up);
