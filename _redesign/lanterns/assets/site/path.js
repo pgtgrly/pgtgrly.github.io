@@ -5,7 +5,7 @@ import { clip, ease, mix } from './paintbox.js';
 
 // [u, where, which way: to the side and up in degrees, how much is seen up and down (tan), upright windows: more of it]
 const WAY = [
-  [0, [0, 2.5, 70], [0, 3.6], 0.55],
+  [0, [0, 2.1, 70], [0, 3.6], 0.55],
   [0.16, [0, 5, 58], [0, 6], 0.56],
   [0.42, [2, 19, -16], [4, 9], 0.6],
   [0.62, [8, 34, -58], [-10, 17], 0.6],
@@ -18,25 +18,23 @@ const WAY = [
   [3, [40, 197, -236], [11, 1.5], 0.55],
   [3.3, [34, 176, -170], [9, -16], 0.6],
   [3.58, [18, 96, -20], [6, -17], 0.6],
-  [3.8, [5, 48, 76], [3, -18], 0.57],
-  [4, [0, 34, 104], [2, -17.5], 0.55],
+  [3.8, [3, 48, 76], [-4, -18], 0.57],
+  [4, [0, 34, 104], [-7, -17.5], 0.55],
 ];
 export const CLOUDS = [118, 176];
 
-// smooth through all points: the speed at a point comes from its neighbours, and at a stop it is zero
-function along(u, pick) {
+// smooth through all points: the speed at a point comes from its neighbours. At those that are `still` it is zero
+export function through(list, u, pick, still = () => false) {
   let i = 0;
-  while (i < WAY.length - 2 && u > WAY[i + 1][0]) i++;
-  const a = WAY[i],
-    b = WAY[i + 1],
+  while (i < list.length - 2 && u > list[i + 1][0]) i++;
+  const a = list[i],
+    b = list[i + 1],
     long = b[0] - a[0],
     k = clip((u - a[0]) / long);
   const slope = (n) => {
-    const c = WAY[n];
-    if (Number.isInteger(c[0])) return 0;
-    const l = WAY[n - 1],
-      r = WAY[n + 1];
-    return (pick(r) - pick(l)) / (r[0] - l[0]);
+    const l = list[n - 1],
+      r = list[n + 1];
+    return !l || !r || still(list[n]) ? 0 : (pick(r) - pick(l)) / (r[0] - l[0]);
   };
   const p = pick(a),
     q = pick(b),
@@ -46,6 +44,8 @@ function along(u, pick) {
     k3 = k2 * k;
   return (2 * k3 - 3 * k2 + 1) * p + (k3 - 2 * k2 + k) * s + (3 * k2 - 2 * k3) * q + (k3 - k2) * t;
 }
+// at a stop the eye hangs still
+const along = (u, pick) => through(WAY, u, pick, (w) => Number.isInteger(w[0]));
 export function way(u, aspect) {
   const at = [0, 1, 2].map((i) => along(u, (w) => w[1][i]));
   const turn = (along(u, (w) => w[2][0]) * Math.PI) / 180,

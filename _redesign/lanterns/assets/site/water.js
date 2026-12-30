@@ -43,8 +43,8 @@ void main() {
   }
   vec3 n = normalize(vec3(-s.x * 0.22, 1.0, -s.y * 0.22));
   float f = 0.035 + 0.965 * pow(1.0 - max(0.0, dot(n, d)), 4.4);
-  f = mix(f, 1.0, 0.05 + 0.16 * dayl);
-  vec3 deep = zenith * 0.10 + horizon * 0.05 + vec3(0.0004, 0.0016, 0.0022);
+  f = mix(f, 1.0, 0.05 + 0.10 * dayl) * (1.0 - 0.45 * dayl);
+  vec3 deep = zenith * (0.10 + 0.10 * dayl) + horizon * 0.05 + vec3(0.0004, 0.0016, 0.0022);
 ${
   fine
     ? `  vec2 uv = gl_FragCoord.xy / size;
@@ -57,11 +57,11 @@ ${
   // the mirrored world was painted as bright as the film wants it
   c = mix(deep * bright, c, f) ;
   vec3 g = far(vec3(0.0), eye, p) * bright;
-  float hidden = veil(eye, p);
+  float hidden = min(1.0, veil(eye, p) * 1.5);
   o = vec4(c * (1.0 - hidden * 0.9) + air(eye, p) * bright * hidden * 0.9, 1.0);`
     : `  float shine = smoothstep(0.10, 0.34, s.y + s.x * 0.4);
   float dark = clamp(1.0 - f + 0.10 + 0.5 * abs(s.y) - 0.2 * shine, 0.0, 0.94);
-  o = give(mix(deep, air(eye, p), veil(eye, p)), dark);`
+  o = give(mix(deep, air(eye, p), min(1.0, veil(eye, p) * 1.5)), dark);`
 }
 }`;
 export function water(kit, { fine }) {

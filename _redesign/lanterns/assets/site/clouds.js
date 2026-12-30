@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The sea of clouds, and the mist on the lake in the morning. A few looks along each line of sight, on a picture a third as
 // wide as the whole one: soft things need no more. The lanterns light them from inside.
-import { FRAG, SKY } from './glsl.js';
+import { FRAG, SKY, VERT, out } from './glsl.js';
 import { CLOUDS } from './path.js';
 import { HEAD } from './stage/card.js';
 
@@ -74,12 +74,12 @@ void main() {
       vec4 r = stream(p.z);
       float lit = 1.0 - smoothstep(2.86 - 0.36 * r.w - 0.03, 2.86 - 0.36 * r.w + 0.05, hour);
       vec2 e = vec2(p.x - r.x, (p.y - r.y) * 0.8) / (r.z + 9.0);
-      c += lamp * warm * lit * 0.62 * exp(-dot(e, e) * 0.62) * smoothstep(-60.0, -150.0, p.z);
-      c += lamp * near1 * exp(-t * 0.026) * 0.06;
+      c += lamp * warm * lit * 0.62 * mix(0.12, 1.0, smoothstep(slab.x + 8.0, slab.y + slab.z * 0.5, eye.y)) * exp(-dot(e, e) * 0.62) * smoothstep(-60.0, -150.0, p.z);
+      c += lamp * near1 * exp(-t * 0.05) * 0.03;
       c = mix(c, air(eye, p), 1.0 - exp(-t * thick * 1.15));
       float a1 = 1.0 - exp(-thick1 * go);
       // right round the eye it is only thin mist
-      a1 *= smoothstep(0.0, 26.0, t);
+      a1 *= slab.x > 20.0 ? smoothstep(0.0, 26.0, t) : smoothstep(110.0, 330.0, t);
       sum += c * a1 * open;
       open *= 1.0 - a1;
     }
@@ -95,7 +95,7 @@ void main() {
   o = texture(from, v) * 0.36 + (texture(from, v + dot1 * vec2(0.9, 0.4)) + texture(from, v + dot1 * vec2(-0.4, 0.9)) + texture(from, v - dot1 * vec2(0.9, 0.4)) + texture(from, v - dot1 * vec2(-0.4, 0.9))) * 0.16;
 }`;
 export const HILLS = [LOW, LOW + 12, HIGH - LOW - 8, 0.075], // the clouds
-  MIST = [-1, 0, 9, 0.006]; // the mist on the lake
+  MIST = [-1, 0, 12, 0.009]; // the mist on the lake
 
 export function clouds(kit) {
   const { gl } = kit,
@@ -113,5 +113,82 @@ export function clouds(kit) {
     kit.use(lay, { from: film.mist, dot1: [1 / film.mist.w, 1 / film.mist.h] });
     kit.fill();
     gl.enable(gl.DEPTH_TEST);
+  };
+}
+
+/* The light level: the same clouds as one bent sheet with a net of its own, lit once for each place on it */
+const SHEET = `${VERT}
+in vec2 at; // which way from the eye, and how far
+uniform sampler2D tile;
+uniform float time;
+uniform vec3 front;
+${TOPS.replaceAll('0.0).z', '3.0).z')}
+out vec3 p;
+out float deep1;
+void main() {
+  float r = 6.0 + 1500.0 * at.y * at.y * at.y, a = atan(front.x, -front.z) + at.x * 1.15;
+  vec2 q = eye.xz + vec2(sin(a), -cos(a)) * r;
+  // it sinks where the lake is, so that it can be seen from there
+  p = vec3(q.x, tops(q, time) - 5.0, q.y);
+  deep1 = r;
+  gl_Position = seen(p);
+}`;
+const COVER = `${FRAG}
+in vec3 p;
+in float deep1;
+out vec4 o;
+uniform vec3 eye;
+uniform sampler2D tile;
+uniform float time, hour, warm;
+${SKY}
+${TOPS}
+${STREAM}
+${out(false)}
+void main() {
+  vec2 q = p.xz;
+  vec3 toLight = sunDir.y > -0.02 ? sunDir : moonDir, lightCol = sunDir.y > -0.02 ? sunCol : moonCol * 1.25;
+  float a = texture(tile, q * 0.0047 - time * 0.001, 2.0).z, b = texture(tile, q * 0.0125 + a * 0.05, 1.5).z,
+    c1 = texture(tile, (q + normalize(toLight.xz) * 16.0) * 0.0125 + a * 0.05, 1.5).z, w = texture(tile, q * 0.031 + b * 0.05, 1.0).x;
+  float t = p.y - slab.y, high = clamp(t / slab.z, 0.0, 1.2);
+  float lit1 = clamp(0.40 + 1.15 * (b - c1) + 0.7 * (high - 0.45) + 0.3 * (w - 0.5), 0.0, 1.0);
+  float above = smoothstep(-6.0, 10.0, eye.y - p.y);
+  vec3 c = lightCol * lit1 * 0.27 * mix(0.2, 1.0, above) + (zenith * 0.75 + horizon * 0.30) * (0.30 + 0.70 * high) * (0.7 + 0.6 * b) + glowCol * 0.06;
+  vec4 r = stream(p.z);
+  float burn = 1.0 - smoothstep(2.83 - 0.36 * r.w, 2.91 - 0.36 * r.w, hour);
+  vec2 e = vec2(p.x - r.x, (p.y - r.y) * 0.8) / (r.z + 9.0);
+  c += vec3(1.0, 0.34, 0.075) * warm * burn * 0.42 * exp(-dot(e, e) * 0.62) * smoothstep(-60.0, -150.0, p.z) * above;
+  float solid = smoothstep(8.0, 58.0, length(p - eye)) * smoothstep(1300.0, 700.0 + 200.0 * b, deep1) * smoothstep(0.06, 0.34, high * 0.6 + b * 0.5);
+  c = mix(far(c, eye, p), air(eye, p), 0.75 * (1.0 - exp(-length(p - eye) * 0.0021)));
+  o = give(c, solid);
+}`;
+export function cover(kit) {
+  const { gl } = kit,
+    face = kit.program(COVER, SHEET);
+  const ACROSS = 56,
+    DEEP = 60;
+  const at = [],
+    order = [];
+  for (let j = 0; j <= DEEP; j++) for (let i = 0; i <= ACROSS; i++) at.push((i / ACROSS) * 2 - 1, j / DEEP);
+  // the furthest first
+  for (let j = DEEP - 1; j >= 0; j--)
+    for (let i = 0; i < ACROSS; i++) {
+      const a = j * (ACROSS + 1) + i,
+        b = a + ACROSS + 1;
+      order.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  const all = gl.createVertexArray();
+  gl.bindVertexArray(all);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(at), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(order), gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return (values) => {
+    kit.use(face, values);
+    gl.bindVertexArray(all);
+    gl.drawElements(gl.TRIANGLES, order.length, gl.UNSIGNED_SHORT, 0);
+    gl.bindVertexArray(null);
   };
 }

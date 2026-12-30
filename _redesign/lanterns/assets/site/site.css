@@ -75,6 +75,10 @@
 }
 
 /* ---- the lake at night ---- */
+.lake .menu {
+  position: relative;
+  background: linear-gradient(#0a0c1e9c, #0a0c1e70 68%, transparent);
+}
 .front header[data-stop] {
   display: grid;
   min-height: 100svh;
@@ -93,7 +97,7 @@
 }
 @media (min-aspect-ratio: 105/100) {
   .lake h1 {
-    font-size: min(13vw, 30svh);
+    font-size: min(10.4vw, 30svh);
     white-space: nowrap;
   }
 }
@@ -106,8 +110,8 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -3.4rem 0 0;
-  background: linear-gradient(transparent, #0a0c1ec4 4.6rem);
+  inset: -3.4rem 0 -9rem;
+  background: linear-gradient(transparent, #0a0c1ec4 4.6rem calc(100% - 9rem), transparent);
 }
 .lake .lead {
   max-width: 40em;

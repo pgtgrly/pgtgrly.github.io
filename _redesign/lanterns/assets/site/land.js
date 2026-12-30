@@ -124,7 +124,10 @@ void main() {
   vec3 to = crowd.xyz - p;
   float l = length(to);
   light += vec3(1.0, 0.42, 0.12) * crowd.w * (0.3 + 0.7 * max(0.0, dot(m, to / l))) / (1.0 + l * l / 5200.0);
-  o = give(far(c * light, eye, p), 1.0);
+  c = far(c * light, eye, p);
+  // seen from under the water it goes soft towards its peaks
+  if (eye.y < 0.0) c = mix(c, air(eye, p), smoothstep(12.0, 120.0, p.y));
+  o = give(c, 1.0);
 }`;
 
 export function land(kit, { fine }) {

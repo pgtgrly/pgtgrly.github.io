@@ -15,7 +15,8 @@ const BOX = [84, 96, 190]; // metres round the eye in which the near ones are
 const RUSH = 58, // the opening shows so many seconds in the first few
   RUSHED = 4.6;
 
-export const howMany = (level) => Object.values(MOST[level]).reduce((a, b) => a + b);
+const EXTRA = 40; // those of the boat
+export const howMany = (level) => Object.values(MOST[level]).reduce((a, b) => a + b) + EXTRA;
 // the opening runs fast and then slows down to the pace of a real night
 export const pace = (t) => t + RUSH * (1 - (1 - clip(t / RUSHED)) ** 2.2);
 
@@ -63,7 +64,8 @@ export function crowd(level) {
     writers = seeds(most.name, () => ({ seed: dice(), size: rnd(0.95, 1.06), a: rnd(-1, 1), b: rnd(-1, 1), c: rnd(-1, 1), wait: dice() }));
   let title = [],
     last = [],
-    room = null;
+    room = null,
+    menu = null;
 
   const list = new Float32Array(total * 8), // place, size, light, lean, lean, which
     deep = new Float32Array(total),
@@ -96,8 +98,9 @@ export function crowd(level) {
       return n;
     },
     // `free`: the part of the sky that belongs to the name, and where the eye is then
-    names(first, end, free) {
+    names(first, end, free, top) {
       room = free;
+      menu = top;
       title = first.slice(0, most.name);
       last = end.slice(0, most.name);
     },
@@ -131,10 +134,23 @@ export function crowd(level) {
       }
     },
     /* where they all are now. `t`: seconds since the first flame. `u`: the place on the page */
-    fill({ t, u, eye, dt, keep }) {
+    fill({ t, u, eye, dt, keep, boat, more }) {
       n = 0;
       const T = pace(t),
         [ex, ey, ez] = eye.at;
+      // between the eye and the boat it stays free
+      const bx = boat.x - ex,
+        by = boat.y + 1.3 - ey,
+        bz = boat.z - ez,
+        bl = hypot(bx, by, bz);
+      const clear = (x, y, z, size) => {
+        const a = x - ex,
+          b = y + size / 2 - ey,
+          c = z - ez,
+          l = (a * bx + b * by + c * bz) / bl;
+        if (l < 0.5 || l > bl - 1) return 1;
+        return ease((hypot(a - (bx * l) / bl, b - (by * l) / bl, c - (bz * l) / bl) - size * 0.5) / l / 0.07 - 1.7);
+      };
       const blown = (k, i, x, y, z) => {
         const at = wind[k].at,
           j = i * 6;
@@ -159,16 +175,16 @@ export function crowd(level) {
           }
         return j;
       };
+      const first = (x, z) => 0.85 + (hypot(x - boat.x, z - boat.z) / 270) ** 0.7 * 1.5;
       const lean = (k, j) => [clip2(wind[k].at[j + 3] * 0.12), clip2(wind[k].at[j + 5] * 0.12)];
 
       /* on the lake and up from it */
-      const still = u > 3.35; // the morning after: nobody rises any more
       if (u < 2.1) {
         const seen = 1 - ease((u - 1.7) / 0.4);
         for (let i = 0; i < most.lake; i++) {
           const l = lake[i];
-          // lit in a wave that comes from the far shore
-          const wave = 0.15 + ((l.z + 215) / 275) * 1.5 + l.seed * 0.5,
+          // Botch lights the first one, and from there it goes on over the whole lake
+          const wave = first(l.x, l.z) + l.seed * 0.4,
             lit = ease((t - wave) / 0.35);
           let age = T - 14 - l.start;
           if (age > 0) age %= ROUND;
@@ -178,7 +194,7 @@ export function crowd(level) {
           let x = l.x + l.side * 5 * (1 - exp(-a * 0.05)) + l.swing * sin(T * 0.17 + l.seed * 40) * clip(a / 9) + y * 0.05,
             z = l.z - y * 0.42 - l.swing * cos(T * 0.13 + l.seed * 70) * clip(a / 9);
           const bob = a > 0 ? 0 : 0.05 * sin(T * 0.9 + l.seed * 50);
-          const size = l.size * seen * ease((T - 0) * 9) * (1 - ease((a - ROUND + 26) / 24)) * (age < 0 ? 1 : ease((a + 0.4) / 0.4));
+          let size = l.size * seen * ease((T - 0) * 9) * (1 - ease((a - ROUND + 26) / 24)) * (age < 0 ? 1 : ease((a + 0.4) / 0.4));
           if (size < 0.02) continue;
           // in front of and behind the name there is room for it
           let there = 1;
@@ -188,7 +204,12 @@ export function crowd(level) {
               v = room[6] + (y - room[6]) * k;
             const o = Math.max(Math.abs(h - room[0]) / room[1], Math.abs(v - room[2]) / room[3]);
             there = 1 - (1 - ease((o - 0.96) / 0.3)) * (1 - ease((u - 0.1) / 0.25));
+            // and none flies behind the words at the top
+            const e = Math.max(Math.abs(h - menu[0]) / menu[1], Math.abs(v - menu[2]) / menu[3]);
+            size *= 1 - (1 - ease((e - 1) / 0.22)) * (1 - ease((u - 0.05) / 0.1));
           }
+          // nothing lies in the way of the boat or between it and the eye
+          if (a === 0 && z > boat.z - 3 && Math.abs(x - boat.x) < 4.6 && u < 0.5) continue;
           const j = blown('lake', i, x, y, z),
             w = wind.lake.at,
             [p, q] = lean('lake', j);
@@ -204,8 +225,8 @@ export function crowd(level) {
             [gx, gy, gz, size] = title[i];
           const sx = gx * 0.9 + w.a * 22,
             sz = gz + w.b * 34 + 6,
-            wave = 0.35 + ((sz + 215) / 275) * 1.35 + w.seed * 0.35,
-            from = 1.0 + w.wait * 0.9,
+            wave = first(sx, sz) + w.seed * 0.3,
+            from = wave + 0.25 + w.wait * 0.5,
             k = keep ? 1 : clip((t - from) / 2.15),
             e = k * k * k * (k * (6 * k - 15) + 10),
             arc = sin(PI * e);
@@ -237,7 +258,7 @@ export function crowd(level) {
             y = wrap(l.y * BOX[1] + go, cy, BOX[1]),
             z = wrap(l.z * BOX[2] - go * 0.25, cz, BOX[2]);
           const side = Math.max(Math.abs(x - cx) / BOX[0], Math.abs(y - cy) / BOX[1], Math.abs(z - cz) / BOX[2]) * 2,
-            size = l.size * ease((1 - side) / 0.16) * ease((y + 1) / 2);
+            size = l.size * ease((1 - side) / 0.16) * ease((y + 1) / 2) * clear(x, y, z, l.size);
           if (size < 0.03) continue;
           const j = blown('near', i, x, y, z),
             w = wind.near.at,
@@ -258,7 +279,7 @@ export function crowd(level) {
           // at first light they go out, the furthest first
           const out = 2.86 - 0.36 * s + 0.09 * (l.seed - 0.5),
             lit = 1 - ease((u - out) / 0.05);
-          const size = l.size * seen * ease(s / 0.05) * ease((1 - s) / 0.08);
+          const size = l.size * seen * ease(s / 0.05) * ease((1 - s) / 0.08) * clear(x, y, z, l.size);
           if (size < 0.03) continue;
           const j = blown('river', i, x, y, z),
             w = wind.river.at,
@@ -275,15 +296,15 @@ export function crowd(level) {
             bob = 0.03 * sin(T * 0.8 + w.seed * 70);
           const j = blown('name', i, x, 0, z),
             o = wind.name.at;
-          put(x + o[j], -0.12 * size + bob, z + o[j + 2], size * w.size * seen, all.again ? all.again(i, x, z) : 0, 0.10 * sin(T * 0.4 + w.seed * 90) + 0.08 * w.a, 0.12 * w.b + 0.05 * sin(T * 0.33 + w.seed * 30), w.seed);
+          put(x + o[j], -0.12 * size + bob, z + o[j + 2], size * w.size * seen, all.again(i, x, z), 0.10 * sin(T * 0.4 + w.seed * 90) + 0.08 * w.a, 0.12 * w.b + 0.05 * sin(T * 0.33 + w.seed * 30), w.seed);
         }
         for (let i = 0; i < most.lake * 0.3; i++) {
           const l = lake[i];
           if (all.free && !all.free(l.x * 1.35, l.z)) continue;
-          put(l.x * 1.35, -0.13 + 0.03 * sin(T * 0.8 + l.seed * 70), l.z, l.size * seen, 0, 0.16 * (l.seed - 0.5) + 0.05 * sin(T * 0.4 + l.seed * 60), 0.2 * l.side * 0.5, l.seed);
+          put(l.x * 1.35, -0.13 + 0.03 * sin(T * 0.8 + l.seed * 70), l.z, l.size * seen, 0.7 * all.again(i, l.x * 1.35, l.z), 0.16 * (l.seed - 0.5) + 0.05 * sin(T * 0.4 + l.seed * 60), 0.2 * l.side * 0.5, l.seed);
         }
       }
-      void still;
+      more(put);
       return n;
     },
     // the furthest first, into the numbers that the card gets

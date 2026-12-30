@@ -260,6 +260,8 @@ export async function drive(gl, canvas, plan) {
   root.classList.remove('developing');
   if (held) {
     window.photograph = photo;
+    // lets so many pictures go by at the same place
+    window.later = (n) => (run(n), paint());
     document.title += ' ready';
   } else go();
 

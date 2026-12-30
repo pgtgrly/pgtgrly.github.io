@@ -39,23 +39,26 @@ float hills(vec2 p, float round) {
 export const SKY = `
 uniform vec3 sunDir, sunCol, moonDir, moonCol, zenith, horizon, glowCol;
 uniform float thick;
-vec3 sky(vec3 d) {
+vec3 sky(vec3 d, float level1) {
   float h = max(d.y, 0.0), s = max(0.0, dot(d, sunDir)),
-    low = exp(-h * 4.6), side = max(0.0, dot(normalize(d.xz + 1e-5), normalize(sunDir.xz + 1e-5)));
+    low = exp(-h * 4.6), side = level1 * max(0.0, dot(normalize(d.xz + 1e-5), normalize(sunDir.xz + 1e-5)));
   vec3 c = mix(zenith, horizon, low);
-  c += glowCol * exp(-h * 7.5) * (0.16 + 0.84 * pow(side, 5.0));
+  // by day it stays close to the sun
+  float day = smoothstep(0.0, 0.08, sunDir.y);
+  c += glowCol * exp(-h * 7.5) * mix(0.16 + 0.84 * pow(side, 5.0), 0.05 + 0.95 * pow(side, 70.0), day);
   c += sunCol * (pow(s, 9.0) * 0.07 + pow(s, 90.0) * 0.16);
   float m = max(0.0, dot(d, moonDir));
   c += moonCol * (pow(m, 40.0) * 0.05 + pow(m, 700.0) * 0.22);
   return c;
 }
+vec3 sky(vec3 d) { return sky(d, 1.0); }
 // how much of a thing the air between hides, and what colour that air has. Less air higher up
 float veil(vec3 eye, vec3 p) {
   return 1.0 - exp(-length(p - eye) * thick * exp(-max(0.0, min(eye.y, p.y)) / 90.0));
 }
 vec3 air(vec3 eye, vec3 p) {
   vec3 q = normalize(p - eye);
-  return sky(normalize(vec3(q.x, max(q.y, 0.02), q.z)));
+  return sky(normalize(vec3(q.x, max(q.y, 0.02), q.z)), length(q.xz));
 }
 vec3 far(vec3 c, vec3 eye, vec3 p) {
   return mix(c, air(eye, p), veil(eye, p));

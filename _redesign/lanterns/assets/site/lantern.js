@@ -80,11 +80,14 @@ vec3 outside(vec3 n) {
   vec3 w = ex * n.x + axis * n.y + ez * n.z;
   float s = dot(w, sunDir);
   vec3 c = mix(horizon * 0.85 + glowCol * 0.18, zenith * 1.1 + horizon * 0.25, 0.5 + 0.5 * w.y) * 0.75;
-  c += sunCol * (max(0.0, s) * 0.17 + max(0.0, -s) * vec3(0.12, 0.085, 0.06));
+  c += sunCol * (max(0.0, s) * 0.17 + max(0.0, 0.25 - s) * vec3(0.150, 0.118, 0.085));
   c += moonCol * max(0.0, dot(w, moonDir)) * 0.22;
   return c;
 }
+// one that a visitor lets go is red
+vec3 red(vec3 c, float seed) { return seed < 1.5 ? c : vec3(c.r * 0.95, c.g * 0.34 + c.r * 0.012, c.b * 0.55 + c.r * 0.05); }
 vec3 dye(float seed) {
+  if (seed > 1.5) return vec3(0.86, 0.16, 0.12);
   float k = fract(seed * 7.31);
   return k < 0.55 ? vec3(0.92, 0.88, 0.80) : k < 0.85 ? vec3(0.94, 0.76, 0.70) : vec3(0.93, 0.62, 0.50);
 }
@@ -107,7 +110,7 @@ ${
     c = fire(i);
     c += vec3(2.2, 1.35, 0.5) * lit * exp(-dot(vec2(q.x * 7.0, (y - 0.05) * 9.0), vec2(q.x * 7.0, (y - 0.05) * 9.0))) * (0.5 + 0.6 * up);
     n = normalize(vec3(x, 0.55 * (y - 0.35), sqrt(max(0.0, 1.0 - x * x))));
-    c += outside(n) * dye(seed);
+    c = red(c, seed) + outside(n) * dye(seed);
   } else`
 }
   {
@@ -160,7 +163,7 @@ ${words ? '    i = mix(i, 0.98 + 0.55 * exp(-y * 3.2), even);' : ''}
     float off = length(v1 - d * dot(v1, d));
     i += lit * (into > 0.5 ? 0.5 : 0.95) * exp(-off * off * 42.0);
     i *= 1.0 + into * 0.75;
-    c = fire(i);
+    c = red(fire(i), seed);
 ${
   words
     ? `    if (play > 0.0 && into < 0.5 && p.z > 0.0) {
