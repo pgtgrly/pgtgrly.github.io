@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The tour follows the scroll, with a tap to make the little runner jump.
+import { early } from './linking.js';
 import { state } from './state.js';
 import { setStyle } from './pen.js';
 import { root, band, q, still, pinned } from './page.js';
@@ -38,7 +39,7 @@ const restoreTurn = onRestart(() => state.fc);
 await loaded;
 if (band) root.classList.add('js', 'set');
 fit();
-if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) {
+if (early(look.r.getContext())) {
   await Promise.all([
     look.warm(scene, cam, [D.cookie]),
     look.warm(ink, cam),

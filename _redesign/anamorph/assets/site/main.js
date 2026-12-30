@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Walking round the cloud. Hundreds of things hang on threads in one place, and from a few spots on the ring round them they add up to something.
+import { early } from './linking.js';
 import { surface } from './surface.js';
 import { bookmark, readingApp } from './reader.js';
 import { lenses, framePicture } from './labels.js';
@@ -407,7 +408,7 @@ async function start() {
     if (hit > 1) w.sound.play('thud', { size, hit });
   };
   // While the hall is being lit, leave the entire illustrated page usable.
-  if (w.hall.look.r.getContext().getExtension('KHR_parallel_shader_compile'))
+  if (early(w.hall.look.r.getContext()))
     await Promise.all([w.hall.scene, w.hall.mirScene].map((scene) => w.hall.look.warm(scene, w.hall.cam)));
   const restore = bookmark();
   boards.app = apps.app;

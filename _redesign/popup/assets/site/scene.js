@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The book lies on the desk and opens.
+import { early } from './linking.js';
 import { bookmark, afterTurn, onRestart } from './reader.js';
 import { whenIdle, whileVisible } from './visible.js';
 import { sheets, fonts, wipe } from './leaves.js';
@@ -160,7 +161,7 @@ const begin = () => {
           window.loading.to((i + 0.5) / N);
           await new Promise((go) => requestAnimationFrame(go));
         }
-        if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
+        if (early(look.r.getContext())) await look.warm(scene, cam);
       })(),
     );
   state.pos = where();
@@ -202,7 +203,7 @@ const begin = () => {
       () => {
         if (signal.aborted) return;
         build(i);
-        if (!spare && look.r.getContext().getExtension('KHR_parallel_shader_compile')) look.warm(scene, cam);
+        if (!spare && early(look.r.getContext())) look.warm(scene, cam);
         if (!spare) rest(i + 1);
       },
       { fallback: 30 },

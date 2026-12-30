@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One room, one still camera, and a rule: nothing moves while your eyes are open. Scrolling closes them.
+import { early } from './linking.js';
 import { whenIdle } from './visible.js';
 import { effectsButton } from './sound/button.js';
 import { measureSheets, readSheet, sheetFocus } from './sheets.js';
@@ -1121,7 +1122,7 @@ const warm = async () => {
   shoot();
   light(0);
   scene.updateMatrixWorld();
-  if (gl.getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
+  if (early(gl)) await look.warm(scene, cam);
 };
 const reveal = () => {
   root.classList.remove('developing');

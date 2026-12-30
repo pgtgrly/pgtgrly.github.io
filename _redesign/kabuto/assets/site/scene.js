@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One long dark room, walked from end to end with a single flame: the name laced in silk, the masks, the helmets, the workshop, the suit.
+import { early } from './linking.js';
 import { frameBudget, whenIdle } from './visible.js';
 import { releaseForms } from './kabuto/form.js';
 import { bookmark, leaveScene, readingApp } from './reader.js';
@@ -220,7 +221,7 @@ const make = (i) =>
   (making[i] ??= Promise.resolve(MAKE[i]()).then(async (s) => {
     if (signal.aborted) return;
     put(i, s);
-    if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
+    if (early(look.r.getContext())) await look.warm(scene, cam);
     if (signal.aborted || stops[i] !== s) return;
     if (i === 0 && arrive >= ARRIVE) s.laced(1e3);
     finished[i] = true;

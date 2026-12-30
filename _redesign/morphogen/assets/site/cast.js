@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The animals on this page: each is hired when the visitor comes near its wall, grown by a small pool of workers, and put in the light.
 import { lowPower } from './window.js';
-import { compileScene } from './linking.js';
+import { compileScene, early } from './linking.js';
 import { whenIdle } from './visible.js';
 import * as T from './kit/three.min.js';
 import { fetched } from './kit/fetch.js';
@@ -56,7 +56,7 @@ function arrive(c, body) {
   c.hairs = c.a.b.fur?.geometry.instanceCount;
   scene.add(c.a.group);
   c.ready = 1;
-  if (r.getContext().getExtension('KHR_parallel_shader_compile'))
+  if (early(r.getContext()))
     Promise.race([
       compileScene(r, c.a.group, cam, scene).catch(() => {}),
       new Promise((late) => setTimeout(late, LONGEST)),

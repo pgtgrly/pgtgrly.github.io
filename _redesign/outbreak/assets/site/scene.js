@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The whole of it: it keeps the time, follows the scroll, moves the camera and gives every part its turn.
+import { early } from './linking.js';
 import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { Look } from './kit/look.js';
@@ -510,7 +511,7 @@ function showApp(control) {
 showApp(selected);
 apps.onFrame(({ app, d }) => (world.at === 4 ? world.stops[4].change(app, d, still() || world.tidy) : null));
 
-if (world.look.r.getContext().getExtension('KHR_parallel_shader_compile'))
+if (early(world.look.r.getContext()))
   await world.look.warm(world.room.scene, world.camera);
 world.run = (n) => {
   for (let i = 0; i < n; i++) world.step(0.05);

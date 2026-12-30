@@ -75,6 +75,13 @@ export function sampleLimit(gl, colour = gl.RGBA16F, depth = gl.DEPTH_COMPONENT2
     .sort((a, b) => b - a);
   return (limit) => choices.find((n) => n <= limit) ?? 0;
 }
+// Is there no graphics card? Then the processor draws, and links every program by itself, one after the other.
+export function software(gl) {
+  const card = gl.getExtension('WEBGL_debug_renderer_info');
+  return /swiftshader|llvmpipe|software|basic render/i.test(
+    gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+  );
+}
 // Keep at most one moving frame ahead of the reader. A zero timeout
 // checks the previous frame without waiting for it. While it is in flight
 // the browser can handle taps and scrolling. The next draw reads the

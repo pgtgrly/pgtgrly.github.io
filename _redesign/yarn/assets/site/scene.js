@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // One strand of wool. It is knitted into everything here, from the name to the last sheep, and it can be pulled out again.
+import { early } from './linking.js';
 import { whileVisible } from './visible.js';
 import { dwell } from './dwell.js';
 import { bookmark } from './reader.js';
@@ -643,7 +644,7 @@ const go = async () => {
         from = performance.now();
       }
     }
-    if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
+    if (early(look.r.getContext())) await look.warm(scene, cam);
     fit();
     if (!band) measure();
     const restoreReading = bookmark('.part');
@@ -681,14 +682,14 @@ const go = async () => {
   const next = async () => {
     const d = job.next().done;
     if (!d) return setTimeout(next, 0);
-    if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
+    if (early(look.r.getContext())) await look.warm(scene, cam);
     fit();
     const restoreReading = bookmark('.part');
     root.classList.add('lit', 'developing');
     if (!band) measure();
     restoreReading((i, _part, control) => labelsAt.go(i, control));
     done();
-    if (window.loading?.on && look.r.getContext().getExtension('KHR_parallel_shader_compile'))
+    if (window.loading?.on)
       window.loading.wait(look.warm(scene, cam));
     // the last letters are knitted where somebody can see it
     const knit = () => {

@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The long count, as a stone machine set to today: the clock, and how the page keeps up with it.
-import { compileScene } from './linking.js';
+import { compileScene, early } from './linking.js';
 import { whileVisible } from './visible.js';
 import { state } from './state.js';
 import * as T from './kit/three.min.js';
@@ -108,7 +108,7 @@ build();
 fit();
 hour();
 aim();
-if (gl.getExtension('KHR_parallel_shader_compile')) await compileScene(r, scene, cam);
+if (early(gl)) await compileScene(r, scene, cam);
 window.loading?.wait(look.fetch(scene, cam));
 if (signal.aborted) throw signal.reason;
 const restore = bookmark('.act');
@@ -118,11 +118,11 @@ fit();
 restore(arrive);
 state.u = where();
 // The days count up to today, once somebody can see them.
-const early = () => {
+const lately = () => {
   if (state.live && pin == null && state.u < 0.5) state.n = TODAY - 17;
 };
-early();
-if (window.loading?.on) window.loading.opened.then(early);
+lately();
+if (window.loading?.on) window.loading.opened.then(lately);
 let waiting = 0;
 const redraw = () => {
   if (state.live || pin != null || document.hidden || waiting) return;

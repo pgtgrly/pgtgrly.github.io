@@ -3,7 +3,7 @@
 import { bookmark } from './reader.js';
 import { pageTurns } from './page-turns.js';
 import { apps } from './apps.js';
-import { compileScene } from './linking.js';
+import { compileScene, early } from './linking.js';
 import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { fetched } from './kit/fetch.js';
@@ -265,7 +265,7 @@ export async function begin(flat) {
   ).catch(() => 0);
   const world = (window.world = new World());
   const { renderer, desk, ink, paintings } = world;
-  if (renderer.getContext().getExtension('KHR_parallel_shader_compile'))
+  if (early(renderer.getContext()))
     await Promise.all([
       compileScene(renderer, paintings.scene, paintings.cam),
       compileScene(renderer, desk.scene, desk.lens),

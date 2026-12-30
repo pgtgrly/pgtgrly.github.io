@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stall. Puts the shots in order, runs the cooking clock from the scroll bar, swings the camera from one shot to the next, and draws.
-import { compileScene } from './linking.js';
+import { compileScene, early } from './linking.js';
 import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { fetched } from './kit/fetch.js';
@@ -275,7 +275,7 @@ const initial = rows.findIndex((row) => row.getBoundingClientRect().bottom > inn
 make(
   Q.has('u') ? Math.min(rows.length - 1, Math.max(0, Math.round(+Q.get('u') || 0))) : Math.max(0, initial),
 );
-if (gl.getContext().getExtension('KHR_parallel_shader_compile')) await compileScene(gl, scene, cam);
+if (early(gl.getContext())) await compileScene(gl, scene, cam);
 const restore = bookmark('.row');
 document.documentElement.classList.add('js');
 page.start(stall, () => shots[on]?.made);

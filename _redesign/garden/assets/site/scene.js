@@ -408,7 +408,7 @@ async function go(canvas) {
     if (lantern) lantern.visible = false;
     await w.look.warm(w.scene, g.view.cam);
     // the fireflies are a lamp that comes on at dusk, and a scene with one lamp more needs other programs
-    if (lantern && window.loading?.on) {
+    if (lantern && window.loading?.spare()) {
       lantern.visible = true;
       await w.look.link(w.scene.children, w.scene, g.view.cam);
     }

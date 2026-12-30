@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The stage manager. Reads the page you see, builds what holds it up, and turns it round when you scroll.
+import { early } from './linking.js';
 import { whileVisible } from './visible.js';
 import * as T from './kit/three.min.js';
 import { clamp, mix, smooth } from './kit/shape.js';
@@ -747,7 +748,7 @@ async function rehearse() {
     scene.updateMatrixWorld(true);
     await house.warm(scene, cam);
     window.loading?.to((i + 1) / all.length);
-    if (!window.loading?.on) break;
+    if (!window.loading?.spare()) break;
   }
   for (const a of acts) a.g.visible = false;
   v = was = before;
@@ -757,14 +758,14 @@ async function rehearse() {
 root.classList.add('developing');
 fit();
 root.classList.remove('live');
-if (house.r.getContext().getExtension('KHR_parallel_shader_compile')) {
+if (early(house.r.getContext())) {
   // The measured boards are ready but the lights are still warming up.
   // Leave the paper page in place and keep its links and selector live.
   if (hero.peep?.hatch) hero.glimmer();
   await house.warm(scene, cam);
   // While the page is held, set every scene of the evening once, so its
   // paint and lamps are ready before anybody walks in on them.
-  if (window.loading?.on && !still)
+  if (window.loading?.spare() && !still)
     await rehearse().catch((e) => {
       console.error('Backstage: the rehearsal stopped', e);
     });

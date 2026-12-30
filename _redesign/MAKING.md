@@ -91,8 +91,9 @@ Nobody scrolls before the world is ready: everything is there that a scroll need
 | `await window.loading?.opened` | the page can be scrolled now. An opening begins here, or nobody sees it |
 | `window.loading?.on` | whether the page is held |
 | `window.loading?.busy` | whether something is being made behind the loader. Then a slow picture says nothing about the device, so nothing is made simpler because of it |
+| `window.loading?.spare()` | whether there is time left, about six seconds in all, for things that are nice to have ready but can also be made later |
 
-`look.warm(scene, camera)` in the kit does more than link the programs while the page is held: every shape, picture and shadow in the scene goes to the card once, also what nobody can see yet. So put all stops into the scene before it.
+`look.warm(scene, camera)` in the kit does more than link the programs while the page is held: every shape, picture and shadow in the scene goes to the card once, also what nobody can see yet. So put all stops into the scene before it. That stops when `spare()` says so, and on a device without a graphics card. Link programs yourself only where `early(gl)` from `linking.js` says yes: it does behind the loader, in every browser.
 
 While it is held the root has `data-loading`. `loading: own` in `look.yml` is for a world that draws its loader in its own scene: the page is held, nothing is laid over it, `--p` is on the root, and `document` gets a `loading` event with the number in `detail`.
 

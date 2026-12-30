@@ -428,7 +428,7 @@ c=mix(c,c*vec3(1.08,1.,.86),uGrade.y);c=aces(c*1.35);float l=dot(c,vec3(.2126,.7
   }
   // Behind the loader everything in the scene goes to the card, see fetch.js
   async fetch(scene, cam) {
-    if (!window.loading?.on || lowPower || !this.main) return;
+    if (!window.loading?.spare() || lowPower || !this.main) return;
     this.fetched ??= new WeakSet();
     await fetched(this.r, scene, cam, { main: this.main, seen: this.fetched, over: () => this.lost });
   }

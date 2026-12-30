@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // The painted clock: where it starts, how it fits the window, and how fast it can go.
+import { early } from './linking.js';
 import { whileVisible } from './visible.js';
 import { bang } from './jobs/stage.js';
 import './clock/case.js';
@@ -185,7 +186,7 @@ function go() {
     },
   });
 }
-if (look.r.getContext().getExtension('KHR_parallel_shader_compile')) await look.warm(scene, cam);
+if (early(look.r.getContext())) await look.warm(scene, cam);
 if (pinned) pose();
 else if (still) rest();
 else go();
