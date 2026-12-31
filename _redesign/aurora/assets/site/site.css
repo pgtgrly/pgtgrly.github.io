@@ -376,4 +376,8 @@
   .menu nav {
     justify-content: center;
   }
+  /* without scripts nothing moves the two rows apart */
+  html:not(.js) .menu nav {
+    padding-top: calc(3rem + var(--exits-top));
+  }
 }
