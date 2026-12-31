@@ -468,9 +468,11 @@ async function start() {
       coats.draw(
         foxCoat,
         fox.out,
-        // far away nobody sees the single hairs
+        // far away nobody sees the single hairs, and beside the ice there is much else to draw
         {
-          shells: pose.wide > (tall(s) ? 5.4 : 14) ? Math.ceil(how.shells * 0.45) : how.shells,
+          shells: Math.ceil(
+            how.shells * (pose.wide > (tall(s) ? 5.4 : 14) ? 0.45 : u > 1.6 && u < 1.95 ? 0.8 : 1),
+          ),
           wind: [-0.0075 * fox.v, 0, 0],
           exposure: 1.9 + 0.7 * ease((0.2 - u) / 0.15),
         },

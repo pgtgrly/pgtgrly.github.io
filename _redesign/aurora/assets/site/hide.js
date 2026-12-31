@@ -31,11 +31,12 @@ void main() {
   q = vec4(p, 1.0);
   gl_Position = vec4(dot(rows[0], q), dot(rows[1], q), dot(rows[2], q), dot(rows[3], q));
 }`;
-const PAINT = `#version 300 es
+// each of the two has a program of its own, so that no dot is worked out for both
+const PAINT = (material) => `#version 300 es
 precision highp float;
 ${level.now === 'full' ? '#define MUCH' : ''}
 uniform sampler2D grain;
-uniform float material, exposure, clock;
+uniform float exposure, clock;
 uniform vec4 lampAt[${LAMPS}];
 uniform vec3 lampHue[${LAMPS}];
 uniform vec3 eye;
@@ -46,7 +47,9 @@ out vec4 o;
 void main() {
   vec3 v = normalize(eye - p), m = normalize(n), c;
   vec3 hue = lampHue[1] + lampHue[2] + lampHue[3];
-  if (material < 0.5) {
+  ${
+    material === SKIN
+      ? `
     vec4 a = texture(grain, on.xy * vec2(3.0, 2.0)), b = texture(grain, on.xy * vec2(11.0, 6.0) + 0.3);
     float pale = smoothstep(0.35, 0.75, on.z + (a.r - 0.5) * 0.7);
     // the furrows run from the chin to the belly
@@ -71,7 +74,8 @@ void main() {
 #endif
       c += lit * smoothstep(0.42, 0.9, runs) * 0.6 * smoothstep(0.0, 1.5, p.y);
     }
-  } else {
+  `
+      : `
     vec4 a = texture(grain, on.xy * 0.16), b = texture(grain, on.yx * 0.43 + a.r * 0.08);
     vec2 slip = (m.xy - v.xy) * 0.05;
     vec4 inside = texture(grain, on.xy * 0.16 + slip + 0.4);
@@ -87,6 +91,7 @@ void main() {
     body += lit * bubble * 0.3;
 #endif
     c = mix(body, vec3(0.78, 0.87, 0.98) * lit * (0.86 + 0.2 * a.a), snow) + edge * 0.9;
+  `
   }
   vec3 h = normalize(v + normalize(lampAt[0].xyz - p));
   c += lampHue[2] * pow(max(0.0, dot(m, h)), 40.0) * 0.5;
@@ -97,7 +102,7 @@ void main() {
 
 export function hides(kit) {
   const { gl } = kit,
-    program = kit.program(PAINT, VERTEX, ['at', 'normal', 'kind']);
+    programs = [SKIN, ICE].map((material) => kit.program(PAINT(material), VERTEX, ['at', 'normal', 'kind']));
   const still = new Float32Array(CHAIN * 12);
   for (let i = 0; i < CHAIN; i++) still.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], i * 12);
   return {
@@ -152,7 +157,7 @@ export function hides(kit) {
     },
     draw(piece, bones, { material = SKIN, exposure = 1, clock = 0 }, light, grain) {
       if (!piece) return; // not made yet
-      kit.use(program, { ...light, bones: bones ?? still, material, exposure, clock, grain });
+      kit.use(programs[material], { ...light, bones: bones ?? still, exposure, clock, grain });
       gl.enable(gl.DEPTH_TEST);
       gl.bindVertexArray(piece.vao);
       if (bones) gl.drawElements(gl.TRIANGLES, piece.count, gl.UNSIGNED_INT, 0);
