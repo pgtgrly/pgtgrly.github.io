@@ -1,0 +1,40 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+# For a short time only: writes the live pages (`worlds put`) for a branch, checks them, and pushes the result to <branch>-put. It never touches master.
+# jobs/put.json: {"ref": "claude/handoff-live", "message": "Aurora, Patang and Joust are new"}
+name: Write the pages
+on:
+  push:
+    paths: ['jobs/put.json']
+permissions:
+  contents: write
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: ci }
+      - id: j
+        run: python3 -c "import json; j=json.load(open('ci/jobs/put.json')); print('ref='+j['ref']); print('message='+j['message'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with: { ref: '${{ steps.j.outputs.ref }}', path: site, fetch-depth: 50 }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - uses: actions/setup-node@v6
+        with: { node-version: '24' }
+      - working-directory: site
+        env:
+          MESSAGE: ${{ steps.j.outputs.message }}
+          REF: ${{ steps.j.outputs.ref }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/o"; O="$RUNNER_TEMP/o/put.txt"
+          { _redesign/_tools/worlds put; echo "put: $?"; } 2>&1 | tail -40 | tee "$O"
+          cd _redesign && npm ci --ignore-scripts --no-audit --no-fund >/dev/null 2>&1; { npm run format; npm run check; echo "check: $?"; } 2>&1 | tail -15 | tee -a "$O"; cd ..
+          git config user.name Claude && git config user.email noreply@anthropic.com
+          git add -A . && git status --short | wc -l
+          printf '%s\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n' "$MESSAGE" > "$RUNNER_TEMP/m"; git commit -q -F "$RUNNER_TEMP/m"
+          { _redesign/_tools/worlds check --read; echo "read: $?"; } 2>&1 | tail -40 | tee -a "$O"
+          git push -q -f origin "HEAD:refs/heads/$REF-put"
