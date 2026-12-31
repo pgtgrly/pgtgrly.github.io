@@ -1,83 +1,86 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # aurora
 
-**Lift.** By Codex. Score today 6 of 20. Size M. Order: wave 2. Shared parts: lamp, swarm, sheets, toys, levels.
+**Built anew from an empty folder on 30 December 2026.** Nothing of the first one stayed but its place: a fjord in the north. Score before: 6 of 20.
 
-The place is one of the finest paintings among Codex's worlds, and it needs a reason why the sky is on fire.
+## Three ideas that have nothing in common
 
-| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
-|---|---|---|---|---|---|---|---|---|---|
-| 0 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 0 |
+1. **Fox fires.** A white fox runs along a ridge, and his tail strikes the northern lights out of the snow. A dog with a tail of wire wants to do that too.
+2. **A gust from the sun.** You ride with a grain of the solar wind: out of a flare, three days through the dark, caught by the earth's field, down a funnel, and what you hit lights up.
+3. **An organ in the sky.** Every ray is a pipe. The page is a keyboard on the ice, each stop another register, and the end is all of them at once.
 
-## Now
-
-Green and violet lights over a black fjord, with the name in ice letters and its reflection in the water. Scrolling slides landmarks along the same shore: a whale and a narwhal, Botch and Fetch in fur on a floe, a white fox with a lantern, a lighthouse. A tap sends a falling star, a breach or a sweep of the lamp.
-
-**Weak:** The lights only wave, the same at every stop and before and after every tap. They light nothing: snow, fox and rocks have the same white with or without them. The name is lettering on top. The fox, the best animal here, lies still beside a list. The lighthouse is a quiet end.
-
-**Keep:** The painted fjord with its village lamps, the fox, the narwhal, the fur coats, the shore that slides past in one piece.
+**The first, because** it is one sentence that a stranger can pass on ("the one where a fox's tail makes the northern lights"), because it is true that the Finnish word for them means fox fires, and because it has somebody who can do it and somebody who can't. The second is a diagram, the third needs sound.
 
 ## The idea
 
-**A white fox runs along the ridge, and every flick of his tail throws sparks off the snow that stand up as the northern lights. In Finland the lights are really called fox fires.**
+**A white fox runs along the ridge, and every flick of his tail throws sparks off the snow that stand up as the northern lights. All page long Fetch tries the same with his wire tail and gets one poor orange spark. At the end it catches.**
 
-- **First three seconds:** No lights at all: black sky, stars, a dark ridge. A small white spot runs in from the left. His tail hits the snow, one green spark climbs, and behind him the curtain tears open upward. By three seconds he has run the whole ridge and the folds of the curtain read the name.
+- **The loader:** curtains of light unroll across the whole window, grow, and light up the snow, the far ridge and Fetch, who pops up with his wire tail and one poor spark. Their last flare is the sky of the first picture.
+- **First seconds:** loose lights hang over the ridge. He gallops in from the left, and where he has been they stand up as letters. By the third second he has run the whole ridge and it says PRANAV GARG. He looks round at you. Whoever scrolls before that takes him along.
 - **On the way down:**
-  - Stop 1: the name hangs in the sky, its lower edge sharp and pink, its top fading red.
-  - Between: he jumps from ridge to ridge at the speed of your scroll; run fast and the curtain burns white, stop and he looks round at you.
-  - Stop 2: the whale comes up through green water, lit by the light above him. Talks.
-  - Between: the fox crosses close to you, his tail as wide as the phone, sparks past your eyes.
-  - Stop 3: Fetch tries the same with his wire tail. One poor orange spark. Studio.
-  - Between: the curtain thins, he is getting tired.
-  - Stop 4: he lies curled by the lantern, the sky is empty. Writing.
-  - Between: dark; Fetch climbs the ridge alone.
-  - Stop 5: Fetch runs.
-- **A tap:** A flick of the tail where you tap: a new tall ray shoots up at once, the folds beside it swing, and that ray stays in the sky, a little taller than the rest, to the end of the page.
-- **Light:** The curtain is the only lamp. Snow, water, fur and the edge of the words take its colour as it passes over.
-- **Depth:** Sky, ridge, far village, water, and the fox who sometimes runs right past the glass.
-- **What makes it move:** Sparks rise straight along the lines of the magnetic field, stop at one height and glow: pink below, green, then red. The curtain folds like cloth in slow wind.
-- **The end:** All page long the dog got one spark at a time. Now his tail catches, and the whole sky goes up in his own orange and teal. The fox opens one eye. It is the opening again, done by the one who could not do it.
+  - Between 1 and 2: he runs beside you at the speed of your scroll. On the shore he leaps, his tail passes right before your eyes, and you go under with him.
+  - Stop 2, talks: green water, a humpback whale who looks at you, herring that make room.
+  - Between: she jumps, thirty tonnes, over a fox on a floe.
+  - Stop 3, the studio: an ice wall with the lights behind it. Botch turns a crank, and out of the tail of the dog comes one orange spark. The apps play in the ice.
+  - Between: up over the wall and in between the curtains, with their mirror in the fjord far below, and then one small lamp in the dark.
+  - Stop 4, writing: he sleeps with his nose to a lantern. Two lines of tracks lead there. A little way off somebody stands and watches him.
+  - Between: the dog alone in the dark, under the Milky Way. Slips, sparks.
+- **The end:** he runs, his tail catches, and the sky goes up in orange and teal, wider than the first, with the name in it. The fox and Botch stand by.
+- **A tap:** in the sky a new ray shoots up, the folds beside it swing, and it stays to the end of the page. In the water the whale sings, and the herring turn with it. At the ice the dog gets another spark. By the lantern one eye opens. At the end he goes round again.
+- **Light:** the curtain is the lamp for snow, water, fur, ice and robots. It is green and pink, then deep green under water, blue from behind the ice, one warm lantern, starlight, and orange at the end.
 
 ## The apps
 
-- **fall** (Word Game Pop): Letters are ice blocks that Fizz slides onto the floe. ARC cracks off with a chip; wait for ARCTIC and the whole floe rings and lifts.
-- **crowd** (Magnet Mob): Sparks run in a stream between two poles marked +10 and x3 and come out as a crowd. The magnet bends the curtain of the whole sky down to it.
-- **rim** (AFTERARC): A green spark bounces inside the ring of light that lies round the pole, a crescent of moon catches it, ice crystals shatter.
-- **grains** (Drizzl): Snow pours and slides in layers that take the colour of the lights, and it slowly buries the paws of the fox.
+They play in the ice, in front of Botch and Fetch.
 
-## Levels
+- **fall** (Word Game Pop): letters frozen into blocks. Fizz drops them.
+- **crowd** (Magnet Mob): sparks that run through gates of light.
+- **rim** (AFTERARC): a spark inside a ring of light, and crystals.
+- **grains** (Drizzl): snow in the colours of the sky that pours and slides.
 
-- **light**, build this one first: The fjord is one baked picture. The curtain is one strip of 64 pieces with a baked streak picture, drawn once in the sky and once upside down in the water, about 0.35 million dots together. The light on the snow is one brightening mask that follows the fox. Twelve painted poses for the run, 120 sparks. Goes first: the second fold, then sparks. A white animal and one green edge on black stay striking.
-- **full:** Curtain of three folded sheets with streaks, its light thrown on snow and water, 600 sparks, running fox with a loose tail.
-- **still:** Fjord and name in the sky as two pictures; the curtain slides and fades over it, the fox is a small strip of poses.
+## How it is made
 
-## Speed today, on an M2
+| File | What it does |
+|---|---|
+| `path.js`, `night.js` | Where the eye is, and what the lights do, for every place on the page |
+| `curtain.js`, `letters.js` | One long cloth of light with rays, folds and a hem. In the first and the last picture it is folded into the letters of the real heading |
+| `gait.js`, `rig.js`, `tail.js`, `runner.js`, `pack.js` | A gallop, a trot and a stand that are worked out from footfalls, tails that hang on springs, and what the two want |
+| `fox.js`, `dog.js`, `botch.js`, `mesh.js`, `fur.js` | Their bodies, made from lumps, and a coat of up to fifteen layers |
+| `whale.js`, `hide.js`, `fjord.js`, `water.js` | The whale, her skin, old ice, and the fjord with what it mirrors |
+| `land.js`, `snow.js`, `sky.js`, `swarm.js`, `sprites.js`, `flying.js`, `tries.js` | Ridges and mountains, snow, stars, everything small that flies |
+| `workshop.js`, `toys.js`, `den.js`, `sleeper.js`, `inlet.js`, `ice.js` | The places |
+| `rehearsal.js`, `slices.js`, `film.js` | Each program is tried out behind the loader, only what the window shows is drawn, and at full the glow |
 
-Fine on the M2, but every frame recomposes sky, curtains and water with 345 pasted pictures. Six times slower script alone is about 18 ms on the Redmi.
-
-**Most expensive:** The curtains and their reflection: thin slices pasted one by one into the sky, then the sky pasted again in strips for the water.
-
-Numbers of 29 December, phone size: first picture 1198 ms; script 3 / 4.6 ms; gap 16.7 / 18.7 ms; 345 drawing calls a frame, no 3D; frozen while loading 440, longest 440 ms; scrolling: script 5.6, worst 86 ms, 95th gap 33.4 ms, frozen 274 ms; 43 canvases, 6.1 million dots; 38 files, 44 kB; moving by itself 11/21/23/21/15 percent by stop, changed by a tap 25/24/25/20/18
-
-## Building it
-
-- **Drawn today with:** A flat 2D painting, redrawn every frame from baked pictures
-- **Needs of its own:** A run for the fox, and later the dog, that has weight: twelve poses each, painted by the world's own code.
-- **Files that change first:** `lights.js`, `fjord.js`, `ermine.js`, `scene.js`, `water.js`, `wintergear.js`
-- **Watch out:** The run must be beautiful. A stiff fox kills it. Make the run first, on black, before anything else.
+- **light:** one pass at about a third of a million dots and a small mirror, five layers of fur.
+- **full:** real brightness with a glow, smooth edges, a mirror with the whale and the stars in it, fifteen layers of fur, a second curtain behind the name on a wide window.
+- **still:** one finished picture for each place, nothing moves by itself.
 
 ## Done when
 
 **Here, on any machine**
 
-- [ ] Before the fox runs there is no light in the sky, and the name can be read three seconds after opening.
-- [ ] A ray made by a tap at the first stop still stands at the last.
-- [ ] The snow is visibly greener under the curtain than beside it.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
-- [ ] `worlds check aurora` finds nothing.
+- [x] The name can be read three seconds after opening, and it is he who writes it.
+- [x] A ray made by a tap at the first stop still stands at the last.
+- [x] The snow is visibly greener under the curtain than beside it.
+- [ ] The counter (SPEED.md, S0) passes at the light level. COUNT
+- [ ] `worlds check aurora` finds nothing. CHECK
 
 **On a Mac, a phone, or with a person**
 
 - [ ] On the Redmi A7 the run holds 30 frames a second.
+- [ ] The song of the whale and the other sounds, by ear.
+- [ ] PG says wow.
 
-**After building:** new score, date, and what was not tested.
+## After building
+
+30 December 2026, by its builder, who is not the one to believe: 17 of 20.
+
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 2 | 2 | 2 | 1 | 1 | 2 | 1 | 2 |
+
+- **Alive 1:** at rest the curtains wave, snow falls and herring swim, but nothing big happens until somebody scrolls.
+- **Tap 1:** the ray in the sky stays. The other taps answer and are forgotten.
+- **Cast 1:** Fetch carries the end. Botch turns a crank and holds up his arms.
+
+**Not tested:** no graphics card, no phone, no Safari and no Firefox here, and nobody has heard the sound. All pictures were worked out by a processor.

@@ -356,7 +356,7 @@ async function start() {
       ...calm(s),
     };
     // the water shows the sky where any water is in sight
-    const wet = !under && (u < 0.8 || (u > 1.2 && u < 1.92) || (u > 2.14 && u < 2.9));
+    const wet = !under && (u < 0.8 || (u > 1.2 && u < 1.92) || (u > 2.27 && u < 2.9));
     if (wet) turned(s, all, l);
     kit.onto(shown);
     gl.clearColor(0.02, 0.03, 0.08, 1);
@@ -563,7 +563,7 @@ async function start() {
 
   function sheets() {
     const { width: a, height: b } = canvas,
-      part = level.now === 'full' ? 0.6 : 0.32;
+      part = level.now === 'full' ? 0.6 : 0.27;
     glass.size(Math.ceil(a * part), Math.ceil(b * part));
     if (strong && level.now === 'full') strong.size(a, b);
   }
