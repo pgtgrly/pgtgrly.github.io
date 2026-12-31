@@ -1,0 +1,13 @@
+Fetching Jekyll. This happens once.
+Building typesetter ...
+Building typesetter with other words and long lists ...
+Building typesetter with one of everything ...
+Building typesetter without any app ...
+    typesetter: opened after 20.0 s on a phone, with its scripts held back for 4
+✗ typesetter: 2 faults (481 s)
+    light: stood still for 2029 ms while loading (at most 300)  [a weak phone]
+    light: stood still for 252 ms while scrolling (at most 150)  [a weak phone]
+    warning, words: no whole line at samples 2 and 3 of 12  [phone]
+    warning, words: no whole line at samples 5 and 6 of 12  [phone]
+
+1 world in 8.4 minutes: faults in 1 (typesetter).

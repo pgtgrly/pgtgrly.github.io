@@ -1,0 +1,7 @@
+   1 of 1  firefly: stood still for 3274 ms while loading
+
+world    over  words  picture   loading  scroll  taps  script  programs  late    dots  sent  copied  canvas  rest
+-------  ----  -----  -------  --------  ------  ----  ------  --------  ----  ------  ----  ------  ------  ----
+firefly     1  0.4 s   12.5 s  3274 ms*   75 ms  0 ms   72 ms         5     0  0.47 M     0     0 M  0.41 M     3
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

@@ -1,0 +1,7 @@
+   1 of 1  kintsugi: stood still for 4471 ms while loading
+
+world     over  words  picture   loading  scroll  taps  script  programs  late    dots  sent  copied  canvas  rest
+--------  ----  -----  -------  --------  ------  ----  ------  --------  ----  ------  ----  ------  ------  ----
+kintsugi     1  0.5 s   18.2 s  4471 ms*    0 ms  0 ms  3.1 ms        13     0  0.38 M     0     0 M  0.45 M    29
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

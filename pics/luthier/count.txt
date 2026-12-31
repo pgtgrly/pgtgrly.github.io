@@ -1,0 +1,7 @@
+   1 of 1  luthier: stood still for 2884 ms while loading
+
+world    over  words  picture   loading  scroll   taps   script  programs  late  dots  sent  copied  canvas  rest
+-------  ----  -----  -------  --------  ------  -----  -------  --------  ----  ----  ----  ------  ------  ----
+luthier     1  0.2 s   11.3 s  2884 ms*    0 ms  71 ms  13.7 ms         3     0   0 M     0     0 M  0.36 M     9
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

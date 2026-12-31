@@ -1,0 +1,7 @@
+   1 of 1  ebru: stood still for 985 ms while loading
+
+world  over  words  picture  loading  scroll  taps  script  programs  late    dots  sent  copied  canvas  rest
+-----  ----  -----  -------  -------  ------  ----  ------  --------  ----  ------  ----  ------  ------  ----
+ebru      1  0.7 s   16.6 s  985 ms*    0 ms  0 ms  6.6 ms         4     0  0.66 M     0     0 M   0.5 M     2
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

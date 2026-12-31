@@ -1,0 +1,7 @@
+   1 of 1  lanterns: stood still for 989 ms while loading; 0.72 million dots in whole-screen passes for one picture
+
+world     over  words  picture  loading  scroll  taps  script  programs  late     dots  sent  copied  canvas  rest
+--------  ----  -----  -------  -------  ------  ----  ------  --------  ----  -------  ----  ------  ------  ----
+lanterns     2  0.4 s    5.8 s  989 ms*    0 ms  0 ms    4 ms        10     0  0.72 M*     0     0 M   0.5 M    21
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

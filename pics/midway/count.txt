@@ -1,0 +1,7 @@
+   1 of 1  midway: stood still for 6801 ms while loading
+
+world   over  words  picture   loading  scroll  taps  script  programs  late    dots  sent  copied  canvas  rest
+------  ----  -----  -------  --------  ------  ----  ------  --------  ----  ------  ----  ------  ------  ----
+midway     1  0.8 s   27.5 s  6801 ms*    0 ms  0 ms  6.2 ms        13     0  0.55 M     0     0 M  0.41 M     9
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

@@ -1,0 +1,7 @@
+   1 of 1  nesting: stood still for 3765 ms while loading
+
+world    over  words  picture   loading  scroll  taps  script  programs  late   dots  sent  copied  canvas  rest
+-------  ----  -----  -------  --------  ------  ----  ------  --------  ----  -----  ----  ------  ------  ----
+nesting     1  0.3 s   20.3 s  3765 ms*   68 ms  0 ms  4.2 ms         2     0  0.3 M     0     0 M   0.3 M     8
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

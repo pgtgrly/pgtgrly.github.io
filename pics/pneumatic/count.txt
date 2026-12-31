@@ -1,0 +1,7 @@
+   1 of 1  pneumatic: stood still for 1097 ms while loading
+
+world      over  words  picture   loading  scroll  taps   script  programs  late   dots  sent  copied  canvas  rest
+---------  ----  -----  -------  --------  ------  ----  -------  --------  ----  -----  ----  ------  ------  ----
+pneumatic     1  0.3 s   11.9 s  1097 ms*    0 ms  0 ms  11.6 ms         7     0  0.4 M     0     0 M   0.4 M     7
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

@@ -1,0 +1,7 @@
+   1 of 1  daemons: stood still for 310 ms while loading
+
+world    over  words  picture  loading  scroll  taps   script  programs  late  dots  sent  copied  canvas  rest
+-------  ----  -----  -------  -------  ------  ----  -------  --------  ----  ----  ----  ------  ------  ----
+daemons     1  0.3 s    1.7 s  310 ms*   69 ms  0 ms  11.9 ms         1     0   0 M     0     0 M  0.07 M    90
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

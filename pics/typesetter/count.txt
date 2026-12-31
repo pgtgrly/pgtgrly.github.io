@@ -1,0 +1,7 @@
+   1 of 1  typesetter: stood still for 2355 ms while loading; stood still for 158 ms while scrolling
+
+world       over  words  picture   loading   scroll  taps  script  programs  late    dots  sent  copied  canvas  rest
+----------  ----  -----  -------  --------  -------  ----  ------  --------  ----  ------  ----  ------  ------  ----
+typesetter     2  0.3 s   12.5 s  2355 ms*  158 ms*  0 ms  7.6 ms         9     0  0.36 M     0     0 M  0.34 M    11
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

@@ -1,0 +1,7 @@
+   1 of 1  locks: stood still for 3324 ms while loading; stood still for 211 ms while scrolling
+
+world  over  words  picture   loading   scroll    taps  script  programs  late   dots  sent  copied  canvas  rest
+-----  ----  -----  -------  --------  -------  ------  ------  --------  ----  -----  ----  ------  ------  ----
+locks     2  0.3 s   20.6 s  3324 ms*  211 ms*  140 ms  4.2 ms         2     0  0.3 M     0     0 M   0.3 M    16
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

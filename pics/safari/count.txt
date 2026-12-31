@@ -1,0 +1,7 @@
+   1 of 1  safari: stood still for 1932 ms while loading
+
+world   over  words  picture   loading  scroll  taps  script  programs  late    dots  sent  copied  canvas  rest
+------  ----  -----  -------  --------  ------  ----  ------  --------  ----  ------  ----  ------  ------  ----
+safari     1  0.4 s   12.9 s  1932 ms*   66 ms  0 ms  7.5 ms         7     0  0.32 M     0     0 M  1.33 M     9
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.
