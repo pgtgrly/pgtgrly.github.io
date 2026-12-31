@@ -1,10 +1,11 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Caldera"
-says: "An island after dark. Split open the black rock, cast hot glass and stir the sea at sunrise."
-theme_color: "#180f15"
-first_ink: "#ffddb3"
+says: "All night a mountain empties itself. Then it sinks into its own hole, the sea comes over the rim, and in the morning the name still glows on the floor of a round blue bay."
+theme_color: "#0b0709"
+first_ink: "#ffe3c4"
 name_first: true
-og_alt: "An erupting volcano over a black island. Pranav Garg appears in broken basalt with molten seams."
+gl: true
+og_alt: "At night, under an erupting volcano, the name Pranav Garg stands on the slope in letters of black basalt columns, with lava running down between them."
 pair: 125
 type: [anton-400.woff2, chivo.woff2]
 apps: melt

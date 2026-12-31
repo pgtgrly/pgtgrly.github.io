@@ -1,336 +1,145 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// A section through the island. From the sea the rim only ever shows as a sliver.
-// The same hot rock that lights the clouds feeds the rivers and their reflections.
-import { brush, line, oval, wash, bloom, random, abs, min, sin, cos, PI, paper } from './paintbox.js';
-function halo(c, x, y, r, ...colours) {
-  oval(c, x, y, r, r, bloom(c, x, y, r, ...colours));
-}
-function smoke(c, r, X, Y, S, width) {
-  // Pile tapered columns of lobes along a wind-sheared axis. Incandescent
-  // ash lights the lower surfaces of the column from inside the crater.
-  const stops = 16;
-  for (let i = stops; i >= 0; i--) {
-    const q = i / stops;
-    const w = (0.63 * q + 0.115) * S;
-    const x = X - S * (0.19 * q * q - 0.15 * sin(q * 7) * q),
-      y = Y - 1.1 * q * S;
-    const hot = y > Y - S * 0.6;
-    const n = 3 + (i >> 2);
-    for (let j = 0; j < n; j++) {
-      const a = (j / n - 0.5) * 2;
-      const t = w * (0.62 - 0.29 * r());
-      const cx = x + w * a,
-        cy = y + (r() - 0.48) * w;
-      // In a wide view the neck continues above the screen. Advance
-      // the same seed so the visible terrain keeps its shape.
-      if (cy + t * 1.6 < 0 || cx + t * 1.6 < 0 || cx - t * 1.6 > width) {
-        for (let k = 0; k < 39; k++) r();
-        continue;
-      }
-      const g = c.createRadialGradient(cx - t * 0.24, cy - t * 0.31, 0, cx, cy, t);
-      g.addColorStop(0, hot ? '#21141e' : '#191323');
-      g.addColorStop(0.74, hot ? '#411c23' : '#271626');
-      g.addColorStop(0.91, hot ? '#6b292aff' : '#441e29ba');
-      g.addColorStop(1, hot ? '#ed655212' : '#9e414300');
-      const p = new Path2D();
-      for (let k = 0; k < 21; k++) {
-        const a = (k * PI * 2) / 21;
-        const q = t * (0.91 + 0.16 * r());
-        p.lineTo(cx + cos(a) * q, cy + sin(a) * q);
-      }
-      p.closePath();
-      brush(c, p, g);
-      for (let k = 0; k < 6; k++) {
-        const a = r() * PI * 2;
-        const q = t * (0.89 + 0.22 * r()),
-          radius = (0.13 + r() * 0.28) * t;
-        oval(c, cx + q * cos(a), cy + q * sin(a), radius, radius * 0.93, g);
-      }
-    }
-  }
-  halo(c, X, Y, S * 0.78, '#fffe95', '#ff541ac4', '#f0200719', '#ff080000');
-}
-export function arc(r, x, y, X, Y, amplitude) {
-  const path = new Path2D();
-  path.moveTo(x, y);
-  const bend = (x, y, X, Y, a) => {
-    if (a < 1.45) {
-      path.lineTo(X, Y);
-      return;
-    }
-    const cx = (x + X) / 2 + a * (r() - 0.5),
-      cy = (y + Y) / 2 + a * 0.62 * (r() - 0.53);
-    bend(x, y, cx, cy, a * 0.56);
-    bend(cx, cy, X, Y, a * 0.56);
-  };
-  bend(x, y, X, Y, amplitude);
-  return path;
-}
-function bolt(c, r, x, y, X, Y, size) {
-  const shape = arc(r, x, y, X, Y, size * 0.5);
-  line(c, shape, '#ff615028', 7);
-  line(c, shape, '#ffc6a35c', 2.2);
-  line(c, shape, '#fff4dc', 0.74);
-}
-function bank(c, r, W, Y, h, ink) {
-  const p = new Path2D();
-  p.moveTo(-2, Y);
-  for (let x = -1; x <= W + 5; x += 4) {
-    const z =
-      0.69 + 0.11 * sin(0.024 * x + 0.4) + 0.21 * sin(0.011 * x) + 0.021 * sin(0.25 * x) + r() * 0.016;
-    p.lineTo(x, Y - h * z);
-  }
-  p.lineTo(W + 5, Y + 5);
-  p.lineTo(-2, Y + 5);
-  p.closePath();
-  brush(c, p, ink);
-}
-function sky(c, r, w, h, x, y, s, base) {
-  c.fillStyle = wash(c, 0, 0, 0, base, '#140f1c', '#381c32', '#bf4024', '#f59866', '#f7a665', '#d64129');
-  c.fillRect(0, 0, w, h);
-  const sun = c.createRadialGradient(x, y, 0, x, y, s * 1.16);
-  sun.addColorStop(0, '#fffcdc');
-  sun.addColorStop(0.32, '#ffc55d');
-  sun.addColorStop(0.72, '#ff741a33');
-  sun.addColorStop(1, '#fe260500');
-  c.fillStyle = sun;
-  c.fillRect(0, 0, w, base);
-  for (let i = 0; i < 370; i++) {
-    c.fillStyle = i % 3 ? '#ffb57677' : '#fff9c6';
-    const a = r() * 0.77 + 0.4;
-    c.fillRect(w * r(), y * r(), a, a);
-  }
-  smoke(c, r, x, y, s, w);
-  for (let i = 0; i < 95; i++) {
-    const a = (0.16 + r() * 0.64) * PI,
-      b = (0.2 + r() * 0.28) * s;
-    c.fillStyle = i % 3 ? '#ffd457' : '#ee3313';
-    c.fillRect(x + cos(a) * b, y - sin(a) * b, 1.5, 1.5);
-  }
-  const bx = x - 0.19 * s,
-    by = y - 0.24 * s;
-  bolt(c, r, bx, by, x - 0.45 * s, y - 0.68 * s, s * 0.48);
-  bolt(c, r, bx, by, x - 0.29 * s, y - 0.02 * s, s * 0.22);
-  bolt(c, r, bx, by, x - 0.34 * s, y - 0.31 * s, s * 0.16);
-  for (let i = 0; i < 26; i++) {
-    const q = r();
-    oval(
-      c,
-      w * r(),
-      base * (1 - q * 0.85),
-      s * (0.11 + r() * 0.37),
-      s * (0.004 + r() * 0.021),
-      q > 0.57 ? '#3011245c' : '#ffb7604f',
-      sin(q * 6) * 0.019,
-    );
-  }
-  bank(c, r, w, base, s * 0.4, '#8c3636');
-  bank(c, r, w, base, s * 0.34, '#561d2a');
-  bank(c, r, w, base, s * 0.18, '#241722');
-}
-function lava(c, path, size) {
-  line(c, path, '#8f1721', size * 4.7);
-  line(c, path, '#ee300e', size * 2.15);
-  line(c, path, '#ff9b13', size);
-  line(c, path, '#fff997', size * 0.36);
-}
-function cone(c, r, w, h, X, Y, base, s) {
-  const radius = min(w * 0.65, s * 1.26);
-  const rim = s * 0.165;
-  const depth = base - Y;
-  function land(t, q) {
-    const width = rim * (1 - q) + radius * (0.32 * q + 0.68 * q * q);
-    return [X + width * t, Y + depth * q * (1 + 0.06 * sin(t * 9)) + (1 - abs(t)) * s * min(q, 0.15) * 0.21];
-  }
-  const shape = new Path2D();
-  shape.moveTo(X - rim, Y);
-  shape.lineTo(X + rim, Y);
-  for (let i = 1; i < 44; i++) {
-    const [x, y] = land(1 + r() * 0.067, i / 43);
-    shape.lineTo(x, y);
-  }
-  for (let i = 0; i <= 56; i++) {
-    const [x, y] = land(1 - (2 * i) / 56, 1);
-    shape.lineTo(x, y + r() * 5);
-  }
-  for (let i = 43; i >= 0; i--) {
-    const [x, y] = land(-1 - r() * 0.08, i / 43);
-    shape.lineTo(x, y);
-  }
-  shape.closePath();
-  c.save();
-  c.clip(shape);
-  c.fillStyle = wash(c, 0, Y, 0, base, '#cb4317', '#45131c', '#1b1520', '#17131c', '#100e19');
-  c.fillRect(0, Y - 3, w, h);
-  for (let i = 0; i < 120; i++) {
-    const path = new Path2D();
-    const t = 2 * r() - 1,
-      a = 0.027 + r() * 0.13;
-    let [x, y] = land(t, r() * 0.07);
-    path.moveTo(x, y);
-    for (let j = 0; j <= 12; j++) {
-      const q = j / 12;
-      [x, y] = land(t + 0.02 * r(), q);
-      path.lineTo(x, y + 4 * r());
-    }
-    for (let j = 12; j >= 1; j--) {
-      [x, y] = land(t - a * (r() * 0.61 + 0.39), j / 12);
-      path.lineTo(x, y + 7 * r());
-    }
-    path.closePath();
-    brush(
-      c,
-      path,
-      ['#05061448', '#4518275c', '#a8241642', '#05051086', '#0d091b33', '#151221aa', '#81382525'][i % 7],
-    );
-  }
-  const mouths = [];
-  for (const t of [-0.94, -0.63, -0.35, -0.02, 0.29, 0.48, 0.88]) {
-    let [x, y] = land(t, 0);
-    const path = new Path2D();
-    path.moveTo(x, y);
-    const way = t + (r() - 0.5) * 0.1;
-    const wriggle = r() * 5,
-      width = r() * s * 0.008 + 1;
-    for (let i = 1; i < 34; i++) {
-      const q = i / 33;
-      const a = sin(wriggle + q * 14) * 0.034;
-      const [X, Y] = land(way + (r() - 0.5) * 0.024 + a, q);
-      if (i % 9 === 0) {
-        const p = arc(r, x, y, ...land(way + 0.15 * (r() - 0.48), min(1, q + 0.3)), 24);
-        lava(c, p, width * 0.39);
-      }
-      path.lineTo(X, Y);
-      x = X;
-      y = Y;
-    }
-    lava(c, path, width);
-    mouths.push({ x, y, width });
-  }
-  c.restore();
-  halo(c, X, Y, 0.46 * s, '#ffef49c1', '#ff4d0994', '#eb211f00');
-  const rimShape = new Path2D();
-  for (let k = 0; k < 47; k++) {
-    const a = (k * 2 * PI) / 47;
-    const l = rim * (1.11 + 0.059 * r());
-    rimShape.lineTo(X + l * cos(a), Y + rim * (0.21 + 0.12 * r()) * sin(a) + 2.2 * (r() - 0.5));
-  }
-  rimShape.closePath();
-  brush(c, rimShape, wash(c, X, Y, X, Y + rim * 0.38, '#febf17', '#dd3802', '#65101c'), '#ff8014', 1);
+// The island in numbers: how high the ground is before the mountain falls in, and after, where the lava runs, and where the
+// name stands. Everything else asks here, so that rivers lie in their beds and nobody floats.
+import { sin, cos, hypot, atan2, abs, min, max, PI, clip, ease, mix } from './paintbox.js';
 
-  oval(c, X, Y - 3, rim, rim * 0.21, '#ffb016');
-  oval(c, X - rim * 0.04, Y - 4, rim * 0.92, rim * 0.15, '#feff9d');
-  for (let i = 0; i < 86; i++) {
-    const p = r() * 1.89 - 0.945;
-    const z = (0.46 + r()) * rim * 0.014;
-    oval(
-      c,
-      X + rim * p,
-      Y - 2 + rim * (1 - p * p) * 0.29 * (r() - 0.26),
-      z * (1 + 2 * r()),
-      z * 0.74,
-      i % 3 ? '#fffda4' : '#f79b13',
-    );
-  }
-  return mouths;
+export const RING = 92, // how far from the middle the ground breaks off
+  FLOOR = -15, // the bottom of the bay
+  VENT = [0, 104, 0], // the mouth of the mountain
+  CAVE = { at: [-112, 9.6, 170], turn: 0.3 }, // the workshop of the glassmakers
+  ROOM = { at: [0, -12, 0], r: [66, 44, 66] }, // the chamber the lava came from
+  GEODE = [-50, 0, 63];
+
+// smooth noise from -1 to 1
+const wild = (i, j) => {
+  let h = Math.imul(i, 374761393) + Math.imul(j, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 2147483648 - 1;
+};
+export function noise(x, y) {
+  const i = Math.floor(x),
+    j = Math.floor(y),
+    f = x - i,
+    g = y - j,
+    u = f * f * (3 - 2 * f),
+    v = g * g * (3 - 2 * g);
+  const a = wild(i, j),
+    b = wild(i + 1, j),
+    c = wild(i, j + 1),
+    d = wild(i + 1, j + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
-function sea(c, r, w, h, base, x, S, mouths, low) {
-  const D = h - base;
-  c.fillStyle = wash(c, 0, base, 0, h, '#501627', '#261020', '#120e17', '#100c12', '#100c12');
-  c.fillRect(0, base, w, D);
-  mouths.push({ x, width: 10 });
-  for (let i = 0; i < (low ? 124 : 245); i++) {
-    const u = r(),
-      z = 2 + u * u * 23;
-    oval(c, r() * w, base + r() * D * 0.49, z, 0.33 + r() * 0.69, i % 2 ? '#be5e562c' : '#0b09199e', 0.005);
+export const cloud = (x, y, n = 4) => {
+  let s = 0,
+    a = 0.55;
+  for (; n > 0; n--) {
+    s += a * noise(x, y);
+    [x, y] = [x * 1.6 + y * 1.2 + 3.1, y * 1.6 - x * 1.2 + 1.7];
+    a *= 0.5;
   }
-  for (const m of mouths) {
-    const len = 0.15 + r() * 0.34;
-    const cx = m.x;
-    for (let i = 0; i < (low ? 39 : 64); i++) {
-      const t = r();
-      const y = base + (t * t * 0.9 + 0.01) * D * len;
-      const x = cx + (r() - 0.5) * (1.4 + t * 2.5) * m.width;
-      const size = (0.4 + r() * 0.93) * (1 + t * 1.8);
-      c.globalAlpha = 1 - t * t;
-      oval(
-        c,
-        x,
-        y,
-        size * m.width,
-        0.47 + size * 0.5,
-        ['#d5360e', '#ffbf2d', '#ff6c0b', '#ffe671', '#fc340c'][i % 5],
-      );
-    }
-    c.globalAlpha = 1;
-    halo(c, cx, base, S * 0.046 * (0.6 + r()), '#fffbb5', '#ff6007a9', '#f6230000');
+  return s;
+};
+
+/* ---- the name ---- */
+// It stands on a steep face in the south of the mountain. across, up the face, and out of it
+const TILT = (57 * PI) / 180;
+export const FACE = {
+  at: [0, 45, 68],
+  size: 1,
+  across: [1, 0, 0],
+  up: [0, sin(TILT), -cos(TILT)],
+  out: [0, cos(TILT), sin(TILT)],
+};
+// and later flat on the bottom of the bay
+export const SUNK = { at: [0, FLOOR + 0.4, 2], size: 1.62, across: [1, 0, 0], up: [0, 0, -1], out: [0, 1, 0] };
+export const onFace = ([a, b, c], f = FACE) =>
+  f.at.map((v, i) => v + (f.across[i] * a + f.up[i] * b + f.out[i] * c) * f.size);
+
+/* ---- where the lava runs ---- */
+// [x, y, z, half of its width, how fast]
+const COURSE = [
+  [0, 26.2, 78, 33, 0.3],
+  [1, 25.6, 91, 23, 0.4],
+  [6, 25, 104, 14, 0.6],
+  [14, 24, 118, 7.5, 1],
+  [23, 19.6, 136, 5.4, 1.35],
+  [30, 15.2, 156, 5.2, 1.3],
+  [27, 12.6, 176, 5.8, 1.1],
+  [22, 10.4, 193, 5, 1.3],
+  [25, 9.4, 203, 4.6, 1.7],
+  [27, 4.6, 208, 4.6, 2.2], // it falls over a step
+  [31, 3.6, 220, 6.4, 1],
+  [40, 1.8, 242, 6.6, 0.9],
+  [47, -0.4, 268, 10, 0.6],
+];
+// smooth through all points
+const along = (list, t) => {
+  const n = list.length - 1,
+    x = clip(t) * n,
+    i = min(n - 1, Math.floor(x)),
+    f = x - i;
+  const p = (k) => list[max(0, min(n, k))];
+  return list[0].map((_, k) => {
+    const a = p(i - 1)[k],
+      b = p(i)[k],
+      c = p(i + 1)[k],
+      d = p(i + 2)[k];
+    return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+  });
+};
+export const river = (t) => along(COURSE, t);
+export const BED = Array.from({ length: 97 }, (_, i) => river(i / 96));
+// how far a place is from the middle of the river, past its edge, and how high the lava is there
+export function bed(x, z) {
+  let best = 1e9,
+    y = 0,
+    at = 0;
+  for (let i = 0; i < BED.length; i++) {
+    const p = BED[i],
+      d = hypot(p[0] - x, p[2] - z) - p[3];
+    if (d < best) [best, y, at] = [d, p[1], i / 96];
   }
+  return [best, y, at];
 }
-function shore(c, r, w, h, S, base) {
-  // Platy layers break into a foreground beach of clinker and scree.
-  for (let i = 0; i < 160; i++) {
-    const u = r() > 0.5 ? 1 : -1;
-    const q = r();
-    const x = (0.5 + u * (0.5 - 0.4 * q)) * w;
-    const y = base + S * (0.106 + q * 0.09 + r() * 0.19);
-    const size = S * (0.02 + r() * 0.07);
-    if (y - size > h) continue;
-    const p = new Path2D();
-    for (let j = 0; j < 8; j++) {
-      const a = j * PI * 0.25;
-      const k = size * (0.61 + r() * 0.39);
-      p.lineTo(x + k * cos(a), y + k * 0.71 * sin(a));
-    }
-    p.closePath();
-    brush(
-      c,
-      p,
-      wash(c, x, y - size * 0.65, x + u * size * 0.45, y, '#982d23', '#341823', '#120d16', '#0b0b13'),
-    );
+
+/* ---- the ground ---- */
+const cone = (r) => 128 * Math.exp(-r / 104) - 10;
+// a small sea of points round the river, so that far places don't ask
+export function before(x, z) {
+  const r = hypot(x, z),
+    a = atan2(x, z);
+  let h = cone(r);
+  // water and landslides have cut furrows into it, and between them are ribs
+  const cut = abs(noise(a * 5.1 + 9, r * 0.013 + 3)) * 0.65 + abs(noise(a * 11 + 2, r * 0.03)) * 0.35;
+  h -= (0.42 - cut) * 13 * ease((r - 12) / 60) * ease((330 - r) / 150);
+  h += cloud(x * 0.035, z * 0.035, 4) * 5.5 * ease((r - 10) / 50) * (r > 250 ? 0.4 : 1);
+  // the crater: a torn rim, then steep down
+  const lip = 11 + 2.6 * noise(a * 2.2, 4);
+  if (r < 34) h += ease((r - lip + 6) / 12) * 3 * noise(a * 4, 8);
+  if (r < lip) h -= (lip - r) * 2.1;
+  // the steep face with the name, and the hollow at its foot
+  const side = 1 - ease((abs(x) - 43) / 24);
+  if (side > 0 && z > 30 && z < 140) {
+    const face = z < 57 ? 63 + (57 - z) * 0.55 : z < 79.4 ? mix(63, 26, (z - 57) / 22.4) : 25 - (z - 79.4) * 0.03;
+    h = mix(h, face - 3.4, side * ease((z - 36) / 18) * ease((138 - z) / 24));
   }
-  c.fillStyle = wash(c, 0, h * 0.76, 0, h * 0.965, '#0c0b1200', '#100c12bc', '#100c12');
-  c.fillRect(0, h * 0.76, w, h * 0.24 + 2);
+  const [d, y] = r > 74 && z > 60 ? bed(x, z) : [99, 0];
+  if (d < 22) h = mix(min(h, y - 3), h, ease((d - 5) / 17));
+  // where the workshop stands
+  const c = hypot(x - CAVE.at[0], z - CAVE.at[2]);
+  if (c < 46) h = mix(CAVE.at[1] - 1.6, h, ease((c - 22) / 24));
+  return h;
 }
-export function island(s, apex, seaLevel) {
-  const { W, H } = s;
-  const X = W * 0.52,
-    S = min(H * 0.75, W * 0.87),
-    Y = apex;
-  const density = min(s.low ? 1 : 1.5, Math.sqrt((s.low ? 485000 : 1370000) / (W * H)));
-  const tile = paper(
-    W,
-    H,
-    (c) => {
-      const r = random(9942);
-      sky(c, r, W, H, X, Y, S, seaLevel);
-      const glow = cone(c, r, W, H, X, Y, seaLevel, S);
-      sea(c, r, W, H, seaLevel, X, S, glow, s.low);
-      shore(c, r, W, H, S, seaLevel);
-      const T = seaLevel - Y;
-      c.fillStyle = wash(
-        c,
-        0,
-        Y - T * 0.22,
-        0,
-        seaLevel,
-        '#1d101500',
-        '#60161a00',
-        '#ff491576',
-        '#ff3c2d56',
-        '#46141a00',
-      );
-      c.fillRect(0, Y - T * 0.22, W, T * 1.22);
-      const specks = s.low ? 620 : 1840;
-      c.fillStyle = '#25091524';
-      for (let i = 0; i < specks; i++) {
-        if (i === specks * 0.75) c.fillStyle = '#ffc27a28';
-        const x = r() * W,
-          y = r() * H;
-        const z = 0.71 + r() * 1.35;
-        c.fillRect(x, y, z, z);
-      }
-    },
-    density,
-  );
-  return { tile, X, Y, S, seaLevel };
+export const ringAt = (a) => RING + 7 * noise(a * 1.9 + 5, 1) + 2.4 * noise(a * 7, 2);
+// what is left: a ring of cliffs, high in the north, with gaps where the sea came in
+export function after(x, z) {
+  const r = hypot(x, z),
+    a = atan2(x, z),
+    q = ringAt(a);
+  if (r < q) return FLOOR + 1.3 * noise(x * 0.06, z * 0.06) * ease((r - 50) / 20) + 5 * ease((r - q + 13) / 13);
+  const north = 0.5 - 0.5 * cos(a),
+    crest = 5 + 27 * north ** 1.4 + 9 * noise(a * 2.3 + 1, 7) + 5 * noise(a * 6.1, 3);
+  const gap = max(0, 1 - abs(a - 2.28) / 0.13, 1 - abs(a + 1.3) / 0.16, 1 - abs(a - 0.72) / 0.12);
+  const out = r - q;
+  return mix(crest, -7, ease(gap * 1.6)) - out * (0.34 + 0.22 * north) - 22 * ease((out - 30) / 90) + cloud(x * 0.05, z * 0.05, 3) * 4 * ease(out / 14); // prettier-ignore
 }

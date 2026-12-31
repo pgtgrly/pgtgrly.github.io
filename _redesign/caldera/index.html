@@ -1,6 +1,12 @@
 ---
 layout: null
 ---
+{%- comment -%}
+  One night on one mountain: down from its name along the lava to the sea, into the glassmakers' cave, through a crack into the
+  chamber that is running empty, out at the top, and then the mountain falls into itself. In the morning it is a bay.
+  Every word of Pranav's comes from content/. What the scene says itself is in <p class="aside">, and never says "I". An
+  element with data-slab lies on something that the scene draws, as big as the element.
+{%- endcomment -%}
 {%- assign t = site.data.things -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
@@ -10,64 +16,83 @@ layout: null
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="front" id="top">
-<a class="skip" href="#island">Skip to the words</a>
+<a class="skip" href="#more">Skip to the words</a>
 <canvas class="world" aria-hidden="true"></canvas>
-<header class="stop summit" data-stop="cover">
+<header class="stop summit" data-stop="summit">
   <div class="menu">
     <nav aria-label="Site">{% include site-links.html %}</nav>
     {% include exits.html %}
   </div>
-  <div class="still">{% include inner-top.html %}</div>
-  <h1 data-view>{{ t.name }}</h1>
-  <div class="beach">
-    <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap to wake the volcano.</button></p>
+  <h1 data-view><span>{{ t.name }}</span></h1>
+  <div class="words">
+    <p class="lead">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap the rock. It is thinner than it looks.</button></p>
   </div>
 </header>
-<main id="island">
-  <section class="stop east" data-stop="talks" aria-labelledby="h-talks">
-    <div class="vista" data-view></div>
-    <div class="wall">
-      <p class="aside live"><button type="button" data-tap>Tap the ash cloud for lightning.</button></p>
-      <h2 id="h-talks">Talks</h2>
-      <p>{{ t.job }} {{ t.talking }}</p>
-      <ul class="layers">{% for k in t.talks %}<li><a href="{{ k.url }}"><b>{{ k.short }}</b> <small>{{ k.event }}, {{ k.place }}</small></a></li>{% endfor %}</ul>
+<main id="more" tabindex="-1">
+  <section class="stop storm" data-stop="talks" aria-labelledby="h-t">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="slab" data-slab="basalt">
+        <h2 id="h-t">Talks</h2>
+        <p>{{ t.job }} {{ t.talking }}</p>
+        <ul class="lines">
+          {% for k in t.talks %}<li data-line><a href="{{ k.url }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+        </ul>
+        <p class="aside live"><button type="button" data-tap>Ash rubs against ash up there. Tap for lightning.</button></p>
+      </div>
     </div>
   </section>
-  <section class="stop west" data-stop="studio" aria-labelledby="h-studio">
-    <div class="vista" data-view></div>
-    <div class="wall">
-      <p class="aside live"><button type="button" data-tap>Tap to pour molten glass.</button></p>
-      <h2 id="h-studio">{{ t.studio.name }}</h2>
-      {% if game %}{% include apps-start.html %}
+  <section class="stop glassworks" data-stop="studio" aria-labelledby="h-s">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="slab" data-slab="glass">
+        <h2 id="h-s">{{ t.studio.name }}</h2>
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+        <p>{{ cast_line }}</p>
+        <div class="actions">
+          <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        </div>
+        <p class="aside live"><button type="button" data-tap>{{ t.studio.cast.dog }} works the bellows. Tap for more air.</button></p>
+      </div>
+      {% if game %}<div class="slab toys" data-slab="mould" data-play>
+      <div class="show live" data-show></div>
+      {% include apps-start.html %}
       {% for game in apps %}{% include app.html %}
       <div class="app">
         <h3>{{ game.name }}</h3>
-        <p>{% include contact.html %}{{ game_line }}</p>
-        <a class="go" href="{{ game.link }}">{{ game.when }}</a>
+        <p>{{ game_line }}</p>
+        <a href="{{ game.link }}">{{ game.when }}</a>
       </div>
-      {% endfor %}{% include apps-end.html %}{% endif %}
-      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
-      <p>{{ cast_line }}</p>
-      <a class="go" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+      {% endfor %}{% include apps-end.html %}
+      </div>{% endif %}
     </div>
   </section>
-  <section class="stop east" data-stop="writing" aria-labelledby="h-writing">
-    <div class="vista" data-view></div>
-    <div class="wall">
-      <p class="aside live"><button type="button" data-tap>Tap to split a geode.</button></p>
-      <div class="vein"><h2 id="h-writing">Writing</h2><a class="go" href="/blog/">{{ t.say.posts }}</a></div>
-      <ol class="layers">{% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <small>{{ q.date | date: "%B %Y" }}</small></a></li>{% endfor %}</ol>
+  <section class="stop chamber" data-stop="writing" aria-labelledby="h-w">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="slab" data-slab="geode">
+        <h2 id="h-w">Writing</h2>
+        <ol class="lines">
+          {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+        </ol>
+        <p class="all"><a href="/blog/">{{ t.say.posts }}</a></p>
+        <p class="aside live"><button type="button" data-tap>This room was full of lava an hour ago. Tap a crystal.</button></p>
+      </div>
     </div>
   </section>
 </main>
-<footer class="stop west" data-stop="end">
-  <div class="vista" data-view></div>
-  <div class="wall">
+<footer class="stop bay" data-stop="bay">
+  <div class="view" data-view><p class="again" data-again aria-hidden="true">{{ t.name }}</p></div>
+  <div class="words">
     <h2>Find me</h2>
-    <ul class="tide">{% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}<li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li><li><a href="/blog/">{{ t.say.blog }}</a></li></ul>
-    <p class="tide">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the summit</a></p>
-    <p class="aside live"><button type="button" data-tap>Tap to send a wave ashore.</button></p>
+    <ul class="places">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="aside live"><button type="button" data-tap>That was the mountain. Tap the water, it is still warm.</button></p>
+    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top" data-again-from-top>Put the mountain back</a></p>
   </div>
 </footer>
 <script type="module" src="/assets/site/scene.js"></script>
