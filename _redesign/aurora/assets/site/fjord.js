@@ -1,124 +1,165 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// One continuous fjord, with the same stars and folds of light in
-// the sky and the waves. Keep one sky surface and change its waterline.
-import words from './words.js';
-import { min, max, ease } from './paintbox.js';
-import { vault, sky, moonrise } from './night.js';
-import { aurora, curtains, fitCurtains } from './lights.js';
-import { meteor } from './compass.js';
-import { crags, fjord } from './range.js';
-import { waves, mirror } from './water.js';
-import { hamlet, shorefront } from './village.js';
-import { cutIce, title } from './frost.js';
+// The whale: she comes up beside you out of the dark, sinks away, and jumps. Each place of hers belongs to a place of the
+// page, so scrolling back takes her down again.
+import { CHAIN, SKIN } from './hide.js';
+import { BONES } from './solid.js';
+import { eye as eyes, nets, posed } from './whale.js';
+import { clip, ease, mix } from './paintbox.js';
+import { WHALE } from './path.js';
+import { FLOE, floes } from './ice.js';
+import { RAY, RING } from './sprites.js';
+import { ICE } from './hide.js';
 
-export const highWater = 0.76;
-const skyPixels = 1240000,
-  skyInterval = 1 / 36;
+const { sin, cos } = Math;
+export const JUMP = [1.24, 1.72];
 
-export function landscape() {
-  const back = document.createElement('canvas');
+export function fjord(w) {
+  const { hide, hard, loose, pool, how } = w,
+    out = new Float32Array(BONES * 12),
+    shafts = w.cut.list(16);
+  let body,
+    face,
+    ice,
+    before = 0,
+    sings = 0,
+    beat = 0,
+    at = [0, -40, 0],
+    lean = 0;
+  w.next.add(
+    function* () {
+      body = yield* hide.load(nets(how.whale));
+      yield;
+      face = hard.load(eyes());
+      ice = yield* hide.load(floes());
+    },
+    { at: 0.6 },
+  );
+  const jump = (u) => (u - JUMP[0]) / (JUMP[1] - JUMP[0]);
   return {
-    back,
-    g: back.getContext('2d', { alpha: false }),
-    stars: vault(),
-    skyAt: -1,
-    veil: curtains(),
-    ripples: waves(),
-    lights: hamlet(),
+    get ready() {
+      return !!ice;
+    },
+    sing() {
+      sings = 2.6;
+    },
+    step(s, dt) {
+      const { u, t } = s;
+      if (u < 0.6 || u > 1.95) return;
+      if (u > 0.735 && u < 1.25 && Math.random() < dt * 5)
+        loose.bubbles([w.eye().at[0] + 4 * (Math.random() - 0.5), w.eye().at[1] - 4, 2], 0.5, 3);
+      beat += dt * (0.9 + 0.5 * sin(t * 0.2));
+      sings = Math.max(0, sings - dt);
+      const b = jump(u);
+      let bend = 0.1 * sin(t * 0.4),
+        power = 1;
+      if (b <= 0) {
+        const come = ease((u - 0.68) / 0.28),
+          // she swims on, and all of her goes past, down to the flukes. Then she dives
+          go = ease((u - 1.0) / 0.2),
+          dive = ease((u - 1.12) / 0.1);
+        at = [
+          mix(112, WHALE.x, come) + 30 * go,
+          mix(-26, WHALE.y, come) + 2.5 * go - 26 * dive + 0.18 * sin(t * 0.5),
+          mix(-7, 0, come) - 2 * go,
+        ];
+        lean = mix(0.34, 0, come) + 0.1 * go - 0.7 * dive + 0.02 * sin(t * 0.37);
+      } else {
+        const k = clip(b);
+        at = [141 + 17 * k, -19 + 4 * 25.5 * k * (1 - k), 0];
+        lean = mix(1.42, -0.5, k ** 1.25);
+        bend = mix(0.25, -0.55, ease(k * 1.4));
+        power = 0.6;
+      }
+      posed(out, { at, lean, beat: beat * 2, bend, power, size: WHALE.size });
+      // where she goes through the water it goes up
+      const p = jump(u),
+        q = before;
+      for (const [k, x, hard_] of [
+        [0.12, 146, 1],
+        [0.9, 164, 1.5],
+      ])
+        if ((p - k) * (q - k) < 0 && Math.abs(p - q) < 0.5) {
+          loose.drops([x, 0.1, 0], 4.5 * hard_, 11 * hard_, how.drops);
+          pool.ring(x, 0, hard_);
+          pool.ring(x + 4, 2, hard_ * 0.7);
+          w.noise(hard_ > 1 ? 'splash' : 'rise');
+        }
+      if (p > 0.1 && p < 0.95 && Math.random() < dt * 24) {
+        const y = Math.random() * 12;
+        loose.drops(
+          [at[0] + cos(lean) * (y - 5), Math.max(0.3, at[1] + sin(lean) * (y - 5) - 2), 3],
+          1.6,
+          1.5,
+          3,
+        );
+      }
+      before = p;
+    },
+    // held pictures have no way that led there
+    jump(u) {
+      before = jump(u);
+      if (before > 0.12 && before < 0.95) loose.drops([146, 0.1, 0], 5, 9, how.drops);
+    },
+    opaque(s, light) {
+      const { u, t } = s;
+      if (!ice || u < 0.5 || u > 1.95) return;
+      if (u > 0.7 && u < 1.85) {
+        hide.draw(
+          body,
+          out.subarray(0, CHAIN * 12),
+          { material: SKIN, exposure: s.u < 1.2 ? 0.85 : how.mirrored ? 2.2 : 3.1, clock: t },
+          light,
+          w.speck,
+        );
+        hard.draw(face, out, {}, light);
+      }
+      hide.draw(ice, null, { material: ICE, exposure: 1 }, light, w.speck);
+    },
+    // light that stands in the water in shafts, and what she sings, as rings
+    soft(s, eye, hue) {
+      const { u, t } = s;
+      if (eye.at[1] > 0.2 || u > 1.4) return;
+      shafts.clear();
+      const x0 = Math.floor(eye.at[0] / 5) * 5;
+      for (let i = -3; i <= 3; i++) {
+        const x = x0 + i * 5,
+          h = sin(x * 1.3) * 0.5 + 0.5;
+        const l = (0.028 + 0.05 * h) * (0.7 + 0.3 * sin(t * 0.6 + x));
+        shafts.flat([x + 3 * sin(x), -9.5, -4 - 5 * h], [2.4 + 2 * h, 0, 0], [3.4, 11, 0], {
+          shape: RAY,
+          hue,
+          alpha: l * 5,
+          add: 1,
+        });
+      }
+      if (sings > 0) {
+        const a = WHALE.size;
+        for (let i = 0; i < 3; i++) {
+          const k = (2.6 - sings) * 0.75 - i * 0.3;
+          if (k > 0 && k < 1)
+            shafts.face([at[0] + 9.2 * a, at[1] - 0.8 * a, 2.6 * a], 0.6 + 7 * k, {
+              shape: RING,
+              hue,
+              alpha: 0.75 * (1 - k),
+              add: 1,
+            });
+        }
+      }
+      shafts.draw(eye);
+    },
+    floe: FLOE,
+    // herring: a ball of them turns in the light, and opens when she comes up through it
+    shoal(u, look) {
+      if (u < 0.62 || u > 1.3) return null;
+      const on = ease((u - 0.74) / 0.16);
+      return {
+        at: [look[0] + mix(0.4, 1.4, on), look[1] - mix(1.6, 0.4, on), mix(0, 1, on)],
+        wide: mix(3.2, 5, on),
+        size: 0.17,
+        much: 1 - 0.55 * ease((u - 0.92) / 0.08),
+        body: [...at, 4.6],
+        along: [cos(lean), sin(lean), 0, 11],
+      };
+    },
   };
-}
-
-export function fit(s, b) {
-  const { W, H } = s;
-  const zoom = min(s.sharp, Math.sqrt(skyPixels / (W * H * highWater)));
-  // The mobile address bar changes the height repeatedly while moving.
-  // Keep the same exposure between small adjustments and change the crop.
-  const width = Math.ceil(W * zoom);
-  const height = Math.ceil(H * zoom * highWater);
-  if (
-    !b.zoom ||
-    Math.abs(b.back.width - width) > width * 0.105 ||
-    Math.abs(b.back.height - height) > height * 0.154
-  ) {
-    if (b.back.width !== width) b.back.width = width;
-    if (b.back.height !== height) b.back.height = height;
-    fitCurtains(b.veil, b.back.width, b.back.height);
-  }
-  b.zoom = min(zoom, b.back.height / (H * highWater));
-  b.skyAt = -1;
-  b.range ??= crags(W < 740);
-  const small = s.frame(1).x < s.W * 0.55;
-  if (b.small !== small) {
-    b.small = small;
-    for (const row of b.type ?? []) row.ice.width = row.ice.height = 1;
-    b.type = cutIce(words.name, b.small, b.small ? 1 : 1.42);
-  }
-}
-
-// Keep the letters above the water and clear of both menus when
-// large type takes more room on a short screen.
-function menuEdge(s) {
-  const opening = s.frame(0);
-  return opening.y - opening.h * 0.5;
-}
-
-function night(s, b, d, h, rows) {
-  const { g, stars, veil, range, lights, type, small } = b;
-  const { W, u } = s;
-  const { t } = d;
-  g.setTransform(b.back.width / W, 0, 0, rows / h, 0, 0);
-  sky(g, stars, W, h, u, t);
-  aurora(g, veil, W, h, rows, u, t, d.phase, d.flare);
-  meteor(g, stars, W, h, d);
-  moonrise(g, stars, W, h, u, small);
-  fjord(g, range, W, h, u);
-  shorefront(g, lights, W, h, u);
-  if (u < 1) {
-    const fade = ease(u * 1.58);
-    g.save();
-    g.globalAlpha = 1 - fade;
-    title(
-      g,
-      type,
-      stars.star,
-      W * (0.5 - 0.84 * fade),
-      max(h * (small ? 0.56 : 0.574), min(0.72 * h, menuEdge(s) + 0.105 * s.H)),
-      W * (small ? 0.812 : 0.66),
-      h * (small ? 0.36 : 0.21),
-      t,
-      d.flare,
-    );
-    g.restore();
-  }
-}
-
-export function horizon(s, f) {
-  if (!f.i) return min(highWater * s.H, max(0.637 * s.H, menuEdge(s) + 0.36 * s.H));
-  const y = f.y - (f.i === 4 ? 84 : 31) * f.k;
-  return min(highWater * s.H, max(0.247 * s.H, y));
-}
-
-export function view(s, b, d, waterline) {
-  const { c, W, H, u } = s;
-  const rows = min(b.back.height, Math.ceil(b.zoom * waterline));
-  // The sky drifts much more slowly than the swell and the foreground.
-  // Reuse that exposure between frames, but follow a scroll, flare or
-  // change of bearing immediately, including a tap in reduced motion.
-  if (
-    b.skyAt < 0 ||
-    d.t - b.skyAt >= skyInterval ||
-    b.rows !== rows ||
-    b.u !== u ||
-    b.phase !== d.phase ||
-    d.flare > b.flare
-  ) {
-    night(s, b, d, waterline, rows);
-    b.rows = rows;
-    b.u = u;
-    b.phase = d.phase;
-    b.flare = d.flare;
-    b.skyAt = d.t;
-  }
-  c.drawImage(b.back, 0, 0, b.back.width, rows, 0, 0, W, waterline + 0.75);
-  mirror(c, b.back, b.ripples, W, H, waterline, d.t, u, rows);
 }
