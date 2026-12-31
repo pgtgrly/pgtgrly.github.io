@@ -75,7 +75,7 @@ Everything is built from numbers when the page opens: no pictures, no models.
 | `boards.js`, `playing.js` | What the words are lettered on, and the toys on the counter |
 | `film.js` | The mirror picture for the puddles, glow, a lens, grain |
 
-- **light:** one pass at 0.38 million dots and 186,000 triangles. No mirror picture (lamps are drawn into the puddles instead), no film, 160 visitors. A board and the sky cost only the part of the window that they cover.
+- **light:** one pass at 0.34 million dots and 186,000 triangles. No mirror picture (lamps are drawn into the puddles instead), no film, 160 visitors. A board and the sky cost only the part of the window that they cover.
 - **full:** 340 visitors, puddles that mirror the whole fair, glow, a lens. 540,000 triangles.
 - **still:** one picture for each place. The ride is open from the start, and nothing moves by itself.
 
@@ -83,15 +83,43 @@ Everything is built from numbers when the page opens: no pictures, no models.
 
 **Here, on any machine**
 
-- [ ] With the ride at rest the letters overlap and cannot be read; at three seconds they pass the front in the right order.
-- [ ] All chairs hang at the same angle in every picture, whatever they carry.
-- [ ] Pulled in by a tap, the name is open again within two seconds.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
+- [x] With the ride at rest the letters overlap and cannot be read; at three seconds they pass the front in the right order.
+- [x] All chairs hang at the same angle in every picture, whatever they carry.
+- [x] Pulled in by a tap, the name is open again within two seconds.
+- [ ] The counter (SPEED.md, S0) passes at the light level. It has not yet: no single run was under every limit, see below.
 - [ ] `worlds check midway` finds nothing.
 
 **On a Mac, a phone, or with a person**
 
 - [ ] The opening holds 30 frames a second on the Redmi A7.
 - [ ] Somebody new says that they are in the chair before the second stop.
+- [ ] The tune and the noises, by ear.
+- [ ] Safari and Firefox.
 
-**After building:** new score, date, and what was not tested.
+## After building, 30 December 2026
+
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 1 | 2 |
+
+18 of 20, scored by its builder from pictures and from rows of pictures in time. Nobody else has scored it.
+
+**What came out differently from the plan**
+
+- The fair is not dark at the start. It is the last quarter of an hour of the dusk, and the lamps of the ride come on one after the other. A dark bundle on a dark fair was a picture of nothing.
+- The first picture stands on the boards of the ride and looks up. Botch and Fetch are beside the lever, and the visitor sees who starts it.
+- The engine house has a red front and a stage of its own, and everybody can look in: Fetch runs in the drum, Botch holds the lever, and a tap lets every lamp of the fair sink.
+- The posts are a strip of tickets that hangs from its chains before a ticket office with an onion roof. There is no press.
+- The apps are toys on one painted board, and not a row of stalls. Four stalls would have been four walks.
+- The evening ends by itself: six quiet seconds at the top of the wheel, and the letters go out from the last to the first, then the lamps of the crown. A tap opens the ride again.
+- The G of the typeface has no bar and read as a C from afar. This world has a G of its own, one letter in a file of half a kilobyte.
+
+**What was counted**
+
+At the end the light level draws 0.35 to 0.41 million dots a picture (the limit is 0.7), in 0.41 million dots of canvas, with 13 programs and none of them late. The standstills were never all under their limits in one run. Since the fair is built in small steps they were 152 to 557 ms while loading (limit 300), 125 to 426 ms while scrolling and 136 to 567 ms at the taps (limit 150 each). The machine was busy with other work during all of them, and the last and worst run stood beside the lint of the whole site. So the dots pass, and the times are not known: they want one run on a machine at rest. If the taps are still over then, look there first.
+
+**What nobody has tested**
+
+- A real phone, the Redmi above all, a real graphics card, and Safari. Everything here was seen in Chromium without a card, so the full level has never been seen to run at its speed.
+- How it sounds.
+- Somebody new. Whether the chair is felt in the stomach is a guess.
