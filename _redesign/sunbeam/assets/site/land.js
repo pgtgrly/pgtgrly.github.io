@@ -716,7 +716,7 @@ function blade(c, x, y, way, long, tones, big = 1) {
   else {
     const key = tones.join();
     if (!BLADE.has(key)) {
-      if (BLADE.size > 24) BLADE.clear();
+      if (BLADE.size > 40) BLADE.clear();
       const sheet = document.createElement('canvas');
       [sheet.width, sheet.height] = [330, 204];
       const q = sheet.getContext('2d');

@@ -52,9 +52,9 @@ const swipe = async (page) => {
       type,
       touchPoints: type === 'touchEnd' ? [] : [{ x: 195, y, id: 1 }],
     });
-  await finger('touchStart', 650);
+  await finger('touchStart', 700); // far enough for a world that snaps from one screen to the next
   for (let i = 1; i <= 8; i++) {
-    await finger('touchMove', 650 - i * 40);
+    await finger('touchMove', 700 - i * 70);
     await wait(16);
   }
   await finger('touchEnd');
@@ -122,7 +122,8 @@ await tries('a script that never comes: it opens after the longest wait', PHONE,
   assert.ok((await page.evaluate(() => performance.getEntriesByName('opened')[0].startTime)) > 15000);
 });
 await tries('a script that is missing opens it at once', PHONE, async (page) => {
-  await page.route(/start-kit\.js$|\/scene\.js$/, (route) => route.fulfill({ status: 404, body: '' }));
+  // whatever a world calls its scripts
+  await page.route(/\/remix\/worlds\/.*\.js$/, (route) => route.fulfill({ status: 404, body: '' }));
   await page.goto(at(), { waitUntil: 'commit' });
   await open(page, 9000);
 });
