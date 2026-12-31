@@ -43,6 +43,8 @@ export async function surface(canvas, { depth = false, colour = 'float', ...opti
       powerPreference: lowPower ? 'low-power' : (options.powerPreference ?? 'high-performance'),
     });
     if (!gl) return false;
+    // the loader hears that a scene is coming: the card can be busy for seconds before anything else is heard
+    globalThis.loading?.to?.(0);
     if (
       !colour ||
       gl.getExtension('EXT_color_buffer_float') ||

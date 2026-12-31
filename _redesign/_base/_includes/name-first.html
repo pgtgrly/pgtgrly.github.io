@@ -26,14 +26,15 @@
   var LONGEST = 20000, // ms: after this it opens, whatever is missing
     SPARE = 6000, // ms, from when a world begins to make things, for whatever is nice to have ready but can also come later
     DRIFT = 12000, // ms that the loader goes on moving by itself towards the next mark, so it never stands still
+    ALIVE = 8000, // ms that a world counts as being made after it has said something
     CALM = [6, 100, 2500], // pictures in a row, ms at most between two of them, and ms after which a slow device has waited enough
     UP = '.flat, .plain, .drawn, .lit:not(.developing), .live, .ready, .inked, .painted, .filmed, .driving';
-  var tell, asked, waits = [], own = view.hasAttribute('data-own'), held = /[?&](u|still)\b/.test(location.search), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tell, asked, sign = -1e9, waits = [], own = view.hasAttribute('data-own'), held = /[?&](u|still)\b/.test(location.search), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   // For a world's scripts, as window.loading. Everything here can be called at any time, also when nothing is locked.
   var api = window.loading = {
     on: false, // is the page locked?
     busy: false, // is a world making something behind it? Then a slow picture says nothing about this device
-    to: function (x) { mark(0.5 + 0.42 * Math.min(1, Math.max(0, x)), 0.02); }, // how much of the scene is made, 0 to 1
+    to: function (x) { sign = performance.now(); mark(0.5 + 0.42 * Math.min(1, Math.max(0, x)), 0.02); }, // how much of the scene is made, 0 to 1
     wait: function (work) { waits.push(work); api.busy = api.on; api.spare(); return work; }, // don't open before this promise has settled
     spare: function () { return api.on && performance.now() - (asked = asked || performance.now()) < SPARE; }, // is there time for more than has to be there?
     done: function () { ready(); }, // the scene is there. A class like lit on the root says the same
@@ -100,7 +101,7 @@
     if (quiet || over) return;
     var n = 0, was = -1, idle = 0;
     quiet = setInterval(function () {
-      var begun = root.matches('.js, .deep, .developing');
+      var begun = root.matches('.js, .deep, .developing') || api.busy || performance.now() - sign < ALIVE;
       n = got === was && got >= weight * 0.9 && !begun ? n + 1 : 0;
       was = got;
       if (n > 9 || (!begun && ++idle === 3 && !solid())) finish();
