@@ -1,0 +1,12 @@
+{%- comment %} © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt {% endcomment -%}
+{%- comment %} The sand over a post: the iron has just run through the name {% endcomment -%}
+<svg class="strip" viewBox="-1000 -100 2000 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="iron" x2="0" y2="1"><stop stop-color="#ff9a2e"/><stop offset=".3" stop-color="#ffd772"/><stop offset=".62" stop-color="#fff6d8"/><stop offset="1" stop-color="#fffdf4"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ff9a3a" stop-opacity=".75"/><stop offset=".4" stop-color="#c4501a" stop-opacity=".42"/><stop offset="1" stop-color="#5a1e0a" stop-opacity="0"/></radialGradient>
+    <filter id="sand" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="3" seed="4"/><feDiffuseLighting lighting-color="#fff" surfaceScale="2.4" diffuseConstant="1.1"><feDistantLight azimuth="270" elevation="50"/></feDiffuseLighting><feComposite operator="arithmetic" k1="1" in2="SourceGraphic"/></filter>
+  </defs>
+  <g filter="url(#sand)"><rect x="-1000" y="-100" width="2000" height="200" fill="#241814"/><ellipse rx="620" ry="190" fill="url(#glow)"/><ellipse rx="620" ry="190" fill="url(#glow)"/></g>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round"><path stroke="#ff8a2a" stroke-opacity=".35" stroke-width="24" d="M330-110V-72H-318V60H318V110"/><path stroke="#fff3cf" stroke-width="9" d="M330-110V-72H-318V60H318V110"/></g>
+  <text y="38" text-anchor="middle" textLength="560" lengthAdjust="spacingAndGlyphs" fill="url(#iron)" stroke="#ff8a2a" stroke-opacity=".45" stroke-width="9" paint-order="stroke" stroke-linejoin="round">{{ site.data.things.name | upcase }}</text>
+</svg>

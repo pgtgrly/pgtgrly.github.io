@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// “The fifth stroke”. A five-beat circuit, three for the ladle and two
-// for the press. The brass answer wards off the ringing blow on beat one.
+// “The long pour”. Five beats to a bar: three for the iron that runs, two for the hammer. The brass answer keeps
+// out of the way of the blow on beat one.
 import { song } from './sound/score.js';
 const chant = [
   '0 - 4 . 3 2 | 4 - 1 - | 0 . 2 - 4 5 | 7 - 4 .',
@@ -88,57 +88,27 @@ export const plan = {
       },
     ],
   }),
+  // the scene calls these at the moment of the blow
   effects: {
-    ladle(b, t) {
-      b.tap(t, { what: 'metal', size: 1.77, gain: 0.138 });
-      hiss(b, t + 0.067, 0.78, 0.109);
-      b.brush(t + 0.35, { hz: 796, len: 0.72, gain: 0.083 });
-      iron(b, t + 0.74, 146.83, 0.062);
+    hammer(b, t, o = {}) {
+      const g = o.gain ?? 1;
+      b.kick(t, { hz: 47, len: 0.3, snap: 5, gain: 0.36 * g });
+      b.tap(t + 0.006, { what: 'metal', size: 1.36, hard: 0.82, gain: 0.26 * g });
+      iron(b, t + 0.01, 219.9, 0.1 * g);
+      b.brush(t + 0.04, { hz: 3200, len: 0.34, gain: 0.05 * g }); // the sparks come down
     },
-    hammer(b, t) {
-      b.whoosh(t, { from: 1590, to: 260, len: 0.34, q: 1.6, gain: 0.138 });
-      b.kick(t + 0.345, { hz: 47, len: 0.28, snap: 5, gain: 0.34 });
-      b.tap(t + 0.354, { what: 'metal', size: 1.36, hard: 0.82, gain: 0.25 });
-      iron(b, t + 0.356, 219.9, 0.095);
+    bath(b, t, o = {}) {
+      const g = o.gain ?? 1;
+      b.tap(t, { what: 'metal', size: 0.84, gain: 0.08 * g });
+      hiss(b, t + 0.03, 1.3, 0.16 * g);
+      b.brush(t + 0.1, { hz: 741, len: 0.9, gain: 0.13 * g });
+      for (let i = 0; i < 4; i++) b.drip(t + 0.5 + i * 0.19, { hz: 319 - i * 22, len: 0.2, gain: 0.07 * g });
     },
-    bath(b, t) {
-      b.tap(t, { what: 'metal', size: 0.84, gain: 0.081 });
-      b.brush(t + 0.17, { hz: 741, len: 0.63, gain: 0.128 });
-      hiss(b, t + 0.184, 0.811, 0.148);
-      b.drip(t + 0.69, { hz: 319, len: 0.219, gain: 0.107 });
-    },
-    teeth(b, t) {
-      for (let i = 0; i < 6; i++) {
-        const u = i / 6;
-        b.tap(t + 0.087 + u * 0.746 + 0.142 * u * u, {
-          what: 'stone',
-          size: 0.78 + u * 0.53,
-          gain: 0.083 - u * 0.03,
-        });
-      }
-      iron(b, t + 1.025, 293.6, 0.075);
-    },
-    whistle(b, t) {
-      hiss(b, t, 0.46, 0.09);
-      b.blown(t + 0.025, { hz: 439, len: 0.59, gain: 0.123, breath: 0.21 });
-      b.blown(t + 0.06, { hz: 586.7, len: 0.53, gain: 0.086, breath: 0.15 });
-      b.horn(t + 0.42, { hz: 219, len: 0.46, gain: 0.046, attack: 0.129 });
-    },
-    cut(b, t) {
-      b.tap(t, { what: 'metal', size: 1.14, gain: 0.092 });
-      iron(b, t + 0.044, 293.6, 0.069);
-    },
-    magnet(b, t) {
-      b.tap(t, { what: 'metal', size: 0.95, gain: 0.087 });
-      b.tap(t + 0.044, { what: 'metal', size: 1.63, gain: 0.117 });
-    },
-    lathe(b, t) {
-      b.whoosh(t, { from: 1566, to: 314, len: 0.31, gain: 0.091 });
-      iron(b, t + 0.047, 437, 0.056);
-    },
-    wash(b, t) {
-      b.drip(t, { hz: 257, len: 0.17, gain: 0.131 });
-      hiss(b, t + 0.051, 0.241, 0.067);
+    ring(b, t, o = {}) {
+      const g = o.gain ?? 1;
+      b.tap(t, { what: 'metal', size: 0.9, gain: 0.12 * g });
+      b.struck(t, { hz: 440, kind: 'gong', len: 1.9, attack: 0.002, gain: 0.13 * g });
+      b.struck(t + 0.004, { hz: 660, kind: 'gong', len: 1.2, attack: 0.002, gain: 0.06 * g });
     },
     crank(b, t) {
       b.tap(t, { what: 'wood', size: 0.91, gain: 0.053 });

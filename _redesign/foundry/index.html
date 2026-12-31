@@ -69,14 +69,12 @@ layout: null
   <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
     <div class="wheel live" aria-hidden="true"></div>
     <div class="bed">
-      <div class="words">
-        <h2 id="h-w">Writing</h2>
-        <ol class="ledger">
-          {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>
-          {% endfor %}
-        </ol>
-        <p class="out"><a href="/blog/">{{ t.say.posts }}</a></p>
-      </div>
+      <h2 id="h-w" class="words">Writing</h2>
+      <ol class="ledger words">
+        {% for q in site.posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>
+        {% endfor %}
+      </ol>
+      <p class="out words"><a href="/blog/">{{ t.say.posts }}</a></p>
       <p class="aside live"><button type="button" data-tap>Give the wheel a push.</button></p>
     </div>
   </section>

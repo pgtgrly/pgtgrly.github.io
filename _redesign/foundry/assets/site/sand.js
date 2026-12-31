@@ -133,13 +133,12 @@ ${
     if (crest < 0.0) discard;
     g = normalize(vec2(-2.0 * x * f * heap.x / (heap.z * box.z), -1.0));
   }
-  float still = 0.0, rim = 0.0;
+  float still = 0.0;
   for (int i = 0; i < 4; i++) {
-    vec2 e = max(calm[i].xy - q, q - calm[i].zw);
-    float k = max(e.x, e.y) / px;
-    k += (a.b - 0.5) * 5.0;
-    still = max(still, smoothstep(5.0, -4.0, k));
-    rim = max(rim, smoothstep(9.0, 3.0, abs(k - 3.0)) * step(e.x, 90.0));
+    // a flat place with round corners, swept by hand: its rim is nowhere quite straight
+    vec2 mid = (calm[i].xy + calm[i].zw) * 0.5, much = (calm[i].zw - calm[i].xy) * 0.5, e = (abs(q - mid) - much) / px + 10.0;
+    float k = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 10.0 + (b.b - 0.5) * 9.0 + (a.b - 0.5) * 14.0;
+    still = max(still, smoothstep(30.0, -6.0, k));
   }
   float lip = max(smoothstep(6.5 * px, 0.0, d), smoothstep(26.0, 0.0, crest)), edge = smoothstep(-0.6, 0.6, d / w);
   // which way the sand looks here: every grain, the rounded edge of a mould, and what the trowel left
@@ -149,9 +148,8 @@ ${
   vec3 grit = mix(vec3(0.105, 0.075, 0.062), vec3(0.21, 0.145, 0.105), a.b * 0.75 + layer * 0.25) * (0.62 + 0.55 * b.a);
   vec3 l = lit(q1, n, -3.0, px) + q1.t * (0.2 + lip * 0.9) * max(dot(n, normalize(vec3(-g, 0.5))), 0.0);
   // words need calm behind them, and never more light than they can stand
-  l *= 1.0 - still * 0.45;
-  l /= 1.0 + still * max(max(l.r, l.g), l.b) * 0.55;
-  l *= 1.0 + rim * 0.35;
+  l *= 1.0 - still * 0.34;
+  l /= 1.0 + still * max(max(l.r, l.g), l.b) * 0.6;
   vec3 c = grit * l;
   c += l * l * step(0.93, b.a) * step(0.6, a.a) * 0.05 * (1.0 - still); // a grain that looks at you
   c += cold * grit * (1.6 + 2.5 * max(n.y, 0.0));
