@@ -134,4 +134,4 @@ export function duel(u, now, eye) {
     ],
     cut,
   };
-}; // prettier-ignore
+} // prettier-ignore

@@ -126,3 +126,5 @@ Numbers of 29 December, phone size: first picture 912 ms; script 1 / 3.7 ms; gap
 - A real phone, a real graphics card, and Safari. Everything here was seen in Chromium without a card, so the full level has never been seen to run at its speed.
 - How it sounds.
 - Whether somebody who has never seen it reads letters in the slack strings.
+
+**Checked again, 31 December 2026,** on GitHub's machines, after the files were rebuilt from the log of the session that made them. `worlds check`: no fault but one, a standstill of 3.5 s while loading with a weak phone's speed. Most rebuilt worlds that are live show the same there. Scrolling and tapping pass. The loader test says `ok` fourteen times. It opens after 13 s when its scripts are held back for 4. Like Midway it isn't offered to weak phones: when `worlds count patang` passes on a quiet machine, put `light: true` back into its `look.yml`.

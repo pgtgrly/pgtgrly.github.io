@@ -149,4 +149,4 @@ export function furnish({ boxes, rounds, cloths: rest, box, round }) {
     for (const q of old[i]) l.push(q);
   });
   return { people, lying, ropes, raise };
-}; // prettier-ignore
+} // prettier-ignore

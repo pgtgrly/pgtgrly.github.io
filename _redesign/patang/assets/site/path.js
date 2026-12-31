@@ -92,4 +92,4 @@ export function clear(x, z, w, d) {
       low = Math.min(low, y - 2.6 + ahead * 0.035);
   }
   return low;
-}; // prettier-ignore
+} // prettier-ignore
