@@ -85,3 +85,18 @@ Numbers of 29 December, phone size: first picture 1029 ms; script 0.7 / 1.2 ms; 
 - [ ] On the Redmi A7 the opening of the shells holds 30 frames a second.
 
 **After building:** new score, date, and what was not tested.
+
+## Half built: where it stands, 31 December 2026
+
+Rebuilt from the log of the session that made it, and checked on GitHub's machines. How that was done and how far it can be trusted is in `_redesign/HANDOFF.md` on `master`.
+
+**What is there:** Complete from the first stop to the last, with a loader, an icon and a share picture. Its builder had just redone the loader when it stopped.
+
+**What is left**
+
+- **The menu at the first stop is too faint on a computer:** 3.5 to 4.0, and it has to be 4.5. The sky behind it is too light.
+- Three small ones on a phone, 4.4 each: "All worlds" at stop 1, "Tap the tray" at stop 3, "April 2018" at stop 4.
+- On a phone the name isn't there yet after one second (warning).
+- Its score. Its builder hadn't written one.
+
+**What `worlds check` said:** those nine faults, that warning, and one more about a stretch on a phone without a whole line of text. Loader test: `ok` fourteen times. The counter says 3.5 s of standstill while loading, on a machine without a graphics card.
