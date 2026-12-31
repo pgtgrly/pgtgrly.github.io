@@ -1,0 +1,14 @@
+Fetching Jekyll. This happens once.
+Building orangery ...
+Building orangery with other words and long lists ...
+Building orangery with one of everything ...
+Building orangery without any app ...
+    orangery: plain without a script took 9 s
+    orangery: plain without a script on a phone took 5 s
+    orangery: plain without 3D took 713 s
+✗ orangery: 3 faults (727 s)
+    contrast: “Studio” is too faint: 4.1, should be 4.5  [without 3D, screen 4]
+    contrast: “Blog” is too faint: 1.6, should be 4.5  [without 3D, screen 5]
+    contrast: “Résumé” is too faint: 2.2, should be 4.5  [without 3D, screen 5]
+
+1 world in 12.7 minutes: faults in 1 (orangery).

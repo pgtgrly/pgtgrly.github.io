@@ -1,0 +1,13 @@
+Fetching Jekyll. This happens once.
+Building patang ...
+Building patang with other words and long lists ...
+Building patang with one of everything ...
+Building patang without any app ...
+    patang: plain without a script took 8 s
+    patang: plain without a script on a phone took 5 s
+    patang: plain without 3D took 316 s
+✗ patang: 2 faults (329 s)
+    contrast: “Visit the studio” is too faint: 1.3, should be 3  [without a script, screen 3]
+    contrast: “Visit the studio” is too faint: 1.3, should be 4.5  [without a script on a phone, screen 2]
+
+1 world in 6.1 minutes: faults in 1 (patang).
