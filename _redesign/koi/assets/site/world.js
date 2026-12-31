@@ -157,7 +157,7 @@ export function world(kit, held) {
       return rows.map((_, i) => ({ x: -w / 2, y: b.z0 + from + room + i * (h + room), w, h }));
     };
     const start = fit(river.box(s.frames[0], s.frames[0].view)),
-      end = fit(river.box(s.frames.at(-1), s.frames.at(-1).view), 0.6, 1.5);
+      end = fit(river.box(s.frames.at(-1), s.frames.at(-1).view), W > H ? max(0.6, 58 / river.k) : 0.6, 1.5); // clear of the menu
     // where the koi comes up: between the two words
     now.gap = rows.length === 1 ? start[0].w * 0.088 : 0;
     flock.size(rows, start, start[0].h * 0.17);
@@ -226,7 +226,7 @@ export function world(kit, held) {
     close.send();
     const others = more.shoal(u, s.t, mid, { x: koi.x, z: mid + koi.z }, near, far);
     big.eye = eye.at;
-    big.put(s, eye, mid, s.t, [koi.x, koi.y, mid + koi.z]);
+    big.put(s, eye, mid, s.t, [koi.x, koi.y, mid + koi.z, koi.long]);
     if (big.koi) {
       big.lay(koi);
       fish.spine(KOI, koi.joints, koi.N);
@@ -272,7 +272,7 @@ export function world(kit, held) {
     values.grade = [
       l.grade[0],
       l.grade[1],
-      u > 3.5 && f.words ? 1 - (f.top + f.words.y - s.y - 12) / H : -1,
+      u > 3.5 && f.words ? 1 - (f.top + f.words.y - s.y - 12) / H + 0.06 * big.over : -1,
       l.grade[3],
     ];
     if (reel) reel.start();

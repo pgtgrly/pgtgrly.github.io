@@ -205,7 +205,7 @@ uniform vec2 dots;
 uniform vec4 grade;   // exposure, how dark the corners are, where words begin (from below), saturation
 vec3 finish(vec3 c) {
   // whatever goes on behind words, they can be read
-  c = max(c * grade.x, 0.0) * (1.0 - 0.80 * smoothstep(grade.z + 0.05, grade.z - 0.05, gl_FragCoord.y / dots.y));
+  c = max(c * grade.x, 0.0) * (1.0 - 0.87 * smoothstep(grade.z + 0.05, grade.z - 0.05, gl_FragCoord.y / dots.y));
   c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14);
   c = pow(clamp(c, 0.0, 1.0), vec3(0.4545));
   c = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, grade.w);

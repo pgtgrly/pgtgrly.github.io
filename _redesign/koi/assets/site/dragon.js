@@ -20,7 +20,8 @@ const LEAP = 0.95, // seconds until it is at the glass
   PASS = 2.3, // and so long there is nothing but scales
   WHIP = 0.8, // the end of the tail
   LAY = 2.7, // and the name
-  ON = 3.8; // before the page is here the scales go on
+  ON = 3.8, // before the page is here the scales go on
+  BODY = 1 / 0.098; // how long the koi is, in its own thickness
 const TIMES = [LEAP, LEAP + PASS, LEAP + PASS + WHIP, LEAP + PASS + WHIP + LAY];
 
 // a smooth line through points, sampled finely: [x, y, z, r]
@@ -255,21 +256,27 @@ export function* dragon(shop, fish, full) {
     },
     // a place on its back: x, y, z, how thick
     back: (i) => joints.subarray(i * 4, i * 4 + 4),
+    // how much of the window is scales just now
+    get over() {
+      return clip((d.time - 0.6) / 0.3) * clip((TIMES[2] - d.time) / 0.5);
+    },
     get passing() {
       return d.time > 0 && d.time < TIMES[2];
     },
     get arrived() {
       return d.time >= TIMES[3];
     },
-    // the way past the glass, for this window. from: where the koi is
+    // the way past the glass, for this window. from: where the koi is, and how long. It begins at its tail
     track({ W, H }, eye, from) {
       const lens = eye.each * W * 0.5,
         side = lens * 1.9, // so thick that it fills the window when it is close
         p = (x, y, far, r) => [...eye.point(x * W, y * H, far), r];
-      const r = clip(0.42 + side * 0.42);
+      const r = clip(0.42 + side * 0.42),
+        [x, y, z, long] = from,
+        lie = (t) => [x, y, z + t * long, long * 0.098];
       return measured(
         through(
-          [[...from, 0.19], p(0.47, 0.5, 12, 0.21), p(0.34, 0.6, 7.5, 0.27), p(0.26, 0.74, 3.9, r * 0.66), p(0.4, 0.66, 1.9, r), p(0.62, 0.44, 1.25, r), p(1.0, 0.0, 1.0, r), p(1.8, -1.2, 0.9, r)], // prettier-ignore
+          [lie(-0.58), lie(-0.2), lie(0.42), p(0.47, 0.5, 12, 0.21), p(0.34, 0.6, 7.5, 0.27), p(0.26, 0.74, 3.9, r * 0.66), p(0.4, 0.66, 1.9, r), p(0.62, 0.44, 1.25, r), p(1.0, 0.0, 1.0, r), p(1.8, -1.2, 0.9, r)], // prettier-ignore
           10,
         ),
       );
@@ -282,9 +289,10 @@ export function* dragon(shop, fish, full) {
       if (time > 0 && time < TIMES[2]) {
         const line = d.track(s, eye, from);
         // where on this way the nose is, and where the end
-        const nose = time < TIMES[0] ? line.all * 0.985 * (time / TIMES[0]) ** 1.5 : 1e9,
+        const nose = time < TIMES[0] ? mix(BODY, line.all * 0.985, (time / TIMES[0]) ** 1.5) : 1e9,
           end = time > TIMES[1] ? line.all * ((time - TIMES[1]) / WHIP) ** 1.4 : 0;
-        if (nose < line.all * 0.9) {
+        // it is the koi until it is past the glass: a body without a face must never be seen
+        if (time < TIMES[0]) {
           d.koi = time / TIMES[0];
           d.way = { line, nose };
           return;
@@ -337,10 +345,10 @@ export function* dragon(shop, fish, full) {
         { joints: j, N } = koi;
       let last = 0;
       for (let i = 0; i < N; i++) {
-        const q = spot(line, max(0, nose - (i / (N - 1)) * 10.2), last);
+        const q = spot(line, max(0, nose - (i / (N - 1)) * BODY), last);
         last = spot.i;
         const wave = 0.5 * sin(koi.beat - (i / (N - 1)) * 5) * (i / N) * q[3];
-        j.set([q[0] + wave, q[1] - (nose < 10.2 ? 0 : 0), q[2], q[3] / 0.098], i * 4);
+        j.set([q[0] + wave, q[1], q[2], q[3] / 0.098], i * 4);
         const up = unit([d.eye[0] - q[0], d.eye[1] - q[1], d.eye[2] - q[2]]);
         j.set([...up, i / (N - 1)], N * 4 + i * 4);
       }
