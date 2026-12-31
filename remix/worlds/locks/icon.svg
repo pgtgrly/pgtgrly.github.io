@@ -1,9 +1,8 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <circle cx="16" cy="16" r="15" fill="#0e3442" stroke="#c5883c" stroke-width="2"/>
-  <circle cx="16" cy="16" r="12" fill="none" stroke="#fff4ba" stroke-width="1" stroke-dasharray="1 5.28"/>
-  <g id="pg" fill="#ffe1a0" fill-rule="evenodd">
-    <path d="M4 10L10 9Q17 9 16 14Q16 19 10 19H9V22L11 24H4L6 22V12ZM9 12V16Q13 17 13 14Q13 11 9 12Z"/>
-    <path d="M27 10V15L24 12Q20 11 20 17Q20 22 24 21V18H22V16H29L27 18V23Q17 27 17 17Q17 7 27 10Z"/>
-  </g>
+  <rect x=".8" y=".8" width="30.4" height="30.4" rx="7" fill="#07616a" stroke="#ffc258" stroke-width="1.6"/>
+  <path fill="#ff4d74" d="M7 5h4v4.4l-1.2 1.8H8.2L7 9.4ZM21 5h4v2.6l-1.2 1.8h-1.6L21 7.6Z"/>
+  <path fill="#e9f2fa" d="M7 1.6h4V5H7ZM21 1.6h4V5h-4Z"/>
+  <path stroke="#fff1c4" stroke-width=".9" d="M1.6 5h28.8"/>
+  <g id="pg" fill="#ffd27c"><g transform="translate(2.9 11.6) scale(0.2739 0.1804)"><path d="M4.5 0H22V92H4.5ZM0 84H26.5V92H0ZM0 0H22V8H0Z"/><path d="M4.5 0H21A25 25 0 0 1 46 25V27.44A25 25 0 0 1 21 52.44H4.5Z"/><path fill="#07616a" d="M22 9.5H22A8 8 0 0 1 30 17.5V34.94A8 8 0 0 1 22 42.94H22Z"/></g><g transform="translate(16.2 9.8) scale(0.1757 0.1736)"><path d="M36.5 0C58.4 0 73 18.02 73 53C73 87.98 58.4 106 36.5 106C14.6 106 0 87.98 0 53C0 18.02 14.6 0 36.5 0Z"/><path fill="#07616a" d="M38 9.5C49.31 9.5 57.5 25.16 57.5 53C57.5 80.84 49.31 96.5 38 96.5C26.69 96.5 18.5 80.84 18.5 53C18.5 25.16 26.69 9.5 38 9.5Z"/><path fill="#07616a" d="M45.88 30.74H78V53H45.88Z"/><path d="M55.5 53H73V103H55.5Z"/><path d="M38.48 53H77V62H38.48Z"/><path d="M63.15 2H73V32.86H63.15Z"/></g></g>
 </svg>
