@@ -1,392 +1,357 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 @import url('/assets/site/folio.css');
-/* A ski meet poster in three passes of ink. */
+/* Before sunrise on a mountain, and then all the way down it. The words lie on the snow itself. */
 :root {
   --body: 'Exo 2', system-ui, sans-serif;
-  --head: 'Faster One', Impact, sans-serif;
-  --head-w: 400;
-  --ink: #0b2f56;
-  --soft: #3c5065;
-  --link: #992032;
-  --bg: #f6fbfa;
-  --tint: #d8e9ed;
-  --line: #9eb7c7;
-  --code-bg: #11385c;
-  --code-ink: #f4fbe4;
-  --focus: #871e32;
-  --pigment: #fff7da;
-  --ground: #9a2430;
-  --stamp: 12%;
+  --head: Teko, 'Arial Narrow', Impact, sans-serif;
+  --head-w: 600;
+  --ink: #0f2350;
+  --soft: #33456f;
+  --link: #a92512;
+  --bg: #f4f8ff;
+  --line: #a9bbdb;
+  --tint: #e2ebfa;
+  --focus: #b0301a;
+  --code-bg: #14264f;
+  --code-ink: #fff3df;
+  --pigment: #ffc37d;
+  --ground: #1f3166;
+  --stamp: 40%;
 }
 .front {
-  --glacier: #e6f5f6;
-  --snow: #f6fbfa;
-  --suit: #e03c2a;
-  --ink: #072e57;
-  --aside-ink: #035565;
+  --dawn: #2f3c78;
+  --menu-paper: #34386f;
+  --menu-ink: #fff4e0;
+  --exits-side: max(5vw, 1rem);
+  --exits-size: 1.06rem;
+  --exits-weight: 660;
+  --exits-ink: #fff4e0;
+  --exits-gap: clamp(1rem, 3.3vw, 3rem);
+  --menu-top: 0.62rem;
+  --menu-foot: 0.51rem;
+  --app-size: 48px;
+  --app-ink: #a92512;
   --aside-side: 0;
   --aside-gap: 0;
   --aside-w: 100%;
-  --aside-size: max(0.88em, 14px);
-  --app-size: 46px;
-  --app-ink: #943342;
-  --menu-paper: #0b375a;
-  --menu-ink: #fff6dc;
-  --exits-side: max(4.8vw, 14px);
-  --exits-ink: #fff9e4;
-  --exits-size: 1.08rem;
-  --exits-gap: clamp(1.21rem, 3.05vw, 3rem);
-  --exits-weight: 710;
-  --menu-top: 0.52rem;
-  --menu-foot: 0.4rem;
-  background: var(--snow);
+  --aside-face: var(--body);
+  --aside-ink: #173a86;
+  background: #dfe8f8;
   color: var(--ink);
-  position: relative;
+  font: 500 clamp(1.01rem, 1.3vw, 1.3rem)/1.42 var(--body);
   isolation: isolate;
   overflow-x: clip;
-  font: 460 clamp(1.019rem, 1.285vw, 1.28rem)/1.38 var(--body);
-}
-.front :where(p, h1, h2, h3, ul, ol) {
-  margin: 0;
-  padding: 0;
-}
-.front ul {
-  list-style: none;
-}
-.front a {
-  display: inline-flex;
-  align-items: center;
-  color: var(--link);
-  min-height: 46px;
-  font-weight: 710;
-  line-height: 1.24;
-  text-decoration: underline 0.07em;
-  text-underline-offset: 0.18em;
-}
-.front :is(a, button):hover {
-  text-decoration: underline 0.117em;
-  text-underline-offset: 0.21em;
 }
 .front .world {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  z-index: -2;
   width: 100%;
   height: 100lvh;
-  z-index: -1;
   opacity: 0;
   pointer-events: none;
 }
 .lit .front .world {
   opacity: 1;
 }
-.front header.opening {
-  --letter: 0.134;
-  --measure: 0.82;
-  --printed: var(--ink);
-  --cover: url('/assets/site/fall-line.svg');
-  position: relative;
-  min-height: 100svh;
-  display: grid;
-  grid-template-rows: auto minmax(11rem, 1fr) auto;
-  background: linear-gradient(#72d5ea, #c4eff6 58%, #e2f6f5 59%, var(--snow));
-  align-items: stretch;
+.front :where(h1, h2, h3, p, ol, ul) {
+  margin: 0;
+  padding: 0;
 }
-:is(.lit, .developing) .front header.opening {
+.front :where(ul, ol) {
+  list-style: none;
+}
+.front a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  line-height: 1.28;
+  color: var(--link);
+  text-decoration: underline 0.062em;
+  text-underline-offset: 0.19em;
+  font-weight: 680;
+}
+.front a:hover {
+  text-decoration-thickness: 0.135em;
+}
+.front .stop {
+  position: relative;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+.front .opening {
+  display: grid;
+  grid-template-rows: auto minmax(12.4rem, 1fr) auto;
+  min-height: 100svh;
+  color: #fff6e6;
+  background: var(--dawn);
+}
+:is(.lit, .developing) .front .opening {
   background: none;
 }
 .front .menu {
   position: relative;
   z-index: 1;
-  background: #0b375a;
-  border-bottom: 3px solid #ed4530;
 }
-.front .menu a {
+.menu :is(a, button) {
   text-decoration: none;
 }
-.front .menu :is(a, button):hover {
+.menu :is(a, button):hover {
   text-decoration: underline;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.18em;
 }
+/* until the picture is there, and wherever there is none */
 .opening h1 {
-  text-align: center;
   position: relative;
-  display: grid;
-  place-items: center;
-  font-family: var(--head);
-  font-weight: 400;
-  line-height: 1;
+  place-self: center;
+  text-align: center;
+  font: 700 min(30vw, 15rem)/0.8 var(--head);
   text-transform: uppercase;
+}
+.opening h1 span {
+  display: block;
+}
+:is(.lit, .developing) .opening h1 {
+  place-self: stretch;
 }
 :is(.lit, .developing) .opening h1 span {
   position: absolute;
-  width: 1px;
-  height: 1px;
   clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
   overflow: hidden;
 }
-.front .introduction {
-  --aside-side: auto;
+.caption {
+  position: relative;
+  width: min(100%, 34em);
+}
+.introduction {
   align-self: end;
+  justify-self: center;
+  width: min(100%, 40rem);
+  box-sizing: border-box;
   text-align: center;
-  padding: 0.58em max(4vw, 1rem) 0.55em;
-  background: var(--snow);
+  padding: 0 1.3rem max(0.7rem, env(safe-area-inset-bottom));
 }
-.introduction p:first-child {
-  max-width: 34em;
+.front .introduction p:first-child {
   margin: 0 auto;
-  font-size: clamp(1.05rem, 1.53vw, 1.48rem);
-  font-weight: 639;
-  line-height: 1.29;
+  max-width: 46ch;
   text-wrap: balance;
-  letter-spacing: -0.009em;
+  font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+  font-weight: 560;
+  line-height: 1.3;
 }
-.front p.aside button[data-tap] {
-  font-weight: 675;
-  padding: 0.2em 0.37em;
+.introduction .aside {
+  --aside-side: auto;
+  --aside-ink: #ffdcae;
+}
+.front .aside button[data-tap] {
+  font: 660 max(14px, 0.86em)/1.21 var(--body);
+  color: inherit;
+  padding: 0.28em 0.4em;
   min-height: 46px;
 }
-.front .chapter {
-  position: relative;
+.front .caption:not(.introduction) .aside button[data-tap] {
+  margin-left: -0.4em;
+}
+.front .aside button[data-tap]:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.chapter {
   display: grid;
-  align-items: center;
-  justify-items: center;
-  box-sizing: border-box;
   grid-template-columns: minmax(0, 1fr);
-  padding: 4rem max(3vw, 1.6rem);
+  padding: clamp(2.8rem, 8vh, 5.1rem) max(4vw, 1rem);
 }
 .drawing {
   display: none;
 }
-:is(.lit, .developing) .front .chapter {
+:is(.developing, .lit) .front .chapter {
   min-height: 100svh;
-  grid-template-columns: minmax(0, 1.25fr) minmax(23rem, 1fr);
-  padding: 4rem 7vw 3.7rem 0;
-  gap: 3.8vw;
+  margin-top: 118svh;
+  padding: 0 max(5vw, 1.3rem) max(1.2rem, env(safe-area-inset-bottom));
+  grid-template-rows: minmax(46svh, 1fr) auto;
 }
-:is(.lit, .developing) .front .chapter:is(.club, .last) {
-  grid-template-columns: minmax(23rem, 1fr) minmax(0, 1.25fr);
-  padding-inline: 7vw 0;
-}
-:is(.lit, .developing) .front .drawing {
+:is(.developing, .lit) .drawing {
   display: block;
-  grid-area: 1/1;
-  height: min(79svh, 60rem);
-  width: 100%;
-}
-:is(.lit, .developing) :is(.club, .last) .drawing {
-  grid-area: 1/2;
-}
-.caption {
-  position: relative;
-  background: var(--snow);
-  width: min(100%, 33em);
-}
-.front .chapter h2 {
-  margin: 0.054em 0 0.232em;
-  color: var(--ink);
-  font: 890 clamp(2.27rem, 4.14vw, 4.86rem)/0.966 var(--body);
-  font-style: italic;
-  letter-spacing: -0.034em;
-}
-.front .chapter.club h2 {
-  font-size: clamp(2.1rem, 3.21vw, 3.87rem);
-}
-.front .chapter h2::after {
-  content: '';
-  display: block;
-  margin-top: 0.207em;
-  width: 1.79em;
-  height: 0.098em;
-  transform: skewX(-32deg);
-  background: linear-gradient(
-    90deg,
-    #c52826 64%,
-    transparent 64% 70%,
-    #0e6597 70% 91%,
-    transparent 91% 95%,
-    #0e6597 95%
-  );
 }
 .caption p:not(.aside) {
   text-wrap: pretty;
 }
-.caption .index-heading {
+/* pressed into the snow: a bright edge below, where the sun gets hold of it */
+.front .chapter h2 {
+  font: 600 clamp(2.9rem, 5vw, 5.4rem) / 0.82 var(--head);
+  color: #14306f;
+  margin: 0.06em 0 0.1em;
+  text-shadow: 0 0.022em 0 #ffffffb8;
+}
+.front .index-heading {
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.2em;
 }
-.front .catalogue {
-  counter-reset: leg;
-  margin-top: 0.777em;
-  list-style: none;
+.catalogue {
+  margin-top: 0.5em;
 }
-.catalogue li {
+/* each line of a list is a gate: a blue pole, a red pole */
+.front .catalogue li {
   position: relative;
-  border-top: 1px solid var(--line);
-  counter-increment: leg;
+  padding-left: 1.35em;
 }
 .catalogue li::before {
-  content: counter(leg, decimal-leading-zero);
+  content: '';
   position: absolute;
-  left: 0.19em;
-  top: 0.86em;
-  font: 790 italic max(0.85em, 14px)/1.22 var(--body);
-  color: #164b70;
-  font-variant-numeric: tabular-nums;
+  left: 0.2em;
+  top: 0.62em;
+  bottom: 0.5em;
+  width: 0.24em;
+  border-radius: 1em;
+  background: linear-gradient(#fff 0 12%, var(--pole, #cf3018) 12%);
+}
+.catalogue li:nth-child(even) {
+  --pole: #1f5fd0;
 }
 .front .catalogue a {
   display: flex;
   flex-direction: column;
   align-items: start;
   justify-content: center;
-  gap: 0.23em;
-  padding: 0.63em 0.01em 0.71em 2.1em;
-  line-height: 1.23;
+  padding: 0.5em 0;
+  gap: 0.2em;
+  line-height: 1.212;
+  text-decoration: none;
+  color: #0f2350;
 }
-.front .catalogue span {
-  font-size: max(14px, 0.88em);
-  font-weight: 460;
-  color: var(--soft);
+.catalogue b {
+  font-weight: 720;
+  text-decoration: underline 0.07em #cf3018;
+  text-underline-offset: 0.2em;
+}
+.catalogue a:hover b {
+  text-decoration-thickness: 0.14em;
+}
+.catalogue span {
+  font-size: max(14px, 0.86em);
+  font-weight: 560;
+  color: #23386d;
 }
 .actions {
   display: flex;
-  gap: 0 1.5em;
-  flex-wrap: wrap;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1.6em;
 }
-.contact-rows {
-  margin: 0.72em 0;
+.contact-rows,
+.front .last .return-rows {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.11em 1.31em;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  justify-items: start;
+  gap: 0 1.1em;
 }
-.contact-rows li {
-  border-bottom: 1px solid var(--line);
-}
-.return-rows {
-  margin-top: 1.03em;
+.front .last .return-rows {
+  grid-template-columns: repeat(2, auto);
 }
 .front .club .apps {
-  border-block: 1px solid var(--line);
-  margin: 0.71em 0 0;
-  padding: 0.79em 0 0.54em;
   position: relative;
+  padding-top: 0.5em;
 }
 .front .club .app h3 {
-  margin: 0 0 0.29em;
   display: flex;
   align-items: center;
-  gap: 0.49em;
-  font: 793 italic 1.28em/1.18 var(--body);
-  letter-spacing: -0.012em;
-  color: var(--ink);
+  gap: 0.47em;
+  font: 750 1.23em/1.23 var(--body);
+  margin: 0 0 0.2em;
+  min-height: 2em;
 }
 .front .club .app .imprint {
   display: inline-block;
-  fill: var(--link);
   flex-shrink: 0;
-  width: 1.4em;
-  height: 1.4em;
+  fill: #cf3018;
+  width: 1.36em;
+  height: 1.36em;
 }
 .front .club .apps-nav {
   justify-content: start;
-  margin: 0.13em 0 0;
-  gap: 0.161em;
+  margin: 0.1em 0 0;
+  gap: 0.13em;
 }
 .front .club .apps-nav button {
-  min-height: 46px;
   min-width: 46px;
+  min-height: 46px;
 }
 .front .club .apps-nav .dot[aria-current] {
-  color: #023f75;
+  color: #173a86;
 }
 @container (width < 19rem) {
   .front .club .apps-nav .dot {
     display: none;
   }
 }
+.inner {
+  font-size: clamp(1.04rem, 1.37vw, 1.28rem);
+}
+.inner :is(h1, h2, h3) {
+  font-family: var(--head);
+  font-weight: 600;
+  line-height: 0.95;
+  color: #14306f;
+}
+.inner h3 {
+  font-size: 1.7em;
+}
+.inner a {
+  text-underline-offset: 0.16em;
+}
 .inner .summit {
   display: block;
   width: 100%;
-  max-height: 13rem;
-  height: 18vw;
-  margin: 0 auto 2.19rem;
+  max-width: none;
+  max-height: min(24vw, 12rem);
+  margin: 0 auto 1.6em;
 }
-.inner h2,
-.inner h3 {
-  font-family: var(--body);
-  font-weight: 790;
-}
-.inner h1 {
-  font-family: var(--body);
-  font-weight: 870;
-  letter-spacing: -0.033em;
+@media (min-width: 47.51rem) and (min-aspect-ratio: 82/100) {
+  :is(.developing, .lit) .front .chapter {
+    grid-template-columns: minmax(24rem, 38vw) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: end;
+    padding: 12vh 6vw 7vh;
+    gap: 3vw;
+  }
+  :is(.developing, .lit) .drawing {
+    grid-area: 1/2;
+    height: 80svh;
+  }
+  :is(.developing, .lit) .caption:not(.introduction) {
+    grid-area: 1/1;
+  }
+  .introduction {
+    padding-bottom: 1.6rem;
+  }
 }
 @media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
-  .front .menu {
-    padding: 0.08rem 0.19rem;
+  .front {
+    --exits-size: 1rem;
   }
-  .front .menu :is(nav, .exits.exits.exits) {
-    font-size: min(1.04rem, 4.48vw);
-  }
-  .front .introduction {
-    padding-block: 0.57em 0.31em;
-  }
-  .front .chapter,
-  :is(.lit, .developing) .front .chapter,
-  :is(.lit, .developing) .front .chapter:is(.club, .last) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.63em;
-    padding: 3.5rem 0 1.76rem;
-    align-content: center;
-  }
-  :is(.lit, .developing) .front .chapter .drawing {
-    grid-area: auto;
-    height: min(35svh, 68vw);
-  }
-  :is(.lit, .developing) .front .last .drawing {
-    height: min(43svh, 82vw);
-  }
-  .caption {
-    width: min(88vw, 32em);
+  .front .club .apps-nav {
+    margin: 0;
+    justify-content: center;
   }
   .front .chapter h2 {
-    font-size: clamp(2.25rem, 9.1vw, 3.66rem);
+    font-size: clamp(2.9rem, 13.5vw, 5rem);
   }
-  .front .chapter.club h2 {
-    font-size: clamp(2.05rem, 8.19vw, 3.37rem);
+  .front .introduction .aside {
+    justify-content: center;
   }
-  .front .catalogue {
-    margin-top: 0.59em;
-  }
-  .front .catalogue a {
-    padding-block: 0.56em;
-    gap: 0.237em;
-  }
-  .front .catalogue li::before {
-    top: 0.75em;
+  .actions {
+    column-gap: 1.36em;
   }
 }
-@media (max-width: 23rem) {
-  .caption {
-    width: 91vw;
-  }
-  .front .chapter.club h2 {
-    font-size: 1.83rem;
-  }
-}
-@media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
-  .front .menu,
-  .front .introduction {
-    padding-block: 0;
-  }
-  .front .menu :is(nav, .exits.exits.exits) {
-    font-size: 0.915rem;
-    gap: 2.32vw;
-  }
-  .front header.opening {
-    grid-template-rows: auto minmax(9rem, 1fr) auto;
-  }
-  .introduction p:first-child {
-    font-size: 1.04rem;
-    max-width: 59ch;
+@media (prefers-reduced-motion: no-preference) {
+  .front .world {
+    transition: opacity 0.4s;
   }
 }

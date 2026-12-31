@@ -1,10 +1,12 @@
 # © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
 title: "Slalom"
-says: "Green light. Lean into the first turn, catch the cable car and race the clock on the way down."
-theme_color: "#0b3863"
-first_ink: "#fffaf0"
-og_alt: "Pranav Garg over a sunlit ridge. A skier in a scarlet jacket leans into the turn and cuts a fan of snow."
+says: "A name cut out of a ridge breaks off and comes down as an avalanche. It chases your scroll, it catches you, and a dog digs the letters out again."
+theme_color: "#3b4a8c"
+name_first: true
+first_ink: "#fff6e6"
+gl: true
+og_alt: "The name Pranav Garg as ten letters of snow on a mountain ridge, with the rising sun behind them and a crack under all of them. Far below, Botch stands on his skis."
 pair: 139
-type: [faster-one-400.woff2, exo-2.woff2]
+type: [teko.woff2, exo-2.woff2]
 apps: dots
 music: alone
