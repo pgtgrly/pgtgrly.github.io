@@ -84,3 +84,5 @@ They play in the ice, in front of Botch and Fetch.
 - **Cast 1:** Fetch carries the end. Botch turns a crank and holds up his arms.
 
 **Not tested:** no graphics card, no phone, no Safari and no Firefox here, and nobody has heard the sound. All pictures were worked out by a processor.
+
+**Checked again, 31 December 2026,** on GitHub's machines, after the files were rebuilt from the log of the session that made them. `worlds check`: no fault but one, a standstill of 1.1 s while loading with a weak phone's speed. Most rebuilt worlds that are live show the same there. Scrolling and tapping pass (63 and 0 ms). The loader test says `ok` fourteen times. It opens after 20 s when its scripts are held back for 4. Like Midway it isn't offered to weak phones: when `worlds count aurora` passes on a quiet machine, put `light: true` back into its `look.yml`.
