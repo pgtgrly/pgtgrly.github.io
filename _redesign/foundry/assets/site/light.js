@@ -64,7 +64,20 @@ export function light(kit, { wide = 96 }) {
       const w = wide,
         h = Math.round((w * (H + 2 * l.over[1])) / (W + 2 * l.over[0]) / 8) * 8;
       s.first = sheet(s.first, w, h);
-      for (const [name, by] of [['a', 2], ['b', 4], ['c', 8], ['d', 16], ['tight', 2], ['mid', 4], ['e', 8], ['wide', 4], ['way', 4], ['f', 4], ['room', 16]]) // prettier-ignore
+      for (const [name, by] of [
+        ['a', 2],
+        ['b', 4],
+        ['c', 8],
+        ['d', 16],
+        ['tight', 2],
+        ['mid', 4],
+        ['e', 8],
+        ['wide', 4],
+        ['way', 4],
+        ['f', 4],
+        ['room', 16],
+      ])
+        // prettier-ignore
         s[name] = sheet(s[name], Math.max(3, Math.ceil(w / by)), Math.max(3, Math.ceil(h / by)));
       l.view = [w, h];
       l.W = W + 2 * l.over[0];

@@ -52,8 +52,15 @@ export function* casting({ beds, face, k, old }) {
     bar2 = b ? y + 11 * px : bar1;
   y = bar2 + 14 * px;
   const legs = (o, low) => o.feet.map(([x, q]) => line([[x, low], [x, o.base - 6 * px]], min(q * 0.7, 8 * px))); // prettier-ignore
-  const spread = (n, size) => Array.from({ length: n }, (_, i) => ((i + 0.5) / n) * w * 0.94 + w * 0.03 - size / 2);
-  const bells = spread(count, heard).map((x, i) => ({ x, y, w: heard, h: heard, d: HEARD[i % HEARD.length] })),
+  const spread = (n, size) =>
+    Array.from({ length: n }, (_, i) => ((i + 0.5) / n) * w * 0.94 + w * 0.03 - size / 2);
+  const bells = spread(count, heard).map((x, i) => ({
+      x,
+      y,
+      w: heard,
+      h: heard,
+      d: HEARD[i % HEARD.length],
+    })),
     bar3 = y + heard + 9 * px;
   y = bar3 + 14 * px;
   const plates = spread(apps, plate).map((x, i) => ({ x, y, w: plate, h: plate, d: marks[i] })),
@@ -94,7 +101,7 @@ export function* casting({ beds, face, k, old }) {
   const bed = yield* beds.bed({ x: -w / 2 - more, y: -h / 2 - more, w: w + 2 * more, h: h + 2 * more, regions: regions.map(set), px, old }); // prettier-ignore
   Object.assign(bed, { bare: true, deepest: [0, 15 * px], calm: null, i: 4, t: 9, plug: -1 });
   const home = { x: v.x + v.w / 2, y: v.y + above + h / 2 },
-    close = max((W / w) * 1.75, ((H / h) * 1.35) || 1);
+    close = max((W / w) * 1.75, (H / h) * 1.35 || 1);
   const top = f.top,
     begins = k.beds[3].y + k.beds[3].h; // the lower edge of the last box
   return {
@@ -110,7 +117,11 @@ export function* casting({ beds, face, k, old }) {
     big: 1,
     gone: 0,
     middle: [0, 0, 0],
-    stand: { x: home.x + w * (wide ? 0.4 : 0.38), low: k.ground(home.x + w * (wide ? 0.4 : 0.38)), big: wide ? 0.7 : 0.5 },
+    stand: {
+      x: home.x + w * (wide ? 0.4 : 0.38),
+      low: k.ground(home.x + w * (wide ? 0.4 : 0.38)),
+      big: wide ? 0.7 : 0.5,
+    },
     // where it hangs, for a page that is `y` px down
     place(y, t, calm) {
       const from = begins - H * 0.55,
@@ -134,6 +145,8 @@ export function* casting({ beds, face, k, old }) {
       bed.put = m;
       bed.turned = [m[0], m[4], m[8], m[1], m[5], m[9], m[2], m[6], m[10]].map((v) => v / big);
       bed.gone = this.gone;
+      // nothing else can be seen: the wall of sand is all over the window, and still whole
+      this.whole = this.gone < 0.02 && cy - (h / 2 + more - 90 * px) * big < y && cy + (h / 2 + more - 90 * px) * big > y + H && cx - (w / 2 + more - 90 * px) * big < 0 && cx + (w / 2 + more - 90 * px) * big > W; // prettier-ignore
       return q;
     },
     // a place in the window, in px of the casting's own sheet

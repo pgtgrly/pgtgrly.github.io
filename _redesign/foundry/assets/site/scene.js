@@ -3,7 +3,7 @@
 import { surface } from './surface.js';
 import { card } from './stage/card.js';
 import { level } from './stage/levels.js';
-import { drive, piecemeal } from './drive.js';
+import { breath, drive, piecemeal } from './drive.js';
 import { light } from './light.js';
 import { film } from './film.js';
 import { tiles } from './tiles.js';
@@ -56,7 +56,9 @@ async function start() {
     games = playing(kit, { level: level.now });
   const marks = apps.list.map(outline);
   await document.fonts.load(`900 100px ${FACE}`, 'PG');
+  await breath();
   await kit.ready();
+  await breath();
   await piecemeal(tile.make());
   await piecemeal(games.make(apps.list));
   const who = crew(things);
@@ -82,9 +84,21 @@ async function start() {
       const rect = (w) => [w.x0, w.top, w.x1 - w.x0, w.base - w.top],
         flat = (m) => [m.x, m.y, m.w, m.h],
         there = ([x, y, w, h]) => [x + k.end.more, y + k.end.more, w, h];
-      beds.copy(name, k.end.bed, name.words.map((w, i) => k.end.words[i] && [rect(w), there(rect(k.end.words[i]))]).filter(Boolean));
-      beds.copy(talks, k.end.bed, talks.moulds.map((m, i) => [flat(m), there(flat(k.end.bells[i]))]));
-      beds.copy(studio, k.end.bed, studio.moulds.map((m, i) => [flat(m), there(flat(k.end.plates[i]))]));
+      beds.copy(
+        name,
+        k.end.bed,
+        name.words.map((w, i) => k.end.words[i] && [rect(w), there(rect(k.end.words[i]))]).filter(Boolean),
+      );
+      beds.copy(
+        talks,
+        k.end.bed,
+        talks.moulds.map((m, i) => [flat(m), there(flat(k.end.bells[i]))]),
+      );
+      beds.copy(
+        studio,
+        k.end.bed,
+        studio.moulds.map((m, i) => [flat(m), there(flat(k.end.plates[i]))]),
+      );
     } else if (q < 0.05) copied = false;
     return q;
   }
@@ -97,7 +111,13 @@ async function start() {
     if (first.done && s.y < top) {
       const fresh = first.t - first.lasts < 0.5;
       if (now(fresh ? 60 : 13))
-        fly.burst(k.cup, -top - 6 * e, 6, { n: fresh ? 8 : 2, speed: 400, to: [-0.25, 1, 0.25], wild: 0.7, e });
+        fly.burst(k.cup, -top - 6 * e, 6, {
+          n: fresh ? 8 : 2,
+          speed: 400,
+          to: [-0.25, 1, 0.25],
+          wild: 0.7,
+          e,
+        });
     }
     // where a stream meets a trough
     for (const q of pieces) {
@@ -111,7 +131,14 @@ async function start() {
       shaken = 1;
       for (const side of [-1, 1])
         fly.burst(h.x + side * h.bar.w * 0.5, h.y + 12 * e, -70 * e, { n: 46 * how.much, flakes: 10, speed: 900, to: [side * 0.75, 0.28, 0.35], wild: 0.42, e, lives: 1 }); // prettier-ignore
-      fly.burst(h.x, h.y + 14 * e, -30 * e, { n: 40 * how.much, flakes: 8, speed: 620, to: [0, 0.3, 0.9], wild: 0.75, e });
+      fly.burst(h.x, h.y + 14 * e, -30 * e, {
+        n: 40 * how.much,
+        flakes: 8,
+        speed: 620,
+        to: [0, 0.3, 0.9],
+        wild: 0.75,
+        e,
+      });
       for (let i = -1; i < 2; i += 2)
         clouds.puff({ x: h.x + i * h.w * 0.3, y: h.y - 140 * e, z: 10 * e, vx: i * 120 * e, vy: 12 * e, size: 46 * e, grow: 1.8, lives: 1.8, thick: 0.4, cold: 3 }); // prettier-ignore
       noise('hammer', 0.9);
@@ -126,14 +153,36 @@ async function start() {
         clouds.puff({ x: t.x + (Math.random() - 0.5) * t.size * 1.8, y: t.top + 6 * e, z: (Math.random() * 60 - 10) * e, vx: (Math.random() - 0.5) * 60 * e, vy: (90 + 110 * Math.random()) * e, size: 34 * e, grow: 2.8, lives: 2.8, thick: 0.62, cold: 9 }); // prettier-ignore
     }
     if (w.dropped && near(s, w.y, 0.9) && now(20))
-      fly.burst(w.x + w.r * 0.34, w.y - w.r - 24 * e, 12 * e, { n: 3, speed: 300, to: [0.2, 0.8, 0.3], wild: 0.8, e });
+      fly.burst(w.x + w.r * 0.34, w.y - w.r - 24 * e, 12 * e, {
+        n: 3,
+        speed: 300,
+        to: [0.2, 0.8, 0.3],
+        wild: 0.8,
+        e,
+      });
     // the sand comes off the casting
     const { part } = k.end;
-    if (part > 0.26 && part < 0.66 && Math.abs(s.speed) > 0.02 && now(70 * Math.min(1, 0.3 + Math.abs(s.speed)))) {
+    if (
+      part > 0.26 &&
+      part < 0.66 &&
+      Math.abs(s.speed) > 0.02 &&
+      now(70 * Math.min(1, 0.3 + Math.abs(s.speed)))
+    ) {
       const x = Math.random() * s.W,
         y = -s.y - s.H * (0.05 + 0.75 * Math.random());
       clouds.puff({ x, y, z: (40 + 200 * Math.random()) * e, vx: (Math.random() - 0.5) * 120 * e, vy: -60 * e, size: (7 + 26 * Math.random() ** 2) * e, grow: 0, lives: 1.5, clod: true, pull: 1300 * e }); // prettier-ignore
-      if (now(400)) clouds.puff({ x, y, z: 60 * e, vy: -90 * e, size: 50 * e, grow: 2, lives: 1.8, thick: 0.35, cold: 2 });
+      if (now(400))
+        clouds.puff({
+          x,
+          y,
+          z: 60 * e,
+          vy: -90 * e,
+          size: 50 * e,
+          grow: 2,
+          lives: 1.8,
+          thick: 0.35,
+          cold: 2,
+        });
     }
   }
   const plan = {
@@ -146,7 +195,9 @@ async function start() {
       k = yield* layout({ ...s, beds, bands, solid: things, face: FACE, marks, old: k });
       k.end = yield* casting({ beds, face: FACE, k, old: had?.end.bed });
       for (const q of had?.drops() ?? []) q.drop();
-      back = hall(things, k);
+      yield;
+      back = yield* hall(things, k);
+      yield;
       const mine = [...k.lumps, ...k.bands, ...back, ...[k.hammer, k.tank, k.wheel].flatMap((q) => q.lumps)];
       k.drops = () => mine;
       iron = pour(k.pieces, k.e);
@@ -195,7 +246,8 @@ async function start() {
         games.step(dt, clip((y + H - top) / (H + at.room.h)), s.speed, fly, k.e);
         // the plate of the app that is being played stays hot
         const m = at.moulds[apps.at];
-        if (m && at.t > at.secs * 0.8) beds.hit(at, at.x + m.x + m.w / 2, at.y + m.y + m.h / 2, m.w * 0.95, 0.52, 0);
+        if (m && at.t > at.secs * 0.8)
+          beds.hit(at, at.x + m.x + m.w / 2, at.y + m.y + m.h / 2, m.w * 0.95, 0.52, 0);
       }
       turned = place(s) > 0.3 ? turned + dt : 0;
       act.step(dt, s);
@@ -253,7 +305,7 @@ async function start() {
       const common = { sand: tile.sand, crust: tile.crust, time, px: e, ...games.look };
       const flat = lamp.begin(0, -y - H);
       gl.disable(gl.BLEND);
-      const seen = [...k.beds, k.floor].filter(inside);
+      const seen = end.whole ? [] : [...k.beds, k.floor].filter(inside);
       for (const b of seen) beds.shine(b, { ...common, rows: flat, view: lamp.view, share: 1 });
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
@@ -264,7 +316,10 @@ async function start() {
         bands.draw(falling, look, 1);
         small.draw(look, 1);
       }
-      Object.assign(look, (lamp.last = lamp.spread()), { rows: eye.rows.flat(), view: [canvas.width, canvas.height] });
+      Object.assign(look, (lamp.last = lamp.spread()), {
+        rows: eye.rows.flat(),
+        view: [canvas.width, canvas.height],
+      });
 
       if (shot) {
         shot.size(canvas.width, canvas.height, level.now === 'full' ? 4 : 0);
@@ -275,17 +330,18 @@ async function start() {
       gl.depthFunc(gl.LEQUAL);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       for (const b of seen) beds.draw(b, look);
-      things.draw(
-        [
-          who.lump,
-          ...k.lumps.filter(shows),
-          ...[k.hammer, k.tank, k.wheel].flatMap((q) => q.lumps).filter(shows),
-          ...storeys(back, { x: W / 2, y: -y - H / 2, far: k.far, H }),
-        ],
-        look,
-      );
+      if (!end.whole)
+        things.draw(
+          [
+            who.lump,
+            ...k.lumps.filter(shows),
+            ...[k.hammer, k.tank, k.wheel].flatMap((q) => q.lumps).filter(shows),
+            ...storeys(back, { x: W / 2, y: -y - H / 2, far: k.far, H }),
+          ],
+          look,
+        );
       // the smoke is only painted where no box hides it
-      const free = open1(seen, y, H, W);
+      const free = !end.whole && open1(seen, y, H, W);
       if (free) {
         const [w, h] = look.view;
         gl.enable(gl.SCISSOR_TEST);
@@ -341,7 +397,8 @@ async function start() {
         const m = b.moulds[Math.floor(Math.random() * b.moulds.length)];
         this.tap(s, b.x + m.x + m.w / 2, b.y + m.y + m.h / 2 - s.y);
       } else if (i === 3) wheel.push(2.4);
-      else if (i === 4) this.tap(s, k.end.home.x + (Math.random() - 0.5) * 150 * e, k.end.home.y - k.end.h * 0.3 - s.y);
+      else if (i === 4)
+        this.tap(s, k.end.home.x + (Math.random() - 0.5) * 150 * e, k.end.home.y - k.end.h * 0.3 - s.y);
     },
     change(s) {
       games.change(apps.app);
@@ -358,8 +415,8 @@ async function start() {
   function open1(seen, y, H, W) {
     let [a, b] = [0, 1];
     for (const q of seen) {
-      if (q.heap || q.x > 0.5 || q.x + q.w < W - 0.5) continue;
-      const [c, d] = [(q.y - y) / H, (q.y + q.h - y) / H];
+      if (q.x > 0.5 || q.x + q.w < W - 0.5) continue;
+      const [c, d] = [(q.y + (q.heap ? q.heap[0] + 14 * k.e : 0) - y) / H, (q.y + q.h - y) / H];
       if (c <= a) a = Math.max(a, d);
       if (d >= b) b = Math.min(b, c);
     }
@@ -377,7 +434,18 @@ async function start() {
           x = b.x + b.w * (0.09 + 0.148 * i) + (i % 2) * 9 * e;
         if (on <= 0 || Math.abs(x - k.cup) < 34 * e) continue;
         const high = (17 + 13 * on + 5 * sin(time * 11 + i * 2.2)) * e * (b.i ? 1.15 : 1);
-        small.put(FLAME, x, -b.y + 3 * e + high * 0.92, -66 * e, 13 * e, high, 0, 1, on, (i * 0.37 + b.i * 0.21) % 1);
+        small.put(
+          FLAME,
+          x,
+          -b.y + 3 * e + high * 0.92,
+          -66 * e,
+          13 * e,
+          high,
+          0,
+          1,
+          on,
+          (i * 0.37 + b.i * 0.21) % 1,
+        );
       }
     }
   }
@@ -390,7 +458,19 @@ async function start() {
         long = ((TAU * r) / w.n) * 0.4,
         thick = (w.r - w.inner) * 0.36 * Math.sqrt(w.load[i]);
       const [x, y] = [w.x + sin(a) * r, w.y + cos(a) * r];
-      small.put(CAST, x, y, w.deep / 2 + 2 * e, long * 1.18, thick * 1.18, -a, w.heat[i], 1, i * 0.13, games.bar);
+      small.put(
+        CAST,
+        x,
+        y,
+        w.deep / 2 + 2 * e,
+        long * 1.18,
+        thick * 1.18,
+        -a,
+        w.heat[i],
+        1,
+        i * 0.13,
+        games.bar,
+      );
       small.put(BLOB, x, y, w.deep / 2 + 4 * e, long * 1.6, long * 1.6, 0, w.heat[i], 0.2 * w.load[i]);
     }
   }

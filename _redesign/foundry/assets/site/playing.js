@@ -75,14 +75,16 @@ export function playing(kit, { level }) {
       work(c);
       c.restore();
     };
-    const text = (q, size, x = 0) => (c) => {
-      c.textAlign = 'center';
-      c.font = `900 ${size}px ${FACE}`;
-      const m = c.measureText(q);
-      c.font = `900 ${(size * min(1, (size * 1.02) / m.width))}px ${FACE}`;
-      const n = c.measureText(q);
-      c.fillText(q, x, (n.actualBoundingBoxAscent - n.actualBoundingBoxDescent) / 2);
-    };
+    const text =
+      (q, size, x = 0) =>
+      (c) => {
+        c.textAlign = 'center';
+        c.font = `900 ${size}px ${FACE}`;
+        const m = c.measureText(q);
+        c.font = `900 ${size * min(1, (size * 1.02) / m.width)}px ${FACE}`;
+        const n = c.measureText(q);
+        c.fillText(q, x, (n.actualBoundingBoxAscent - n.actualBoundingBoxDescent) / 2);
+      };
     const man = (go) => (c) => {
       c.lineWidth = 8.5;
       const limb = (...p) => (c.beginPath(), p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))), c.stroke()); // prettier-ignore
@@ -130,19 +132,27 @@ export function playing(kit, { level }) {
         c.stroke();
       })(c);
       // the last one says nothing: a plain bar
-      [...signs, ...Array(4)].slice(0, 3).concat('').forEach((q, i) =>
-        mid(SIGN + i * 2, (c) => {
-          c.translate(CELL / 2, 0);
-          c.beginPath();
-          c.roundRect(-59, -27, 118, 54, 9);
-          c.fill();
-          c.globalCompositeOperation = 'destination-out';
-          if (q) text(q, 50)(c);
-          c.globalCompositeOperation = 'source-over';
-        })(c),
-      );
+      [...signs, ...Array(4)]
+        .slice(0, 3)
+        .concat('')
+        .forEach((q, i) =>
+          mid(SIGN + i * 2, (c) => {
+            c.translate(CELL / 2, 0);
+            c.beginPath();
+            c.roundRect(-59, -27, 118, 54, 9);
+            c.fill();
+            c.globalCompositeOperation = 'destination-out';
+            if (q) text(q, 50)(c);
+            c.globalCompositeOperation = 'source-over';
+          })(c),
+        );
     };
-    const cut = yield* hollow(draw, COLS * CELL, ROWS * CELL, COLS * ROWS * CELL * CELL * (level === 'full' ? 4 : 1));
+    const cut = yield* hollow(
+      draw,
+      COLS * CELL,
+      ROWS * CELL,
+      COLS * ROWS * CELL * CELL * (level === 'full' ? 4 : 1),
+    );
     const canvas = Object.assign(document.createElement('canvas'), { width: cut.w, height: cut.h }),
       c = canvas.getContext('2d', { willReadFrequently: true });
     c.scale(cut.w / COLS / CELL, cut.h / ROWS / CELL);
@@ -201,7 +211,10 @@ export function playing(kit, { level }) {
       toy.step(dt);
       for (const q of toy.events) {
         const [x, y] = [room.x + q.x * room.w, -room.y - q.y * room.h];
-        const big = { pop: 34, fling: 24, shatter: 9, gate: 10, land: 5, bounce: 2, slide: 0, pour: 0, pull: 6 }[q.what] ?? 0;
+        const big =
+          { pop: 34, fling: 24, shatter: 9, gate: 10, land: 5, bounce: 2, slide: 0, pour: 0, pull: 6 }[
+            q.what
+          ] ?? 0;
         if (big) fly.burst(x, y, 4, { n: Math.round(big * (0.5 + 0.5 * min(4, q.power))), speed: 260 + 60 * min(4, q.power), to: [0, 0.5, 0.35], wild: 0.9, e, flakes: big > 20 ? 8 : 0 }); // prettier-ignore
       }
     },
@@ -216,7 +229,8 @@ export function playing(kit, { level }) {
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, field);
         gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-        if (held !== `${cols} ${rows}`) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, cols, rows, 0, gl.RED, gl.UNSIGNED_BYTE, cells); // prettier-ignore
+        if (held !== `${cols} ${rows}`)
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, cols, rows, 0, gl.RED, gl.UNSIGNED_BYTE, cells); // prettier-ignore
         else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, cols, rows, gl.RED, gl.UNSIGNED_BYTE, cells);
         gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
         held = `${cols} ${rows}`;
@@ -226,7 +240,19 @@ export function playing(kit, { level }) {
       if (name === 'rim') {
         const { x, y, r } = toy.ring,
           { angle, half } = toy.paddle;
-        bits.put(CAST, X(x), Y(y), z, r * room.h * 1.33, r * room.h * 1.33, 0, 0.42 + 0.5 * toy.flash, 1, 0, cell(RING));
+        bits.put(
+          CAST,
+          X(x),
+          Y(y),
+          z,
+          r * room.h * 1.33,
+          r * room.h * 1.33,
+          0,
+          0.42 + 0.5 * toy.flash,
+          1,
+          0,
+          cell(RING),
+        );
         for (let i = -2; i < 3; i++) {
           const a = angle + (i / 2.5) * half;
           bits.put(CAST, X(x) + cos(a) * r * room.h, Y(y) - sin(a) * r * room.h, z + 3 * e, 0.05 * room.h, 0.05 * room.h, 0, 0.86, 1, 0.3, cell(DISC)); // prettier-ignore
@@ -243,11 +269,14 @@ export function playing(kit, { level }) {
           own = (who * 0.37) % 1;
         if (name === 'fall') {
           if (is === HAND) bits.put(CAST, x, y, z + 9 * e, r * 1.2, r * 1.2, 0, 0.98, life, own, cell(PALM));
-          else if (is === GUEST) bits.put(PICTURE, x, y, z + 5 * e, r * 1.25, r * 1.25, turn, 1, 1, 0, cell(FIZZ));
+          else if (is === GUEST)
+            bits.put(PICTURE, x, y, z + 5 * e, r * 1.25, r * 1.25, turn, 1, 1, 0, cell(FIZZ));
           else bits.put(CAST, x, y, z, r * 1.17, r * 1.17, turn, 0.7 + 0.32 * max(0, life), 1, own, cell(is));
         } else if (name === 'crowd') {
-          if (is === RUNNER) bits.put(CAST, x, y, z + (3 - 3 * b[i + 1]) * e, r * 1.15, r * 1.15, turn, 0.72 + 0.16 * own, 1, own, cell(MAN + (Math.floor(toy.age * 9 + who * 0.7) & 1))); // prettier-ignore
-          else if (is === COIN) bits.put(CAST, x, y, z, r * 1.1 * max(0.2, Math.abs(cos(b[i + 2]))), r * 1.1, 0, 0.98, 1, own, cell(DISC)); // prettier-ignore
+          if (is === RUNNER)
+            bits.put(CAST, x, y, z + (3 - 3 * b[i + 1]) * e, r * 1.15, r * 1.15, turn, 0.72 + 0.16 * own, 1, own, cell(MAN + (Math.floor(toy.age * 9 + who * 0.7) & 1))); // prettier-ignore
+          else if (is === COIN)
+            bits.put(CAST, x, y, z, r * 1.1 * max(0.2, Math.abs(cos(b[i + 2]))), r * 1.1, 0, 0.98, 1, own, cell(DISC)); // prettier-ignore
           else {
             const g = toy.gates.find((q) => q.who === who);
             if (g) bits.put(CAST, x, y, z, (g.wide * room.w) / 2, r * 1.16, 0, g.good ? 0.9 + 0.12 * life : 0.56, 1, own, sign(g.text)); // prettier-ignore

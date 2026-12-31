@@ -77,7 +77,13 @@ export function* flood({ w, h, map }, regions) {
         x = i % w,
         y = (i / w) | 0;
       order.push(i);
-      for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) { // prettier-ignore
+      for (const [dx, dy] of [
+        [0, 1],
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+      ]) {
+        // prettier-ignore
         const j = i + dx + dy * w;
         if (x + dx < 0 || x + dx >= w || y + dy < 0 || y + dy >= h || seen[j] || map[j] !== r) continue;
         seen[j] = 1;

@@ -166,7 +166,14 @@ export function tree({ rows, main, cup, exit, h, px, foot = 9 }) {
 function plug(regions, at, h, px, T) {
   const gate = [at[0], h - 38 * px];
   regions.push({ draw: line([at, gate], T), from: at, to: gate, secs: 0.25, lag: 0.1 });
-  regions.push({ draw: line([gate, [at[0], h + 9]], T), from: gate, to: [at[0], h], secs: 0.1, lag: 0.1, later: true });
+  regions.push({
+    draw: line([gate, [at[0], h + 9]], T),
+    from: gate,
+    to: [at[0], h],
+    secs: 0.1,
+    lag: 0.1,
+    later: true,
+  });
   return { out: at[0], gate: gate[1] + T * 0.55 };
 }
 // where the iron falls in

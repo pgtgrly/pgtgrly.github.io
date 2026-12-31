@@ -38,7 +38,7 @@ function column(c, x, z, w, h, e, nails) {
   });
 }
 
-export function hall(solid, { W, e }) {
+export function* hall(solid, { W, e }) {
   const roll = random(9),
     near = clay(),
     far = clay(),
@@ -56,11 +56,18 @@ export function hall(solid, { W, e }) {
   for (let i = 0; i < 6; i++)
     near.at([-half + 90 * e, -P * 0.12 + 32 * e, (-640 + i * 48) * e], () => near.box(4 * e, 60 * e, 4 * e));
   for (const y of [34, 62]) near.at([-half + 90 * e, -P * 0.12 + y * e, -520 * e], () => near.box(4 * e, 4 * e, 250 * e)); // prettier-ignore
-  for (const [x, r] of [[64, 13], [98, 8], [122, 8]]) { // prettier-ignore
+  for (const [x, r] of [
+    [64, 13],
+    [98, 8],
+    [122, 8],
+  ]) {
+    // prettier-ignore
     near.paint(...(r > 9 ? PAINT : RUST));
     near.at([half - x * e, 0, -470 * e], () => near.rod(r * e, P, 9));
-    for (const y of [-0.42, 0.1]) near.at([half - x * e, P * y, -470 * e], () => near.rod(r * 1.45 * e, 12 * e, 9));
+    for (const y of [-0.42, 0.1])
+      near.at([half - x * e, P * y, -470 * e], () => near.rod(r * 1.45 * e, 12 * e, 9));
   }
+  yield;
   // further back: three more rows, and cross beams
   const Q = 1180 * e;
   for (const [i, z] of [-900, -1420, -2050].entries()) {
@@ -79,10 +86,12 @@ export function hall(solid, { W, e }) {
       up = t < 0.5 ? t * 2 : 2 - t * 2;
     far.at([half * (0.62 + 0.62 * up), Q * (t - 0.5), -1080 * e], () => far.box(34 * e, 5 * e, 90 * e));
   }
+  yield;
   // the end of the hall: windows, with the night behind them
   const R = 1500 * e;
   back.paint(...BRICK);
-  for (const x of [-1.5, -0.5, 0.5, 1.5]) back.at([x * 900 * e, 0, -3000 * e], () => back.box(240 * e, R, 90 * e));
+  for (const x of [-1.5, -0.5, 0.5, 1.5])
+    back.at([x * 900 * e, 0, -3000 * e], () => back.box(240 * e, R, 90 * e));
   for (const x of [-1, 0, 1]) {
     back.paint('#5f86b8', { shine: 0.012, dirt: 0.2 });
     for (let i = 0; i < 4; i++)
@@ -94,6 +103,7 @@ export function hall(solid, { W, e }) {
     back.paint(...DARK);
     back.at([x * 900 * e, R * 0.42, -3000 * e], () => back.box(680 * e, R * 0.13, 90 * e));
   }
+  yield;
   return [
     { ...solid.lump(near), high: P, from: -640 * e, to: -400 * e, tag: 'near' },
     { ...solid.lump(far), high: Q, from: -2100 * e, to: -860 * e, tag: 'far' },
@@ -117,7 +127,9 @@ export function chain(c, x, y0, y1, z, r, thick, e) {
   const step = r * 2.5,
     n = Math.max(1, Math.round((y0 - y1) / step));
   for (let i = 0; i < n; i++)
-    c.at([x, y0 - (i + 0.5) * ((y0 - y1) / n), z], { turn: [0, i % 2 ? 1.35 : 0.2, 0], big: [1, 1.55, 1] }, () =>
-      c.ring(r, thick, 10, 5),
+    c.at(
+      [x, y0 - (i + 0.5) * ((y0 - y1) / n), z],
+      { turn: [0, i % 2 ? 1.35 : 0.2, 0], big: [1, 1.55, 1] },
+      () => c.ring(r, thick, 10, 5),
     );
 }

@@ -72,6 +72,7 @@ export function* hollow(draw, W, H, dots) {
   yield* far(inner, w, h, ...lines)();
   const out = new Float32Array(n);
   yield;
-  for (let i = 0; i < n; i++) out[i] = Math.max(-200, Math.min(200, (Math.sqrt(outer[i]) - Math.sqrt(inner[i])) / k));
+  for (let i = 0; i < n; i++)
+    out[i] = Math.max(-200, Math.min(200, (Math.sqrt(outer[i]) - Math.sqrt(inner[i])) / k));
   return { data: out, w, h };
 }

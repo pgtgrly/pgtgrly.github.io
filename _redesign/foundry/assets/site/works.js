@@ -32,9 +32,13 @@ export function hammer(k, solid, { x, y, w, high }) {
   c.at([x, y - 176 * e, back + 20 * e], () => c.box(w * 1.25, 40 * e, 330 * e, 6 * e));
   for (const s of [-1, 1]) {
     c.paint(...PAINT);
-    c.at([x + s * w * 0.545, y - 170 * e + (high + 170 * e) / 2, back - 60 * e], () => c.box(44 * e, high + 170 * e, 110 * e, 6 * e));
+    c.at([x + s * w * 0.545, y - 170 * e + (high + 170 * e) / 2, back - 60 * e], () =>
+      c.box(44 * e, high + 170 * e, 110 * e, 6 * e),
+    );
     c.paint(...bright);
-    c.at([x + s * w * 0.515, y - 170 * e + (high + 170 * e) / 2, back], () => c.box(12 * e, high + 170 * e, 26 * e, 2 * e));
+    c.at([x + s * w * 0.515, y - 170 * e + (high + 170 * e) / 2, back], () =>
+      c.box(12 * e, high + 170 * e, 26 * e, 2 * e),
+    );
     c.paint(...STEEL);
     for (let i = 0; i < 9; i++)
       c.at([x + s * w * 0.545, y + (-130 + i * 80) * e, back - 2 * e], () => c.ball(6 * e, 6 * e, 4 * e, 8));
@@ -53,8 +57,7 @@ export function hammer(k, solid, { x, y, w, high }) {
   c.paint(...DARK);
   c.at([0, 134 * e, 90 * e], () => c.box(w * 0.5, 58 * e, 8 * e, 3 * e));
   for (const s of [-1, 1])
-    for (const h of [40, 172])
-      c.at([s * w * 0.46, h * e, 88 * e], () => c.ball(8 * e, 8 * e, 6 * e, 8));
+    for (const h of [40, 172]) c.at([s * w * 0.46, h * e, 88 * e], () => c.ball(8 * e, 8 * e, 6 * e, 8));
   c.paint(...bright);
   c.at([0, 13 * e, 0], () => c.box(w * 0.62, 26 * e, 130 * e, 4 * e));
   c.at([0, head + 326 * e, 0], () => c.rod(25 * e, 600 * e, 16));
@@ -64,7 +67,11 @@ export function hammer(k, solid, { x, y, w, high }) {
   const lump = solid.lump(c, { bones, from: -(y + 800 * e), to: -(y - 210 * e) });
   const q = {
     lumps: [lump],
-    x, y, w, bar, back, // prettier-ignore
+    x,
+    y,
+    w,
+    bar,
+    back, // prettier-ignore
     t: 1.2,
     blows: 0,
     heat: 0.64,
@@ -117,7 +124,8 @@ export function tank(k, solid, { x, y, w, h }) {
     top = y + h / 2,
     size = min(h * 0.4, w * 0.3);
   c.paint(...PAINT);
-  for (const s of [-1, 1]) c.at([x + s * (w / 2 + 7 * e), y, -50 * e], () => c.box(18 * e, h + 34 * e, 150 * e, 4 * e));
+  for (const s of [-1, 1])
+    c.at([x + s * (w / 2 + 7 * e), y, -50 * e], () => c.box(18 * e, h + 34 * e, 150 * e, 4 * e));
   c.at([x, y - h / 2 - 9 * e, -50 * e], () => c.box(w + 32 * e, 20 * e, 150 * e, 4 * e));
   c.at([x, top + 9 * e, 18 * e], () => c.box(w + 32 * e, 15 * e, 20 * e, 4 * e));
   c.paint(...STEEL);
@@ -131,7 +139,8 @@ export function tank(k, solid, { x, y, w, h }) {
   c.at([x, top + 262 * e, -56 * e], () => c.box(k.W * 1.6, 26 * e, 40 * e, 3 * e));
   c.on(1).paint(...DARK);
   c.at([0, 262 * e, 0], () => c.box(86 * e, 44 * e, 70 * e, 6 * e));
-  for (const s of [-1, 1]) c.at([s * 30 * e, 288 * e, 24 * e], { turn: [PI2, 0, 0] }, () => c.rod(13 * e, 14 * e, 14));
+  for (const s of [-1, 1])
+    c.at([s * 30 * e, 288 * e, 24 * e], { turn: [PI2, 0, 0] }, () => c.rod(13 * e, 14 * e, 14));
   c.on(2).paint(...bright);
   chain(c, 0, 520 * e, 34 * e, 0, 7 * e, 2.2 * e, e);
   c.paint(...HOOK).at([0, 24 * e, 0], () => c.ring(11 * e, 4 * e, 14, 6));
@@ -143,7 +152,12 @@ export function tank(k, solid, { x, y, w, h }) {
   const bell = solid.lump(c, { bones, from: -(top + 340 * e), to: -(y - h / 2 - 120 * e) });
   const q = {
     lumps: [bell],
-    x, y, w, h, top, size, // prettier-ignore
+    x,
+    y,
+    w,
+    h,
+    top,
+    size, // prettier-ignore
     t: 0,
     heat: 0.9,
     deep: -1,
@@ -156,13 +170,15 @@ export function tank(k, solid, { x, y, w, h }) {
       const was = q.dip;
       q.t = (q.t + dt) % 8.2;
       const t = q.t;
-      q.deep = t < 1.3 ? 0 : t < 1.9 ? ease((t - 1.3) / 0.6) : t < 5 ? 1 : t < 6.3 ? 1 - ease((t - 5) / 1.3) : 0;
+      q.deep =
+        t < 1.3 ? 0 : t < 1.9 ? ease((t - 1.3) / 0.6) : t < 5 ? 1 : t < 6.3 ? 1 - ease((t - 5) / 1.3) : 0;
       q.side = t < 1.1 ? -(1 - ease(t / 1.1)) : t > 6.5 ? ease((t - 6.5) / 1.6) : 0;
       q.dip = clip(q.deep * 1.5 - 0.32);
       q.splash = q.dip > 0 && was <= 0 && t < 3;
       if (t < 1.3) q.heat = 1;
       else if (q.dip > 0.4) q.heat += (0.22 - q.heat) * min(1, dt * 0.55);
-      q.boil += ((q.dip > 0.3 && t < 4.9 ? clip(q.heat * 1.5) : 0) - q.boil) * min(1, dt * (q.dip > 0.3 ? 9 : 1.2));
+      q.boil +=
+        ((q.dip > 0.3 && t < 4.9 ? clip(q.heat * 1.5) : 0) - q.boil) * min(1, dt * (q.dip > 0.3 ? 9 : 1.2));
       q.pose();
     },
     now() {
@@ -227,7 +243,12 @@ export function wheel(k, solid, { x, y, r, many }) {
   const lump = solid.lump(c, { bones, from: -(y + r * 1.2), to: -(y - r * 1.5) });
   const q = {
     lumps: [lump],
-    x, y, r, inner, n, deep, // prettier-ignore
+    x,
+    y,
+    r,
+    inner,
+    n,
+    deep, // prettier-ignore
     a: 0,
     speed: 0,
     load: new Float32Array(n), // how much iron each bucket has
@@ -294,7 +315,11 @@ export function tied(k, c, a, b, r = 6.5) {
     n = max(1, Math.round(long / (r * 2.5 * e)));
   c.paint(...DARK);
   for (let i = 0; i < n; i++) {
-    const m = aim(a.map((v, j) => v + (d[j] * (i + 0.5)) / n), d, 1);
+    const m = aim(
+      a.map((v, j) => v + (d[j] * (i + 0.5)) / n),
+      d,
+      1,
+    );
     c.put(m, () => c.at([0, 0, 0], { turn: [0, i % 2 ? 1.35 : 0.2, 0], big: [1, 1.55, 1] }, () => c.ring(r * e, r * 0.31 * e, 10, 5))); // prettier-ignore
   }
 }
@@ -302,5 +327,12 @@ export function tied(k, c, a, b, r = 6.5) {
 export function brace(k, c, a, b, r = 5) {
   const d = b.map((v, i) => v - a[i]);
   c.paint(...RUST);
-  c.put(aim(a.map((v, i) => v + d[i] / 2), d, 1), () => c.box(r * 2 * k.e, Math.hypot(...d), r * 2 * k.e, 1.5 * k.e));
+  c.put(
+    aim(
+      a.map((v, i) => v + d[i] / 2),
+      d,
+      1,
+    ),
+    () => c.box(r * 2 * k.e, Math.hypot(...d), r * 2 * k.e, 1.5 * k.e),
+  );
 }

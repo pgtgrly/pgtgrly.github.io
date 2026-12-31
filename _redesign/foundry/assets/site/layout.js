@@ -34,7 +34,15 @@ function written(h1, face) {
 const arc = (a, b, n = 6) =>
   Array.from({ length: n - 1 }, (_, i) => {
     const t = (i + 1) / n;
-    return a.map((v, j) => (j === 1 ? v + (b[1] - v) * t * t : j === 3 ? mix(v, b[3], t) - 3.4 * sin(PI * t) * (v / 11) : j === 4 ? 0.22 * sin(PI * t) : v + (b[j] - v) * t));
+    return a.map((v, j) =>
+      j === 1
+        ? v + (b[1] - v) * t * t
+        : j === 3
+          ? mix(v, b[3], t) - 3.4 * sin(PI * t) * (v / 11)
+          : j === 4
+            ? 0.22 * sin(PI * t)
+            : v + (b[j] - v) * t,
+    );
   });
 
 const around = (rects) => {
@@ -165,9 +173,19 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
     for (const s of [-1, 1]) {
       const side = s * 27 * e;
       tied(k, c, [left + 40 * e + side, at(0.4) + 8 * e, near * 0.92 - side], [left + 60 * e + side * 1.6, at(0) + 6 * e, 4 * e]); // prettier-ignore
-      tied(k, c, [from - 64 * e, at(0.29), 18 * e + side], [from - 70 * e, at(0) + 2 * e, 6 * e + side * 0.4]);
+      tied(
+        k,
+        c,
+        [from - 64 * e, at(0.29), 18 * e + side],
+        [from - 70 * e, at(0) + 2 * e, 6 * e + side * 0.4],
+      );
       brace(k, c, [left - 20 * e + side, at(0.72) - 16 * e, near * 0.94 - side], [left + 30 * e + side * 1.5, -b1.y - 4 * e, 8 * e]); // prettier-ignore
-      brace(k, c, [to - 62 * e, at(0.85) - 16 * e, 18 * e + side], [to - 62 * e, -b1.y - 4 * e, 6 * e + side * 0.5]);
+      brace(
+        k,
+        c,
+        [to - 62 * e, at(0.85) - 16 * e, 18 * e + side],
+        [to - 62 * e, -b1.y - 4 * e, 6 * e + side * 0.5],
+      );
     }
     k.lumps.push(solid.lump(c, { from: at.page[0] - 200, to: at.page[1] + 200 }));
     run(
@@ -193,7 +211,12 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
         brace(k, c, [p[0] + s * 4 * e, p[1] - 14 * e, p[2] - 20 * e], [p[0] + s * 26 * e, -b2.y, -30 * e], 4);
       }
     k.lumps.push(solid.lump(c, { from: at.page[0], to: at.page[1] + 100 }));
-    k.hammer = hammer(k, solid, { x: W * (wide ? 0.44 : 0.44), y: at(0.545), w: W * (wide ? 0.56 : 0.72), high: at.long * 0.545 - 20 * e });
+    k.hammer = hammer(k, solid, {
+      x: W * (wide ? 0.44 : 0.44),
+      y: at(0.545),
+      w: W * (wide ? 0.56 : 0.72),
+      high: at.long * 0.545 - 20 * e,
+    });
     run(
       [drop(b1, from), [from, at(0.3), 0, 4.6 * e, 0.25], [from - 4 * e, at(0.8) + 1, 30 * e, 7 * e, 0.2], [from - 36 * e, at(0.8) + (at(0.93) - at(0.8)) * 0.1, 31 * e, 11 * e, 0], [to + 34 * e, at(0.93) - 1, 40 * e, 11 * e, 0], ...arc([to + 34 * e, at(0.93) - 1, 40 * e, 11 * e, 0], [to, -b2.y - 18 * e, 4 * e, 6 * e, 0], 5), [to, -b2.y - 18 * e, 4 * e, 6 * e, 0]], // prettier-ignore
       { page: at.page },
@@ -215,7 +238,10 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
     k.tank = tank(k, solid, { x: W * (wide ? 0.42 : 0.44), y: at(0.62), w: wide ? W * 0.5 : W * 0.76, h: min(at.long * 0.36, 330 * e) }); // prettier-ignore
     k.wheel = wheel(k, solid, { x, y, r, many: max(8, min(14, f3.rows.length * 2)) });
     const line = [[from + 14 * e, y + r + 128 * e, 40 * e], [x + r * 0.3, y + r + 58 * e, 10 * e]], // prettier-ignore
-      out = [[x + r * 0.2, y - r - 34 * e, 10 * e], [to - 30 * e, -b3.y + 52 * e, 8 * e]];
+      out = [
+        [x + r * 0.2, y - r - 34 * e, 10 * e],
+        [to - 30 * e, -b3.y + 52 * e, 8 * e],
+      ];
     trough(k, c, line);
     trough(k, c, out);
     const under = k.tank.y - k.tank.h / 2 - 14 * e;

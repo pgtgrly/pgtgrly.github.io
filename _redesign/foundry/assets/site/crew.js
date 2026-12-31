@@ -51,7 +51,9 @@ export function crew(solid) {
     ['left', 'leftHand'],
     ['right', 'rightHand'],
   ]) {
-    c.on(b[arm]).paint(...IRON).ball(5, 5, 5, 12);
+    c.on(b[arm])
+      .paint(...IRON)
+      .ball(5, 5, 5, 12);
     c.tube([[0, 0, 0], [0, -9, 0], [0, -17, 0]], 3, 8); // prettier-ignore
     c.on(b[hand]).paint(...GLOVE);
     c.at([0, -7, 0], () => c.rod(5.4, 14, 12, 4.2));
@@ -109,14 +111,35 @@ export function crew(solid) {
     },
     // `at`: his feet. arms: how far each is lifted forward (radians), out: to the side, bend: his elbows, look: [across, up],
     // visor: 1 is up. hold: 'rod' or 'mallet', along `aims`. hand: a place that his right hand takes hold of
-    botch({ at, turn = 0, tilt = 0, crouch = 0, lean = 0, arms = [0.2, 0.2], bend = [0.4, 0.4], out = [0.25, 0.25], look = [0, 0], blink = 0, big = 1, wag = 0, feet = [0, 0], visor = 1, hold, aims }) { // prettier-ignore
+    botch({
+      at,
+      turn = 0,
+      tilt = 0,
+      crouch = 0,
+      lean = 0,
+      arms = [0.2, 0.2],
+      bend = [0.4, 0.4],
+      out = [0.25, 0.25],
+      look = [0, 0],
+      blink = 0,
+      big = 1,
+      wag = 0,
+      feet = [0, 0],
+      visor = 1,
+      hold,
+      aims,
+    }) {
+      // prettier-ignore
       const root = stand(at, { turn: [0, turn, tilt], big }),
         hip = 20 - 9 * crouch;
       const body = times(root, stand([0, hip, 0], { turn: [lean, 0, 0], big: [1 + crouch * 0.12, 1 - crouch * 0.14, 1 + crouch * 0.12] })); // prettier-ignore
       set(b.body, body);
       const head = times(body, stand([0, 50 - crouch * 4, 1], { turn: [-look[1] * 0.4 - lean * 0.6, look[0] * 0.75, wag * 0.12] })); // prettier-ignore
       set(b.head, head);
-      set(b.eyes, times(head, stand([look[0] * 3, look[1] * 3 - 1, 0], { big: [1, max(0.08, 1 - blink), 1] })));
+      set(
+        b.eyes,
+        times(head, stand([look[0] * 3, look[1] * 3 - 1, 0], { big: [1, max(0.08, 1 - blink), 1] })),
+      );
       set(b.wire, times(head, stand([-9, 24, -4], { turn: [0, 0, 0.25 + wag * 0.5] })));
       set(b.visor, times(head, stand([0, 1, 0], { turn: [-visor * 0.98, 0, 0], big: 1 })));
       let held;
@@ -128,14 +151,30 @@ export function crew(solid) {
         set(b[arm + 'Hand'], hand);
         if (i) held = [3, 7, 11].map((k) => hand[k] - 17 * hand[k - 2]);
       });
-      ['leftLeg', 'rightLeg'].forEach((leg, i) =>
+      ['leftLeg', 'rightLeg'].forEach(
+        (leg, i) =>
         set(b[leg], times(root, stand([(i ? 8 : -8), 12 - crouch * 3 + feet[i], 0], { big: [1, 1 - crouch * 0.35, 1] }))), // prettier-ignore
       );
       for (const q of ['rod', 'mallet']) set(b[q], hold === q ? aim(held, aims ?? [0, 1, 0], big) : null);
       return held;
     },
     // `at`: under his belly. run: how far he has come in his stride, 0 to 1 for a whole one
-    fetch({ at, turn = 0, tilt = 0, run = 0, pace = 0, sit = 0, howl = 0, nod = 0, wag = 0, blink = 0, big = 1, flap = 0, hop = 0 }) { // prettier-ignore
+    fetch({
+      at,
+      turn = 0,
+      tilt = 0,
+      run = 0,
+      pace = 0,
+      sit = 0,
+      howl = 0,
+      nod = 0,
+      wag = 0,
+      blink = 0,
+      big = 1,
+      flap = 0,
+      hop = 0,
+    }) {
+      // prettier-ignore
       const a = run * TAU,
         up = hop + pace * (4 + 5 * sin(a * 2 + 0.6));
       const root = stand(at, { turn: [0, turn, tilt], big });
@@ -146,7 +185,13 @@ export function crew(solid) {
       set(f.look, times(head, stand([1.5, 3, 0], { big: [1, max(0.1, 1 - blink), 1] })));
       set(f.ear, times(head, stand([-7, 9, 11], { turn: [0.15, 0, -flap * 1.2 - howl * 0.6 - pace * (0.7 + 0.5 * sin(a * 2 + 2))] }))); // prettier-ignore
       set(f.tail, times(body, stand([-21, 5, 0], { turn: [0, 0, sin(wag) * 0.5 - 0.1] })));
-      for (const [leg, x, z, phase] of [['a', 13, 5, 0], ['b', 13, -5, 0.5], ['c', -13, 5, 0.55], ['d', -13, -5, 0.05]]) { // prettier-ignore
+      for (const [leg, x, z, phase] of [
+        ['a', 13, 5, 0],
+        ['b', 13, -5, 0.5],
+        ['c', -13, 5, 0.55],
+        ['d', -13, -5, 0.05],
+      ]) {
+        // prettier-ignore
         const swing = pace * 0.95 * sin(a + phase * TAU) + min(1, hop / 26) * (x > 0 ? 0.7 : -0.7),
           lift = pace * max(0, cos(a + phase * TAU)) * 5,
           back = x < 0 ? sit : 0;

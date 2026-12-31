@@ -76,7 +76,11 @@ export function film(kit) {
     if (old && old.w === w && old.h === h && old.samples === samples) return old;
     const s = old ?? { f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer() };
     gl.bindFramebuffer(gl.FRAMEBUFFER, s.f);
-    for (const [b, kind, where] of [[s.c, gl.RGBA16F, gl.COLOR_ATTACHMENT0], [s.d, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]]) { // prettier-ignore
+    for (const [b, kind, where] of [
+      [s.c, gl.RGBA16F, gl.COLOR_ATTACHMENT0],
+      [s.d, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT],
+    ]) {
+      // prettier-ignore
       gl.bindRenderbuffer(gl.RENDERBUFFER, b);
       gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, kind, w, h);
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, where, gl.RENDERBUFFER, b);

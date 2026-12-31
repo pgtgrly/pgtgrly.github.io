@@ -189,10 +189,19 @@
     --t: 1.86;
   }
 }
+.pour :is(.menu nav, .words) {
+  position: relative;
+}
 .pour .menu .exits.exits.exits.exits {
-  position: static;
+  position: relative;
+  inset: 0 auto auto 0;
+  justify-content: flex-start;
   margin: 0;
   padding: 0;
+}
+/* while the loader is there, its picture lies behind the page's own words */
+.pour:has(#first-view:not([hidden])) :is(.menu nav, .words, .menu .exits.exits.exits.exits) {
+  z-index: 9001;
 }
 
 /* ---- talks ---- */
@@ -416,14 +425,14 @@
 }
 
 /* ---- without a scene: the same boxes, painted ---- */
-html:not(.lit, .developing) .front .bed {
+html:not(.lit, .developing, [data-loading]) .front .bed {
   margin: 1.2rem auto;
   max-width: 62rem;
   padding: 1.6rem var(--side);
   border-block: 0.7rem solid #3a3b43;
   background: radial-gradient(120% 70% at 50% 0, #6b3514, #2a1a14 60%, #1a1312);
 }
-html:not(.lit, .developing) .front .pour .words {
+html:not(.lit, .developing, [data-loading]) .front .pour .words {
   position: static;
   width: auto;
   margin-top: 2.6rem;

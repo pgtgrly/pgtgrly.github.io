@@ -84,22 +84,33 @@ export function path(places, step) {
 export function streams(kit, { fine }) {
   const { gl } = kit,
     paint = kit.program(
-      PAINT(fine).replace('GIVE', fine ? 'o = vec4((1.0 - exp(-halo * 0.4 * bright)), 0.0);' : 'o = vec4(film(halo * bright), 0.0);'),
+      PAINT(fine).replace(
+        'GIVE',
+        fine ? 'o = vec4((1.0 - exp(-halo * 0.4 * bright)), 0.0);' : 'o = vec4(film(halo * bright), 0.0);',
+      ),
       BAND.replaceAll('AROUND', '3.4'),
-      ['at', 'dir', 'how']);
+      ['at', 'dir', 'how'],
+    );
   return {
     band(places, step) {
       const way = path(places, step),
         data = new Float32Array(way.length * 20);
       way.forEach((q, i) =>
-        [-1, 1].forEach((side, j) => data.set([...q.p, ...q.d, side, q.long, q.wide, q.loose], i * 20 + j * 10)),
+        [-1, 1].forEach((side, j) =>
+          data.set([...q.p, ...q.d, side, q.long, q.wide, q.loose], i * 20 + j * 10),
+        ),
       );
       const vao = gl.createVertexArray(),
         buffer = gl.createBuffer();
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-      [[3, 0], [3, 12], [4, 24]].forEach(([n, at], i) => { // prettier-ignore
+      [
+        [3, 0],
+        [3, 12],
+        [4, 24],
+      ].forEach(([n, at], i) => {
+        // prettier-ignore
         gl.enableVertexAttribArray(i);
         gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, at);
       });

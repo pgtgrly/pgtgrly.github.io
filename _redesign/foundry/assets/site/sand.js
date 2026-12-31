@@ -268,8 +268,15 @@ export function sand(kit, { fine, dots, cell }) {
     for (const x of [b.x, b.x + b.w])
       for (const y of [-b.y, -b.y - b.h]) {
         const q = [0, 4, 8].map((i) => p[i] * x + p[i + 1] * y + p[i + 3]),
-          [X, Y, , Z] = [0, 4, 8, 12].map((i) => rows[i] * q[0] + rows[i + 1] * q[1] + rows[i + 2] * q[2] + rows[i + 3]);
-        [x0, y0, x1, y1] = [Math.min(x0, X / Z), Math.min(y0, Y / Z), Math.max(x1, X / Z), Math.max(y1, Y / Z)];
+          [X, Y, , Z] = [0, 4, 8, 12].map(
+            (i) => rows[i] * q[0] + rows[i + 1] * q[1] + rows[i + 2] * q[2] + rows[i + 3],
+          );
+        [x0, y0, x1, y1] = [
+          Math.min(x0, X / Z),
+          Math.min(y0, Y / Z),
+          Math.max(x1, X / Z),
+          Math.max(y1, Y / Z),
+        ];
       }
     const more = b.bare ? 14 * b.px : 1,
       at = (v, n, by) => Math.max(0, Math.min(n, Math.round((v * 0.5 + 0.5) * n + by * more)));
@@ -354,7 +361,8 @@ export function sand(kit, { fine, dots, cell }) {
       b.hits.warm -= dt;
       const { w, h, heat, bytes } = b.hits,
         k = Math.exp(-dt / 2.4);
-      for (let i = 0; i < heat.length; i++) bytes[i * 2] = Math.min(255, (heat[i] = heat[i] * k - dt * 0.004) * 160);
+      for (let i = 0; i < heat.length; i++)
+        bytes[i * 2] = Math.min(255, (heat[i] = heat[i] * k - dt * 0.004) * 160);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, b.mark);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);

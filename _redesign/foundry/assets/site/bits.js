@@ -108,7 +108,13 @@ void main() {
 
 export function bits(kit, { fine, most }) {
   const { gl } = kit,
-    look = kit.program(LOOK(fine).replaceAll('FILM', fine ? 'kept' : 'film'), SQUARE, ['at', 'one', 'two', 'cut4', 'three']);
+    look = kit.program(LOOK(fine).replaceAll('FILM', fine ? 'kept' : 'film'), SQUARE, [
+      'at',
+      'one',
+      'two',
+      'cut4',
+      'three',
+    ]);
   const data = new Float32Array(most * EACH),
     vao = gl.createVertexArray(),
     square = gl.createBuffer(),
@@ -120,7 +126,13 @@ export function bits(kit, { fine, most }) {
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
-  [[1, 4, 0], [2, 4, 16], [4, 2, 32], [3, 4, 40]].forEach(([i, n, at]) => { // prettier-ignore
+  [
+    [1, 4, 0],
+    [2, 4, 16],
+    [4, 2, 32],
+    [3, 4, 40],
+  ].forEach(([i, n, at]) => {
+    // prettier-ignore
     gl.enableVertexAttribArray(i);
     gl.vertexAttribPointer(i, n, gl.FLOAT, false, EACH * 4, at);
     gl.vertexAttribDivisor(i, 1);

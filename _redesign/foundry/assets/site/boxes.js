@@ -18,7 +18,8 @@ function beam(c, x0, x1, y, h, z, e, nails = 34) {
   c.at([x, y, z - 6 * e], () => c.box(w, h, 9 * e));
   c.paint(...STEEL);
   const n = Math.max(1, Math.round(w / (nails * e)));
-  for (let i = 0; i < n; i++) c.at([x0 + ((i + 0.5) * w) / n, y, z - 1 * e], () => c.ball(3.4 * e, 3.4 * e, 2.6 * e, 7));
+  for (let i = 0; i < n; i++)
+    c.at([x0 + ((i + 0.5) * w) / n, y, z - 1 * e], () => c.ball(3.4 * e, 3.4 * e, 2.6 * e, 7));
 }
 
 // b: the box on the page, with what lies above the sand. cup, out: where the iron comes and goes, or null
@@ -41,7 +42,8 @@ export function box(k, solid, b, { cup, out, up = 260 }) {
     for (const s of [-1, 1])
       c.at([cup + s * 38 * e, top + 9 * e, 0], { turn: [0, 0, -s * 0.22] }, () => c.box(12 * e, h + 26 * e, 74 * e, 4 * e)); // prettier-ignore
   if (out != null)
-    for (const s of [-1, 1]) c.at([out + s * 14 * e, low, 6 * e], () => c.box(8 * e, h + 4 * e, 40 * e, 3 * e));
+    for (const s of [-1, 1])
+      c.at([out + s * 14 * e, low, 6 * e], () => c.box(8 * e, h + 4 * e, 40 * e, 3 * e));
   if (wide) {
     c.paint(...STEEL);
     for (const x of [x0 + 4 * e, x1 - 4 * e])

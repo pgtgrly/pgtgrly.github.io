@@ -47,7 +47,7 @@ void main() {
   if (abs(deep) > 60.0 * px) g = glow(p.xy);
   float far = exp(min(deep, 0.0) / (1100.0 * px));
   col = base * (lit(g, nn, deep, px) * (0.35 + 0.65 * open) * 2.3 + back1(p.xy, g.d.zw, nn) * open * open * far * 2.1) * (1.0 - s.g * 0.55) + base * cold * (1.6 + 1.7 * nn.y) * open;
-  if (deep > -760.0 * px) {
+  if (deep > NEAR * px) {
     // what its skin mirrors: the glowing plane, where the mirrored look meets it
     float rough = clamp(s.r + (dirt.a - 0.5) * 0.5 * s.a, 0.05, 1.0), metal = s.g;
     vec3 r = reflect(v, nn);
@@ -56,7 +56,7 @@ void main() {
     float away = exp(-abs(deep) / (900.0 * px)), edge = pow(1.0 - abs(dot(nn, v)), 4.0);
     vec3 mir = MIRROR * scale.x * smoothstep(-0.55, 0.35, to) * away;
     col += mix(vec3(0.04), base * 1.3 + 0.03, metal) * mir * (1.25 - rough * 0.9) * open * (1.0 + 2.0 * edge);
-    col += edge * lit(g, normalize(vec3(nn.xy, 0.0) + 1e-4), 10.0 * px, px) * 0.10 * away * open;
+    col += edge * RIM * away * open;
   }
   // iron that is hot itself, with a bright line where the scale has split
   float t = c.a * warm;
@@ -71,7 +71,22 @@ void main() {
 const SAME = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 export function solid(kit, { fine }) {
   const { gl } = kit,
-    look = kit.program(LOOK(fine).replace('MIRROR', fine ? 'mix(texture(mid, m).rgb, texture(wide, m).rgb, clamp(rough * 1.6, 0.0, 1.0))' : '(rough > 0.55 ? texture(wide, m).rgb : mix(texture(mid, m).rgb, g.w / scale.x, rough))'), SOLID, ['at', 'way4', 'tint', 'stuff', 'bone']);
+    look = kit.program(
+      LOOK(fine)
+        .replace('NEAR', fine ? '-1500.0' : '-600.0')
+        .replace(
+          'RIM',
+          fine ? 'lit(g, normalize(vec3(nn.xy, 0.0) + 1e-4), 10.0 * px, px) * 0.10' : '(g.m + g.w) * 0.05',
+        )
+        .replace(
+          'MIRROR',
+          fine
+            ? 'mix(texture(mid, m).rgb, texture(wide, m).rgb, clamp(rough * 1.6, 0.0, 1.0))'
+            : '(rough > 0.55 ? texture(wide, m).rgb : mix(texture(mid, m).rgb, g.w / scale.x, rough))',
+        ),
+      SOLID,
+      ['at', 'way4', 'tint', 'stuff', 'bone'],
+    );
   const still = new Float32Array(BONES * 12);
   for (let i = 0; i < BONES; i++) still.set(SAME, i * 12);
   return {
@@ -85,7 +100,14 @@ export function solid(kit, { fine }) {
       gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers[1]);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, corners, gl.STATIC_DRAW);
-      [[3, gl.FLOAT, false, 0], [4, gl.BYTE, true, 12], [4, gl.UNSIGNED_BYTE, true, 16], [4, gl.UNSIGNED_BYTE, true, 20], [1, gl.UNSIGNED_SHORT, false, 24]].forEach(([n, kind, whole, at], i) => { // prettier-ignore
+      [
+        [3, gl.FLOAT, false, 0],
+        [4, gl.BYTE, true, 12],
+        [4, gl.UNSIGNED_BYTE, true, 16],
+        [4, gl.UNSIGNED_BYTE, true, 20],
+        [1, gl.UNSIGNED_SHORT, false, 24],
+      ].forEach(([n, kind, whole, at], i) => {
+        // prettier-ignore
         gl.enableVertexAttribArray(i);
         gl.vertexAttribPointer(i, n, kind, whole, STRIDE, at);
       });

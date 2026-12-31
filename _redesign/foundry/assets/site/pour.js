@@ -39,7 +39,8 @@ export function pour(pieces, e) {
           q.t = 0;
           q.begins?.();
         }
-        const rate = q.done || y < 2 ? 1 : y > q.page[1] - H * 0.2 ? HURRY * 2 : y > q.after + H * 0.5 ? HURRY : 1;
+        const rate =
+          q.done || y < 2 ? 1 : y > q.page[1] - H * 0.2 ? HURRY * 2 : y > q.after + H * 0.5 ? HURRY : 1;
         q.t += left * rate;
         if (!q.done && q.t >= q.lasts) {
           q.done = true;

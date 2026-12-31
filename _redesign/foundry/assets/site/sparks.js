@@ -25,7 +25,12 @@ export function sparks(most) {
       return alive;
     },
     // a fountain at a place. `to` is where most of it goes, `wild` how much of it doesn't
-    burst(x, y, z, { n = 20, speed = 420, to = [0, 1, 0.3], wild = 1, size = 1.5, lives = 0.8, flakes = 0, e = 1 }) {
+    burst(
+      x,
+      y,
+      z,
+      { n = 20, speed = 420, to = [0, 1, 0.3], wild = 1, size = 1.5, lives = 0.8, flakes = 0, e = 1 },
+    ) {
       for (let i = 0; i < n + flakes; i++) {
         const a = roll() * 6.283,
           b = (roll() * 2 - 1) * wild,
@@ -53,7 +58,14 @@ export function sparks(most) {
           list[i + k] += list[i + 3 + k] * dt;
         }
         for (const [a, b, h, back, front] of this.ledges)
-          if (was >= h && list[i + 1] < h && list[i] > a && list[i] < b && list[i + 2] > back && list[i + 2] < front) {
+          if (
+            was >= h &&
+            list[i + 1] < h &&
+            list[i] > a &&
+            list[i] < b &&
+            list[i + 2] > back &&
+            list[i + 2] < front
+          ) {
             list[i + 1] = h + 1;
             list[i + 4] *= -0.42;
             list[i + 3] *= 0.7;
@@ -75,7 +87,18 @@ export function sparks(most) {
           left = 1 - age / lives;
         if (flake) {
           const flat = 0.25 + 0.75 * Math.abs(Math.cos(turn + age * (5 + own * 9)));
-          bits.put(FLAKE, x, y, z, size, size * flat, turn + age * 3, 0.62 * left + 0.1, Math.min(1, left * 4), own);
+          bits.put(
+            FLAKE,
+            x,
+            y,
+            z,
+            size,
+            size * flat,
+            turn + age * 3,
+            0.62 * left + 0.1,
+            Math.min(1, left * 4),
+            own,
+          );
         } else {
           const v = hypot(vx, vy);
           bits.put(SPARK, x, y, z, size * 1.6 + v * 0.016, size, Math.atan2(vy, vx), 0.55 + 0.5 * left, 0.4 + left, own); // prettier-ignore

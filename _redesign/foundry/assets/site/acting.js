@@ -2,7 +2,7 @@
 // What Botch and Fetch do, place by place. There are only the two of them, so they are wherever the reader is.
 import { clip, ease, max, min, mix, sin, TAU } from './paintbox.js';
 
-const blinks = (t, by = 0) => (((t + by) % 3.7) + 3.7) % 3.7 < 0.13 ? 1 : 0;
+const blinks = (t, by = 0) => ((((t + by) % 3.7) + 3.7) % 3.7 < 0.13 ? 1 : 0);
 const between = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 
 export function acting(k, crew) {
@@ -169,7 +169,10 @@ export function acting(k, crew) {
         turn: -0.55,
         look: wet ? [0.5, 0.1] : [-0.35, down ? -0.3 : 0.3],
         lean: wet ? -0.25 : 0.05,
-        arms: [wet ? 2.2 : 1.9 + (down ? 0.5 * sin(t * 12) : 0), wet ? 0.6 : 2.4 - (down ? 0.5 * sin(t * 12) : 0)],
+        arms: [
+          wet ? 2.2 : 1.9 + (down ? 0.5 * sin(t * 12) : 0),
+          wet ? 0.6 : 2.4 - (down ? 0.5 * sin(t * 12) : 0),
+        ],
         out: [0.15, 0.2],
         bend: [wet ? 1.2 : 0.4, 0.4],
         blink: wet ? 1 : blinks(t),
