@@ -7,3 +7,10 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Teko';
+  src: url('/assets/site/type/teko.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
