@@ -1,1 +1,58 @@
-{"slot":"slalom","do":"check","worlds":[{"name":"slalom","ref":"claude/world-slalom"}]}
+{
+ "slot": "live",
+ "do": "check lock count",
+ "worlds": [
+  {
+   "name": "heliostat",
+   "ref": "master"
+  },
+  {
+   "name": "lanterns",
+   "ref": "master"
+  },
+  {
+   "name": "ebru",
+   "ref": "master"
+  },
+  {
+   "name": "firefly",
+   "ref": "master"
+  },
+  {
+   "name": "typesetter",
+   "ref": "master"
+  },
+  {
+   "name": "luthier",
+   "ref": "master"
+  },
+  {
+   "name": "kintsugi",
+   "ref": "master"
+  },
+  {
+   "name": "pneumatic",
+   "ref": "master"
+  },
+  {
+   "name": "locks",
+   "ref": "master"
+  },
+  {
+   "name": "nesting",
+   "ref": "master"
+  },
+  {
+   "name": "safari",
+   "ref": "master"
+  },
+  {
+   "name": "midway",
+   "ref": "master"
+  },
+  {
+   "name": "daemons",
+   "ref": "master"
+  }
+ ]
+}
