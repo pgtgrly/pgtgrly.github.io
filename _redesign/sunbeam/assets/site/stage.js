@@ -427,6 +427,7 @@ export async function stage({ places, ways, wide }) {
     addEventListener('scroll', stillFrame, { passive: true });
   } else {
     await screen.ready?.(s.u);
+    await screen.warm?.();
     show();
     run();
   }

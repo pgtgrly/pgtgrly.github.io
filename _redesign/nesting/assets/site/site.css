@@ -410,3 +410,9 @@ html.again .landing :is(.menu, .lip) {
   --way: 165svh; /* room for a grain to open */
   background: none;
 }
+/* while it loads on a phone: the menu stands at the top, the two other links under it */
+@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
+  :root {
+    --exits-first: 54px;
+  }
+}

@@ -77,6 +77,8 @@ if(u%1||!all)air.keep(u);
 if(all)next.now();
 else await next.hurry((job)=>job.at<=u&&job.at>u-1);
 },
+
+warm:()=>next.hurry(()=>window.loading?.spare()),
 show(i,k){
 next.go(i+k);
 if(!tidy&&!next.left){

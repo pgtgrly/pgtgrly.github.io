@@ -292,8 +292,9 @@ gl.bindBuffer(gl.PIXEL_PACK_BUFFER,this.pb);
 if(wide*high*4>work.bytes){
 work.bytes=wide*high*4;
 work.B=new Uint8Array(work.bytes);
-gl.bufferData(gl.PIXEL_PACK_BUFFER,work.bytes,gl.STREAM_READ);
 }
+
+gl.bufferData(gl.PIXEL_PACK_BUFFER,wide*high*4,gl.STREAM_READ);
 gl.readPixels(0,0,wide,high,gl.RGBA,gl.UNSIGNED_BYTE,0);
 gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
 this.busy={

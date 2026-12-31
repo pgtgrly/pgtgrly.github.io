@@ -427,6 +427,7 @@ s.run(SETTLED);
 addEventListener('scroll',stillFrame,{passive:true});
 }else{
 await screen.ready?.(s.u);
+await screen.warm?.();
 show();
 run();
 }

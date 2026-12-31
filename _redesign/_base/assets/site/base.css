@@ -550,7 +550,7 @@ html[data-loading] .skip {
   z-index: 9002;
 }
 /* A scene may delay its own lettering. The stand-in and the two exits must still be there. */
-html[data-starting] #first-view,
+html[data-starting] #first-view:where(:not([data-open])),
 html[data-starting][data-starting][data-starting] .exits.exits.exits {
   animation: none;
   visibility: visible;
@@ -563,7 +563,7 @@ html[data-starting][data-starting][data-starting] .exits.exits.exits {
     max(0.45rem, env(safe-area-inset-top))
   ); /* --exits-first: for a loader with its menu at the top */
   --exits-ink: var(--opening-ink);
-  --exits-chip: transparent;
+  --exits-chip: var(--first-chip, transparent); /* for a loader in which something passes behind them */
   --exits-halo: none;
   --exits-face: var(--body);
 }
@@ -584,7 +584,8 @@ html[data-starting][data-starting][data-starting] .exits.exits.exits button {
 #first-view strong {
   display: block;
   margin: 0 auto 3svh;
-  font: var(--head-w, 600) min(14vw, 16svh, 7.25rem) / 1.05 var(--first-face, var(--head));
+  font: var(--head-w, 600) min(max(11vw, min(14vw, 5.25rem)), 13svh, 7.25rem) / 1.05
+    var(--first-face, var(--head));
   text-wrap: balance;
   color: inherit;
 }
@@ -729,10 +730,10 @@ html[data-starting][data-starting][data-starting] .exits.exits.exits button {
   width: 5.5rem;
   height: 5.5rem;
 }
-/* a world that shows its own name from the start: only a small sign at the foot of the first screen */
+/* a world that shows its own name from the start: only a small sign above the first line */
 #first-view.bare .loader {
   position: absolute;
-  bottom: max(0.8rem, env(safe-area-inset-bottom));
+  bottom: 7.4rem; /* above the first line, which stands at the foot */
   left: 50%;
   display: flex;
   padding: 0.35rem;
@@ -748,7 +749,14 @@ html[data-starting][data-starting][data-starting] .exits.exits.exits button {
 }
 #first-view.bare .first-note {
   top: auto;
-  bottom: 5.2rem;
+  bottom: 8.2rem;
+  translate: 7rem; /* beside the sign. On a phone it goes above it */
+}
+@media (max-aspect-ratio: 4/5) {
+  #first-view.bare .first-note {
+    bottom: 11.4rem;
+    translate: none;
+  }
 }
 #first-view .first-mark::before,
 #first-view .first-mark i::before {

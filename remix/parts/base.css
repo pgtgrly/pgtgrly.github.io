@@ -550,7 +550,7 @@ html[data-loading] .skip {
 z-index: 9002;
 }
 
-html[data-starting] #first-view,
+html[data-starting] #first-view:where(:not([data-open])),
 html[data-starting][data-starting][data-starting] .exits.exits.exits {
 animation: none;
 visibility: visible;
@@ -563,7 +563,7 @@ top: var(
 max(0.45rem, env(safe-area-inset-top))
 );
 --exits-ink: var(--opening-ink);
---exits-chip: transparent;
+--exits-chip: var(--first-chip, transparent);
 --exits-halo: none;
 --exits-face: var(--body);
 }
@@ -584,7 +584,8 @@ mix-blend-mode: normal;
 #first-view strong {
 display: block;
 margin: 0 auto 3svh;
-font: var(--head-w, 600) min(14vw, 16svh, 7.25rem) / 1.05 var(--first-face, var(--head));
+font: var(--head-w, 600) min(max(11vw, min(14vw, 5.25rem)), 13svh, 7.25rem) / 1.05
+var(--first-face, var(--head));
 text-wrap: balance;
 color: inherit;
 }
@@ -732,7 +733,7 @@ height: 5.5rem;
 
 #first-view.bare .loader {
 position: absolute;
-bottom: max(0.8rem, env(safe-area-inset-bottom));
+bottom: 7.4rem;
 left: 50%;
 display: flex;
 padding: 0.35rem;
@@ -748,7 +749,14 @@ margin: 0;
 }
 #first-view.bare .first-note {
 top: auto;
-bottom: 5.2rem;
+bottom: 8.2rem;
+translate: 7rem;
+}
+@media (max-aspect-ratio: 4/5) {
+#first-view.bare .first-note {
+bottom: 11.4rem;
+translate: none;
+}
 }
 #first-view .first-mark::before,
 #first-view .first-mark i::before {
