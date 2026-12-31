@@ -1,0 +1,13 @@
+Fetching Jekyll. This happens once.
+Building cyanotype ...
+Building cyanotype with other words and long lists ...
+Building cyanotype with one of everything ...
+Building cyanotype without any app ...
+    cyanotype: plain without a script took 7 s
+    cyanotype: plain without a script on a phone took 4 s
+    cyanotype: plain without 3D took 465 s
+✗ cyanotype: 2 faults (476 s)
+    contrast: “Studio” is too faint: 1.1, should be 4.5  [without 3D, screen 4]
+    contrast: “Blog” is too faint: 1.2, should be 4.5  [without 3D, screen 5]
+
+1 world in 8.6 minutes: faults in 1 (cyanotype).
