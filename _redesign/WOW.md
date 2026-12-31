@@ -1,7 +1,7 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # Every world wow, also on a weak phone
 
-This is the plan for the next round on the 147 worlds at pranavgarg.in/remix, on how the apps appear in them and on their own pages, and on speed. It is written for a Claude Code session that has only this repo. It was made from `master` at `42a04c11` (29 December 2026). Only one thing in it is done: the four broken rules, on `master` since `a2c97493` (30 December). Start from that commit or a newer one.
+This is the plan for the next round on the 147 worlds at pranavgarg.in/remix, on how the apps appear in them and on their own pages, and on speed. It is written for a Claude Code session that has only this repo. It was made from `master` at `42a04c11` (29 December 2026). **[HANDOFF.md](HANDOFF.md) says what of it is done, what is half done and on which branch, and what PG has said since. Read it first.** Start from the newest `master`.
 
 PG's own words:
 
@@ -20,6 +20,7 @@ PG's own words:
 
 | File | What is in it | When |
 |---|---|---|
+| [HANDOFF.md](HANDOFF.md) | Where the work stands: what is live, half built and not started, known faults, how a world goes live, what PG has said | Before anything else |
 | [_wow/SINCE.md](_wow/SINCE.md) | What changed in the repo since 26 December, and what to give back to Claude's worlds | First, if you built the early worlds |
 | [_wow/BAR.md](_wow/BAR.md) | What wow means here: the ten tests, and why Sunbeam works | Before any world |
 | [_wow/SPEED.md](_wow/SPEED.md) | The shared speed work, S0 to S9: cause, file, fix, test | Step 1 |
@@ -59,7 +60,7 @@ PG's own words:
 - **Words come from `content/`** and are readable at every stop: 13.5 px or more, 4.5 to 1. The name, the first line and the menu are there before the scene is.
 - **Botch and Fetch are in every world** and cause things there.
 - **No flashing** more than three times a second, and nothing that moves by itself for people who ask for less motion.
-- **`master` is live.** Work on a branch of your own and do not push to `master` until PG says so. Never merge anything from before the history was rewritten on 26 December: start from a fresh clone, and a full one (`git fetch --unshallow` if it was made with `--depth`), because the pages point at older commits such as `0c1b145d`.
+- **`master` is live.** Work on a branch of your own. PG has said what this rule waited for, on 30 December: "Dude keep pushing to main". So a world that passes its checks goes live, the way [HANDOFF.md](HANDOFF.md) describes. Never merge anything from before the history was rewritten on 26 December: start from a fresh clone, and a full one (`git fetch --unshallow` if it was made with `--depth`), because the pages point at older commits such as `0c1b145d`.
 - **An end leads back to the top only on a tap.** Nobody is carried off while reading the last links.
 - **Lists grow.** Pages say "three talks" and "five posts" because that is how many there are today. Build for one and for twelve.
 - No email address in any file. No long dashes in anything a visitor reads.

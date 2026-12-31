@@ -21,6 +21,8 @@ Finished worlds go live one by one. On the phone, open `pranavgarg.in/remix/worl
 - pranavgarg.in/remix/worlds/funicular/
 - pranavgarg.in/remix/worlds/safari/
 - pranavgarg.in/remix/worlds/midway/
+- pranavgarg.in/remix/worlds/aurora/
+- pranavgarg.in/remix/worlds/patang/
 
 `?quality=low` at the end of an address shows what a weak phone gets, `?quality=full` what a strong one gets. How long a picture takes, in a clone with Node 18 or newer, Ruby and Bundler:
 
@@ -65,3 +67,5 @@ These answers change how the rest is made.
 | funicular | how long the words stand alone before the first picture comes. The meeting half way, with the clap and the rays: does it stay smooth while you scroll through it? The bell and the wheels, by ear |
 | safari | how long it takes to open (a weak phone may wait), then the sunrise that turns into the herd running together into the name: does it stay smooth? The drive past the giraffe and through the river. At the end, can you read the name in the animals' eyes at once? The hooves and the car, by ear |
 | midway | the ride that spins up and swings the letters open. The way down in the empty chair, past the horses and up the big wheel: does it stay smooth, also at `?quality=low`? Pull the brake, and tap at the end for one more turn. The organ, by ear |
+| aurora | how long it takes to open, then the fox whose tail throws the lights up until they are the name. Down through the snow and under the ice with the whale: does it stay smooth? Tap the sky at the start: does the ray still stand at the end? The song of the whale, by ear |
+| patang | the kite that falls towards you and is caught by one tug, then the way over the roofs and through the street of washing: does it stay smooth? Tap for a small kite and look for it at night. At the end, do you read the strings of lamps as the name the moment Botch pulls? The drum, by ear |

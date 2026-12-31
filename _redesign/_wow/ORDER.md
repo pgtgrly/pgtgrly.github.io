@@ -1,6 +1,8 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # All 147 worlds, in the order to build them
 
+**Since 31 December 2026:** "built again" and "done" mean that the world is live as a rebuild, with the score its own builder gave it. "Half built" means that it lies on the branch `claude/world-<name>`: [HANDOFF.md](../HANDOFF.md) says how far. The other columns are the plan's, from 29 December. PG has since wanted Codex's worlds first.
+
 Verdicts: 16 are there, 92 lift, 39 rebuild. Sizes: 77 M, 70 L. A star means that the world was not seen moving, so its score is provisional.
 
 - **there:** already wow. Polish, the light level, live apps, and give back what the edits took.
@@ -18,8 +20,8 @@ Soap and kabuto showed no picture on the live site for a day, and no check notic
 
 | World | By | Score | Verdict | Size | Shared parts besides levels and toys | The trick |
 |---|---|---|---|---|---|---|
-| [sunbeam](worlds/sunbeam.md) | Claude | 18 | there | M | lamp, sheets, swarm | chain reaction lights the name |
-| [heliostat](worlds/heliostat.md) | Codex | 11 | lift | M | swarm, flight | each light spot images sun |
+| [sunbeam](worlds/sunbeam.md) | Claude | 19 | there | M | lamp, sheets, swarm | chain reaction lights the name |
+| [heliostat](worlds/heliostat.md) | built again | 19 | done | M | swarm, flight | each light spot images sun |
 
 **sunbeam** is the best of all, so it shows whether the light level can keep up with the full one, and it brings `levels`, `sheets`, `lamp` and all four `toys`. **heliostat** is the liveliest of Codex's and becomes something nobody has seen on a website, for next to no work on the graphics card. It brings `swarm` and `flight`. **Stop after these two until PG has seen them on a real phone.**
 
@@ -27,10 +29,10 @@ Soap and kabuto showed no picture on the live site for a day, and no check notic
 
 | World | By | Score | Verdict | Size | Shared parts besides levels and toys | The trick |
 |---|---|---|---|---|---|---|
-| [lanterns](worlds/lanterns.md) | Codex | 5 | rebuild | M | lamp, sheets, swarm | a lake at night, up with the lanterns, through the clouds |
+| [lanterns](worlds/lanterns.md) | built again | not scored | done | M | lamp, sheets, swarm | a lake at night, up with the lanterns, through the clouds |
 | [garden](worlds/garden.md) | Claude | 14 | lift | M | grid, sheets | ripple freezes into raked sand |
-| [pneumatic](worlds/pneumatic.md) | Codex | 4 | rebuild | M | sheets, flight, softname | name swallowed by a pipe |
-| [nesting](worlds/nesting.md) | Codex | 2 | rebuild | M | sheets, flight, lamp | smallest contains the biggest |
+| [pneumatic](worlds/pneumatic.md) | built again | 17 | done | M | sheets, flight, softname | name swallowed by a pipe |
+| [nesting](worlds/nesting.md) | built again | 18 | done | M | sheets, flight, lamp | smallest contains the biggest |
 
 They look as different from each other as possible: a lake at night with thousands of lanterns, a sand garden in low sun, a brass pipe through a bright house, a big red doll. **lanterns** shows `lamp` and `sheets` in a world built from nothing, **garden** brings `grid` and is the first of the worlds that freeze, **pneumatic** brings `softname`, **nesting** shows that a world that scores 2 today can be among the best.
 
@@ -40,11 +42,11 @@ Codex's five that are quick to turn round, and the seven of Claude's that gain m
 
 | World | By | Score | Verdict | Size | Shared parts besides levels and toys | The trick |
 |---|---|---|---|---|---|---|
-| [firefly](worlds/firefly.md) | Codex | 4 | rebuild | M | swarm, grid, lamp | hill learns your tapped rhythm |
-| [safari](worlds/safari.md) | Codex | 3 | rebuild | M | swarm, lamp, flight | animals' eyes return your light |
-| [locks](worlds/locks.md) | Codex | 3 | rebuild | M | sheets, lamp | name is the key |
-| [funicular](worlds/funicular.md) | Codex | 7 | rebuild | M | sheets, lamp, flight, swarm | two halves counterweigh each other |
-| [typesetter](worlds/typesetter.md) | Codex | 2 | rebuild | M | sheets, lamp | screen is the paper |
+| [firefly](worlds/firefly.md) | built again | 18 | done | M | swarm, grid, lamp | hill learns your tapped rhythm |
+| [safari](worlds/safari.md) | built again | 17 | done | M | swarm, lamp, flight | animals' eyes return your light |
+| [locks](worlds/locks.md) | built again | 17 | done | M | sheets, lamp | name is the key |
+| [funicular](worlds/funicular.md) | built again | 17 | done | M | sheets, lamp, flight, swarm | two halves counterweigh each other |
+| [typesetter](worlds/typesetter.md) | built again | 18 | done | M | sheets, lamp | screen is the paper |
 | [ink](worlds/ink.md) | Claude | 3 | rebuild | M | swarm, grid, softname | one brushful becomes every picture |
 | [channels](worlds/channels.md) * | Claude | 7 | lift | M | lamp, sheets | last dot of light escapes |
 | [erased](worlds/erased.md) * | Claude | 7 | rebuild | M | swarm | drawing erases itself |
@@ -59,11 +61,11 @@ Among them four that stand still for seconds on a strong Mac (cave, nighttrain, 
 
 | World | By | Score | Verdict | Size | Shared parts besides levels and toys | The trick |
 |---|---|---|---|---|---|---|
-| [luthier](worlds/luthier.md) | Codex | 3 | rebuild | M | swarm, flight, lamp, sheets | sound draws in sand |
-| [patang](worlds/patang.md) | Codex | 8 | lift | M | swarm, lamp, sheets, softname | slack strings pulled taut |
-| [aurora](worlds/aurora.md) | Codex | 6 | lift | M | lamp, swarm, sheets | fox tail sweeps sky alight |
+| [luthier](worlds/luthier.md) | built again | 17 | done | M | swarm, flight, lamp, sheets | sound draws in sand |
+| [patang](worlds/patang.md) | built again | 19 | done | M | swarm, lamp, sheets, softname | slack strings pulled taut |
+| [aurora](worlds/aurora.md) | built again | 17 | done | M | lamp, swarm, sheets | fox tail sweeps sky alight |
 | [ebru](worlds/ebru.md) | built again | 18 | done | M | grid, sheets, swarm | flow runs backwards to name |
-| [kintsugi](worlds/kintsugi.md) | Codex | 6 | lift | L | softname, flight, swarm | cracks spell the name |
+| [kintsugi](worlds/kintsugi.md) | built again | 18 | done | L | softname, flight, swarm | cracks spell the name |
 | [cave](worlds/cave.md) | Claude | 13 | lift | M | lamp, sheets, flight | drawing runs beside your scroll |
 | [nighttrain](worlds/nighttrain.md) * | Claude | 13 | lift | M | lamp, sheets, flight | two trains hold still together |
 | [planisphere](worlds/planisphere.md) | Claude | 8 | lift | M | lamp, sheets, swarm | long exposure light writing |
@@ -78,11 +80,11 @@ Quill, banknote and stepwell freeze as well.
 
 | World | By | Score | Verdict | Size | Shared parts besides levels and toys | The trick |
 |---|---|---|---|---|---|---|
-| [cinema](worlds/cinema.md) | Codex | 6 | rebuild | L | lamp, sheets, swarm, flight | picture breaks out of its frame |
-| [midway](worlds/midway.md) | Codex | 6 | rebuild | L | sheets, swarm, flight, lamp | spin swings the name open |
-| [koi](worlds/koi.md) | Codex | 6 | rebuild | L | sheets, swarm, flight | scroll is the opposing current |
-| [foundry](worlds/foundry.md) | Codex | 5 | rebuild | L | lamp, sheets, swarm, flight | whole page is one casting |
-| [joust](worlds/joust.md) | Codex | 4 | rebuild | L | sheets, flight, swarm | first person through a slit |
+| [cinema](worlds/cinema.md) | Codex | 6 | half built | L | lamp, sheets, swarm, flight | picture breaks out of its frame |
+| [midway](worlds/midway.md) | built again | 18 | done | L | sheets, swarm, flight, lamp | spin swings the name open |
+| [koi](worlds/koi.md) | Codex | 6 | half built | L | sheets, swarm, flight | scroll is the opposing current |
+| [foundry](worlds/foundry.md) | Codex | 5 | half built | L | lamp, sheets, swarm, flight | whole page is one casting |
+| [joust](worlds/joust.md) | Codex | 4 | half built | L | sheets, flight, swarm | first person through a slit |
 | [banknote](worlds/banknote.md) | Claude | 9 | lift | L | sheets, lamp | drawing turns over its own page |
 | [quill](worlds/quill.md) | Claude | 9 | lift | L | lamp, sheets | colour only from reflected light |
 | [stepwell](worlds/stepwell.md) | Claude | 16 | there | L | sheets, swarm, flight | water climbs past your eyes |
@@ -97,10 +99,10 @@ Clay and yarn freeze as well.
 
 | World | By | Score | Verdict | Size | Shared parts besides levels and toys | The trick |
 |---|---|---|---|---|---|---|
-| [beetles](worlds/beetles.md) | Codex | 5 | rebuild | L | sheets, lamp, swarm, flight | name opens like two doors |
-| [caldera](worlds/caldera.md) | Codex | 4 | rebuild | L | sheets, lamp, grid, swarm | mountain collapses, sea pours in |
+| [beetles](worlds/beetles.md) | Codex | 5 | half built | L | sheets, lamp, swarm, flight | name opens like two doors |
+| [caldera](worlds/caldera.md) | Codex | 4 | half built | L | sheets, lamp, grid, swarm | mountain collapses, sea pours in |
 | [dirigible](worlds/dirigible.md) | Codex | 8 | rebuild | L | sheets, lamp, flight, swarm | lowered through cloud on cable |
-| [slalom](worlds/slalom.md) | Codex | 2 | rebuild | L | swarm, sheets, lamp, flight | name becomes the pursuer |
+| [slalom](worlds/slalom.md) | Codex | 2 | half built | L | swarm, sheets, lamp, flight | name becomes the pursuer |
 | [peloton](worlds/peloton.md) | Codex | 5 | rebuild | L | sheets, swarm, flight | slit camera draws time |
 | [morphogen](worlds/morphogen.md) | Claude | 9 | lift | M | grid, sheets | one spot divides into everything |
 | [truck](worlds/truck.md) * | Claude | 11 | lift | M | sheets, flight | overtaken things spell in mirror |
