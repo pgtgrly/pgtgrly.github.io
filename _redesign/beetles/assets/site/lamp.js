@@ -5,11 +5,11 @@ import { sin, cos, TAU } from './paintbox.js';
 
 const BRASS = { kind: METAL, dye: [1, 0.77, 0.38], gloss: 0.8 };
 export function lamp(shop) {
-  const g = gather(),
-    make = (how, ...parts) => {
-      for (const p of parts) g.put(...p);
-      return shop.build(g.done(), how);
-    };
+  const make = (how, ...parts) => {
+    const g = gather();
+    for (const p of parts) g.put(...p);
+    return shop.build(g, how);
+  };
   const cage = make(
     { dim: false },
     [ball(1, 16, 12, (x, y, z) => [x * (0.86 - 0.2 * y), y * 1.15, z * (0.86 - 0.2 * y)]), at(0, 0, 0), { kind: LIGHT, dye: [1, 0.8, 0.46] }],

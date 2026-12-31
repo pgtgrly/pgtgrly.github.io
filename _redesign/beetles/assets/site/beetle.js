@@ -32,26 +32,22 @@ export function beetle(shop) {
   const make = (build, how) => {
     const g = gather();
     build(g);
-    return shop.build(g.done(), how);
+    return shop.build(g, how);
   };
   const cases = [-1, 1].map((side) => {
     const { top, inner } = wingCase(side);
     return {
       top: shop.build(
-        gather()
-          .put(top, at(0, 0, 0), {
-            kind: SHELL,
-            hue: GREEN,
-            // a broad stripe along each of them has thicker layers: copper in the green
-            dye: [0.5, 0.5, 0.5],
-          })
-          .done(),
+        gather().put(top, at(0, 0, 0), {
+          kind: SHELL,
+          hue: GREEN,
+          // a broad stripe along each of them has thicker layers: copper in the green
+          dye: [0.5, 0.5, 0.5],
+        }),
         { kind: 'back' },
       ),
       inner: shop.build(
-        gather()
-          .put(inner, at(0, 0, 0), { kind: SHELL, hue: 0.74, gloss: 0.6, more: 0.12, shade: 0.75 })
-          .done(),
+        gather().put(inner, at(0, 0, 0), { kind: SHELL, hue: 0.74, gloss: 0.6, more: 0.12, shade: 0.75 }),
         { both: true },
       ),
     };

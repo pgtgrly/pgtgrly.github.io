@@ -13,6 +13,7 @@
 // The eye stays where it is, at 0 and looking to -z. Everything else moves.
 import { clip, ease, mix, max, min, sin, cos, PI } from './paintbox.js';
 import { level } from './stage/levels.js';
+import { caughtUp } from './surface.js';
 import { nameRows } from './words.js';
 import { shop as shopOf } from './shop.js';
 import { made as madeOf } from './made.js';
@@ -48,6 +49,7 @@ export function world(kit, held) {
     skies = [];
   let big, garden, cabinet, bugs, people, play, swarm, chest, view, first, second, last;
   P.field = ground.t;
+  let small = false; // only a trial, in a corner
   const now = {
     show: -1, // seconds since the opening began. Below 0 it hasn't
     lamp: [0, 0, 0], // where the light is
@@ -59,19 +61,17 @@ export function world(kit, held) {
     show1: 99, // seconds since it was asked to open on the leaf
     loop: 99, // and since it turned over in the air
     place: null, // where the big one is
-    shown: 0,
-    busy: false,
   };
   const noise = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what }));
 
   /* ---- everything that is made ahead ---- */
   const queue = [];
-  const work = (ms, until = 0) => {
-    const from = performance.now();
-    while (queue.length > until && performance.now() - from < ms) if (queue[0].next().done) queue.shift();
+  const work = (ms) => {
+    for (const from = performance.now(); queue.length && performance.now() - from < ms;)
+      if (queue[0].next().done) queue.shift();
   };
   const sky = (i) => function* () { skies[i] = yield* made.sky(i, full ? 256 : 128); }; // prettier-ignore
-  const needed = [
+  const jobs = [
     function* () {
       P.colours = made.colours();
       yield;
@@ -100,9 +100,8 @@ export function world(kit, held) {
       const crew = crewOf(shop);
       yield;
       people = company({ crew, lamp: lampOf(shop) });
+      yield* shop.finish();
     },
-  ];
-  const later = [
     function* () {
       P.veins = made.veins(full ? 1024 : 512, full ? 512 : 256);
       yield;
@@ -114,9 +113,8 @@ export function world(kit, held) {
       yield;
       play.change(apps.app, 1.4);
       swarm = flock(bugs, shop, full ? 260 : 56, full);
-      yield;
+      yield* shop.finish();
       chest = drawer({ cabinet, bugs, play }, last, view);
-      if (held || now.calm) play.settle();
     },
     sky(1),
     sky(2),
@@ -184,10 +182,6 @@ export function world(kit, held) {
     for (let k = 0; k <= 12; k++) ground.shine(walkAt((k / 12) * WALK.secs), along(1.4), 4.6, 0.6);
   }
   function step(s, dt) {
-    if (queue.length && !now.busy && ++now.shown > 4) {
-      now.busy = true;
-      setTimeout(() => ((now.busy = false), work(s.u > 1 ? 20 : 9)));
-    }
     if (now.show >= 0) now.show += dt;
     now.knock += dt;
     now.show1 += dt;
@@ -220,9 +214,7 @@ export function world(kit, held) {
     const { u, t } = s,
       { lens, W, H } = view,
       h = hour(u);
-    while (queue.length && (u > 0.3 || held)) work(1e4);
-    const show =
-      globalThis.showAt ?? (u > 0.02 || s.calm ? 60 : held && now.show < 0 ? 60 : max(0, now.show));
+    const show = globalThis.showAt ?? (u > 0.02 || s.calm ? 60 : max(0, now.show));
     const top = (i) => (s.frames[i].top - s.y) / H; // where a stop's beginning is in the window right now
     let lampAt = null,
       m = null;
@@ -365,12 +357,25 @@ export function world(kit, held) {
       light.dim = shop.dimmed({ from: lampAt, to, wide: u > 1.6 && u < 3.3 ? 2.2 : 1.5 });
     }
     shop.dark(light.dim);
-    shop.draw(light, () => kit.onto(null));
+    shop.draw(light, () => (small ? kit.onto(null, 45, 80) : kit.onto(null)));
   }
   function veil(u) {
     const hill = max(1 - part(u, 0.02, 0.2), part(u, 3.86, 4)),
       deep = view.tall;
     return [0.72 * hill, mix(0.42, 0.36, deep), 0.35 * hill, 0.2];
+  }
+  // how far down the page a place on the way is
+  const placeAt = ({ frames }, u) => {
+    const f = frames[Math.floor(u)],
+      next = frames[Math.floor(u) + 1];
+    return next && u % 1 ? f.end + (u % 1) * (next.top - f.end) : f.top;
+  };
+  // nothing moves by itself: the ground has its colours, the toys lie where they belong
+  function settle() {
+    now.calm = true;
+    now.show = 60;
+    shineAll();
+    play.settle();
   }
   /* ---- what a hand can do ---- */
   // the place on the shell under a point of the window: [across, along], both over the skin
@@ -421,20 +426,25 @@ export function world(kit, held) {
 
   return {
     size: layout,
-    async ready() {
+    async ready(s) {
+      queue.push(...jobs.map((job) => job()));
       await kit.ready();
-      for (const n of needed) queue.push(n());
-      while (queue.length) {
-        work(12);
-        await new Promise((r) => setTimeout(r));
+      // all of it, so that nothing is made while somebody scrolls
+      for (const all = queue.length; queue.length; await new Promise((go) => setTimeout(go))) {
+        work(held ? 1e9 : 24);
+        window.loading?.to(1 - queue.length / (all + 1));
       }
-      for (const n of later) queue.push(n());
-      if (held) {
-        while (queue.length) work(1e4);
-        shineAll();
+      if (held || s.calm) return settle();
+      // A card builds the last part of its programs when it draws with them for the first time.
+      // So there are some very small pictures from all along the page, while nobody sees them
+      small = true;
+      for (const u of [0.4, 1, 2, 3.4, s.u]) {
+        await caughtUp(gl);
+        draw({ ...s, u, y: placeAt(s, u) });
       }
+      small = false;
     },
-    async idle() {},
+    idle: () => caughtUp(gl),
     begin() {
       now.show = 0;
     },
@@ -446,7 +456,7 @@ export function world(kit, held) {
     tap: touch,
     change() {
       play?.change(apps.app, chest ? chest.toy[2] / chest.toy[3] : 1.4);
-      if (held || now.calm) play?.settle();
+      if (now.calm) play?.settle();
       noise('case');
     },
   };

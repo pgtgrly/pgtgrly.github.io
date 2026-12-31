@@ -16,11 +16,11 @@ const INK = { dye: [0.1, 0.05, 0.06], gloss: 0.8 },
   BRASS = { kind: METAL, dye: [1, 0.77, 0.38], gloss: 0.8 };
 export function games(kit, shop, full) {
   const { gl } = kit,
-    g = gather(),
     CELL = full ? 128 : 64,
     make = (how, ...parts) => {
+      const g = gather();
       for (const p of parts) g.put(...p);
-      return shop.build(g.done(), how);
+      return shop.build(g, how);
     };
   let toy = null,
     kind = '',

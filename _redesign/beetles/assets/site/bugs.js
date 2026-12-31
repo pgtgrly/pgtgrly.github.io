@@ -35,7 +35,7 @@ export function bugs(shop, fine) {
   const make = (build) => {
     const g = gather();
     build(g);
-    return shop.build(g.done());
+    return shop.build(g);
   };
   const nu = fine ? 9 : 6,
     nv = fine ? 13 : 9;

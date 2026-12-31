@@ -84,7 +84,12 @@ export const back = (m) => {
 /* ---- forms ---- */
 // A sheet of nu by nv squares. where(u, v) gives the corner, u and v from 0 to 1. `round`: its left and right edge meet.
 // `flip: 'out'` finds out by itself which side is the outer one
-export function grid(nu, nv, where, { round = false, flip = false, skin = (u, v) => [u, v] } = {}) {
+// Every form is only a promise until somebody gathers it: there are many, and they must not all be made at once
+export const grid =
+  (...how) =>
+  () =>
+    weave(...how);
+function weave(nu, nv, where, { round = false, flip = false, skin = (u, v) => [u, v] } = {}) {
   const w = nu + 1,
     many = w * (nv + 1),
     p = new Float32Array(many * 3),
@@ -96,24 +101,38 @@ export function grid(nu, nv, where, { round = false, flip = false, skin = (u, v)
       p.set(where(k / nu, j / nv), i * 3);
       t.set(skin(k / nu, j / nv), i * 2);
     }
-  const step = (a, b, o) => {
-    for (let q = 0; q < 3; q++) o[q] = p[b * 3 + q] - p[a * 3 + q];
-    return hypot(o[0], o[1], o[2]);
-  };
-  const a = [0, 0, 0],
-    b = [0, 0, 0];
+  // plain numbers here and below: every form comes through this, and lists made on the way would cost more than the rest
   for (let j = 0; j <= nv; j++)
     for (let k = 0; k <= nu; k++) {
       const l = round && k === 0 ? nu - 1 : max(0, k - 1),
         r = round && k === nu ? 1 : min(nu, k + 1);
+      let from = (j * w + l) * 3,
+        to = (j * w + r) * 3,
+        ax = p[to] - p[from],
+        ay = p[to + 1] - p[from + 1],
+        az = p[to + 2] - p[from + 2];
       // at a pole all corners of the row lie on each other: the row beside it knows
-      let row = j;
-      if (step(row * w + l, row * w + r, a) < 1e-5) {
-        row += j < nv / 2 ? 1 : -1;
-        step(row * w + l, row * w + r, a);
+      if (ax * ax + ay * ay + az * az < 1e-10) {
+        const row = (j + (j < nv / 2 ? 1 : -1)) * w;
+        from = (row + l) * 3;
+        to = (row + r) * 3;
+        ax = p[to] - p[from];
+        ay = p[to + 1] - p[from + 1];
+        az = p[to + 2] - p[from + 2];
       }
-      step(max(0, j - 1) * w + k, min(nv, j + 1) * w + k, b);
-      n.set(unit(cross(a, b)), (j * w + k) * 3);
+      from = (max(0, j - 1) * w + k) * 3;
+      to = (min(nv, j + 1) * w + k) * 3;
+      const bx = p[to] - p[from],
+        by = p[to + 1] - p[from + 1],
+        bz = p[to + 2] - p[from + 2],
+        x = ay * bz - az * by,
+        y = az * bx - ax * bz,
+        z = ax * by - ay * bx,
+        m = 1 / (Math.sqrt(x * x + y * y + z * z) || 1),
+        q = (j * w + k) * 3;
+      n[q] = x * m;
+      n[q + 1] = y * m;
+      n[q + 2] = z * m;
     }
   if (flip === 'out') {
     const mid = [0, 0, 0];
@@ -312,18 +331,22 @@ const byte = (v) => max(-127, min(127, Math.round(v * 127)));
 const full = (v) => max(0, min(255, Math.round(v * 255)));
 export function gather() {
   const parts = [];
-  let corners = 0,
-    faces = 0;
   return {
     put(form, m = at(0, 0, 0), look = {}) {
       parts.push([form, m, look]);
-      corners += form.p.length / 3;
-      faces += form.f.length;
       return this;
     },
     // look: dye (0 to 1 each, as it is seen in white light; in a shell its first number moves the hue, 0.5 is none), kind, gloss, hue, more (a number of its own for the kind),
     // shade (0 to 1: light that never gets there, also as f(x, y, z)), tile (how often its pattern comes)
-    done() {
+    *done() {
+      let corners = 0,
+        faces = 0;
+      for (const part of parts) {
+        if (typeof part[0] === 'function') part[0] = part[0]();
+        corners += part[0].p.length / 3;
+        faces += part[0].f.length;
+        yield;
+      }
       const data = new ArrayBuffer(corners * BYTES),
         F = new Float32Array(data),
         B = new Int8Array(data),
@@ -346,13 +369,23 @@ export function gather() {
             z = p[q + 2],
             a = (c * BYTES) / 4,
             b = c * BYTES;
-          F.set(moved(m, [x, y, z]), a);
-          const N = unit(turned(m, [n[q] * flat[0], n[q + 1] * flat[1], n[q + 2] * flat[2]]));
+          F[a] = m[0] * x + m[1] * y + m[2] * z + m[3];
+          F[a + 1] = m[4] * x + m[5] * y + m[6] * z + m[7];
+          F[a + 2] = m[8] * x + m[9] * y + m[10] * z + m[11];
+          const e = n[q] * flat[0],
+            h = n[q + 1] * flat[1],
+            i = n[q + 2] * flat[2],
+            X = m[0] * e + m[1] * h + m[2] * i,
+            Y = m[4] * e + m[5] * h + m[6] * i,
+            Z = m[8] * e + m[9] * h + m[10] * i,
+            l = 1 / (Math.sqrt(X * X + Y * Y + Z * Z) || 1);
+          B[b + 12] = byte(X * l);
+          B[b + 13] = byte(Y * l);
+          B[b + 14] = byte(Z * l);
           const d = typeof dye === 'function' ? dye(x, y, z) : dye;
-          for (let k = 0; k < 3; k++) {
-            B[b + 12 + k] = byte(N[k]);
-            U[b + 16 + k] = full(d[k]);
-          }
+          U[b + 16] = full(d[0]);
+          U[b + 17] = full(d[1]);
+          U[b + 18] = full(d[2]);
           U[b + 19] = full(typeof shade === 'function' ? shade(x, y, z) : shade);
           U[b + 20] = kind;
           U[b + 21] = full(gloss);
@@ -361,8 +394,9 @@ export function gather() {
           F[a + 6] = t[(q / 3) * 2] * tile[0];
           F[a + 7] = t[(q / 3) * 2 + 1] * tile[1];
         }
+        yield;
       }
-      parts.length = corners = faces = 0;
+      parts.length = 0;
       return { data, index };
     },
   };

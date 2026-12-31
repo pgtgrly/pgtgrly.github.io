@@ -4,7 +4,6 @@ import { gather, grid, ball, tube, at, on, roll, tilt, turn, scaled, SHELL, PAIN
 import { sin, PI, max, min, abs, random } from './paintbox.js';
 
 export function garden(shop, fine) {
-  const g = gather();
   // the outline of a leaf: how far it reaches to each side, on the way from the stalk (0) to the tip (1)
   const wide = (v) => max(0, sin(PI * min(1, v ** 0.82))) ** 0.72 * (1 - 0.18 * v);
   const leafForm = (nu, nv, { bend = 0.2, fold = 0.16, wave = 0.03 } = {}) =>
@@ -22,7 +21,7 @@ export function garden(shop, fine) {
       },
       { flip: false },
     );
-  const leaf = (look, how, form) => shop.build(g.put(form, at(0, 0, 0), look).done(), { kind: 'leaf', both: true, ...how }); // prettier-ignore
+  const leaf = (look, how, form) => shop.build(gather().put(form, at(0, 0, 0), look), { kind: 'leaf', both: true, ...how }); // prettier-ignore
   const big = leaf({ dye: [0.7, 0.86, 0.36], gloss: 0.8, more: 0 }, { dim: false }, leafForm(fine ? 40 : 24, fine ? 70 : 40, { bend: 0.12, fold: 0.1, wave: 0.012 })), // prettier-ignore
     near = leaf({ dye: [0.42, 0.66, 0.2], gloss: 0.9, more: 0 }, { dim: false, after: true }, leafForm(14, 22, { bend: 0.5 })),
     blade = leaf(
@@ -34,23 +33,21 @@ export function garden(shop, fine) {
       }),
     ); // prettier-ignore
   const stalk = shop.build(
-    g.put(tube([[0, 0, 0], [0.1, -0.4, 0.05], [0.35, -0.9, 0.1], [0.8, -1.5, 0.1]], (v) => 0.022 + 0.012 * v, 8), at(0, 0, 0), { dye: [0.62, 0.74, 0.3], kind: PAINT, gloss: 0.6 }).done(), // prettier-ignore
+    gather().put(tube([[0, 0, 0], [0.1, -0.4, 0.05], [0.35, -0.9, 0.1], [0.8, -1.5, 0.1]], (v) => 0.022 + 0.012 * v, 8), at(0, 0, 0), { dye: [0.62, 0.74, 0.3], kind: PAINT, gloss: 0.6 }), // prettier-ignore
     { dim: false },
   );
   // a hill that is only a hill. As far as anybody knows
   const hill = shop.build(
-    g
-      .put(
+    gather().put(
         ball(1, fine ? 44 : 26, fine ? 26 : 16, (x, y, z) => [x * (1 + 0.1 * z), max(-0.3, abs(y) ** 0.86 * Math.sign(y)), z]),
         at(0, 0, 0),
         { kind: SHELL, hue: 0.42, gloss: 0.75, more: 0.42, tile: [15, 10], shade: (x, y) => 0.3 + 0.7 * max(0, y) },
-      )
-      .done(),
+      ),
     { dim: false },
   ); // prettier-ignore
   // what the hills stand on: moss, dark where it is far from any light
   const moss = shop.build(
-    g.put(ball(1, 30, 12, (x, y, z) => [x, max(-0.2, y), z]), at(0, 0, 0), { kind: PAINT, dye: [0.10, 0.24, 0.17], gloss: 0.1, more: 0.5, tile: [60, 30] }).done(), // prettier-ignore
+    gather().put(ball(1, 30, 12, (x, y, z) => [x, max(-0.2, y), z]), at(0, 0, 0), { kind: PAINT, dye: [0.10, 0.24, 0.17], gloss: 0.1, more: 0.5, tile: [60, 30] }), // prettier-ignore
     { dim: false },
   );
   const dice = random(77),

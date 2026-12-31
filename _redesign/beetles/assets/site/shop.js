@@ -1,7 +1,7 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // What talks to the graphics card. Things are built once and then only put somewhere, as often as somebody likes:
 //
-//   const thing = shop.build(gather().put(…).done());      once
+//   const thing = shop.build(gather().put(…));      once, and shop.finish() makes them
 //   shop.put(thing, place, [left, glow, hue, dead]);       in each picture. All that are the same go out in one draw
 //   shop.dark(from, to, …);  shop.draw(light);             the shadows, then the picture
 //
@@ -58,7 +58,16 @@ export function shop(kit, { film, shade }) {
   function move(first, from) {
     for (let i = 0; i < 4; i++) gl.vertexAttribPointer(first + i, 4, gl.FLOAT, false, 64, from * 64 + i * 16);
   }
-  function build({ data, index }, { kind = 'solid', dim = true, both = false, after = false } = {}) {
+  // `form` is only made later, by finish(), one after the other: until then nobody sees the thing
+  const waiting = [];
+  function build(form, { kind = 'solid', dim = true, both = false, after = false } = {}) {
+    // `after`: it can be seen through, so it comes after what can't
+    const thing = { box: null, n: 0, type: 0, kind, dim, both, after, list: [], from: 0, many: 0 };
+    things.push(thing);
+    waiting.push([thing, form]);
+    return thing;
+  }
+  function fill(thing, { data, index }) {
     const box = gl.createVertexArray(),
       [a, b] = [gl.createBuffer(), gl.createBuffer()];
     gl.bindVertexArray(box);
@@ -79,14 +88,13 @@ export function shop(kit, { film, shade }) {
     points(5);
     for (let i = 5; i < 9; i++) (gl.enableVertexAttribArray(i), gl.vertexAttribDivisor(i, 1));
     gl.bindVertexArray(null);
-    // `after`: it can be seen through, so it comes after what can't
-    const thing = { box, n: index.length, type: index instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, kind, dim, both, after, list: [], from: 0 }; // prettier-ignore
-    things.push(thing);
-    return thing;
+    thing.box = box;
+    thing.n = index.length;
+    thing.type = index instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
   }
   const PLAIN = [1, 0, 0, 0];
   const put = (thing, m, how = PLAIN) => {
-    if (how[0] <= 0.002) return;
+    if (how[0] <= 0.002 || !thing.n) return;
     thing.list.push(m, how);
   };
 
@@ -159,6 +167,13 @@ export function shop(kit, { film, shade }) {
   const s = {
     use,
     build,
+    *finish() {
+      while (waiting.length) {
+        const [thing, form] = waiting.shift();
+        fill(thing, yield* form.done());
+        yield;
+      }
+    },
     put,
     mote,
     pictures: {}, // grain, colours, veins, relief, field, pictures: set when they are made

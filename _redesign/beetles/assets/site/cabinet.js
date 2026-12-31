@@ -23,11 +23,11 @@ import { PI, min, abs } from './paintbox.js';
 const WALNUT = { kind: WOOD, dye: [0.52, 0.36, 0.27], gloss: 0.7 }, // prettier-ignore
   BRASS = { kind: METAL, dye: [1, 0.77, 0.38], gloss: 0.75 };
 export function cabinet(shop) {
-  const g = gather(),
-    make = (how, ...parts) => {
-      for (const p of parts) g.put(...p);
-      return shop.build(g.done(), how);
-    };
+  const make = (how, ...parts) => {
+    const g = gather();
+    for (const p of parts) g.put(...p);
+    return shop.build(g, how);
+  };
   // one wide, one long, one thick: its front at z 0
   const plank = make({}, [
     box(1, 4, 1, 0.05),

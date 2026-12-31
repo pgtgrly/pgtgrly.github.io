@@ -23,8 +23,8 @@ const ring = (r, n = 26, squash = 1) =>
 // a ball that would rather be a box
 const block = (w, h, d, square = 0.7, n = 24) =>
   ball(1, n, 16, (x, y, z) => [x, y, z].map((v, i) => Math.sign(v) * Math.abs(v) ** square * [w, h, d][i]));
-const plate = (w, h, d, square) => {
-  const s = block(w, h, d, square),
+const plate = (w, h, d, square) => () => {
+  const s = block(w, h, d, square)(),
     f = [];
   for (let i = 0; i < s.f.length; i += 3)
     if ([0, 1, 2].every((k) => s.p[s.f[i + k] * 3 + 2] > d * 0.15)) f.push(...s.f.slice(i, i + 3));
@@ -35,7 +35,7 @@ export function crew(shop) {
   const make = (build) => {
     const g = gather();
     build(g);
-    return shop.build(g.done());
+    return shop.build(g);
   };
   /* ---- Botch ---- */
   const torso = make((g) => {
