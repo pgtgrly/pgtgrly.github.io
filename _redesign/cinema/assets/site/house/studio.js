@@ -212,9 +212,11 @@ export function studio(w, house) {
       k = deep / cam.f,
       w1 = Math.min(W * (upright ? 0.96 : 0.86), H * 1.05),
       h1 = H * 0.72;
-    const p = cam.put(x + W / 2, y + H * 0.9, deep),
+    // on a wide window the poles of the town would stand before it. So it is as large as ever, but nearer and smaller
+    const nearer = upright ? 1 : 0.34,
+      p = cam.put(x + W / 2, y + H * 0.9, deep * nearer),
       { x: X, y: Y, z: Z } = cam,
-      at = [X[0], Y[0], Z[0], p[0], X[1], Y[1], Z[1], p[1], X[2], Y[2], Z[2], p[2]];
+      at = chain([X[0], Y[0], Z[0], p[0], X[1], Y[1], Z[1], p[1], X[2], Y[2], Z[2], p[2]], scale(nearer));
     for (const it of Object.values(parts)) if (it.many) it.n = 0;
     parts.deck.add(chain(at, scale(w1 * k * 1.12, 1, 0.9)));
     for (const q of [-1, 1]) for (const e of [-0.4, 0.4]) parts.rope.add(chain(at, move(q * w1 * k * 0.55, 0, e), scale(1, 9, 1))); // prettier-ignore
