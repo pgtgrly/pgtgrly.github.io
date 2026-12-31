@@ -46,6 +46,7 @@ const TOLD = {
   slide: 'pour',
 };
 const CLOUD = [1, 0.955, 0.86];
+const PIECES = 10; // that the mountain is made of, for the loader
 const say = (what) => document.dispatchEvent(new CustomEvent('noise', { detail: what }));
 
 if (
@@ -77,7 +78,12 @@ async function start() {
     post = mail(gl, sheet),
     bank = mist(sheet),
     crate = goods(gl, kit, sheet, level.now);
-  let skin, cars, parts, built, people;
+  let skin,
+    cars,
+    parts,
+    built,
+    people,
+    made = 0;
   await Promise.all([kit.ready(), document.fonts.load('880 40px "Big Shoulders"', words.join(''))]);
   const next = ahead();
   for (const work of [
@@ -100,7 +106,7 @@ async function start() {
     bank.build,
     crate.build,
   ])
-    next.add(work, { at: 0 });
+    next.add(work, { at: 0 }).then(() => window.loading?.to((made += 1) / PIECES));
   await next.hurry();
 
   const crew = aboard(cars, people),

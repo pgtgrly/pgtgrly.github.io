@@ -246,6 +246,8 @@ export async function drive(gl, canvas, plan) {
     stop = null;
     if (held || lost) return;
     if (s.calm) return rest();
+    // behind the loader nobody sees the opening: the first picture stands there until the page can be scrolled
+    if (window.loading?.on) return window.loading.opened.then(go);
     was = scrollY;
     stop = whileVisible(frame, {
       resume: () => (last = 0),
