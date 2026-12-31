@@ -10,7 +10,7 @@ import { tiles } from './tiles.js';
 import { sand } from './sand.js';
 import { solid } from './solid.js';
 import { streams } from './stream.js';
-import { bits, BLOB, CAST, FLAME } from './bits.js';
+import { bits, BLOB, CAST, FLAME, SPARK } from './bits.js';
 import { pool } from './pool.js';
 import { steam } from './steam.js';
 import { playing } from './playing.js';
@@ -33,6 +33,7 @@ const HOW = {
   light: { light: 96, tile: 512, dots: 170000, cell: 3.4, bits: 420, sparks: 90, steam: 34, much: 0.5 },
 };
 const FACE = "'Passion One'",
+  FALLS = 1250, // px a second, each second
   COLD = [0.012, 0.02, 0.036]; // the night, through the windows in the roof
 
 async function start() {
@@ -140,17 +141,19 @@ async function start() {
         e,
       });
       for (let i = -1; i < 2; i += 2)
-        clouds.puff({ x: h.x + i * h.w * 0.3, y: h.y - 140 * e, z: 10 * e, vx: i * 120 * e, vy: 12 * e, size: 46 * e, grow: 1.8, lives: 1.8, thick: 0.4, cold: 3 }); // prettier-ignore
+        clouds.puff({ x: h.x + i * h.w * 0.3, y: h.y - 140 * e, z: 10 * e, vx: i * 120 * e, vy: 12 * e, size: 46 * e, grow: 1.8, lives: 1.8, thick: 0.4, cold: 1.6 }); // prettier-ignore
       noise('hammer', 0.9);
     }
     if (near(s, t.y, 0.9)) {
       if (t.splash) {
         noise('bath', 0.7);
-        for (let i = 0; i < 7; i++)
-          clouds.puff({ x: t.x + (Math.random() - 0.5) * t.w * 0.7, y: t.top + 10 * e, z: 30 * e, vx: (Math.random() - 0.5) * 260 * e, vy: (150 + 140 * Math.random()) * e, size: 44 * e, grow: 2.6, lives: 2.6, thick: 0.75, cold: 9 }); // prettier-ignore
+        // the water goes up in a cloud that fills the window for a moment
+        for (let i = 0; i < 6 + 16 * how.much; i++)
+          clouds.puff({ x: t.x + (Math.random() - 0.5) * t.w * 0.6, y: t.top + 10 * e, z: (20 + 60 * Math.random()) * e, vx: (Math.random() - 0.5) * 420 * e, vy: (120 + 330 * Math.random()) * e, size: 58 * e, grow: 2.9, lives: 3.1, thick: 0.8, cold: 3, fire: t }); // prettier-ignore
+        fly.burst(t.x, t.top, 10 * e, { n: 40 * how.much, speed: 520, to: [0, 1, 0.3], wild: 0.7, e });
       }
       if (t.boil > 0.15 && now(15 * t.boil))
-        clouds.puff({ x: t.x + (Math.random() - 0.5) * t.size * 1.8, y: t.top + 6 * e, z: (Math.random() * 60 - 10) * e, vx: (Math.random() - 0.5) * 60 * e, vy: (90 + 110 * Math.random()) * e, size: 34 * e, grow: 2.8, lives: 2.8, thick: 0.62, cold: 9 }); // prettier-ignore
+        clouds.puff({ x: t.x + (Math.random() - 0.5) * t.size * 1.8, y: t.top + 6 * e, z: (Math.random() * 60 - 10) * e, vx: (Math.random() - 0.5) * 60 * e, vy: (90 + 110 * Math.random()) * e, size: 34 * e, grow: 2.8, lives: 2.8, thick: 0.62, cold: 3.5, fire: t }); // prettier-ignore
     }
     if (w.dropped && near(s, w.y, 0.9) && now(20))
       fly.burst(w.x + w.r * 0.34, w.y - w.r - 24 * e, 12 * e, {
@@ -160,6 +163,19 @@ async function start() {
         wild: 0.8,
         e,
       });
+    // the last of the iron, drop by drop
+    const { drip: d } = k,
+      last = pieces.at(-1);
+    d.on = last.t > last.lasts * 0.6 && k.end.part < 0.3 && near(s, d.y, 1);
+    if (d.on) {
+      d.low = -(k.end.middle[1] - (k.end.h / 2) * k.end.big) + 8 * e;
+      const lands = Math.sqrt((2 * Math.max(d.y - d.low, 1)) / (FALLS * e)),
+        was = d.t;
+      d.t += dt;
+      if (was < lands && d.t >= lands && d.y - d.low < s.H * 1.1)
+        fly.burst(d.x, d.low, 60 * e, { n: 12, speed: 420, to: [-0.2, 0.9, 0.4], wild: 0.8, e });
+      if (d.t > Math.max(1.5, lands + 0.5)) d.t = 0;
+    }
     // the sand comes off the casting
     const { part } = k.end;
     if (
@@ -292,6 +308,7 @@ async function start() {
       small.begin();
       fly.draw(small);
       vents(s, time);
+      dripping();
       if (inside(k.beds[2])) games.draw(small, e);
       if (inside({ y: -k.wheel.y - k.wheel.r, h: k.wheel.r * 2 })) buckets();
       if (near(s, k.tank.y, 1)) small.put(BLOB, ...k.tank.bell, 0, k.tank.size * 0.9, k.tank.size * 0.9, 0, k.tank.heat, 1.3); // prettier-ignore
@@ -447,6 +464,20 @@ async function start() {
           (i * 0.37 + b.i * 0.21) % 1,
         );
       }
+    }
+  }
+  function dripping() {
+    const { drip: d, e } = k;
+    if (!d.on) return;
+    const y = d.y - (FALLS * e * d.t * d.t) / 2,
+      long = Math.min(30, 7 + d.t * 60) * e;
+    if (y > d.low) {
+      small.put(SPARK, d.x, y, 4 * e, long, 5 * e, -TAU / 4, 1, 2.6);
+      small.put(BLOB, d.x, y, 0, 74 * e, 74 * e, 0, 0.95, 0.5);
+    } else {
+      const after = d.t - Math.sqrt((2 * (d.y - d.low)) / (FALLS * e)),
+        left = Math.max(0, 1 - after * 2.2);
+      small.put(BLOB, d.x, d.low, 60 * e, 120 * e, 46 * e, 0, 0.9, 0.9 * left);
     }
   }
   function buckets() {

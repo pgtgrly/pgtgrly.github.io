@@ -271,6 +271,7 @@ export function* layout({ W, H, frames, beds, bands, solid, face, marks, old }) 
       page: [b3.y + b3.h, b3.y + b3.h + H * 1.5],
       more: { ends() {} },
     });
+    k.drip = { x: from, y: up - 6 * e, t: 0, low: -1e9 };
   }
   /* ---- what fell off: a heap of sand, and the last words on it ---- */
   {

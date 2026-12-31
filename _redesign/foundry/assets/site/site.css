@@ -458,7 +458,16 @@ html:not(.lit, .developing, [data-loading]) .front .pour .words {
   /* a beam with its rivets, as they stand between the boxes of the front page */
   --beam:
     radial-gradient(circle, #6a7086 0 2.4px, #0a0b10 3px 3.6px, #0000 4px) 0 45% / 34px 100% repeat-x,
-    linear-gradient(#8a7468, #4c4648 8%, #17181f 13%, #282a35 24%, #1b1c25 82%, #0a0a0e 85%, #4a4a55 91%, #1a1b22);
+    linear-gradient(
+      #8a7468,
+      #4c4648 8%,
+      #17181f 13%,
+      #282a35 24%,
+      #1b1c25 82%,
+      #0a0a0e 85%,
+      #4a4a55 91%,
+      #1a1b22
+    );
   display: flex;
   flex-direction: column;
   min-height: 100svh;

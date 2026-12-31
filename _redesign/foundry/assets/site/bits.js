@@ -58,7 +58,7 @@ void main() {
     solid = f * k.z;
     vec2 s = spot(p.xy);
     vec3 l = texture(mid, s).rgb * 0.05 + texture(wide, s).rgb * 0.16 + texture(tight, s).rgb * 0.02;
-    c = (l * scale.x * (0.6 + m.b * 0.8) + cold * k.y) * solid;
+    c = (l * scale.x * (0.6 + m.b * 0.8) * (1.0 + k.y * 0.9) + cold * k.y + vec3(1.0, 0.36, 0.085) * u.x * (0.25 + m.b * 1.1)) * solid;
     solid *= 0.8;
   } else if (k.x < 3.5) {
     float n = texture(crust, vec2(q.x * 0.12 + k.w, q.y * 0.1 - time * 0.42 + k.w)).b - 0.5, y = q.y * 0.5 + 0.5;
