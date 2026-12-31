@@ -116,7 +116,11 @@ Everything is built from numbers when the page opens: no pictures, no models.
 
 **What was counted**
 
-At the end the light level draws 0.35 to 0.41 million dots a picture (the limit is 0.7), in 0.41 million dots of canvas, with 13 programs and none of them late. The standstills were never all under their limits in one run. Since the fair is built in small steps they were 152 to 557 ms while loading (limit 300), 125 to 426 ms while scrolling and 136 to 567 ms at the taps (limit 150 each). The machine was busy with other work during all of them, and the last and worst run stood beside the lint of the whole site. So the dots pass, and the times are not known: they want one run on a machine at rest. If the taps are still over then, look there first.
+The light level draws 0.35 to 0.65 million dots a picture, depending on how fast the machine is (the limit is 0.7), in 0.41 million dots of canvas, with 13 programs and none of them late.
+
+The standstills have never all been under their limits in one run. The run on the quietest machine had 245 ms while loading (limit 300), 159 ms while scrolling and 124 ms at the taps (limit 150 each). So one number was over, by 9 ms. On a busy machine they went up to 557, 426 and 567 ms. With the processor slowed six times, no piece of the world's own script takes longer than 46 ms at the taps. The rest is the browser drawing without a graphics card.
+
+The full `worlds check` ran once to its end. It found that without a script the name stood one letter to a line, over the menu and the first line, and it found a standstill at the taps. The name is mended and was read again at five sizes. It also warns that two of twelve places on a phone show no whole line of words. Those are the ways between the stops.
 
 **What nobody has tested**
 
