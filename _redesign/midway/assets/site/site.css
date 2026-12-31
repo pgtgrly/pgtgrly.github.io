@@ -342,7 +342,7 @@ html:not(.lit, .developing) .ride {
   }
 }
 
-/* Without a scene there is nothing to look at beside the boards: they stand one below the other in the middle */
+/* Without a scene there is nothing to walk past: the boards stand close together, one below the other */
 html:not(.lit, .developing) .stop:not(.ride) {
   min-height: 0;
   padding-block: 1.6rem;
