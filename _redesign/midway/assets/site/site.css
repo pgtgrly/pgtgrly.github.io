@@ -228,10 +228,12 @@
 [data-board='tickets'] .lines li {
   border: 0;
 }
-/* a little air between two of them: the strip swings, and no finger should hit two tickets */
+/* a little air between two of them: the boards swing, and no finger should hit two lines */
+.board .lines li a {
+  margin: 0.14em 0;
+}
 [data-board='tickets'] .lines li a {
   padding: 0.7em 0;
-  margin: 0.12em 0;
 }
 [data-board='tickets'] :is(h2, .all) {
   text-align: center;
