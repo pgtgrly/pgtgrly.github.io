@@ -414,7 +414,13 @@ async function start() {
     ends = [hand(u, W < H), eye.dot(kite.mid)];
     // when it gets dark they are reeled in, one after the other
     const fight = duel(u, s.t, eye);
-    parts.kites.rest([...(fight?.kites ?? []), ...notes(s, u), ...ours.lying]);
+    const { caught } = done;
+    parts.kites.rest([
+      ...(fight?.kites ?? []),
+      ...(caught && u > 1.9 ? [[...caught.at, 0.36 * during(u, 1.9, 1.95), caught.nose, 0.624, eye.at]] : []),
+      ...notes(s, u),
+      ...ours.lying,
+    ]);
     for (const q of fight?.strings ?? []) parts.kites.string(...q);
     for (const [a, b, d, z] of ours.ropes)
       if (eye.at[2] > z && eye.at[2] - z < 12) parts.kites.string(a, b, d);

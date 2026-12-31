@@ -92,7 +92,7 @@ export function acting(joints) {
   }
   const lamp = (at, sway = 0) => joints.set('lamp', axis(Z, sway), at, SIZE);
 
-  // Gives back where the reel is, and the kite that he writes on. `beat`: seconds since the last beat of the drum, `pull`: how
+  // Gives back where the reel is, or the kite that Fetch has caught. `beat`: seconds since the last beat of the drum, `pull`: how
   // far the lamps are pulled up, `tug`: 1 when somebody has just pulled at the string, `stand`: his place at night, and how
   // much room there is behind him
   return function act({ t, u, beat, side, pull = 0, tug = 0, stand }) {
@@ -143,8 +143,15 @@ export function acting(joints) {
       } // prettier-ignore
       // the dog dances to it, on two legs
       const step = sin(t * 7.2);
-      fetch({ at: [x - 0.88, y + 0.06 * abs(step), z + 0.05], yaw: 0.35 + 0.5 * sin(t * 1.8), lean: -0.75 + 0.1 * step, nod: 0.5, look: 0.2 * step, tilt: 0.2 * step, wag: 0.8 * sin(t * 12), ear: 0.4 + 0.4 * step, jaw: 0.6, trot: step, wide: blink(t, 1.3) }); // prettier-ignore
-      return { drum: put([0, 34, 36]) };
+      const snout = fetch({ at: [x - 0.88, y + 0.06 * abs(step), z + 0.05], yaw: 0.35 + 0.5 * sin(t * 1.8), lean: -0.75 + 0.1 * step, nod: 0.5, look: 0.2 * step, tilt: 0.2 * step, wag: 0.8 * sin(t * 12), ear: 0.4 + 0.4 * step, jaw: 0.6, trot: step, wide: blink(t, 1.3) }); // prettier-ignore
+      // the children ran after the kite that was cut, and he has it
+      const swing = 0.5 + 0.16 * step;
+      return {
+        caught: {
+          at: add(snout([4, -10, 46]), [0.24 * sin(swing), -0.3 * cos(swing), 0.1]),
+          nose: [-sin(swing), cos(swing), 0.12],
+        },
+      };
     }
     if (u < 3.4) {
       // he sits on the wall and writes on a kite that leans on his knees

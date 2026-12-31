@@ -97,9 +97,9 @@ Numbers of 29 December, phone size: first picture 912 ms; script 1 / 3.7 ms; gap
 
 | Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 |
+| 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 |
 
-19 of 20, scored by its builder from pictures and from rows of pictures in time. Nobody else has scored it. The two that are least certain: **Alive**, because nobody has seen it run on a real graphics card, and **Tap**, because the small kites on the string are easy to miss in the evening.
+19 of 20, scored by its builder from pictures and from rows of pictures in time. Nobody else has scored it. The two that are least certain: **Alive**, because nobody has seen it run on a real graphics card, and **Cast**, because the town would fly its kites without the two of them.
 
 - **Opening:** the loader lets the kite climb to the sun. Then it loses the wind, falls towards you, spinning, until it is larger than the window, and one tug catches it. After two seconds it stands there with the name.
 - **Name:** tissue paper on two canes that the sun shines through. At night lamps on strings.
@@ -107,9 +107,9 @@ Numbers of 29 December, phone size: first picture 912 ms; script 1 / 3.7 ms; gap
 - **Light:** four in the afternoon, gold, the last sun behind the cloth, violet, night. After that only lamps and windows.
 - **Depth:** washing hangs right before the eye, the town goes on for some kilometres, and kites fly at every distance between.
 - **Alive:** each kite is flown by somebody: tight it shoots where its nose points, loose it turns. The string in the hand is a chain with weight. The strings of lamps are springs.
-- **Tap:** a wave runs up the string, a small red kite climbs after it and stays there all the way down the page. At night each of them is a red lamp. The drum shakes every string in the town.
+- **Tap:** a wave runs up the string, a small red kite climbs after it and stays there all the way down the page. At night each of them is a red lamp. Only the drum reaches the whole picture: it shakes every string in the town. That is why this is a 1.
 - **Payoff:** the lamps hang in loops, Botch pulls, and a third of a second later it is the name. Tap, and he lets go.
-- **Cast:** Botch lets out the string, drums, writes on a kite and pulls the lamps up. Fetch is always there and looks, but the page would go on without him.
+- **Cast:** Botch lets out the string, drums, writes on a kite and pulls the lamps up. The kite that was cut falls behind the roofs, the children run for it, and at the next stop Fetch has it in his mouth.
 - **Retell:** the one where you hold the string of a kite, and at night somebody pulls all the lamps of the town straight and they are the name.
 
 **What came out differently from the plan**
