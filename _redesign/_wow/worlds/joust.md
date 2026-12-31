@@ -78,3 +78,7 @@ On a shield in the tent, two hands wide.
 | Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 1 | 2 | 2 |
+
+17 of 20, scored by its builder from pictures. Nobody else has scored it.
+
+**Checked again, 31 December 2026,** on GitHub's machines, after the files were rebuilt from the log of the session that made them. `worlds check`: no fault but one, a standstill of 11 s while loading with a weak phone's speed, the longest of all rebuilt worlds. Scrolling and tapping pass. Its whole-screen passes paint 0.71 million dots, a hair over the 0.7 allowed for weak phones. The loader test says `ok` fourteen times. It opens after 25 s when its scripts are held back for 4. Like Midway it isn't offered to weak phones: when `worlds count joust` passes on a quiet machine, put `light: true` back into its `look.yml`.
