@@ -1,0 +1,29 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+# For a short time only: cuts the typefaces that the half-built worlds use, with the repo's own tool.
+name: Typefaces
+on:
+  push:
+    paths: ['jobs/fonts.txt']
+permissions:
+  contents: write
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: job }
+      - uses: actions/checkout@v6
+        with: { path: site, ref: master, persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: |
+          pip install -q fonttools brotli
+          mkdir -p out && cd site
+          while IFS= read -r line; do [ -n "$line" ] || continue; eval "_redesign/_tools/worlds font $line" 2>&1 | tee -a ../out/log.txt; done < ../job/jobs/fonts.txt
+          git status --short | awk '{print $2}' > ../out/changed.txt
+          for f in $(git status --short -uall | awk '{print $2}'); do mkdir -p "../out/$(dirname $f)"; cp "$f" "../out/$f"; done
+      - run: |
+          cd job && git config user.name Claude && git config user.email noreply@anthropic.com
+          git checkout -q --orphan pics && git rm -rfq . && mv ../out pics && git add -A pics && git commit -q -m "Typefaces" && git push -q -f origin pics:claude/handoff-pics-fonts

@@ -1,0 +1,8 @@
+beetles "Amarante" 400
+beetles "Laila" 500 700
+slalom "Teko"
+cinema "Limelight" 400
+cinema "Radley" 400
+foundry "Passion One" 900
+foundry "Zilla Slab" 500 700
+joust "Grenze"
