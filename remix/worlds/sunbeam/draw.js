@@ -246,14 +246,15 @@ c.restore();
 
 
 const stamps=new Map();
-const limit=lowPower?1140000:2880000;
+const limit=lowPower?1140000:6500000;
+const most=lowPower?162:300;
 let pixels=0;
 export function stamp(key,size,sharp,paint){
 const px=Math.min(1024,Math.ceil(size*sharp));
 const full=key+' '+px;
 let sheet=stamps.get(full);
 if(sheet)return sheet;
-while(stamps.size&&(pixels+px*px>limit||stamps.size>=162)){
+while(stamps.size&&(pixels+px*px>limit||stamps.size>=most)){
 const old=stamps.keys().next().value;
 const spent=stamps.get(old);
 pixels-=spent.width*spent.height;
