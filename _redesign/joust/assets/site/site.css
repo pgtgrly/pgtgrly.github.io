@@ -126,9 +126,13 @@
   text-align: center;
   text-wrap: balance;
 }
-.lead {
+.dark .words p,
+.last .words .aside {
   max-width: 34em;
-  margin: 0 auto;
+  margin-inline: auto;
+}
+.dark .words p {
+  margin-bottom: 0;
 }
 
 /* ---- the words ---- */

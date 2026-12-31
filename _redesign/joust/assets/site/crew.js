@@ -2,7 +2,7 @@
 // Botch, who is the armourer here: enamelled orange over tin, a leather apron, a hammer that he doesn't put down. And Fetch, his
 // dog, in a small cloth like the horses wear. He carries lances. Both are built once and move at their joints.
 // Botch is one metre high, looks along z and stands on y = 0. So does Fetch.
-import { sin, cos, PI, TAU, max, hypot } from './paintbox.js';
+import { sin, cos, PI, TAU, max, min, mix, hypot } from './paintbox.js';
 import { axis, times, turned, unit, cross, between } from './eye.js';
 import { MATT, METAL, LAMP, GLASS, CLOTH, PATTERNS } from './solids.js';
 import { lance } from './riders.js';
@@ -140,26 +140,37 @@ export function crew(g, { fine }) {
 
   // what a helmet wears on top
   g.group('crest');
-  // a cloth that hangs down behind it, cut into tongues, gold on the inside, and a wreath to hold it
-  for (const [k, a, b] of [[0, '#f0b434', '#f0b434'], [1, '#a81826', '#a81826']]) {
-    on('crest', { a, b, kind: CLOTH, how: 0, gloss: 0.15 });
-    g.net(fine ? 22 : 10, fine ? 56 : 26, (i, j) => {
-      const w = (j * 2 - 1) * (1.12 - 0.12 * k),
-        tongue = 1 - 0.16 * Math.abs(((j * 7 + 0.5 * k) % 1) * 2 - 1) - 0.1 * Math.abs(w),
-        l = i * tongue * (1.0 - 0.07 * k),
-        fold = 0.05 * sin(j * 34 + k) * i + 0.03 * sin(j * 61 + i * 3) * i;
-      // over the edge of the crown, and then down
-      const over = Math.min(1, l * 2.6),
-        down = max(0, l - 0.3),
-        r = 0.42 + 0.72 * sin(over * PI * 0.5) + 0.07 * k + fold + 0.1 * down;
-      return [[r * sin(w) * 1.03, 1.47 - 0.17 * (1 - cos(over * PI * 0.5)) - 1.75 * down + 0.05 * k, r * cos(w)], [sin(w) + 1.4 * cos(j * 34 + k) * i * 0.4, 0.5 * (1 - i), cos(w)]]; // prettier-ignore
+  // a cloth that hangs down behind it, cut into tongues, gold underneath, and a wreath to hold it
+  for (const [k, c] of [[0, '#f0b434'], [1, '#a81826']]) {
+    on('crest', { a: c, b: c, kind: CLOTH, how: 0, gloss: 0.15 });
+    g.net(fine ? 24 : 11, fine ? 48 : 20, (i, j) => {
+      const w = (j * 2 - 1) * (0.62 - 0.05 * k),
+        tongue = 1 - 0.26 * Math.abs(((j * 5 + 0.5 * k) % 1) * 2 - 1) - 0.34 * w * w,
+        l = i * tongue * (1.05 - 0.09 * k),
+        over = min(1, l * 3.2),
+        down = max(0, l - 0.24),
+        fold = (0.05 * sin(j * 30 + k) + 0.03 * sin(j * 53 + i * 3)) * i,
+        r = 0.36 + 0.56 * sin(over * PI * 0.5) + 0.05 * k + fold + 0.3 * down;
+      return [[(0.7 + 0.5 * down) * r * w * 1.5, 1.52 - 0.12 * (1 - cos(over * PI * 0.5)) - 1.6 * down + 0.03 * k, r * cos(w * 0.7)], [w + 1.2 * cos(j * 30 + k) * i * 0.4, 0.5 * (1 - i), 1]]; // prettier-ignore
     });
   } // prettier-ignore
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU;
     on('crest', { a: i % 2 ? '#f0b434' : '#a81826', kind: MATT, gloss: 0.3 });
-    g.egg([0.5 * cos(a), 1.5, 0.5 * sin(a)], [0.17, 0.095, 0.1], { fine: s, tilt: 0.4 });
+    g.egg([0.42 * cos(a), 1.53, 0.42 * sin(a)], [0.15, 0.085, 0.09], { fine: s, tilt: 0.4 });
   }
+  // two horns, in bands, out to the sides and up
+  for (const x of [-1, 1])
+    for (let i = 0; i < 9; i++) {
+      const on1 = (t) => {
+        const a = t * 1.9;
+        return [x * (0.3 + 1.2 * sin(a * 0.86)), 1.55 + 0.26 * (1 - cos(a)), 0];
+      };
+      on('crest', { a: i % 2 ? '#a81826' : '#f3e3c0', kind: MATT, gloss: 0.5 });
+      const from = i / 9,
+        to = (i + 1) / 9;
+      g.pipe([on1(from), on1(mix(from, to, 0.5)), on1(to)], (t) => 0.105 * (1 - 0.82 * mix(from, to, t) ** 1.4), { round: fine ? 14 : 7, ends: i === 8 }); // prettier-ignore
+    }
 
   g.group('bird');
   on('bird', { a: '#2b3040', gloss: 1 });

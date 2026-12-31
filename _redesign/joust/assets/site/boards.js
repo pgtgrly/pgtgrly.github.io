@@ -128,14 +128,26 @@ export function boards(kit) {
   // Nothing has to be drawn behind a board. Its middle goes in front of everything first, seen by nobody
   const flat = kit.program(ONLY, COVER, ['at']);
   const inside = (b, H) => b.y < H + ROOM && b.y + b.h > -ROOM;
+  // only the dots of the window it stands on
+  function cut(b, W, H, more) {
+    const k = gl.canvas.width / W,
+      x0 = Math.max(0, Math.floor((b.x - more) * k)),
+      x1 = Math.min(gl.canvas.width, Math.ceil((b.x + b.w + more) * k)),
+      y0 = Math.max(0, Math.floor((H - b.y - b.h - more) * k)),
+      y1 = Math.min(gl.canvas.height, Math.ceil((H - b.y + more) * k));
+    gl.scissor(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
+  }
   function hide(list, W, H) {
+    gl.enable(gl.SCISSOR_TEST);
     gl.colorMask(false, false, false, false);
     for (const b of list) {
       if (!inside(b, H)) continue;
       kit.use(flat, { screen: [W, H], box: [b.x + b.w / 2, b.y + b.h / 2, b.w / 2 - 8, b.h / 2 - 24] });
+      cut(b, W, H, 0);
       gl.bindVertexArray(all);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
+    gl.disable(gl.SCISSOR_TEST);
     gl.colorMask(true, true, true, true);
   }
   // `list`: { x, y, w, h, cloth, dye, dye2, own } in px of the window
@@ -147,14 +159,17 @@ export function boards(kit) {
         gl.enable(gl.BLEND);
         gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
         gl.disable(gl.DEPTH_TEST);
+        gl.enable(gl.SCISSOR_TEST);
         gl.bindVertexArray(all);
         begun = true;
       }
       kit.use(look, { ...v, screen: [W, H], box: [b.x + b.w / 2, b.y + b.h / 2, b.w / 2, b.h / 2], is: b.cloth ? 1 : 0, dye: b.dye, dye2: b.dye2, own: b.own }); // prettier-ignore
+      cut(b, W, H, ROOM);
       gl.bindVertexArray(all);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     if (!begun) return;
+    gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);
     gl.enable(gl.DEPTH_TEST);
     gl.bindVertexArray(null);

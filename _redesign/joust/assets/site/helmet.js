@@ -5,7 +5,7 @@
 // Where the holes are stands on a sheet, once: how near the next hole is, which one it is, and where there is a hole at all.
 // The steel, the rays, the dust and the tent in the last picture all ask that sheet, so light falls where the sun would put it.
 import { FRAG, VERT, SKY, ONLY, out } from './glsl.js';
-import { sin, cos, PI, TAU, mix, max, min, abs } from './paintbox.js';
+import { sin, cos, PI, TAU, mix, max, min, abs, clip, ease } from './paintbox.js';
 
 export const SLIT = { y: 0.62, half: 0.2, end: 1.04, round: 0.14 }; // its middle, half its height, where it ends (in turns of the head)
 const RIM = -1.2,
@@ -83,7 +83,7 @@ vec3 within(vec3 r, float sharp) {
   return warm * (0.004 + 0.012 * l2 + 0.05 * l8 + sharp * (0.42 * l8 * l8 + 3.4 * w2 + 5.0 * w2 * w2 * w2)) + cold * (0.01 + h4 * 0.05 + sharp * (0.12 * h4 * h4 + 1.3 * c2 + 2.4 * c2 * c2 * c2));
 }
 void main() {
-  vec3 d = normalize(p - eye), N = normalize(n), T = normalize(vec3(N.z, 0.0, -N.x)), U = vec3(0.0, 1.0, 0.0);
+  vec3 d = normalize(p - eye), N = normalize(n), T = normalize(vec3(N.z + 1e-4, 0.0, -N.x)), U = vec3(0.0, 1.0, 0.0);
   float how = floor(is + 0.5);
   vec2 k = q * 0.95 + vec2(0.13, 0.4);
   vec4 h = texture(steel, k);
@@ -137,11 +137,12 @@ void main() {
     float face = max(0.0, dot(N, sunIn));
     if (face > 0.0) {
       vec2 by = cameBy(p, sunIn);
-      float beam = throughSlit(by, 0.03) * day * 0.6 + textureLod(punch, onSheet(by), 1.5).b * clamp(struck / 30.0, 0.0, 1.0);
+      float beam = throughSlit(by, 0.03) * day * 0.6 * (1.0 - calm * 0.75) + textureLod(punch, onSheet(by), 1.5).b * clamp(struck / 30.0, 0.0, 1.0);
       vec3 m = reflect(d, N);
       float gl1 = max(0.0, dot(m, sunIn)); gl1 *= gl1; gl1 *= gl1;
       c += body * sunCol * beam * (face * 1.3 + gl1 * gl1 * 1.6);
     }
+    c *= 1.0 - calm * 0.62 * smoothstep(0.5, 0.2, q.y);
     // the hammer: the steel glows where it was hit
     float hit = length(q - spark.xy);
     c += sunCol * spark.w * (exp(-hit * 22.0) * 1.6 + 0.12 * exp(-hit * 4.0)) * (0.5 + 0.5 * graze);
@@ -173,24 +174,30 @@ void main() {
     c += (sunCol * (0.12 + 0.55 * lies) + skyLow * 0.12) * bright1 * (0.4 + 0.9 * smoothstep(0.3, 0.6, k2.y));
     c = c * day + warm * 0.01;
   } else {
-    N = normalize(N + (T * lean.x + U * lean.y) * 0.16);
+    N = normalize(N + (T * lean.x + U * lean.y) * 0.3);
     vec3 r = reflect(d, N);
     vec3 low = earth * 2.0 + sunCol * 0.12;
     vec3 body = vec3(0.62, 0.6, 0.6) * (0.7 + 0.4 * h.b);
     hole = texture(punch, onSheet(q));
     float s = max(0.0, dot(r, sun)), s8 = s * s * s * s; s8 *= s8; float s64 = s8 * s8; s64 *= s64 * s64 * s64;
     // two bands of brass, with rivets in them
-    float in1 = min(abs(q.y - 0.945) - 0.06, abs(q.y + 0.99) - 0.09), brass = smoothstep(0.004, -0.004, in1);
+    float back = 3.14159 * wide - abs(q.x), up1 = max(abs(back) - 0.085, q.y - 0.945);
+    float in1 = min(min(abs(q.y - 0.945) - 0.06, abs(q.y + 0.99) - 0.09), up1), brass = smoothstep(0.004, -0.004, in1);
     vec2 nail = vec2((fract(q.x / 0.24) - 0.5) * 0.24, q.y > 0.0 ? q.y - 0.945 : q.y + 0.99);
+    if (up1 < 0.0 && abs(q.y - 0.945) > 0.09 && abs(q.y + 0.99) > 0.12) nail = vec2(back * sign(q.x), (fract(q.y / 0.24) - 0.5) * 0.24);
     float dome = smoothstep(0.03, 0.022, length(nail)) * brass;
     N = normalize(N + (T * nail.x + U * nail.y) * 38.0 * dome);
     r = reflect(d, N);
-    body = mix(body * 0.62, vec3(0.75, 0.47, 0.17), brass) * (1.0 - 0.6 * smoothstep(0.03, 0.0, abs(in1) - 0.002) * (1.0 - brass));
+    body = mix(body * 0.5 * (0.6 + 0.8 * h.b), vec3(0.75, 0.47, 0.17), brass) * (1.0 - 0.6 * smoothstep(0.03, 0.0, abs(in1) - 0.002) * (1.0 - brass));
     c = body * mix(low, sky(r), smoothstep(-0.15, 0.25, r.y)) * 0.9 + body * sunCol * (max(0.0, dot(N, sun)) * 0.35 + s8 * 0.3 + s64 * 2.5);
     c = mix(c, vec3(0.02), smoothstep(1.05, 0.9, (1.0 - hole.r) * ${REACH.toFixed(1)}) * step(0.5, hole.g * 255.0));
+    // the evening behind you lies down the side of it, broken by every blow
+    float side = max(0.0, dot(normalize(r.xz + 1e-4), vec2(-0.72, 0.69))), s4 = side * side * side * side;
+    s4 *= s4 * s4;
+    c += body * (vec3(0.34, 0.4, 0.62) * (s4 * s4 * 2.4 + 0.16 * side) + vec3(0.09, 0.07, 0.1) * smoothstep(-0.2, 0.7, r.y)) * (0.75 + 0.7 * h.a) * smoothstep(0.0, 0.3, burn);
     // what comes back from the cloth in front of it
     float edge = 1.0 - max(0.0, dot(N, -d));
-    c += body * vec3(1.0, 0.55, 0.18) * burn * (0.9 * edge * edge * edge * smoothstep(-0.4, 0.6, -N.z + 0.35) + 0.5 * max(0.0, -N.z));
+    c += body * vec3(1.0, 0.55, 0.18) * burn * (2.2 * edge * edge * edge * smoothstep(-0.4, 0.6, -r.z + 0.35) + 0.5 * max(0.0, -N.z));
   }
   o = give(c + own, length(p - eye) * ${fine ? 'far1' : '1.0'});
 }`.replace('uniform float struck', 'uniform float far1, struck');
@@ -570,14 +577,24 @@ function shell(wide, fine) {
   for (const e of [-1, 1]) for (let y = -1.05; y < 0.3; y += 0.22) dome(e * 1.5 * wide, y);
 
   group('outside');
-  net(rows, cols, low(4, THICK, -1));
-  net(fine ? 8 : 5, cols, high(4, THICK, -1));
+  // narrower towards the top, as a great helm is, and a little wider where it ends
+  // nobody sees from there that it was made wider for a wide window
+  const lean = 0.2,
+    slender = min(wide, 1.22) / wide,
+    slim = (y) => 1 - lean * ease((y + 0.2) / 1.5) + 0.05 * clip((-0.9 - y) / 0.3);
+  const shaped = (f) => (i, j) => {
+    const [p, w, ...r] = f(i, j),
+      k = slim(p[1]);
+    return [[p[0] * k * slender, p[1], p[2] * k], [w[0], 0.16, w[2]], ...r];
+  };
+  net(rows, cols, shaped(low(4, THICK, -1)));
+  net(fine ? 8 : 5, cols, shaped(high(4, THICK, -1)));
   // a flat crown
   net(fine ? 10 : 6, cols, (i, j) => {
     const t = col(j),
       a = i * PI * 0.5,
-      k = 1 - 0.1 * i - 0.9 * max(0, (i - 0.35) / 0.65) ** 2;
-    return [[(wide + THICK) * k * sin(t), 1.04 + 0.34 * sin(a), -(1 + THICK) * k * cos(t)], [sin(t) * cos(a), 0.15 + sin(a), -cos(t) * cos(a)], t * wide, 1.04 + 0.3 * i, 4, 1]; // prettier-ignore
+      k = slim(1.3) * (1 - 0.1 * i - 0.9 * max(0, (i - 0.35) / 0.65) ** 2);
+    return [[(wide + THICK) * slender * k * sin(t), 1.28 + 0.2 * sin(a), -(1 + THICK) * k * cos(t)], [sin(t) * cos(a), 0.15 + sin(a), -cos(t) * cos(a)], t * wide, 1.04 + 0.3 * i, 4, 1]; // prettier-ignore
   });
   group('');
   return { data: new Float32Array(data), index: new Uint32Array(index), groups };

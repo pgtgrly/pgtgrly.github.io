@@ -269,7 +269,15 @@ async function start() {
     const e = o.eye,
       h = o.helm;
     if (o.night)
-      return eye.set(fromNight(e.at), e.turn, e.lift, e.high, s.W / s.H, e.roll, o.back * (tall ? 0.3 : 0.2));
+      return eye.set(
+        fromNight(e.at),
+        e.turn,
+        e.lift,
+        e.high,
+        s.W / s.H,
+        e.roll,
+        o.back * (tall ? 0.3 : 0.33),
+      );
     const on = 1 - o.off,
       d = max(0.05, h.at[2] + 1),
       up = (SLIT.y - h.at[1]) / d / h.high; // where the middle of the slit is seen
@@ -412,7 +420,7 @@ async function start() {
 
     const fire = o.tent ? 1.5 + 0.25 * sin(t * 9) * sin(t * 5.3) + 1.6 * now.blast : 0;
     const burn = o.night ? (o.lit ?? 0) * (1 + 0.8 * now.blast) : 0;
-    const lamp = o.night ? [...fromNight(FLAME), burn * 0.1] : o.tent ? [FORGE[0], FORGE[1] + 0.35, FORGE[2] + 0.2, fire] : [0, 0, 0, 0]; // prettier-ignore
+    const lamp = o.night ? [...fromNight([0, 1.5, -2.7]), burn * 0.16] : o.tent ? [FORGE[0], FORGE[1] + 0.35, FORGE[2] + 0.2, fire] : [0, 0, 0, 0]; // prettier-ignore
     const lit = 1 - 0.97 * (o.black ?? 0);
     const base = {
       ...light, time: t, breeze: light.wind, blow: [1, 0, 0.35], joy: now.joy, glad: max(now.cheer * 0.4, f.struck ?? 0, 0.25 * o.run),
@@ -497,7 +505,9 @@ async function start() {
     const v = { ...base, rows: e.rows, eye: e.at, front: e.front, right: e.right.map((a) => a * e.across), up: e.up.map((a) => a * e.high), rise: e.rise }; // prettier-ignore
     if (o.night) {
       const inHelm = { ...v, eye: e.at.map((c, i) => (c - NIGHT.at[i]) / NIGHT.size), rows: rowsIn(e.rows) };
-      if (crewWorld.length) solid.draw(v, CREW, ...crewWorld);
+      // the moon hardly reaches them; what light they have comes from the wall
+      const low = (c) => c.map((a) => a * 0.4);
+      solid.draw({ ...v, sunCol: low(v.sunCol), skyLow: low(v.skyLow), skyHigh: low(v.skyHigh), earth: low(v.earth) }, CREW, ...crewWorld); // prettier-ignore
       const hv = {
         ...inHelm,
         sunIn: [0, -0.7, 0.7],

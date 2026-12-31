@@ -46,15 +46,15 @@ float blows(vec2 p, float round) {
     float d = dot(q, q) * (0.62 + 0.5 * fract(k.x * 7.7)) - 0.22 * fract(k.y * 5.3);
     if (d < a) { b = a; a = d; } else b = min(b, d);
   }
-  float m = max(0.0, 0.16 - (b - a));
-  return a - m * m * 1.5;
+  float m = max(0.0, 0.09 - (b - a));
+  return a - m * m * 2.6;
 }
 float high(vec2 v) {
   return 0.4 * blows(v * 8.0, 8.0) + 0.05 * blows(v * 15.0 + 0.4, 15.0) + 0.12 * hills(v * 3.0, 3.0) + 0.0035 * hills(v * 64.0, 64.0) + 0.12;
 }
 void main() {
   float e = 1.0 / 256.0, h = high(v);
-  vec2 n = vec2(high(v + vec2(e, 0.0)) - h, high(v + vec2(0.0, e)) - h) / e * 0.075;
+  vec2 n = vec2(high(v + vec2(e, 0.0)) - h, high(v + vec2(0.0, e)) - h) / e * 0.056;
   // what sand and rust left: short lines, most of them one way
   float s = 0.0;
   for (int i = 0; i < 3; i++) {

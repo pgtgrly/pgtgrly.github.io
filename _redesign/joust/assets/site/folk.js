@@ -103,7 +103,7 @@ export function folk(kit, { fine, seats, trees, shades }) {
   part(1);
   g.pipe(fine ? [[0, 0, 0], [0, 0.4, 0], [0, 0.72, 0]] : [[0, 0, 0], [0, 0.72, 0]], (t) => 0.22 - 0.09 * t, { round: r, ends: false }); // prettier-ignore
   part(0);
-  g.egg([0, 0.92, 0], [0.115, 0.14, 0.12], { fine: fine ? 6 : 4 });
+  g.egg([0, 0.92, 0], [0.115, 0.14, 0.12], { fine: fine ? 6 : 3 });
   part(2);
   g.pipe(fine ? [[0, 0.96, -0.01], [0, 1.02, -0.02], [0, 1.14, -0.05]] : [[0, 0.96, -0.01], [0, 1.16, -0.05]], (t) => 0.135 - (fine ? 0.09 : 0.12) * t, { round: r, ends: fine }); // prettier-ignore
   part(3);
