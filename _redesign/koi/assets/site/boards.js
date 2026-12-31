@@ -22,7 +22,7 @@ function* raft(g, { x0, x1, z0, z1 }) {
   for (let i = 0; i < n; i++) {
     if (i % 4 === 3) yield;
     const a = dice(),
-      dye = [0.235 + 0.045 * a, 0.14 + 0.03 * a, 0.1 + 0.018 * a];
+      dye = [0.112 + 0.022 * a, 0.065 + 0.013 * a, 0.045 + 0.009 * a]; // wet, and dark enough for pale words in the sun
     g.put(
       box(w + 0.12 * dice(), 0.2, each - 0.025, 0.03),
       on(at(mid + (dice() - 0.5) * 0.12, LEVEL - 0.1 - 0.012 * dice(), z0 + (i + 0.5) * each), spin(0, (dice() - 0.5) * 0.006, 0)),
@@ -47,7 +47,7 @@ function* raft(g, { x0, x1, z0, z1 }) {
         g.put(tube(c, 0.034, 6, { up: Z }), at(0, 0, 0), rope);
       }
 }
-// a slab that the river has not worn away yet
+// a slab that the river has not worn away yet. No gloss: the sun must not lie in it behind the words
 function* slab(g, { x0, x1, z0, z1 }) {
   const w = (x1 - x0) / 2,
     l = (z1 - z0) / 2,
@@ -64,7 +64,7 @@ function* slab(g, { x0, x1, z0, z1 }) {
   };
   const step = max(0.13, (2 * (l + 0.3)) / 110);
   const s = yield* cutting({ x0: -w - 0.3, x1: w + 0.3, z0: -l - 0.3, z1: l + 0.3, step, far, thick: 0.75, high: (x, z) => 0.012 * sin(x * 2.3 + z * 1.1) + 0.012 * sin(z * 3.7) }); // prettier-ignore
-  g.put(s, at((x0 + x1) / 2, LEVEL - 0.01, (z0 + z1) / 2), { dye: [0.2, 0.235, 0.28], gloss: 0.5, flame: 0, kind: ROCK, from: [3, 7, 1] }); // prettier-ignore
+  g.put(s, at((x0 + x1) / 2, LEVEL - 0.01, (z0 + z1) / 2), { dye: [0.095, 0.112, 0.138], gloss: 0, flame: 0, kind: ROCK, from: [3, 7, 1] }); // prettier-ignore
 }
 // a sheet of paper that was folded into something that floats: flat in the middle, its edges stand up, bow and stern are drawn
 // together

@@ -327,6 +327,7 @@ export function world(kit, held) {
   }
   return {
     async ready(s) {
+      const began = performance.now();
       queue.push(...needed.map((job) => job()));
       await kit.ready();
       // The card paints its tiles while the script builds. It never gets more to do than one strip at a time, or the page
@@ -345,9 +346,11 @@ export function world(kit, held) {
       for (const steps = laying(s); !steps.next().done; await pause());
       toys.change(s.app);
       toys.settle();
-      // where each kind of thing is drawn for the first time, so that the card has seen it before anybody scrolls
+      // where each kind of thing is drawn for the first time, so that the card has seen it before anybody scrolls.
+      // A slow device opens without that
       const { u, y } = s;
       for (const at of [0.42, 2.5, 3.6, u]) {
+        if (at !== u && performance.now() - began > 9000) continue;
         const i = min(s.frames.length - 1, Math.floor(at)),
           f = s.frames[i],
           next = s.frames[i + 1];

@@ -69,7 +69,7 @@ void main() {
     float moss = smoothstep(0.35, 0.85, N.y + (r.b - 0.5) * 0.8) * smoothstep(0.35, 0.9, p.y + (f.b - 0.5) * 0.9) * stuffed.z * 2.0;
     vec4 fuzz = texture(stuff, p.xz * 1.1);
     c = mix(c, vec3(0.06, 0.125, 0.022) * (0.4 + 1.6 * fuzz.b), min(0.95, moss));
-    gloss = mix(0.15, 0.85, damp) * (1.0 - moss);
+    gloss = mix(0.15, 0.85, damp) * (1.0 - moss) * min(1.0, stuffed.x * 20.0); // slate that was made without any stays dull
     c *= 1.0 - 0.45 * damp;
   } else if (kind == 1) {
     // wood: long years, seen from the side

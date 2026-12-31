@@ -123,6 +123,13 @@ html:not(.developing, .lit) .front :is(.live, .view) {
   color: transparent;
   overflow: hidden;
 }
+/* the loader waited as long as it may and the river is not there yet: the name in plain letters, until the petals are */
+.developing:not(.lit, :has(#first-view:not([data-open]))) .pool h1 {
+  display: grid;
+  place-content: center;
+  font-size: clamp(2.6rem, 11vw, 7rem);
+  color: inherit;
+}
 :is(.lit, .developing) .stop {
   margin-bottom: var(--way);
 }
@@ -271,8 +278,8 @@ html:not(.developing, .lit) .front :is(.live, .view) {
 }
 /* ink on paper that has been folded once too often */
 :is(.lit, .developing) .paper {
-  --ink: #1c2a33;
-  --soft: #44525a;
+  --ink: #0e171d;
+  --soft: #1f2b32;
   --line: transparent;
   --focus: #a02a14;
   color: var(--ink);

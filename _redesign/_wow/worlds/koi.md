@@ -82,7 +82,7 @@ Numbers of 29 December, phone size: first picture 1146 ms; script 5.1 / 189.3 ms
 
 - [x] The koi stays inside the middle half of the screen at any scroll speed. (Between two stops. Beside a raft or a slab it keeps to the open lane.)
 - [x] When scrolling stops, the water calms within a second and the koi rests.
-- [ ] The counter (SPEED.md, S0) passes at the light level. (Not yet: see below.)
+- [ ] The counter (SPEED.md, S0) passes at the light level. (Only its times do not: see below.)
 - [CHECK] `worlds check koi` finds nothing.
 
 **On a Mac, a phone, or with a person**
@@ -91,13 +91,13 @@ Numbers of 29 December, phone size: first picture 1146 ms; script 5.1 / 189.3 ms
 - [ ] Somebody new says fish first and dragon at the end.
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
 
-## After building, 30 December 2026
+## After building, 31 December 2026
 
 | Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 2 | 1 | 2 |
 
-17 of 20, scored by its builder from pictures and from rows of pictures in time. Nobody else has scored it.
+17 of 20, scored by its builder from pictures and from rows of pictures in time. Nobody else has scored it. The petals that the koi eats stay on it until the end, but how soon a tap is answered on a real phone was not measured, so Tap stays at 1.
 
 **What came out differently from the plan**
 
@@ -105,9 +105,10 @@ Numbers of 29 December, phone size: first picture 1146 ms; script 5.1 / 189.3 ms
 - The whole page is one day: it begins and ends in the same moonlight, and the moon lies whole on the water because the water stands still.
 - The dragon stays. After the last letter it lifts its head out of the last G, looks at whoever is there, and comes for what is thrown in.
 - The petals that the koi has eaten its way through stick to it, and later to the dragon.
+- It is the koi itself, with its face, until it is past the glass. Only then do the scales begin.
 - Each board is built as large as its words: a longer list makes a longer raft, a longer slab, more boats.
 
-COUNTED
+**What was counted:** three times, on a machine on which many others were building, slowed six times and with the picture painted by software. Everything that is counted in dots, pictures and memory is within the light level: 0.19 million dots in passes that fill the window (0.7 are allowed), nothing sent to the card while it runs, no program made late, words after 0.2 seconds. Only the times are over. In the best of the three the page stood still for 727 ms while loading (300 are allowed), 411 ms while scrolling and 397 ms while going back up and tapping (150 are allowed). The first run stood still for 12 seconds while loading. Since then the card gets its work in small pieces. So look.yml does not say `light: true`, and it has to be counted once more in peace.
 
 **What nobody has tested**
 
