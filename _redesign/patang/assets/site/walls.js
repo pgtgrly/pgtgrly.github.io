@@ -40,7 +40,7 @@ uniform sampler2D tile;
 uniform float time, lamps, beat;
 ${NOISE}
 ${SKY}
-${SHADE(fine ? 11 : 5)}
+${SHADE(fine ? 11 : 4)}
 ${LIGHT}
 ${out(fine)}
 float slab(vec2 v, vec2 b) { vec2 d = abs(v) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
@@ -227,7 +227,7 @@ void main() {
   own += c * vec3(1.0, 0.45, 0.14) * lamps * 0.55 * (1.0 - sees) * (0.6 + 0.8 * t1.r);
   vec3 all = c * light + own;
   float f = pow(1.0 - max(0.0, dot(-d, N)), 5.0);
-  all += sunCol * s * pow(max(0.0, dot(reflect(d, N), sunDir)), 24.0) * (0.03 + gloss * 0.4) + sky(reflect(d, N)) * gloss * (0.06 + 0.6 * f);
+  all += sunCol * s * pow(max(0.0, dot(reflect(d, N), sunDir)), 24.0) * (0.03 + gloss * 0.4) + ${fine ? 'sky(reflect(d, N))' : 'horizon'} * gloss * (0.06 + 0.6 * f);
   o = give(far(all, eye, p), 1.0);
 }`;
 
@@ -258,24 +258,37 @@ const CUBE = [
   }),
 );
 
+const TOGETHER = 250; // so many boxes are one draw
+
 export function walls(kit, { fine, most }) {
   const { gl } = kit,
     look = kit.program(LOOK(fine), PLACE, ['at', 'a', 'b', 'c']),
-    all = quads(gl, { most, parts: [4, 4, 4], shape: { corners: CUBE, size: 3 } });
-  let n = 0,
-    sent = false;
+    rows = Array.from({ length: Math.ceil(most / TOGETHER) }, () => ({
+      all: quads(gl, { most: TOGETHER, parts: [4, 4, 4], shape: { corners: CUBE, size: 3 } }),
+      n: 0,
+      last: 0, // how far west the most western of them reaches
+      sent: false,
+    }));
   return {
     // The nearest first: what stands behind them is then not even worked out
     set(boxes) {
       const list = boxes.slice(0, most).sort((a, b) => b[2] - a[2]);
-      list.forEach((q, i) => all.data.set(q, i * 12));
-      n = list.length;
-      sent = false;
+      rows.forEach((row, k) => {
+        const mine = list.slice(k * TOGETHER, (k + 1) * TOGETHER);
+        mine.forEach((q, i) => row.all.data.set(q, i * 12));
+        row.last = Math.min(...mine.map((q) => q[2] - Math.hypot(q[4], q[6])));
+        row.n = mine.length;
+        row.sent = false;
+      });
     },
     draw(values) {
       kit.use(look, values);
-      all.draw(n, sent);
-      sent = true;
+      for (const row of rows) {
+        // it always looks west, so whatever is behind the eye can wait. But all of it is on the card before anybody scrolls
+        if (row.sent && row.last > values.eye[2]) continue;
+        row.all.draw(row.n, row.sent);
+        row.sent = true;
+      }
     },
     ground(heights) {
       const t = kit.texture();

@@ -67,11 +67,11 @@ float roofs(vec2 p) { return texture(ground, (p - field.xy) * field.zw).r * HIGH
 float shade(vec3 p, vec3 n, float start) {
   if (sunDir.y < -0.03) return 0.0;
   vec3 d = vec3(sunDir.x, max(sunDir.y, 0.035), sunDir.z), q = p + n * 0.42;
-  float lit = 1.0, t = start * 0.6 + 0.3;
+  float lit = 1.0, t = ${steps > 8 ? 'start * 0.6 + 0.3' : 'start * 0.05 + 0.46'};
   for (int i = 0; i < ${steps}; i++) {
     vec3 at = q + d * t;
     lit = min(lit, 0.62 + (at.y - roofs(at.xz)) / (0.06 * t + 0.34));
-    t *= ${steps > 8 ? '1.5' : '1.85'};
+    t *= ${steps > 8 ? '1.5' : '2.2'};
   }
   return smoothstep(0.0, 1.0, lit);
 }
