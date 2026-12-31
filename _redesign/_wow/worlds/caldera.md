@@ -82,3 +82,17 @@ Numbers of 29 December, phone size: first picture 1236 ms; script 0.4 / 0.9 ms; 
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
 
 **After building:** new score, date, and what was not tested.
+
+## Half built: where it stands, 31 December 2026
+
+Rebuilt from the log of the session that made it, and checked on GitHub's machines. How that was done and how far it can be trusted is in `_redesign/HANDOFF.md` on `master`.
+
+**What is there:** A first sketch. The sky, the column of ash and the light work. The model of Botch and Fetch, the sea and the mountain are partly written.
+
+**What is left**
+
+- The picture has no name, mountain, sea or crew in it yet.
+- The words at the last stop can't be read on a computer, and the name is too faint without a script.
+- The loader and the icon.
+
+**What `worlds check` said:** 14 faults, which is what a sketch has.
