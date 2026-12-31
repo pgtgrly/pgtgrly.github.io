@@ -318,12 +318,18 @@ html:not(.lit, .developing) .tag {
     padding-inline: 22vw;
   }
   .drawer .words {
-    width: min(100%, 62rem);
+    width: min(86vw, 82rem);
     margin-inline: auto;
+    padding-top: 24svh;
+    font-size: 1.12rem;
   }
   .front .labels {
     grid-template-columns: 1fr 1fr;
     gap: 0.8rem 1.6rem;
+  }
+  .labels li {
+    padding: 0.7rem 1.2rem 0.7rem 8.6rem;
+    min-height: 6.4rem;
   }
   :is(.lit, .developing) .stop > .tag {
     max-width: 24rem;

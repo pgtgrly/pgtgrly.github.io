@@ -16,6 +16,7 @@ import { level } from './stage/levels.js';
 import { caughtUp } from './surface.js';
 import { nameRows } from './words.js';
 import { shop as shopOf } from './shop.js';
+import { film as filmOf } from './film.js';
 import { made as madeOf } from './made.js';
 import { relief as reliefOf, skin, LENGTH, FRONT, LONG } from './shell.js';
 import { lettered } from './letters.js';
@@ -41,7 +42,8 @@ const NAME = { wide: 5.4, high: 1.62, apart: 0.5, y: 5.6 }; // on the skin: how 
 export function world(kit, held) {
   const { gl } = kit,
     full = level.now === 'full',
-    shop = shopOf(kit, { film: false, shade: full ? 1536 : 640 }),
+    film = full && gl.getExtension('EXT_color_buffer_float') ? filmOf(kit) : null,
+    shop = shopOf(kit, { film: !!film, shade: full ? 1536 : 640 }),
     made = madeOf(kit),
     P = shop.pictures,
     bake = reliefOf(kit, made.sheet),
@@ -133,8 +135,8 @@ export function world(kit, held) {
     // at [x, y] of the window (0 to 1), so far away that `span` of its own units fill the shorter side, and how it is turned
     const p = (x, y, span, pitch, yaw = 0, bank = 0, py = 1.2, pz = 0) => [x, y, Math.log(span / short), pitch, yaw, bank, py, pz]; // prettier-ignore
     const hills = (v) => {
-      const across = mix(0.5, 0.87, tall) * W;
-      return p((v.x + v.w / 2) / W, min(mix(0.62, 0.5, tall), (v.y + v.h * mix(0.62, 0.66, tall)) / H), (NAME.wide * min(W, H)) / across, mix(0.6, 0.66, tall), 0, 0, 3.2, 1.0); // prettier-ignore
+      const across = min(mix(0.44, 0.87, tall) * W, mix(0.66, 9, tall) * H);
+      return p((v.x + v.w / 2) / W, min(mix(0.53, 0.5, tall), (v.y + v.h * mix(0.62, 0.66, tall)) / H), (NAME.wide * min(W, H)) / across, mix(0.6, 0.66, tall), 0, 0, 3.2, 1.0); // prettier-ignore
     };
     const f = s.frames,
       start = hills(f[0].view),
@@ -145,7 +147,7 @@ export function world(kit, held) {
     first = way([
       [0, start, true],
       [0.04, start, true],
-      [0.17, p(0.5, 0.6, 11.5, 0.62, 0, 0, 2.4, 0.4)],
+      [0.17, p(0.5, 0.6, 11.5 * room, 0.62, 0, 0, 2.4, 0.4)],
       [0.31, p(0.5, 0.6, 22 * room, 0.52, 0, 0, 1.6, 0)],
       [0.42, p(0.5, 0.46, 27 * room, 0.2, 0.05, 0.04)],
       [0.54, p(0.46, 0.33, 34 * room, -0.3, 0.45, 0.2)],
@@ -200,7 +202,8 @@ export function world(kit, held) {
     }
     // somebody who doesn't wait finds all of it lit
     if (now.show >= 0 && now.show < WALK.secs + 1) {
-      if (s.u > 0.08) for (let k = 0; k <= 6; k++) ground.shine(walkAt((k / 6) * WALK.secs), along(2.4), 6.6, dt * 1.6);
+      if (s.u > 0.08)
+        for (let k = 0; k <= 6; k++) ground.shine(walkAt((k / 6) * WALK.secs), along(2.4), 6.6, dt * 1.6);
       else {
         // the light runs down the slope behind him
         ground.shine(walkAt(now.show) + 0.3, along(1.4), 4.6, dt * 2.6);
@@ -275,7 +278,7 @@ export function world(kit, held) {
       // the ground that stays when the ground has flown away
       const down = u < 1 ? part(u, 0.29, 0.52) : 1 - part(u, 3.5, 3.84),
         q = u < 1 ? first.at(min(u, 0.32)) : second.at(4);
-      garden.hills(on(at(0, -down * 52, -down * 10), placeOf(q)), t);
+      garden.hills(on(at(0, -down * 52, -down * 10), placeOf(q)), t, u < 1 ? part(u, 0.27, 0.42) : 0);
     }
 
     garden.float(view, t, { pollen: part(u, 0.5, 0.7) * (1 - part(u, 1.15, 1.3)), flies: part(u, 1.25, 1.45) * (1 - part(u, 1.75, 1.9)) + part(u, 3.2, 3.4) * (1 - part(u, 3.7, 3.85)), wind: part(u, 0.3, 0.35) * (1 - part(u, 0.44, 0.54)) }); // prettier-ignore
@@ -364,7 +367,19 @@ export function world(kit, held) {
       light.dim = shop.dimmed({ from: lampAt, to, wide: u > 1.6 && u < 3.3 ? 2.2 : 1.5 });
     }
     shop.dark(light.dim);
-    shop.draw(light, () => (small ? kit.onto(null, 45, 80) : kit.onto(null)));
+    if (!film) return shop.draw(light, () => (small ? kit.onto(null, 45, 80) : kit.onto(null)));
+    film.size(gl.canvas.width, gl.canvas.height);
+    shop.draw(light, () => (small ? film.onto(45, 80) : film.onto()));
+    // sharp is what the page is about: the ground, the big one, the back wall of the cabinet
+    const drawn = u > 1.62 && u < 3.3,
+      far = drawn
+        ? DEEP
+        : u > 3.3 && u < 3.62
+          ? 23
+          : m
+            ? -moved(m, [0, 2, mix(1, -7, part(u, 1.3, 1.46))])[2]
+            : 24;
+    film.show({ ...light, focus: [far, drawn ? 0.6 : 0.9, drawn ? 0.8 : 0.9] });
   }
   function veil(u) {
     const hill = max(1 - part(u, 0.02, 0.2), part(u, 3.86, 4)),
@@ -460,7 +475,9 @@ export function world(kit, held) {
     step,
     jump() {},
     draw,
-    level() {},
+    level(level) {
+      if (film) film.plain = level !== 'full';
+    },
     press: (s) => touch(s),
     tap: touch,
     change() {

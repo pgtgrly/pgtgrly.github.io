@@ -33,7 +33,7 @@ export function drawer({ cabinet, bugs, play }, s, view) {
   const label = view.broad
     ? [b.x + edge, min(top + edge, f2.top + b.y), b.w - edge - 6, max(b.h, f2.top + b.y + b.h - top - edge)]
     : [b.x + edge, f2.top + b.y, b.w - edge * 2, b.h];
-  tray(...label);
+  tray(label[0], label[1], label[2], view.broad ? max(label[3], under - edge - label[1]) : label[3]);
   paper(label[0] + 6, label[1] + 6, label[2] - 12, label[3] - 12);
   if (view.broad) plank(v.x - 6 - edge / 2, top, edge + 4, under - top);
   else plank(0, f2.top + v.y + v.h - 7, W, 8);
@@ -54,6 +54,11 @@ export function drawer({ cabinet, bugs, play }, s, view) {
       wall.push({ x: x + each / 2 - 4, y: y + high / 2 - 5, r: min(each, high) * 0.33, kind: (i * 2 + j * 3 + (dice() > 0.7 ? 1 : 0)) % 5, hue: dice(), a: (dice() - 0.5) * 0.24, id: j * cols + i, out: 99 }); // prettier-ignore
     }
   tray(edge, to + 5, W - edge * 2, foot - 26 - to - 5);
+  // in a broad window there is room under the label of the studio. They have seen the lamp already
+  const free = under - edge - label[1] - label[3];
+  if (view.broad && free > 110)
+    for (let i = 0; i < 3; i++)
+      wall.push({ x: label[0] + (label[2] * (i + 0.5)) / 3, y: label[1] + label[3] + free / 2, r: min(free, label[2] / 3) * 0.33, kind: [1, 3, 0][i], hue: [0.3, 0.6, 0.8][i], a: 0.1 * (i - 1), id: 900 + i, out: 99, lit: 1 }); // prettier-ignore
   // the five, and their labels
   const page = (q) => {
     const r = q.getBoundingClientRect();
@@ -67,7 +72,7 @@ export function drawer({ cabinet, bugs, play }, s, view) {
     five.push({
       x: (r.x + x) / 2,
       y: r.y + r.h / 2,
-      r: min(x - r.x - 4, r.h * 1.05) * 0.5,
+      r: min((x - r.x - 4) * 0.46, r.h * 0.52),
       kind: i,
       hue: 0.5,
       id: i,
@@ -127,7 +132,7 @@ export function drawer({ cabinet, bugs, play }, s, view) {
       };
       for (const q of wall) {
         if (!seen(q.y - q.r, q.y + q.r)) continue;
-        const live = ease(clip((lampY - q.y) / 150 + 0.55)) * part(u, 2.02, 2.1),
+        const live = q.lit ?? ease(clip((lampY - q.y) / 150 + 0.55)) * part(u, 2.02, 2.1),
           wake = live * clip((lampY - q.y) / 260),
           off = part(u, 3.02 + (q.id % 7) * 0.012, 3.2 + (q.id % 7) * 0.012);
         small(q, { up: off * 14, a: q.a + wake * 0.12 * sin(t * 3 + q.id), open: max(off, 0.12 * wake * max(0, sin(t * 2 + q.id * 2.4))) }, { dead: 1 - live, hue: (q.hue - 0.5) * 0.5, pin: off < 0.05, glow: 0.04 * live }); // prettier-ignore

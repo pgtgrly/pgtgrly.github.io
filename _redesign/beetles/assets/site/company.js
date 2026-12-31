@@ -93,7 +93,7 @@ export function company({ crew, lamp }) {
       glad = now.knock < 1.4 ? 1 : 0;
     const start = [view.broad ? W * 0.6 : W * 0.47, edge],
       bx = mix(start[0], W * mix(0.5, 0.55, view.tall), let1) + let1 * sin(t * 0.7) * W * 0.03,
-      by = mix(start[1], mix(H * 0.42, view.broad ? H * 0.32 : H * 0.18, five) + 5 * sin(t * 1.1), let1) + let1 * ((k * 5.5) / px); // prettier-ignore
+      by = mix(start[1], mix(H * 0.42, view.broad ? H * 0.13 : H * 0.18, five) + 5 * sin(t * 1.1), let1) + let1 * ((k * 5.5) / px); // prettier-ignore
     const hill = [0.4, mix(-26, -6.8, part(u, 3.1, 3.4)), -23],
       feet = [view.X(bx, far), view.Y(by, far), -far].map((v, i) => mix(v, hill[i], down)),
       size = mix(k, 0.27, down),
@@ -107,8 +107,8 @@ export function company({ crew, lamp }) {
     // the rod
     const lz = DEEP - 6.6,
       inside = [
-        view.X(mix(view.broad ? W * 0.8 : W * 0.83, mix(W * (0.5 - 0.2 * sin(u * 11)), W * (view.broad ? 0.42 : 0.37), five), let1) + 6 * sin(t * 1.3), lz),
-        view.Y(mix(edge + H * 0.09, mix(H * 0.46, H * (view.broad ? 0.2 : 0.13), five), let1), lz),
+        view.X(mix(view.broad ? W * 0.8 : W * 0.83, mix(W * (0.5 - 0.2 * sin(u * 11)), W * (view.broad ? 0.36 : 0.37), five), let1) + 6 * sin(t * 1.3), lz),
+        view.Y(mix(edge + H * 0.09, mix(H * 0.46, H * (view.broad ? 0.17 : 0.13), five), let1), lz),
         -lz,
       ]; // prettier-ignore
     const raised = [hill[0] + 1.0 + 0.5 * sin(t * 0.8), hill[1] + 6.4, hill[2] + 1.6];

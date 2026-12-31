@@ -84,7 +84,7 @@ export function garden(shop, fine) {
         }
       });
     },
-    hills(m, t) {
+    hills(m, t, down = 0) {
       for (const [x, y, z, w, h, l, hue] of [
         [-11.2, -2.6, -4, 6.4, 5.2, 9, 0.05],
         [11.6, -2.8, -6, 6.6, 5.0, 9, -0.06],
@@ -93,7 +93,7 @@ export function garden(shop, fine) {
       ])
         // prettier-ignore
         shop.put(hill, on(m, at(x, y, z), scaled(w, h, l)), [1, 0, hue + 0.01 * sin(t * 0.2), 0]);
-      shop.put(moss, on(m, at(0, -8.4, -4), scaled(60, 4.6, 46)));
+      shop.put(moss, on(m, at(0, -8.4 - down * 60, -4), scaled(60, 4.6, 46)));
     },
     hill: (m, hue = 0) => shop.put(hill, m, [1, 0, hue, 0]),
     leaf(m, own = [1, 0, 0, 0.3]) {

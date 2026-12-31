@@ -1,7 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 // Green hills at dawn that are the back of a jewel beetle. See world.js for what happens.
 import { card } from './stage/card.js';
-import { level } from './stage/levels.js';
 import { surface } from './surface.js';
 import { loaded } from './faces.js';
 import { drive } from './drive.js';
@@ -13,7 +12,7 @@ if (
   await surface(canvas, {
     depth: true,
     colour: false,
-    antialias: level.now === 'full',
+    antialias: false,
     preserveDrawingBuffer: held,
   })
 )

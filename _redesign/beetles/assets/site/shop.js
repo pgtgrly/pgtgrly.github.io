@@ -271,6 +271,14 @@ export function shop(kit, { film, shade }) {
         gl.bindBuffer(gl.ARRAY_BUFFER, places);
         move(1, wing.from);
         gl.drawElementsInstanced(gl.TRIANGLES, wing.n, gl.UNSIGNED_SHORT, 0, wing.many);
+        if (film) {
+          // glass is as far away as it is, not as far as what is seen through it
+          gl.colorMask(false, false, false, false);
+          gl.depthMask(true);
+          gl.drawElementsInstanced(gl.TRIANGLES, wing.n, gl.UNSIGNED_SHORT, 0, wing.many);
+          gl.depthMask(false);
+          gl.colorMask(true, true, true, true);
+        }
       }
       if (motes.n) {
         use(programs.mote, all);
