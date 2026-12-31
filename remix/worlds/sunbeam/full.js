@@ -8,6 +8,7 @@
 
 
 
+
 import{sceneRatio}from'/remix/parts/surface.js';
 import{GLOW,lamp}from'/remix/parts/stage/lamp.js';
 import{LIT}from'./moods.js';
@@ -15,6 +16,7 @@ import{forget}from'./finish.js';
 import{marks}from'./light.js';
 
 const MOST=(navigator.deviceMemory??8)<=4?1.85e6:3.15e6;
+const STEP=1/8;
 
 export async function full(canvas,s,{places,ways}){
 const all=Object.values(places),
@@ -53,7 +55,19 @@ fire.canvas.width=light?Math.ceil(s.W/GLOW):1;
 fire.canvas.height=light?Math.ceil(s.H/GLOW):1;
 light?.size(s.W,s.H);
 },
+
+async warm(){
+const end=all.length-1;
+for(let u=0;u<=end&&window.loading?.spare();u+=STEP){
+own.paint(Math.floor(u),u%1);
+await new Promise((go)=>setTimeout(go));
+}
+},
 show(i,k){
+own.paint(i,k);
+light?.draw({back:c.canvas,front:near.canvas,glow:fire.canvas},s,s.mood);
+},
+paint(i,k){
 c.setTransform(s.sharp,0,0,s.sharp,0,0);
 if(light)near.setTransform(s.sharp,0,0,s.sharp,0,0);
 fire.setTransform(1/GLOW,0,0,1/GLOW,0,0);
@@ -65,7 +79,6 @@ s.lamp=s.hearth=s.flash=s.rush=null;
 if(k<=0.001)all[i].draw(c,s);
 else ways[i](c,s,k,places);
 marks(near,s,i,all[i]===places.space?0:all[i].lift,k);
-light?.draw({back:c.canvas,front:near.canvas,glow:fire.canvas},s,s.mood);
 },
 putAway(){
 light?.putAway();
