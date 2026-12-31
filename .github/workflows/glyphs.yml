@@ -1,0 +1,22 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+# For a short time only: outlines of letters that three half-built worlds take from their own typefaces.
+name: Letters
+on:
+  push:
+    paths: ['jobs/glyphs/**']
+permissions:
+  contents: write
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: |
+          pip install -q fonttools brotli; mkdir -p out
+          for f in foundry cinema beetles; do echo "== $f"; python3 jobs/glyphs/$f.py; done 2>&1 | tee out/log.txt
+          git config user.name Claude && git config user.email noreply@anthropic.com
+          git checkout -q --orphan pics && git rm -rfq . && mv out pics && git add -A pics && git commit -q -m "Letters" && git push -q -f origin pics:claude/handoff-pics-letters
