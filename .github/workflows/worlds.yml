@@ -49,6 +49,7 @@ jobs:
           case "$DO" in *picture*) timeout 600 $T picture "$W" > "$O/picture.txt" 2>&1 || true; cp "$A"/og.jpg "$O"/ || true;; esac
           case "$DO" in *check*) EVERY=1 WORLDS_SHOTS="$O/shots" timeout 2400 $T check "$W" --at-once 1 > "$O/check.txt" 2>&1 || true;; esac
           case "$DO" in *count*) timeout 600 $T count "$W" > "$O/count.txt" 2>&1 || true;; esac
+          case "$DO" in *lock*) (site=$(python3 -c "import sys; sys.dont_write_bytecode=True; sys.path.insert(0,'_redesign/_tools'); from lib import build; print(build.site(['$W'], quiet=True))") && { python3 -m http.server 8123 -d "$site" >/dev/null 2>&1 & sleep 1; timeout 400 node _redesign/_tools/browser/loader-test.mjs http://localhost:8123 "$W"; }) > "$O/lock.txt" 2>&1 || true;; esac
           git status --short > "$O/status.txt"
           python3 -m pip install -q pillow; python3 - "$O/shots" <<'P'
           import sys,glob,os
