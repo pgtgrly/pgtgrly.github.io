@@ -104,7 +104,7 @@ export function lights() {
         mix(mix(3.4, 9, alley), 13, letters),
         mix(1, 0.75, letters),
         mix(0.05, 0.075, alley),
-        mix(mix(tall ? 0.18 : 0.26, 0.3, alley), 0.62, letters),
+        mix(mix(tall ? 0.18 : 0.26, 0.3, alley), tall ? 0.62 : 0.4, letters),
       ];
       now.pen = [
         mix(mix(0.006, 0.004, alley), (tall ? 17 : 15) / H, letters),

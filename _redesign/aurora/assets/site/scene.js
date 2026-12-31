@@ -335,6 +335,8 @@ async function start() {
   }
   const PARTS = [[1, 0.3], [2, 0.32], [5, 0.16], [10, 0.2], [13, 0.16], [19, 0.07], [23, 0.07], [27, 0.07], [31, 0.07]]; // prettier-ignore
 
+  // on a wide window the name hangs low, and the mountains must not stand in it
+  const bowed = (s) => (tall(s) ? 0 : -17 * (1 - ease((s.u - 0.1) / 0.3)));
   function draw(s, small) {
     const { u, t } = s,
       under = eye.at[1] < 0.02,
@@ -392,7 +394,7 @@ async function start() {
     act.workshop.snow();
     if (!under) {
       white.draw(hills, [x * 0.75 + 20, 0, 0], 0.09);
-      white.draw(mountains, [x * 0.9, 0, 0], 0.05);
+      white.draw(mountains, [x * 0.9, bowed(s), 0], 0.05);
     }
     pool.draw(all, {
       grain: w.speck,
@@ -427,6 +429,9 @@ async function start() {
             line: false,
           },
         );
+      // a wide window has room for a second cloth behind the first
+      const back = strong && !tall(s) ? 0.42 * ease((0.3 - u) / 0.15) : 0;
+      if (back) curtains.draw(eye, { ...lamps.wide(back, false), ...all }, w.speck, { line: false });
       if (lamps.loose.state[3]) curtains.draw(eye, { ...lamps.loose, ...all }, w.speck);
       curtains.draw(eye, { ...lamps.now, ...all }, w.speck);
     }
@@ -522,7 +527,7 @@ async function start() {
     if (how.mirrored) act.fjord.opaque(s, light);
     white.begin(light, w.speck, { exposure: 0.8 });
     white.draw(hills, [eye.at[0] * 0.75 + 20, 0, 0], 0.09);
-    white.draw(mountains, [eye.at[0] * 0.9, 0, 0], 0.05);
+    white.draw(mountains, [eye.at[0] * 0.9, bowed(s), 0], 0.05);
     night.draw(down, { ...NIGHT, glow: lamps.glow, glowHue: lamps.glowHue });
     if (how.mirrored) many.stars(down, light, how.many, s.t, 1.6 - 0.6 * min(1, l));
     curtains.draw(down, { ...lamps.now, ...light }, w.speck, { line: how.mirrored });
