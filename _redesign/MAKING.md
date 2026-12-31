@@ -80,7 +80,7 @@ Nobody scrolls before the world is ready: everything is there that a scroll need
 - `--p` goes from 0 to 1. Put the class `goes` on an element (without it, it jumps) and use `--p` in its `transform` or `opacity`, in a straight line (`translateX(calc(var(--p) * 100%))`): that keeps moving while a script or the graphics card keeps the page busy. To uncover something, slide a box with `overflow: hidden` one way and what is in it the other way.
 - `--q` is the same number for everything else: a dash that gets longer, a lamp that comes on at `clamp(0, (var(--q) - 0.4) * 9, 1)`. It rests while the page is busy. `--n` is it in hundredths, for `counter-reset`.
 - Something always moves by itself, with an animation of `transform` or `opacity` on an HTML element. Parts of an SVG stand still while the page is busy.
-- **It turns into the opening.** When the page opens, `#first-view` gets `data-open`. Say there how the loader leaves, in 0.9 s at most. When it parts or burns away instead of fading, give it an element with the class `back` that has the paper, and move that: the page behind is ready to be seen.
+- **It turns into the opening.** When the page opens, `#first-view` gets `data-open`. Say there how the loader leaves, in 0.9 s at most. Say nothing and it fades, in 0.45 s. When it parts or burns away instead of fading, give it an element with the class `back` that has the paper, and move that: the page behind is ready to be seen.
 - With less movement asked for, nothing moves by itself and it must still look right.
 
 **How good it has to be.** It is the first thing that anybody sees of the world, so it gets the same care (PG, 30 December 2026: "make the loading things look premium too"). `ebru` is a good one to look at.
