@@ -77,8 +77,8 @@ export function way(W, H) {
     { u: 3, at: [DEN, g + 2.2, 6.4], look: [DEN, g + pick(-0.72, 0.06), 0.4], h: pick(4.7, 3.1), side: 1 },
     {
       u: 3.14,
-      at: [DEN + 6, c(DEN + 8) + 1.5, 6.2],
-      look: [DEN + 8, c(DEN + 8) + 1.1, 0],
+      at: [DEN + 3.6, c(DEN + 5) + 1.5, 6.2],
+      look: [DEN + 4.9, c(DEN + 5) + 1.1, 0],
       h: pick(4.6, 3.1),
     },
     { u: 3.32, at: [345, c(347) + 0.6, 5.6], look: [346.4, c(346.6) + 1.5, 0], h: pick(5.6, 3.5) },

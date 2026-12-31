@@ -8,24 +8,29 @@ import { DEN } from './path.js';
 import { ease } from './paintbox.js';
 import { PRINT, SPARK } from './sprites.js';
 
-const { sin, cos, hypot, max } = Math;
-// the prints that lead to it, each lying flat on the snow
-const PRINTED = { shape: PRINT, hue: [0.02, 0.04, 0.12], alpha: 0.6 },
-  WAY = Array.from({ length: 40 }, (_, i) => {
-    // it winds towards whoever looks, so that a narrow window has all of it
-    const bend = 0.055 - 0.62 * 0.21 * cos(i * 0.21),
-      far = hypot(bend, 0.15),
-      to = [bend / far, -0.15 / far],
-      side = i % 2 ? 0.075 : -0.075,
-      x = DEN + 0.8 - 0.055 * i + 0.62 * sin(i * 0.21) + side * to[1],
-      z = 0.8 + i * 0.15 - side * to[0];
-    const e = 0.2,
-      r = 0.062,
+const { sin, hypot, max } = Math;
+// two lines of prints, each print lying flat on the snow: his, up to where he sleeps, and those of somebody who came after
+// him and stopped a little way off. They lie where the eye goes, so that there is something to follow under a long list
+const PRINTED = { shape: PRINT, hue: [0.02, 0.04, 0.12], alpha: 0.6 };
+const line = (n, apart, r, way) =>
+  Array.from({ length: n }, (_, i) => {
+    const [x0, z0] = way(i / n),
+      [x1, z1] = way((i - 0.01) / n),
+      far = hypot(x1 - x0, z1 - z0),
+      to = [(x1 - x0) / far, (z1 - z0) / far],
+      side = i % 2 ? apart : -apart,
+      x = DEN + x0 + side * to[1],
+      z = z0 - side * to[0],
+      e = 0.2,
       sx = (ground(x + e, z) - ground(x - e, z)) / (2 * e),
       sz = (ground(x, z + e) - ground(x, z - e)) / (2 * e);
     const lie = (a, b) => [a * r, (a * sx + b * sz) * r, b * r];
     return [[x, ground(x, z) + 0.012, z], lie(-to[1], to[0]), lie(...to)];
   });
+const WAY = [
+  ...line(40, 0.075, 0.062, (k) => [0.52 + 0.36 * sin(k * 8.4), 0.8 + 5.2 * k]),
+  ...line(34, 0.095, 0.078, (k) => [3.5 - 2.4 * k ** 1.2 + 0.12 * sin(k * 9), 0.5 + 5.3 * k]),
+];
 export function den(w) {
   const { coats, hard, how, next } = w,
     out = new Float32Array(BONES * 12),

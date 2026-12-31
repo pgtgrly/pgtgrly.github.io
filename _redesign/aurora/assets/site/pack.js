@@ -15,6 +15,7 @@ const { exp, sin, abs, max, min, floor } = Math;
 export const OPENING = { from: 0.15, run: 2.45, over: 3.4 }; // seconds after the first picture
 const CAUGHT = 3.87, // here his tail catches
   RUN = 1.9; // seconds for the run that does it
+const WAITS = DEN + 4.6; // where the dog stands and looks at the one who sleeps
 export const SLIPS = [3.24, 3.44, 3.62, 3.76];
 
 const under = (x) => (x > 116 && x < 176 ? FLOE.top : crest(x));
@@ -25,7 +26,7 @@ export function pack(w) {
   const { loose, pool, noise } = w;
   const fox = runner(FOX, atRest(), { bones: BONES, parts: PARTS, floor: under }),
     dog = runner(DOG, dogAtRest(), { bones: BONES, parts: PARTS, quick: 0.9 });
-  dog.x = DEN + 9;
+  dog.x = WAITS;
   const me = {
     fox,
     dog,
@@ -53,9 +54,7 @@ export function pack(w) {
   function dogGoal(u, look, tall, wide) {
     if (u >= CAUGHT) return LAST + (tall ? 0.26 : 0.3);
     // he waits a little way up until somebody comes by, and after his last try he stays behind
-    return (
-      max(DEN + 9, look[0] + (tall ? 0.5 : 0.3)) - slip(u) - (out(wide) + 0.4) * ease((u - 3.785) / 0.05)
-    );
+    return max(WAITS, look[0] + (tall ? 0.5 : 0.3)) - slip(u) - (out(wide) + 0.4) * ease((u - 3.785) / 0.05);
   }
   function trail(who, hits, u) {
     for (const hit of hits) {
