@@ -380,6 +380,7 @@ export function world(kit, held) {
       mem.clear();
       flock.jump(mid, now.name);
       koi.x = s.u < 0.1 ? now.gap : river.mood(mid)[2];
+      now.open = 2.2; // it has just been up
       koi.z = 0;
       now.mid = mid;
       now.wet = 0;
