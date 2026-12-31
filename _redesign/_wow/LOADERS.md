@@ -7,11 +7,7 @@ Whoever draws one says so here first, so that nobody draws the same one twice. "
 
 | Worlds | Who |
 |---|---|
-| exhibit, exploded, garden, glass, greetings, kabuto, kaleido, kinegram, kolam | round 8 |
-| longcount, loom, mountain, murmur, outbreak, overworld, pinball, planisphere, popup | round 9 |
-| powder, rivals, scope, tether, tide, town, windhorse, yarn | round 10 |
-| sunbeam, heliostat, lanterns, ebru, air, backstage, banknote, blink, carryon, cola, crontab, cutthrough, dominoes, erased, ferro, fireworks, flaps, fossil, foxtrot, fude, goldleaf, halflight, ink, insideout, instant, kitchen, latecolour, loading, marble, morphogen, naturalia, nighttrain, onelitre, origami, platformer, pointers, pour, quill, redline, singularity, slime, soap, spores, spray, trip, unseen, walkers, woods, zoom, firefly, typesetter, luthier, abyss, allsides, anamorph, ascii, atlas, autoroute, bricks, casino, caustic, cave, channels, clay, colony, comic, culture, daemons, doodles, everygame | drawn again, live |
-| aurora, kintsugi, koi, locks, nesting, pneumatic, safari, patang, cinema | with their new worlds, on their way |
+| sunbeam, heliostat, lanterns, ebru, locks, nesting, safari, midway, below, torch, newyork, stepwell, timessquare, asleep, cumulus, globes, groove, kingdom, truck, shadow, taper, mainframe, piano, library, rainpane, petrichor, varnish, workshop, wok, air, backstage, banknote, blink, carryon, cola, crontab, cutthrough, dominoes, erased, ferro, fireworks, flaps, fossil, foxtrot, fude, goldleaf, halflight, ink, insideout, instant, kitchen, latecolour, loading, marble, morphogen, naturalia, nighttrain, onelitre, origami, platformer, pointers, pour, quill, redline, singularity, slime, soap, spores, spray, trip, unseen, walkers, woods, zoom, firefly, typesetter, luthier, abyss, allsides, anamorph, ascii, atlas, autoroute, bricks, casino, caustic, cave, channels, clay, colony, comic, culture, daemons, doodles, everygame, kintsugi, pneumatic, exhibit, exploded, garden, glass, greetings, kabuto, kaleido, kinegram, kolam, longcount, loom, mountain, murmur, outbreak, overworld, pinball, planisphere, popup, powder, rivals, scope, tether, tide, town, windhorse, yarn | drawn again, live |
+| aurora, koi, patang, cinema, foundry, joust, beetles | with their new worlds, on their way |
 | the other worlds with only a PG that fills up | with their new worlds |
-| below, torch, newyork, stepwell, timessquare, asleep, cumulus, globes, groove, kingdom, truck, shadow, taper, mainframe, piano, library, rainpane, petrichor, varnish, workshop, wok | good as they are: a last look at the end |
 | ruins | with its new world, on its own branch |

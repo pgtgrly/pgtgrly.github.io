@@ -30,6 +30,17 @@ function bead(b, t, hz) {
   b.struck(t, { kind: 'marimba', hz, len: 0.42, gain: 0.21 });
   b.tap(t, { what: 'wood', hard: 0.41, size: 0.76, gain: 0.087 });
 }
+const SCALE = [293.66, 329.63, 349.23, 392, 440, 466.16, 523.25, 587.33, 659.26, 698.46];
+function knocks(b, t, deep) {
+  for (let i = 0; i <= deep; i++)
+    for (const again of [0, 0.13])
+      b.tap(t + i * 0.36 + again, {
+        what: 'wood',
+        hard: 0.5 - 0.07 * i,
+        size: 0.9 + 0.5 * i,
+        gain: 0.26 * 0.72 ** i,
+      });
+}
 export const plan = {
   room: { size: 0.97, wet: 0.14 },
   music: song({
@@ -83,31 +94,31 @@ export const plan = {
     ],
   }),
   effects: {
-    shell: (b, t) => {
-      b.tap(t, { what: 'wood', size: 1.92, hard: 0.48, gain: 0.27 });
-      b.whoosh(t + 0.044, { from: 369, to: 1649, len: 0.29, q: 4.1, gain: 0.046 });
-      bead(b, t + 0.31, 293.66);
-      bead(b, t + 0.47, 440);
-      bead(b, t + 0.56, 587.33);
+    // a knock, and the shells answer, each a little lower: the deeper you are, the more of them
+    knock: (b, t) => knocks(b, t, 1),
+    knock2: (b, t) => knocks(b, t, 2),
+    knock3: (b, t) => knocks(b, t, 3),
+    knock4: (b, t) => knocks(b, t, 4),
+    // ten small dolls on a scale
+    ...Object.fromEntries(SCALE.map((hz, i) => [`letter${i}`, (b, t) => bead(b, t, hz)])),
+    home: (b, t) => {
+      [...SCALE].reverse().forEach((hz, i) => bead(b, t + 0.1 + i * 0.095, hz));
+      b.tap(t + 1.12, { what: 'wood', size: 2.3, hard: 0.5, gain: 0.3 });
     },
-    toys: (b, t) => [293.66, 349.23, 440, 587.33].forEach((hz, j) => bead(b, t + j * 0.098, hz)),
-    paint: (b, t) => {
-      b.brush(t, { hz: 790, len: 0.29, gain: 0.076 });
-      b.brush(t + 0.24, { hz: 2190, len: 0.38, gain: 0.083 });
-      b.drip(t + 0.61, { hz: 659.26, gain: 0.088, len: 0.23 });
-      b.struck(t + 0.83, { kind: 'glass', hz: 880, len: 1.22, gain: 0.105 });
+    peg: (b, t) => b.tap(t, { what: 'wood', hard: 0.62, size: 0.7, gain: 0.12 }),
+    bead: (b, t) => bead(b, t, 587.33),
+    gate: (b, t) => [293.66, 440].forEach((hz, i) => bead(b, t + i * 0.09, hz)),
+    pop: (b, t) => {
+      b.drip(t, { hz: 440, gain: 0.12, len: 0.1 });
+      b.tap(t + 0.02, { what: 'wood', hard: 0.4, size: 0.9, gain: 0.14 });
     },
-    duet: (b, t) => {
-      [293.66, 349.23, 440, 587.33].forEach((hz, j) => {
-        b.pluck(t + j * 0.046, { hz, len: 0.68, bright: 0.58, gain: 0.13 });
-        reed(b, t + 0.186 + j * 0.127, hz * 0.5, 0.36, 0.056);
-      });
+    burst: (b, t) => [293.66, 349.23, 440, 587.33, 698.46].forEach((hz, i) => bead(b, t + i * 0.055, hz)),
+    crack: (b, t) => {
+      b.tap(t, { what: 'wood', hard: 0.9, size: 0.6, gain: 0.2 });
+      b.struck(t + 0.02, { kind: 'glass', hz: 1174.66, len: 0.7, gain: 0.07 });
     },
-    lamp: (b, t) => {
-      b.tap(t, { what: 'wood', hard: 0.51, size: 1.22, gain: 0.16 });
-      b.struck(t + 0.126, { kind: 'bell', hz: 880, len: 1.3, gain: 0.086 });
-      b.struck(t + 0.29, { kind: 'bell', hz: 1174.66, len: 2.78, gain: 0.094 });
-    },
+    pour: (b, t) => b.brush(t, { hz: 2600, len: 0.5, gain: 0.06 }),
+    hum: (b, t) => b.bass(t, { hz: 73.42, len: 0.7, gain: 0.14, cut: 380 }),
     turn: (b, t) => {
       bead(b, t, 391.99);
       bead(b, t + 0.092, 493.88);

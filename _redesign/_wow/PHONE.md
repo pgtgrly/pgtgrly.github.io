@@ -13,8 +13,14 @@ Finished worlds go live one by one. On the phone, open `pranavgarg.in/remix/worl
 - pranavgarg.in/remix/worlds/firefly/
 - pranavgarg.in/remix/worlds/typesetter/
 - pranavgarg.in/remix/worlds/luthier/
+- pranavgarg.in/remix/worlds/kintsugi/
+- pranavgarg.in/remix/worlds/pneumatic/
+- pranavgarg.in/remix/worlds/locks/
+- pranavgarg.in/remix/worlds/nesting/
 - pranavgarg.in/remix/worlds/ebru/
 - pranavgarg.in/remix/worlds/funicular/
+- pranavgarg.in/remix/worlds/safari/
+- pranavgarg.in/remix/worlds/midway/
 
 `?quality=low` at the end of an address shows what a weak phone gets, `?quality=full` what a strong one gets. How long a picture takes, in a clone with Node 18 or newer, Ruby and Bundler:
 
@@ -51,5 +57,11 @@ These answers change how the rest is made.
 | firefly | the opening: the jar, the swarm, the dark, then the name flashed at once. Tap a slow beat: does the hill take it up? The way down through the leaves, does it stay smooth? The end, when valley, lake and stars write the name. The sound, by ear |
 | typesetter | the opening: the ink roller, the iron coming down, the paper peeling off with threads of ink. Tap the wet ink. Fast scrolling through the press between two sheets, does it stay smooth? The falling letters. The drying room at the end. The sound of the press, by ear |
 | luthier | the violin while it loads, then the blue sand that dances into the name. Knock on the wood. Through the sound hole and inside the violin: does it stay smooth? Does the sand run well at `?quality=full`? The notes and the bow, by ear |
+| kintsugi | the plate that bursts at the start, in slow motion: does it stay smooth? Then the way down into the crack and along the river of gold, and the gold that writes the name at the end. Tap a piece. The crack and the gold, by ear |
+| pneumatic | the horn that swallows the name and spits it out again, then the letters that squeeze through the brass pipe while you scroll: does it stay smooth in the glass drop with Fetch in it? Pinch the pipe. The pump and the pipe, by ear |
+| locks | the door that swings open towards you when loading is done, then the name's key in the lock and the five doors: does it stay smooth on the way through each? Tap a pin, the wheel, the window, the cat. The clicks and the bolt, by ear |
+| nesting | how long it takes to open on your phone (a weak one waits about 7 seconds in the counter), then the way down through the dolls, one inside the other: does it stay smooth? Tap a doll. The knocks, by ear |
 | ebru | the loader's flower that opens into the ink. The opening: drops, the two on their beam, then the name. Scrolling through the comb and up under the roof: does it stay smooth? Tap the ink a few times at the start, then look for your drops on the sheet of paper at the very end. The apps in the pool. The noises of comb and paper, by ear |
 | funicular | how long the words stand alone before the first picture comes. The meeting half way, with the clap and the rays: does it stay smooth while you scroll through it? The bell and the wheels, by ear |
+| safari | how long it takes to open (a weak phone may wait), then the sunrise that turns into the herd running together into the name: does it stay smooth? The drive past the giraffe and through the river. At the end, can you read the name in the animals' eyes at once? The hooves and the car, by ear |
+| midway | the ride that spins up and swings the letters open. The way down in the empty chair, past the horses and up the big wheel: does it stay smooth, also at `?quality=low`? Pull the brake, and tap at the end for one more turn. The organ, by ear |

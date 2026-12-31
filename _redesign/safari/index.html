@@ -20,16 +20,16 @@ layout: null
     {% include exits.html %}
   </div>
   <h1 data-view><span>{{ t.name }}</span></h1>
-  <div class="introduction">
+  <div class="introduction caption">
     <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap to call the herd.</button></p>
+    <p class="aside live"><button type="button" data-tap>Tap and Fetch barks.</button></p>
   </div>
 </header>
 <main id="work">
-  <section class="stop chapter" data-stop="water" aria-labelledby="talks">
+  <section class="stop chapter water" data-stop="water" aria-labelledby="talks">
     <div class="drawing" data-view></div>
     <div class="caption">
-      <p class="aside live"><button type="button" data-tap>Tap to take a drink.</button></p>
+      <p class="aside live"><button type="button" data-tap>Tap and she drinks.</button></p>
       <h2 id="talks">The day job</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ol class="catalogue entries">
@@ -40,7 +40,7 @@ layout: null
   <section class="stop chapter club" data-stop="rover" aria-labelledby="studio">
     <div class="drawing" data-view></div>
     <div class="caption">
-      <p class="aside live"><button type="button" data-tap>Tap to cross the river.</button></p>
+      <p class="aside live"><button type="button" data-tap>Tap to play along.</button></p>
       <h2 id="studio">{{ t.studio.name }}</h2>
       <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
       <p>{{ cast_line }}</p>
@@ -73,7 +73,7 @@ layout: null
 <footer class="stop chapter last" data-stop="milky-way">
   <div class="drawing" data-view></div>
   <div class="caption">
-    <p class="aside live"><button type="button" data-tap>Tap to follow a shooting star.</button></p>
+    <p class="aside live"><button type="button" data-tap>Tap to swing the lamp.</button></p>
     <h2>Find me</h2>
     <ul class="actions contact-rows">
       {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}

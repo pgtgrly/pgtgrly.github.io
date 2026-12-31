@@ -1,129 +1,153 @@
 ---
-weight: 55508
+weight: 115133
 layout: null
 sitemap: false
-look: {"name": "midway", "first_ink": "#fff3cf", "title": "Midway", "says": "Carved horses gallop through the dusk. Play the steam organ, punch a ticket and go up on the big wheel.", "theme_color": "#211135", "name_first": true, "og_alt": "The name Pranav Garg on a crimson carousel lit by warm gold lamps, with painted horses under a striped canopy at dusk.", "pair": 106, "type": ["fraunces.woff2", "alegreya-sans-400.woff2"], "apps": "roll", "music": "alone"}
+look: {"name": "midway", "first_ink": "#ffedc9", "loader": "remix/worlds/midway/loader.html", "title": "Midway", "says": "Ten dark letters hang round the pole of a chair ride. It turns, the chains fly out, and the empty chair is yours.", "theme_color": "#120c22", "name_first": true, "gl": true, "og_alt": "At dusk, over a funfair full of lamps, ten letters fly round the pole of a chair ride on their chains and spell Pranav Garg.", "pair": 106, "type": ["sansita-400.woff2", "sansita-900.woff2", "fair-g-900.woff2"], "apps": "roll", "music": "alone"}
 ---
-{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+{%- include remix/content.html -%}{%- comment -%}
+  One evening at one fair, seen from the empty chair: up, round, over the crowd, past the horses and the organ, to the engine
+  that turns it all, to the ticket office, and up with the big wheel. Every word of Pranav's comes from content/.
+  What the scene says itself is in <p class="aside">, and never says "I". An element with data-board hangs on two chains:
+  the scene draws the thing that its words are painted on, as big as the element.
+{%- endcomment -%}
+{%- assign t = site.data.site -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/midway/scene.js">
-<link rel="modulepreload" href="/remix/parts/journey.js">
-<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/stage/card.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/stage/ahead.js">
+<link rel="modulepreload" href="/remix/parts/stage/levels.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/midway/drive.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/parts/reader.js">
-<link rel="modulepreload" href="/remix/parts/paintbox.js">
-<link rel="modulepreload" href="/remix/worlds/midway/fairground.js">
-<link rel="modulepreload" href="/remix/worlds/midway/gilt.js">
-<link rel="modulepreload" href="/remix/worlds/midway/round.js">
-<link rel="modulepreload" href="/remix/worlds/midway/tent.js">
-<link rel="modulepreload" href="/remix/worlds/midway/planks.js">
-<link rel="modulepreload" href="/remix/worlds/midway/horse.js">
-<link rel="modulepreload" href="/remix/worlds/midway/concert.js">
-<link rel="modulepreload" href="/remix/worlds/midway/casework.js">
-<link rel="modulepreload" href="/remix/worlds/midway/bird.js">
-<link rel="modulepreload" href="/remix/worlds/midway/coach.js">
-<link rel="modulepreload" href="/remix/worlds/midway/carvings.js">
-<link rel="modulepreload" href="/remix/worlds/midway/car.js">
-<link rel="modulepreload" href="/remix/worlds/midway/signs.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
-<link rel="modulepreload" href="/remix/worlds/midway/press.js">
-<link rel="modulepreload" href="/remix/worlds/midway/paper.js">
-<link rel="modulepreload" href="/remix/worlds/midway/wheel.js">
+<link rel="modulepreload" href="/remix/worlds/midway/eye.js">
+<link rel="modulepreload" href="/remix/worlds/midway/path.js">
+<link rel="modulepreload" href="/remix/worlds/midway/hours.js">
+<link rel="modulepreload" href="/remix/worlds/midway/film.js">
+<link rel="modulepreload" href="/remix/worlds/midway/glsl.js">
+<link rel="modulepreload" href="/remix/worlds/midway/tile.js">
+<link rel="modulepreload" href="/remix/worlds/midway/paint.js">
+<link rel="modulepreload" href="/remix/worlds/midway/solids.js">
+<link rel="modulepreload" href="/remix/worlds/midway/stuff.js">
+<link rel="modulepreload" href="/remix/worlds/midway/fair.js">
+<link rel="modulepreload" href="/remix/worlds/midway/yard.js">
+<link rel="modulepreload" href="/remix/worlds/midway/lamps.js">
+<link rel="modulepreload" href="/remix/worlds/midway/lines.js">
 <link rel="modulepreload" href="/remix/worlds/midway/rides.js">
+<link rel="modulepreload" href="/remix/worlds/midway/booths.js">
+<link rel="modulepreload" href="/remix/worlds/midway/name.js">
+<link rel="modulepreload" href="/remix/worlds/midway/carve.js">
+<link rel="modulepreload" href="/remix/worlds/midway/ride.js">
+<link rel="modulepreload" href="/remix/worlds/midway/horse.js">
+<link rel="modulepreload" href="/remix/worlds/midway/folk.js">
+<link rel="modulepreload" href="/remix/worlds/midway/pair.js">
+<link rel="modulepreload" href="/remix/worlds/midway/cast.js">
+<link rel="modulepreload" href="/remix/worlds/midway/poses.js">
+<link rel="modulepreload" href="/remix/worlds/midway/sky.js">
+<link rel="modulepreload" href="/remix/worlds/midway/ground.js">
+<link rel="modulepreload" href="/remix/worlds/midway/dust.js">
+<link rel="modulepreload" href="/remix/worlds/midway/boards.js">
+<link rel="modulepreload" href="/remix/worlds/midway/puffs.js">
+<link rel="modulepreload" href="/remix/worlds/midway/flakes.js">
+<link rel="modulepreload" href="/remix/worlds/midway/playing.js">
+<link rel="modulepreload" href="/remix/parts/toys/toy.js">
+<link rel="modulepreload" href="/remix/parts/toys/fall.js">
+<link rel="modulepreload" href="/remix/parts/toys/play.js">
+<link rel="modulepreload" href="/remix/parts/toys/crowd.js">
+<link rel="modulepreload" href="/remix/parts/toys/rim.js">
+<link rel="modulepreload" href="/remix/parts/toys/grains.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
-{% include remix/exits.html %}
 <canvas class="world" aria-hidden="true"></canvas>
-<header class="stop gate" data-stop="name">
-  <nav class="top" aria-label="Site">
-    {% include remix/site-links.html %}
-  </nav>
-  <h1 data-view>{{ t.name }}</h1>
-  <div class="booth">
-    <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-ride="name">Spin the carousel</button></p>
+<header class="stop ride" data-stop="ride">
+  <div class="menu">
+    <nav aria-label="Site">{% include remix/site-links.html %}</nav>
+    {% include remix/exits.html %}
+  </div>
+  <h1 data-view><span>{{ t.name }}</span></h1>
+  <div class="words">
+    <p class="lead">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>The empty chair is yours. Tap to pull the brake.</button></p>
   </div>
 </header>
-<main id="more">
-  <section class="stop stall left" data-stop="talks" aria-labelledby="talks">
-    <div class="ride" data-view></div>
-    <div class="ticket">
-      <div class="headline">
-        <h2 id="talks">Talks</h2>
-        <p class="aside live"><button type="button" data-ride="talks">Play the pipes</button></p>
+<main id="more" tabindex="-1">
+  <section class="stop talks" data-stop="talks" aria-labelledby="h-t">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="board" data-board="book">
+        <h2 id="h-t">Talks</h2>
+        <p>{{ t.job }} {{ t.talking }}</p>
+        <ul class="lines">
+          {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+        </ul>
+        <p class="aside live"><button type="button" data-tap>One puff of steam to each note. Tap for a loud one.</button></p>
       </div>
-      <p>{{ t.job }} {{ t.talking }}</p>
-      <ul class="programme">
-        {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
-      </ul>
     </div>
   </section>
-  <section class="stop stall right" data-stop="studio" aria-labelledby="studio">
-    <div class="ride" data-view></div>
-    <div class="ticket">
-      <h2 id="studio">{{ t.studio.name }}</h2>
-      <p>{{ t.studio.line | join: " " }}</p>
-      <div class="perform">
-        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-        <p class="aside live"><button type="button" data-ride="studio">Take a bow</button></p>
+  <section class="stop studio" data-stop="studio" aria-labelledby="h-s">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="board" data-board="sign">
+        <h2 id="h-s">{{ t.studio.name }}</h2>
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+        <p>{{ cast_line }}</p>
+        <div class="actions">
+          <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
+        </div>
+        <p class="aside live"><button type="button" data-tap>While Fetch runs, the lamps burn. Tap to pull the lever.</button></p>
       </div>
-      {% if game %}
+      {% if game %}<div class="board toys" data-board="stall" data-play>
+      <div class="show live" data-show></div>
       {% include remix/apps-start.html %}
       {% for game in apps %}{% include remix/app.html %}
       <div class="app">
-        <h3>{% if game.mark and game.mark != empty %}<svg class="roundel" aria-hidden="true" viewBox="-14 -14 128 128" fill-rule="evenodd" stroke-linejoin="round"><circle cx="50" cy="50" r="59" fill="#8c2041" stroke="#e39231" stroke-width="6"/><circle cx="50" cy="50" r="55" fill="none" stroke="#ffe182" stroke-width="5" stroke-dasharray="6 11"/><path d="{{ game.mark | escape }}" fill="#ffe696"/></svg>{% endif %}{{ game.name }}</h3>
+        <h3>{{ game.name }}</h3>
         <p>{{ game_line }}</p>
         <a href="{{ game.link }}">{{ game.when }}</a>
       </div>
       {% endfor %}{% include remix/apps-end.html %}
-      {% endif %}
-      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      </div>{% endif %}
     </div>
   </section>
-  <section class="stop stall left" data-stop="writing" aria-labelledby="writing">
-    <div class="ride" data-view></div>
-    <div class="ticket">
-      <div class="headline">
-        <h2 id="writing">Writing</h2>
-        <p class="aside live"><button type="button" data-ride="writing">Print a ticket</button></p>
-      </div>
-      <ol class="programme">
-        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
-      </ol>
-      <div class="perform">
-        <a href="/remix/blog/">{{ t.say.posts }}</a>
+  <section class="stop writing" data-stop="writing" aria-labelledby="h-w">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="board strip" data-board="tickets">
+        <h2 id="h-w">Writing</h2>
+        <ol class="lines">
+          {% for q in remix_posts limit: 5 %}<li data-ticket><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+        </ol>
+        <p class="all"><a href="/remix/blog/">{{ t.say.posts }}</a></p>
+        <p class="aside live"><button type="button" data-tap>Rides are free tonight. Tap for tickets.</button></p>
       </div>
     </div>
   </section>
 </main>
-<footer class="stop stall right" data-stop="end">
-  <div class="ride" data-view></div>
-  <div class="ticket">
-    <div class="headline">
-      <h2>Find me</h2>
-      <p class="aside live"><button type="button" data-ride="end">Turn the big wheel</button></p>
-    </div>
-    <div class="ways">
-      <ul class="routes">
-        {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
-      </ul>
-      <ul class="routes">
-        <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
-        <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
-      </ul>
-    </div>
-    <p class="outs">
-      <span class="routes">{% for e in ways_out limit: 2 %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}</span>
-      <span class="routes">{% for e in ways_out offset: 2 %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}<a href="#top">Back to the gate</a></span>
-    </p>
+<footer class="stop top" data-stop="top">
+  <div class="view" data-view><p class="again" data-again aria-hidden="true">{{ t.name }}</p></div>
+  <div class="words">
+    <h2>Find me</h2>
+    <ul class="places">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="aside live"><button type="button" data-tap>{{ t.studio.cast.robot }} has the lever. Tap for one more turn.</button></p>
+    <p class="ways">{% for q in ways_out %}<a href="{{ q.url }}">{{ q.name }}</a>{% endfor %} <a href="#top" data-again-from-top>Ride again</a></p>
   </div>
 </footer>
 <script type="module" src="/remix/worlds/midway/scene.js"></script>
