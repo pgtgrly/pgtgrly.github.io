@@ -31,6 +31,7 @@ jobs:
           REF: ${{ steps.j.outputs.ref }}
         run: |
           mkdir -p "$RUNNER_TEMP/o"; O="$RUNNER_TEMP/o/put.txt"
+          python3 -m pip install -q pillow # without it the small pictures on the page with all worlds stay eight times as heavy
           { _redesign/_tools/worlds put; echo "put: $?"; } 2>&1 | tail -40 | tee "$O"
           cd _redesign && npm ci --ignore-scripts --no-audit --no-fund >/dev/null 2>&1; { npm run format; npm run check; echo "check: $?"; } 2>&1 | tail -15 | tee -a "$O"; cd ..
           git config user.name Claude && git config user.email noreply@anthropic.com
