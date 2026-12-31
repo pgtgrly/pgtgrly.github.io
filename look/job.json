@@ -1,1 +1,1 @@
-{"mode": "film", "machines": 6, "most": 300, "slot": "-ff", "ref": "claude/world-loaders", "after": 1500, "names": ["kintsugi", "typesetter", "blink", "ruins", "koi", "safari"]}
+{"mode": "fade", "machines": 3, "atOnce": 2, "most": 90, "slot": "-fade2", "ref": "claude/world-loaders", "names": ["badlands", "cinema", "ebru", "gantry", "kaleido", "luthier", "origami", "pour", "slime", "truck"]}
