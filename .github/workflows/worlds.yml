@@ -1,0 +1,73 @@
+# © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt
+# For a short time only: the repo's own checks for the worlds that were rebuilt from the log, each on a machine of its own.
+# jobs/worlds.json: {"slot": "...", "do": "icon picture check count", "worlds": [{"name": "koi", "ref": "claude/world-koi"}]}
+name: Rebuilt worlds
+on:
+  push:
+    paths: ['jobs/worlds.json']
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      worlds: ${{ steps.p.outputs.worlds }}
+      slot: ${{ steps.p.outputs.slot }}
+      do: ${{ steps.p.outputs.do }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: p
+        run: |
+          python3 -c "import json; j=json.load(open('jobs/worlds.json')); print('worlds='+json.dumps(j['worlds'])); print('slot='+j['slot']); print('do='+j['do'])" >> "$GITHUB_OUTPUT"
+  world:
+    needs: plan
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        w: ${{ fromJSON(needs.plan.outputs.worlds) }}
+    env:
+      W: ${{ matrix.w.name }}
+      DO: ${{ needs.plan.outputs.do }}
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: '${{ matrix.w.ref }}', persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - uses: actions/setup-node@v6
+        with: { node-version: '24' }
+      - run: cd _redesign/_tools && npm install --no-audit --no-fund && { timeout 150 npx playwright install --with-deps chromium || timeout 200 npx playwright install --with-deps chromium; } >/dev/null
+      - run: |
+          mkdir -p "out/$W/shots"; O="$PWD/out/$W"; git rev-parse HEAD > "$O/of.txt"
+          (cd _redesign && npm ci --ignore-scripts --no-audit --no-fund >/dev/null 2>&1; npx prettier --check "$W/**/*.{js,css}" "_base/**/*.{js,css}" > "$O/format.txt" 2>&1; npx prettier --write "$W/**/*.{js,css}" >/dev/null 2>&1; npx eslint "$W" >> "$O/format.txt" 2>&1; git diff > "$O/format.patch") || true
+          T=_redesign/_tools/worlds; A="_redesign/$W/assets/site"
+          case "$DO" in *icon*) timeout 300 $T icon "$W" > "$O/icon.txt" 2>&1 || true; cp "$A"/icon.png "$O"/ || true;; esac
+          case "$DO" in *picture*) timeout 600 $T picture "$W" > "$O/picture.txt" 2>&1 || true; cp "$A"/og.jpg "$O"/ || true;; esac
+          case "$DO" in *check*) EVERY=1 WORLDS_SHOTS="$O/shots" timeout 2400 $T check "$W" --at-once 1 > "$O/check.txt" 2>&1 || true;; esac
+          case "$DO" in *count*) timeout 600 $T count "$W" > "$O/count.txt" 2>&1 || true;; esac
+          git status --short > "$O/status.txt"
+          python3 -m pip install -q pillow; python3 - "$O/shots" <<'P'
+          import sys,glob,os
+          from PIL import Image
+          for f in glob.glob(sys.argv[1]+'/**/*.png',recursive=True):
+              im=Image.open(f).convert('RGB'); im.thumbnail((1100,1100)); im.save(f[:-4]+'.jpg',quality=82); os.remove(f)
+          P
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'world-${{ matrix.w.name }}', path: out, retention-days: 1 }
+  keep:
+    needs: [plan, world]
+    if: always()
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'world-*', path: got, merge-multiple: true }
+      - run: |
+          git config user.name Claude && git config user.email noreply@anthropic.com
+          git checkout -q --orphan pics && git rm -rfq . && mv got pics && git add -A pics && git commit -q -m "What the checks say" && git push -q -f origin pics:claude/handoff-pics-${{ needs.plan.outputs.slot }}
