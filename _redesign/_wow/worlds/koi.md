@@ -117,3 +117,16 @@ Numbers of 29 December, phone size: first picture 1146 ms; script 5.1 / 189.3 ms
 - Whether a stranger takes the scales for the body of the fish that just leapt at him.
 
 **Where it still falls short:** Botch opens the gate, but after that those two mostly watch. The talks are the calmest place. In a wide window the koi is small. On a phone the raft and the slab leave the koi only a narrow lane beside the words.
+
+## Half built: where it stands, 31 December 2026
+
+Rebuilt from the log of the session that made it, and checked on GitHub's machines. How that was done and how far it can be trusted is in `_redesign/HANDOFF.md` on `master`.
+
+**What is there:** Complete from the first stop to the last, with a loader, an icon, a share picture and its builder's score of 17.
+
+**What is left**
+
+- **Six lines at the studio stop are a little too faint on a computer:** 4.2 to 4.4, and it has to be 4.5. The board under them is too light there. Its builder was at that when it stopped.
+- On a phone there are two short stretches without a whole line of text on the screen (warnings).
+
+**What `worlds check` said:** those six faults and two warnings. It opens after 20 s when its scripts are held back for 4. Loader test: `ok` fourteen times.
