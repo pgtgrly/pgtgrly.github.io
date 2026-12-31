@@ -57,6 +57,10 @@ export function flight({ u, t, now, eye, wide, aspect = 0.5, jump = 0, calm, roo
     yaw = 0,
     billow = 0.45,
     shake = 0.25;
+  // in a wide window the talks hang on the right, where it would be hidden
+  const aside = wide * ease(1 - Math.abs(u - 2) / 0.25);
+  x -= 0.55 * aside;
+  y += 0.07 * aside;
   // the wind
   const w = free * (1 - 0.4 * ease(u * 3));
   x += w * (0.018 * sin(now * 0.9) + 0.01 * sin(now * 2.1 + 1));

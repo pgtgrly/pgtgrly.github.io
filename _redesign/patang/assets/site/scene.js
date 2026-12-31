@@ -154,9 +154,9 @@ async function start() {
   let since = window.loading?.on ? -0.35 : 0, // seconds that somebody has been here. The loader needs a moment to go
     jump = 0, // what a tug does to the kite when it gets there
     tugs = [], // how long ago each tug left the hand
-    sent = [], // and each paper that it took along
+    sent = [], // and each small kite that one took along
     ends, // of the string
-    slips = 0, // how many slips of paper went up the string: each one is a red lantern at night
+    slips = 0, // how many went up altogether: each one is a red lamp at night
     beat = 9, // seconds since the drum
     side = false,
     night = 0, // seconds at the last stop

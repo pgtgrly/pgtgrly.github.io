@@ -93,7 +93,8 @@ export function acting(joints) {
   const lamp = (at, sway = 0) => joints.set('lamp', axis(Z, sway), at, SIZE);
 
   // Gives back where the reel is, and the kite that he writes on. `beat`: seconds since the last beat of the drum, `pull`: how
-  // far the lamps are pulled up, `tug`: 1 when somebody has just pulled at the string
+  // far the lamps are pulled up, `tug`: 1 when somebody has just pulled at the string, `stand`: his place at night, and how
+  // much room there is behind him
   return function act({ t, u, beat, side, pull = 0, tug = 0, stand }) {
     for (const n of ALL) joints.set(n, NONE, [0, 0, 0], 0);
     if (u < 1.5) {
