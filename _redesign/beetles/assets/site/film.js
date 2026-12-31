@@ -33,9 +33,9 @@ uniform float wide;
 void main() {
   vec4 own = texture(from, v);
   vec3 c = own.rgb;
-  float all = 1., cover = abs(own.a), r = .75;
+  float all = 1., cover = abs(own.a), r, begin = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) * 6.283;
   for (int i = 0; i < 34; i++) {
-    float a = float(i) * 2.39996;
+    float a = begin + float(i) * 2.39996;
     r = sqrt((float(i) + .5) / 34.);
     vec4 s = texture(from, v + vec2(cos(a), sin(a)) * r * wide * dot1);
     // what lies behind a sharp thing doesn't run over it

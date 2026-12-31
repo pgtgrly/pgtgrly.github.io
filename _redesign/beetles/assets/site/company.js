@@ -7,7 +7,7 @@ import { ground as heightAt } from './shell.js';
 import { DEEP } from './view.js';
 import { at, on, turn, scaled, moved, unit, back } from './forms.js';
 
-export const WALK = { from: -3.5, to: 1.35, z: -1.35, secs: 3.9 }; // where he goes in the first seconds
+export const WALK = { from: -2.6, to: 1.35, z: -1.35, secs: 3.4 }; // where he goes in the first seconds
 export const walkAt = (t) => mix(WALK.from, WALK.to, ease(clip(t / WALK.secs)));
 const SMALL = 0.135; // beside the big one
 

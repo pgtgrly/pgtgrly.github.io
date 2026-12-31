@@ -35,7 +35,7 @@ export function flock(bugs, shop, many, fine) {
           ];
         };
         const p = place(t);
-        if (p[2] > -4) continue;
+        if (p[2] > -9) continue;
         const z = unit(minus(p, place(t + 0.05))),
           // its back to the light
           away = unit(minus(p, lamp)),
