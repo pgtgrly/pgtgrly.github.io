@@ -1,0 +1,4 @@
+Fetching Jekyll. This happens once.
+Building caldera ...
+caldera: _redesign/caldera/assets/site/og.jpg, 73 kB
+Look at it. If the old one was better, git brings it back: git checkout -- <the file>

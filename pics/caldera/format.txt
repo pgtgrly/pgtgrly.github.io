@@ -1,0 +1,20 @@
+Checking formatting...
+[[33mwarn[39m] caldera/assets/site/crew.js
+[[33mwarn[39m] caldera/assets/site/island.js
+[[33mwarn[39m] caldera/assets/site/lava.js
+[[33mwarn[39m] caldera/assets/site/matter.js
+[[33mwarn[39m] caldera/assets/site/outline.js
+[[33mwarn[39m] caldera/assets/site/path.js
+[[33mwarn[39m] caldera/assets/site/solids.js
+[[33mwarn[39m] caldera/assets/site/stones.js
+[[33mwarn[39m] caldera/assets/site/world.js
+[[33mwarn[39m] Code style issues found in 9 files. Run Prettier with --write to fix.
+
+/home/runner/work/pgtgrly.github.io/pgtgrly.github.io/_redesign/caldera/assets/site/sparks.js
+  5:22  error  'SKY' is defined but never used. Allowed unused vars must match /^_$/u  no-unused-vars
+
+/home/runner/work/pgtgrly.github.io/pgtgrly.github.io/_redesign/caldera/assets/site/world.js
+  85:10  error  This generator function does not have 'yield'  require-yield
+
+✖ 2 problems (2 errors, 0 warnings)
+

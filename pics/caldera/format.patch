@@ -1,0 +1,250 @@
+diff --git a/_redesign/caldera/assets/site/crew.js b/_redesign/caldera/assets/site/crew.js
+index d35cec5..3264c8e 100644
+--- a/_redesign/caldera/assets/site/crew.js
++++ b/_redesign/caldera/assets/site/crew.js
+@@ -111,7 +111,8 @@ export function crewShape(s, fine, first) {
+   on('bellows', () => {
+     s.at([0, 0, 0], 0, 1, () => s.box([-20, 0, -2], [20, 4, 58], OF.wood, 0.05));
+     s.box([-13, 4, 36], [13, 6, 54], OF.leather);
+-    for (const x of [-16, 16]) for (const z of [8, 30, 50]) s.egg([x, 4.4, z], [2, 1.2, 2], OF.brass, { fine: 4 });
++    for (const x of [-16, 16])
++      for (const z of [8, 30, 50]) s.egg([x, 4.4, z], [2, 1.2, 2], OF.brass, { fine: 4 });
+   });
+   on('boat', () => boat(s, fine));
+   on('oar', () => {
+@@ -139,8 +140,10 @@ function boat(s, fine) {
+         };
+         const of = r === rows - 1 ? OF.teal : r % 2 ? OF.pale : OF.wood;
+         const [a, b, d, e] = [q(0, 0, 1.4), q(0, 1, 1.4), q(1, 0, 0), q(1, 1, 0)];
+-        if (x > 0) s.sheet(a, b, d, e, of, [c / columns, r * 0.5, (c + 1) / columns, r * 0.5 + 0.45], { both: true });
+-        else s.sheet(b, a, e, d, of, [c / columns, r * 0.5, (c + 1) / columns, r * 0.5 + 0.45], { both: true });
++        if (x > 0)
++          s.sheet(a, b, d, e, of, [c / columns, r * 0.5, (c + 1) / columns, r * 0.5 + 0.45], { both: true });
++        else
++          s.sheet(b, a, e, d, of, [c / columns, r * 0.5, (c + 1) / columns, r * 0.5 + 0.45], { both: true });
+       }
+   for (const x of [-1, 1]) s.pipe(Array.from({ length: 13 }, (_, i) => { const p = at(1, i / 12, 1); return [p[0] * x, p[1] + 1, p[2]]; }), 2.4, OF.orange, { round: 6 }); // prettier-ignore
+   for (const z of [-62, 6, 60]) s.box([-34 + Math.abs(z) * 0.14, 20, z - 8], [34 - Math.abs(z) * 0.14, 23, z + 8], OF.pale, 0.05); // prettier-ignore
+@@ -184,7 +187,18 @@ export function crew(poses) {
+     clear: () => hide(...PROPS),
+     // his feet are there, he looks that way. hands: where they are, seen from his feet, in units of the drawing
+     // look: his head to the side and up. visor: 0 up on his forehead, 1 in front of his eyes
+-    botch({ foot, turn = 0, size = 1, hands, look = [0, 0], bob = 0, shut = 0, tip = 0, visor = 0, seat = 0 }) {
++    botch({
++      foot,
++      turn = 0,
++      size = 1,
++      hands,
++      look = [0, 0],
++      bob = 0,
++      shut = 0,
++      tip = 0,
++      visor = 0,
++      seat = 0,
++    }) {
+       const base = times(axis([0, 1, 0], turn), axis([1, 0, 0], tip)),
+         k = K * size,
+         spot = (p, q = base) => turned(q, p.map((v) => v * k)).map((v, i) => v + foot[i]); // prettier-ignore
+@@ -207,7 +221,18 @@ export function crew(poses) {
+       return { spot };
+     },
+     // bend: she sits. paws: her front legs reach out so far
+-    fetch({ foot, turn = 0, size = 1, run = null, look = [0, 0], tip = 0, pant = 0, t = 0, wag = 1, lit = 1 }) {
++    fetch({
++      foot,
++      turn = 0,
++      size = 1,
++      run = null,
++      look = [0, 0],
++      tip = 0,
++      pant = 0,
++      t = 0,
++      wag = 1,
++      lit = 1,
++    }) {
+       const base = times(axis([0, 1, 0], turn), axis([1, 0, 0], tip)),
+         k = K * size,
+         rock = run === null ? 0 : 0.06 * sin(run * 2),
+@@ -228,11 +253,21 @@ export function crew(poses) {
+       poses.set(at('nose'), head, neck, size);
+       poses.set(at('lookL'), head, on([-9.5, 20, 40.4]), size);
+       poses.set(at('lookR'), head, on([9.5, 20, 40.4]), size);
+-      poses.set(at('jaw'), times(head, axis([1, 0, 0], 0.16 + 0.12 * pant * sin(t * 13))), on([0, -9, 22]), size);
++      poses.set(
++        at('jaw'),
++        times(head, axis([1, 0, 0], 0.16 + 0.12 * pant * sin(t * 13))),
++        on([0, -9, 22]),
++        size,
++      );
+       const flap = 0.14 * sin((run ?? t * 1.7) * 2);
+       poses.set(at('ear'), times(head, axis([0, 0, 1], -0.4 + flap)), on([-24, 34, 8]), size);
+       poses.set(at('ear2'), times(head, axis([0, 0, 1], -0.35 - flap * 0.4)), on([23, 30, 8]), size);
+-      poses.set(at('tail'), times(body, axis([0, 1, 0], 0.5 * wag * sin(t * 9))), put([0, 58 + hop, -44]), size);
++      poses.set(
++        at('tail'),
++        times(body, axis([0, 1, 0], 0.5 * wag * sin(t * 9))),
++        put([0, 58 + hop, -44]),
++        size,
++      );
+       const lamp = put([0, 52 + hop, 36]);
+       poses.set(at('lantern'), times(base, axis([1, 0, 0], 0.16 * sin((run ?? t * 0.9) * 2))), lamp, size);
+       poses.extra(at('lantern'), lit);
+diff --git a/_redesign/caldera/assets/site/island.js b/_redesign/caldera/assets/site/island.js
+index a23d1fc..558bbc5 100644
+--- a/_redesign/caldera/assets/site/island.js
++++ b/_redesign/caldera/assets/site/island.js
+@@ -51,7 +51,13 @@ export const FACE = {
+   out: [0, cos(TILT), sin(TILT)],
+ };
+ // and later flat on the bottom of the bay
+-export const SUNK = { at: [0, FLOOR + 0.4, 2], size: 1.62, across: [1, 0, 0], up: [0, 0, -1], out: [0, 1, 0] };
++export const SUNK = {
++  at: [0, FLOOR + 0.4, 2],
++  size: 1.62,
++  across: [1, 0, 0],
++  up: [0, 0, -1],
++  out: [0, 1, 0],
++};
+ export const onFace = ([a, b, c], f = FACE) =>
+   f.at.map((v, i) => v + (f.across[i] * a + f.up[i] * b + f.out[i] * c) * f.size);
+ 
+@@ -120,7 +126,8 @@ export function before(x, z) {
+   // the steep face with the name, and the hollow at its foot
+   const side = 1 - ease((abs(x) - 43) / 24);
+   if (side > 0 && z > 30 && z < 140) {
+-    const face = z < 57 ? 63 + (57 - z) * 0.55 : z < 79.4 ? mix(63, 26, (z - 57) / 22.4) : 25 - (z - 79.4) * 0.03;
++    const face =
++      z < 57 ? 63 + (57 - z) * 0.55 : z < 79.4 ? mix(63, 26, (z - 57) / 22.4) : 25 - (z - 79.4) * 0.03;
+     h = mix(h, face - 3.4, side * ease((z - 36) / 18) * ease((138 - z) / 24));
+   }
+   const [d, y] = r > 74 && z > 60 ? bed(x, z) : [99, 0];
+@@ -136,7 +143,8 @@ export function after(x, z) {
+   const r = hypot(x, z),
+     a = atan2(x, z),
+     q = ringAt(a);
+-  if (r < q) return FLOOR + 1.3 * noise(x * 0.06, z * 0.06) * ease((r - 50) / 20) + 5 * ease((r - q + 13) / 13);
++  if (r < q)
++    return FLOOR + 1.3 * noise(x * 0.06, z * 0.06) * ease((r - 50) / 20) + 5 * ease((r - q + 13) / 13);
+   const north = 0.5 - 0.5 * cos(a),
+     crest = 5 + 27 * north ** 1.4 + 9 * noise(a * 2.3 + 1, 7) + 5 * noise(a * 6.1, 3);
+   const gap = max(0, 1 - abs(a - 2.28) / 0.13, 1 - abs(a + 1.3) / 0.16, 1 - abs(a - 0.72) / 0.12);
+diff --git a/_redesign/caldera/assets/site/lava.js b/_redesign/caldera/assets/site/lava.js
+index db51bca..e87ebb7 100644
+--- a/_redesign/caldera/assets/site/lava.js
++++ b/_redesign/caldera/assets/site/lava.js
+@@ -157,7 +157,10 @@ export function stream({ fine }) {
+     }
+     const wide = p[3] * 1.06,
+       steep = clip((abs(q[1] - r[1]) / l) * 2.5 - 0.3),
+-      heat = (0.60 + 0.12 * noise(i * 26, 3) + 0.5 * steep - 0.1 * ease(i)) * (1 - abs(w) ** 5) * (1 - 0.25 * abs(w));
++      heat =
++        (0.6 + 0.12 * noise(i * 26, 3) + 0.5 * steep - 0.1 * ease(i)) *
++        (1 - abs(w) ** 5) *
++        (1 - 0.25 * abs(w));
+     return [p[0] + side[0] * w * wide, p[1] - 0.25 * w * w + 0.22 * noise(i * 90, w * 3), p[2] + side[1] * w * wide, clip(heat), long, w * p[3], p[4] * (1 - 0.82 * w * w), 0.5 + 0.5 * i]; // prettier-ignore
+   });
+ }
+diff --git a/_redesign/caldera/assets/site/matter.js b/_redesign/caldera/assets/site/matter.js
+index 0a2fcc5..66a1f9c 100644
+--- a/_redesign/caldera/assets/site/matter.js
++++ b/_redesign/caldera/assets/site/matter.js
+@@ -245,11 +245,15 @@ void main() {
+   vec3 mirror = sky(m) * smoothstep(-0.3, 0.2, m.y) + shine(p, m) * (0.35 + 0.65 * gloss);
+   vec3 s1 = normalize(sunDir - d);
+   mirror += sunCol * pow(max(0.0, dot(N, s1)), 90.0) * 5.0 * sun * gloss;
+-  ${fine ? `for (int i = 0; i < ${LAMPS}; i++) {
++  ${
++    fine
++      ? `for (int i = 0; i < ${LAMPS}; i++) {
+     vec3 l = lamp[i * 2].xyz - p;
+     float r = length(l), k = lamp[i * 2].w;
+     mirror += lamp[i * 2 + 1].rgb * pow(max(0.0, dot(m, l / r)), 50.0) * 4.0 * gloss * k * k / (k * k + r * r);
+-  }` : ''}
++  }`
++      : ''
++  }
+   vec3 r = mix(c * light * (1.0 - f) + mirror * f, c * (mirror * 1.2 + light * 0.3), metal);
+   r += c * how.y + own;
+   o = give(far(r, p, eye), 1.0);
+diff --git a/_redesign/caldera/assets/site/outline.js b/_redesign/caldera/assets/site/outline.js
+index e5bb0a7..e09e197 100644
+--- a/_redesign/caldera/assets/site/outline.js
++++ b/_redesign/caldera/assets/site/outline.js
+@@ -39,7 +39,12 @@ export function* outline(rows) {
+       c.scale(k * narrow * DOTS, k * DOTS);
+       c.fillText(p.letter, p.left, 0);
+       c.restore();
+-      letters.push({ x: x + (p.wide * k * narrow) / 2, y: base + TALL / 2, wide: p.wide * k * narrow, row: i });
++      letters.push({
++        x: x + (p.wide * k * narrow) / 2,
++        y: base + TALL / 2,
++        wide: p.wide * k * narrow,
++        row: i,
++      });
+       x += (p.wide * k + LETTER) * narrow;
+     }
+   });
+@@ -88,7 +93,9 @@ export function* outline(rows) {
+       a = u - i,
+       b = v - j,
+       k = j * w + i;
+-    return (dist[k] * (1 - a) + dist[k + 1] * a) * (1 - b) + (dist[k + w] * (1 - a) + dist[k + w + 1] * a) * b;
++    return (
++      (dist[k] * (1 - a) + dist[k + 1] * a) * (1 - b) + (dist[k + w] * (1 - a) + dist[k + w + 1] * a) * b
++    );
+   };
+   return { at, letters };
+ }
+diff --git a/_redesign/caldera/assets/site/path.js b/_redesign/caldera/assets/site/path.js
+index 6966a5f..f0fbef1 100644
+--- a/_redesign/caldera/assets/site/path.js
++++ b/_redesign/caldera/assets/site/path.js
+@@ -58,7 +58,7 @@ export function way(u, aspect, { start = 1 } = {}) {
+     lift = atan2(d[1], hypot(d[0], d[2]));
+   // a wide window sees less up and down, and has the words at its side
+   const high = along(u, 7) * mix(1, 0.62, wide);
+-  lift += wide * (0.02 * near(u, 0) - 0.03 * near(u, 1)) ;
++  lift += wide * (0.02 * near(u, 0) - 0.03 * near(u, 1));
+   turn += (wide * 9 * PI * near(u, 1)) / 180;
+   return { at, turn, lift, high, roll: 0, near: 0.4, wide };
+ }
+diff --git a/_redesign/caldera/assets/site/solids.js b/_redesign/caldera/assets/site/solids.js
+index 5f770f4..ca9f311 100644
+--- a/_redesign/caldera/assets/site/solids.js
++++ b/_redesign/caldera/assets/site/solids.js
+@@ -4,7 +4,6 @@
+ // (2), how hot it is, and how much it lies in the dark.
+ import { sin, cos, abs, hypot, PI, TAU, mix } from './paintbox.js';
+ 
+-
+ export function solids() {
+   const data = [],
+     index = [];
+diff --git a/_redesign/caldera/assets/site/stones.js b/_redesign/caldera/assets/site/stones.js
+index 3b017d8..486be63 100644
+--- a/_redesign/caldera/assets/site/stones.js
++++ b/_redesign/caldera/assets/site/stones.js
+@@ -51,7 +51,8 @@ export function* stones(field, { fine }) {
+       for (let k = 0; k < 6; k++) ring.push(d > 0.02 ? place(x + SIDE * cos((k * Math.PI) / 3), y + SIDE * sin((k * Math.PI) / 3)) : [x + SIDE * cos((k * Math.PI) / 3), y + SIDE * sin((k * Math.PI) / 3)]); // prettier-ignore
+       const mid = [0, 1].map((n) => ring.reduce((s, p) => s + p[n], 0) / 6);
+       let area = 0;
+-      for (let k = 0; k < 6; k++) area += ring[k][0] * ring[(k + 1) % 6][1] - ring[(k + 1) % 6][0] * ring[k][1];
++      for (let k = 0; k < 6; k++)
++        area += ring[k][0] * ring[(k + 1) % 6][1] - ring[(k + 1) % 6][0] * ring[k][1];
+       if (area < 0.5 * SIDE * SIDE) continue;
+       const luck = 0.5 + 0.5 * noise(i * 7.3 + 0.5, j * 5.1 + 0.5);
+       const high = d > 0.02 ? HIGH + luck * 0.42 : mix(0.4, 11, ease(edge / 13)) + (luck - 0.5) * 3.6 * clip(edge / 4); // prettier-ignore
+diff --git a/_redesign/caldera/assets/site/world.js b/_redesign/caldera/assets/site/world.js
+index 1b45fe0..a46a52c 100644
+--- a/_redesign/caldera/assets/site/world.js
++++ b/_redesign/caldera/assets/site/world.js
+@@ -33,7 +33,8 @@ async function slowly(steps) {
+ 
+ export async function world({ canvas, card, level, dice, rows }) {
+   const gl = canvas.getContext('webgl2');
+-  const deepFilm = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
++  const deepFilm =
++    gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+   gl.getExtension('OES_texture_float_linear');
+   if (!deepFilm && level.now === 'full') level.down('light');
+   const fine = level.now === 'full' && !!deepFilm,

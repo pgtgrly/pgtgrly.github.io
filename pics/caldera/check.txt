@@ -1,0 +1,23 @@
+Building caldera ...
+Building caldera with other words and long lists ...
+Building caldera with one of everything ...
+Building caldera without any app ...
+    caldera: opened after 8.0 s on a phone, with its scripts held back for 4
+✗ caldera: 14 faults (402 s)
+    icon: icon.png is missing, or was not made from this icon.svg and theme_color. Run: worlds icon caldera
+    contrast: “Find me” is too faint: 1.3, should be 3  [desktop, stop 5]
+    contrast: “GitHub” is too faint: 1.0, should be 4.5  [desktop, stop 5]
+    contrast: “LinkedIn” is too faint: 1.0, should be 4.5  [desktop, stop 5]
+    contrast: “X” is too faint: 1.0, should be 4.5  [desktop, stop 5]
+    contrast: “Résumé” is too faint: 1.0, should be 4.5  [desktop, stop 5]
+    contrast: “Blog” is too faint: 1.0, should be 4.5  [desktop, stop 5]
+    contrast: “That was the mountain. Tap the water, it” is too faint: 1.3, should be 4.5  [desktop, stop 5]
+    contrast: “All worlds” is too faint: 1.0, should be 4.5  [desktop, stop 5]
+    contrast: “Plain page” is too faint: 1.0, should be 4.5  [desktop, stop 5]
+    contrast: “Front page” is too faint: 1.0, should be 4.5  [desktop, stop 5]
+    contrast: “Put the mountain back” is too faint: 1.0, should be 4.5  [desktop, stop 5]
+    contrast: “Pranav Garg” is too faint: 2.4, should be 3  [without a script, screen 1]
+    contrast: “Pranav Garg” is too faint: 2.3, should be 3  [without a script, screen 1]
+    warning, words: no whole line at samples 2 and 3 of 12  [phone]
+
+1 world in 6.9 minutes: faults in 1 (caldera).
