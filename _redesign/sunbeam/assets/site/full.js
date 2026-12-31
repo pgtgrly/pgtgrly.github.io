@@ -7,6 +7,7 @@
 //   const screen = await full(canvas, s, { places, ways });
 //   screen.size()          the window has another size
 //   screen.show(i, k)      place i, or the way from there to the next, so far along it
+//   screen.warm()          paints what comes later once, while the loader is up and has time for it
 //   screen.gone            called when the card gives up
 import { sceneRatio } from './surface.js';
 import { GLOW, lamp } from './stage/lamp.js';
@@ -15,6 +16,7 @@ import { forget } from './finish.js';
 import { marks } from './light.js';
 
 const MOST = (navigator.deviceMemory ?? 8) <= 4 ? 1.85e6 : 3.15e6; // more pixels than this cost time and show nothing
+const STEP = 1 / 8; // of the way from one place to the next: something new comes into the picture about that often
 
 export async function full(canvas, s, { places, ways }) {
   const all = Object.values(places),
@@ -53,7 +55,19 @@ export async function full(canvas, s, { places, ways }) {
       fire.canvas.height = light ? Math.ceil(s.H / GLOW) : 1;
       light?.size(s.W, s.H);
     },
+    // stars, clouds, leaves and gears are painted once and kept: here, so that nobody has to wait for them on the way down
+    async warm() {
+      const end = all.length - 1;
+      for (let u = 0; u <= end && window.loading?.spare(); u += STEP) {
+        own.paint(Math.floor(u), u % 1);
+        await new Promise((go) => setTimeout(go));
+      }
+    },
     show(i, k) {
+      own.paint(i, k);
+      light?.draw({ back: c.canvas, front: near.canvas, glow: fire.canvas }, s, s.mood);
+    },
+    paint(i, k) {
       c.setTransform(s.sharp, 0, 0, s.sharp, 0, 0);
       if (light) near.setTransform(s.sharp, 0, 0, s.sharp, 0, 0);
       fire.setTransform(1 / GLOW, 0, 0, 1 / GLOW, 0, 0);
@@ -65,7 +79,6 @@ export async function full(canvas, s, { places, ways }) {
       if (k <= 0.001) all[i].draw(c, s);
       else ways[i](c, s, k, places);
       marks(near, s, i, all[i] === places.space ? 0 : all[i].lift, k);
-      light?.draw({ back: c.canvas, front: near.canvas, glow: fire.canvas }, s, s.mood);
     },
     putAway() {
       light?.putAway();

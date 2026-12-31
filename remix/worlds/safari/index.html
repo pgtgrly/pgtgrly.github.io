@@ -1,8 +1,8 @@
 ---
-weight: 39712
+weight: 142082
 layout: null
 sitemap: false
-look: {"name": "safari", "first_ink": "#ffefc7", "title": "Safari", "says": "Follow a herd to a water hole at sunset. There are eyes in the grass when the last light goes.", "theme_color": "#182334", "og_alt": "Pranav Garg in the setting sun. An elephant leads two calves past acacia trees to the water.", "pair": 138, "type": ["modak-400.woff2", "albert-sans.woff2"], "apps": "dots", "music": "alone"}
+look: {"name": "safari", "first_ink": "#1a0408", "loader": "remix/worlds/safari/loader.html", "title": "Safari", "says": "A herd runs until it is the name. You come down among it, cross a river on the backs of hippos, and after dark a lamp finds the same herd, whose eyes write the name again.", "theme_color": "#150c12", "name_first": true, "gl": true, "light": true, "og_alt": "The name Pranav Garg, written on a golden plain by hundreds of running animals. Botch and Fetch look down at it from the basket of a balloon.", "pair": 138, "type": ["modak-400.woff2", "albert-sans.woff2"], "apps": "dots", "music": "alone"}
 ---
 {%- include remix/content.html -%}{%- assign t = site.data.site -%}
 <!doctype html>
@@ -12,23 +12,71 @@ look: {"name": "safari", "first_ink": "#ffefc7", "title": "Safari", "says": "Fol
 {% include remix/site-head.html %}
 {% include remix/person.html %}
 <link rel="modulepreload" href="/remix/worlds/safari/scene.js">
-<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/stage/levels.js">
+<link rel="modulepreload" href="/remix/parts/stage/ahead.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/stage/flight.js">
+<link rel="modulepreload" href="/remix/worlds/safari/drive.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/parts/reader.js">
-<link rel="modulepreload" href="/remix/parts/faces.js">
-<link rel="modulepreload" href="/remix/parts/surface.js">
 <link rel="modulepreload" href="/remix/parts/paintbox.js">
-<link rel="modulepreload" href="/remix/worlds/safari/reserve.js">
-<link rel="modulepreload" href="/remix/worlds/safari/sun.js">
-<link rel="modulepreload" href="/remix/worlds/safari/herd.js">
-<link rel="modulepreload" href="/remix/worlds/safari/disk.js">
+<link rel="modulepreload" href="/remix/worlds/safari/stage.js">
+<link rel="modulepreload" href="/remix/worlds/safari/glass.js">
+<link rel="modulepreload" href="/remix/parts/stage/card.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
+<link rel="modulepreload" href="/remix/worlds/safari/glsl.js">
+<link rel="modulepreload" href="/remix/worlds/safari/rig.js">
+<link rel="modulepreload" href="/remix/worlds/safari/solid.js">
+<link rel="modulepreload" href="/remix/worlds/safari/sculpt.js">
+<link rel="modulepreload" href="/remix/worlds/safari/stuffs.js">
+<link rel="modulepreload" href="/remix/worlds/safari/heaven.js">
+<link rel="modulepreload" href="/remix/worlds/safari/land.js">
 <link rel="modulepreload" href="/remix/worlds/safari/water.js">
-<link rel="modulepreload" href="/remix/worlds/safari/rover.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
-<link rel="modulepreload" href="/remix/worlds/safari/lion.js">
-<link rel="modulepreload" href="/remix/worlds/safari/stars.js">
+<link rel="modulepreload" href="/remix/worlds/safari/cards.js">
+<link rel="modulepreload" href="/remix/worlds/safari/meadow.js">
+<link rel="modulepreload" href="/remix/worlds/safari/yard.js">
+<link rel="modulepreload" href="/remix/worlds/safari/air.js">
+<link rel="modulepreload" href="/remix/worlds/safari/herd.js">
+<link rel="modulepreload" href="/remix/worlds/safari/way.js">
+<link rel="modulepreload" href="/remix/worlds/safari/leaders.js">
+<link rel="modulepreload" href="/remix/worlds/safari/river.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/jeep.js">
+<link rel="modulepreload" href="/remix/worlds/safari/night.js">
+<link rel="modulepreload" href="/remix/worlds/safari/flock.js">
+<link rel="modulepreload" href="/remix/parts/kit/strokes.js">
+<link rel="modulepreload" href="/remix/parts/kit/shape.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/far.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/gnu.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/walk.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/zebra.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/impala.js">
+<link rel="modulepreload" href="/remix/worlds/safari/plain.js">
+<link rel="modulepreload" href="/remix/worlds/safari/balloon.js">
+<link rel="modulepreload" href="/remix/worlds/safari/panel.js">
+<link rel="modulepreload" href="/remix/worlds/safari/stream.js">
+<link rel="modulepreload" href="/remix/worlds/safari/studio.js">
+<link rel="modulepreload" href="/remix/parts/toys/toy.js">
+<link rel="modulepreload" href="/remix/parts/toys/fall.js">
+<link rel="modulepreload" href="/remix/parts/toys/play.js">
+<link rel="modulepreload" href="/remix/parts/toys/crowd.js">
+<link rel="modulepreload" href="/remix/parts/toys/rim.js">
+<link rel="modulepreload" href="/remix/parts/toys/grains.js">
+<link rel="modulepreload" href="/remix/worlds/safari/hours.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/tree.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/props.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/all.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/elephant.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/giraffe.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/lion.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/croc.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/egret.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/hippo.js">
+<link rel="modulepreload" href="/remix/worlds/safari/wild/crew.js">
+<link rel="modulepreload" href="/remix/worlds/safari/mounds.js">
+<link rel="modulepreload" href="/remix/worlds/safari/helpers.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
@@ -43,16 +91,16 @@ look: {"name": "safari", "first_ink": "#ffefc7", "title": "Safari", "says": "Fol
     {% include remix/exits.html %}
   </div>
   <h1 data-view><span>{{ t.name }}</span></h1>
-  <div class="introduction">
+  <div class="introduction caption">
     <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap to call the herd.</button></p>
+    <p class="aside live"><button type="button" data-tap>Tap and Fetch barks.</button></p>
   </div>
 </header>
 <main id="work">
-  <section class="stop chapter" data-stop="water" aria-labelledby="talks">
+  <section class="stop chapter water" data-stop="water" aria-labelledby="talks">
     <div class="drawing" data-view></div>
     <div class="caption">
-      <p class="aside live"><button type="button" data-tap>Tap to take a drink.</button></p>
+      <p class="aside live"><button type="button" data-tap>Tap and she drinks.</button></p>
       <h2 id="talks">The day job</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
       <ol class="catalogue entries">
@@ -63,7 +111,7 @@ look: {"name": "safari", "first_ink": "#ffefc7", "title": "Safari", "says": "Fol
   <section class="stop chapter club" data-stop="rover" aria-labelledby="studio">
     <div class="drawing" data-view></div>
     <div class="caption">
-      <p class="aside live"><button type="button" data-tap>Tap to cross the river.</button></p>
+      <p class="aside live"><button type="button" data-tap>Tap to play along.</button></p>
       <h2 id="studio">{{ t.studio.name }}</h2>
       <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
       <p>{{ cast_line }}</p>
@@ -96,7 +144,7 @@ look: {"name": "safari", "first_ink": "#ffefc7", "title": "Safari", "says": "Fol
 <footer class="stop chapter last" data-stop="milky-way">
   <div class="drawing" data-view></div>
   <div class="caption">
-    <p class="aside live"><button type="button" data-tap>Tap to follow a shooting star.</button></p>
+    <p class="aside live"><button type="button" data-tap>Tap to swing the lamp.</button></p>
     <h2>Find me</h2>
     <ul class="actions contact-rows">
       {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}

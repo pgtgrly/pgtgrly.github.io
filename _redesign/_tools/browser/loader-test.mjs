@@ -52,9 +52,9 @@ const swipe = async (page) => {
       type,
       touchPoints: type === 'touchEnd' ? [] : [{ x: 195, y, id: 1 }],
     });
-  await finger('touchStart', 650);
+  await finger('touchStart', 700); // far enough for a world that snaps from one screen to the next
   for (let i = 1; i <= 8; i++) {
-    await finger('touchMove', 650 - i * 40);
+    await finger('touchMove', 700 - i * 70);
     await wait(16);
   }
   await finger('touchEnd');
