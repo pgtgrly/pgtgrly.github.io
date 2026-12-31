@@ -1,0 +1,2 @@
+foundry: _redesign/foundry/assets/site/icon.png, 13 kB
+1 icon at 64, 32 and 16 pixels, on a light and a dark tab: /tmp/pgtgrly-worlds/icons.png

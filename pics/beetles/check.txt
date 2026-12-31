@@ -1,0 +1,19 @@
+Building beetles ...
+Building beetles with other words and long lists ...
+Building beetles with one of everything ...
+Building beetles without any app ...
+    beetles: opened after 20.1 s on a phone, with its scripts held back for 4
+✗ beetles: 9 faults (397 s)
+    contrast: “Blog” is too faint: 4.0, should be 4.5  [desktop, stop 1]
+    contrast: “Résumé” is too faint: 3.6, should be 4.5  [desktop, stop 1]
+    contrast: “Studio” is too faint: 3.5, should be 4.5  [desktop, stop 1]
+    contrast: “Plain page” is too faint: 3.5, should be 4.5  [desktop, stop 1]
+    contrast: “All worlds” is too faint: 3.7, should be 4.5  [desktop, stop 1]
+    contrast: “Sound on” is too faint: 3.8, should be 4.5  [desktop, stop 1]
+    contrast: “All worlds” is too faint: 4.4, should be 4.5  [phone, stop 1]
+    contrast: “Tap the tray.” is too faint: 4.4, should be 4.5  [phone, stop 3]
+    contrast: “April 2018” is too faint: 4.4, should be 4.5  [phone, stop 4]
+    warning, first paint: missing name  [phone, one second]
+    warning, words: no whole line at samples 2 and 3 of 12  [phone]
+
+1 world in 6.8 minutes: faults in 1 (beetles).

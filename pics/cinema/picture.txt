@@ -1,0 +1,4 @@
+Fetching Jekyll. This happens once.
+Building cinema ...
+cinema: _redesign/cinema/assets/site/og.jpg, 206 kB
+Look at it. If the old one was better, git brings it back: git checkout -- <the file>

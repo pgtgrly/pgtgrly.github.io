@@ -1,0 +1,4 @@
+Fetching Jekyll. This happens once.
+Building beetles ...
+beetles: _redesign/beetles/assets/site/og.jpg, 235 kB
+Look at it. If the old one was better, git brings it back: git checkout -- <the file>

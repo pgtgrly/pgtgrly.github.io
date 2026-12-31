@@ -1,0 +1,7 @@
+   1 of 1  foundry: stood still for 1914 ms while loading
+
+world    over  words  picture   loading  scroll  taps  script  programs  late   dots  sent  copied  canvas  rest
+-------  ----  -----  -------  --------  ------  ----  ------  --------  ----  -----  ----  ------  ------  ----
+foundry     1  0.4 s   12.9 s  1914 ms*   81 ms  0 ms  3.5 ms        12     0  0.6 M     0     0 M  0.31 M    10
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

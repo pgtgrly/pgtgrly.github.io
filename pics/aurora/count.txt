@@ -1,0 +1,7 @@
+   1 of 1  aurora: stood still for 1447 ms while loading
+
+world   over  words  picture   loading  scroll  taps  script  programs  late    dots  sent  copied  canvas  rest
+------  ----  -----  -------  --------  ------  ----  ------  --------  ----  ------  ----  ------  ------  ----
+aurora     1  0.7 s   17.5 s  1447 ms*   63 ms  0 ms  5.8 ms        11     0  0.39 M     0     0 M  0.36 M    16
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

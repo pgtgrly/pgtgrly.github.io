@@ -1,0 +1,2 @@
+aurora: _redesign/aurora/assets/site/icon.png, 10 kB
+1 icon at 64, 32 and 16 pixels, on a light and a dark tab: /tmp/pgtgrly-worlds/icons.png

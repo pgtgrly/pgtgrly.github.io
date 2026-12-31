@@ -1,0 +1,4 @@
+Fetching Jekyll. This happens once.
+Building joust ...
+joust: _redesign/joust/assets/site/og.jpg, 187 kB
+Look at it. If the old one was better, git brings it back: git checkout -- <the file>

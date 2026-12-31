@@ -1,0 +1,43 @@
+diff --git a/_redesign/patang/assets/site/flight.js b/_redesign/patang/assets/site/flight.js
+index 29800c2..7ce9291 100644
+--- a/_redesign/patang/assets/site/flight.js
++++ b/_redesign/patang/assets/site/flight.js
+@@ -134,4 +134,4 @@ export function duel(u, now, eye) {
+     ],
+     cut,
+   };
+-}; // prettier-ignore
++} // prettier-ignore
+diff --git a/_redesign/patang/assets/site/namekite.js b/_redesign/patang/assets/site/namekite.js
+index 613efbc..88fd4ac 100644
+--- a/_redesign/patang/assets/site/namekite.js
++++ b/_redesign/patang/assets/site/namekite.js
+@@ -96,7 +96,7 @@ export function* painting(rows, size) {
+   c.fillStyle = INK.cream;
+   c.fillRect(h - h * 0.9, h - size * 0.006, h * 1.8, size * 0.012);
+   return e;
+-}; // prettier-ignore
++} // prettier-ignore
+ 
+ // ---- the kite itself: paper on two canes, with the wind in it
+ const PLACE = `${VERT}
+diff --git a/_redesign/patang/assets/site/path.js b/_redesign/patang/assets/site/path.js
+index d6b2dc7..3f4621f 100644
+--- a/_redesign/patang/assets/site/path.js
++++ b/_redesign/patang/assets/site/path.js
+@@ -92,4 +92,4 @@ export function clear(x, z, w, d) {
+       low = Math.min(low, y - 2.6 + ahead * 0.035);
+   }
+   return low;
+-}; // prettier-ignore
++} // prettier-ignore
+diff --git a/_redesign/patang/assets/site/stages.js b/_redesign/patang/assets/site/stages.js
+index e9f6431..39e2921 100644
+--- a/_redesign/patang/assets/site/stages.js
++++ b/_redesign/patang/assets/site/stages.js
+@@ -149,4 +149,4 @@ export function furnish({ boxes, rounds, cloths: rest, box, round }) {
+     for (const q of old[i]) l.push(q);
+   });
+   return { people, lying, ropes, raise };
+-}; // prettier-ignore
++} // prettier-ignore

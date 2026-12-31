@@ -1,0 +1,7 @@
+   1 of 1  koi: stood still for 1906 ms while loading
+
+world  over  words  picture   loading  scroll  taps  script  programs  late    dots  sent  copied  canvas  rest
+-----  ----  -----  -------  --------  ------  ----  ------  --------  ----  ------  ----  ------  ------  ----
+koi       1  0.3 s   24.2 s  1906 ms*   50 ms  0 ms  9.5 ms        10     0  0.19 M     0     0 M  0.37 M     8
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

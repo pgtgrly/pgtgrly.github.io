@@ -1,0 +1,6 @@
+Checking formatting...
+[[33mwarn[39m] patang/assets/site/flight.js
+[[33mwarn[39m] patang/assets/site/namekite.js
+[[33mwarn[39m] patang/assets/site/path.js
+[[33mwarn[39m] patang/assets/site/stages.js
+[[33mwarn[39m] Code style issues found in 4 files. Run Prettier with --write to fix.

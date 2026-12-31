@@ -1,0 +1,7 @@
+   1 of 1  beetles: stood still for 3464 ms while loading
+
+world    over  words  picture   loading  scroll  taps  script  programs  late   dots  sent  copied  canvas  rest
+-------  ----  -----  -------  --------  ------  ----  ------  --------  ----  -----  ----  ------  ------  ----
+beetles     1  0.4 s   26.9 s  3464 ms*   84 ms  0 ms  9.5 ms        11     0  0.7 M     0     0 M  0.42 M     6
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

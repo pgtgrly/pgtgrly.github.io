@@ -1,0 +1,16 @@
+Building koi ...
+Building koi with other words and long lists ...
+Building koi with one of everything ...
+Building koi without any app ...
+    koi: opened after 20.1 s on a phone, with its scripts held back for 4
+✗ koi: 6 faults (901 s)
+    contrast: “Take PAD now or wait for PADDLE?” is too faint: 4.3, should be 4.5  [desktop, stop 2]
+    contrast: “Coming soon to iPhone” is too faint: 4.4, should be 4.5  [desktop, stop 2]
+    contrast: “Small games. Strange consequences. My st” is too faint: 4.4, should be 4.5  [desktop, stop 2]
+    contrast: “Small games. Strange consequences. My st” is too faint: 4.2, should be 4.5  [desktop, stop 2]
+    contrast: “The robot is Botch. The dog is Fetch.” is too faint: 4.4, should be 4.5  [desktop, stop 2]
+    contrast: “Visit the studio” is too faint: 4.4, should be 4.5  [desktop, stop 2]
+    warning, words: no whole line at samples 7 and 8 of 12  [phone]
+    warning, words: no whole line at samples 10 and 11 of 12  [phone]
+
+1 world in 15.2 minutes: faults in 1 (koi).

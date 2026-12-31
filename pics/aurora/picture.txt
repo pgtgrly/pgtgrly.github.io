@@ -1,0 +1,4 @@
+Fetching Jekyll. This happens once.
+Building aurora ...
+aurora: _redesign/aurora/assets/site/og.jpg, 117 kB
+Look at it. If the old one was better, git brings it back: git checkout -- <the file>

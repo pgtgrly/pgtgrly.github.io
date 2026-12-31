@@ -1,0 +1,5 @@
+ M _redesign/cinema/assets/site/icon.png
+ M _redesign/cinema/assets/site/og.jpg
+?? _redesign/_tools/checks.json
+?? _redesign/_tools/counts.json
+?? out/

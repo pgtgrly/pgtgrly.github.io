@@ -1,0 +1,5 @@
+ M _redesign/foundry/assets/site/icon.png
+ M _redesign/foundry/assets/site/og.jpg
+?? _redesign/_tools/checks.json
+?? _redesign/_tools/counts.json
+?? out/

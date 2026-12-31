@@ -1,0 +1,7 @@
+   1 of 1  cinema: stood still for 811 ms while loading
+
+world   over  words  picture  loading  scroll   taps  script  programs  late    dots  sent  copied  canvas  rest
+------  ----  -----  -------  -------  ------  -----  ------  --------  ----  ------  ----  ------  ------  ----
+cinema     1  0.3 s   11.5 s  811 ms*   54 ms  78 ms   31 ms         8     0  0.64 M     0     0 M  0.43 M     2
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

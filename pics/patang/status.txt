@@ -1,0 +1,9 @@
+ M _redesign/patang/assets/site/flight.js
+ M _redesign/patang/assets/site/icon.png
+ M _redesign/patang/assets/site/namekite.js
+ M _redesign/patang/assets/site/og.jpg
+ M _redesign/patang/assets/site/path.js
+ M _redesign/patang/assets/site/stages.js
+?? _redesign/_tools/checks.json
+?? _redesign/_tools/counts.json
+?? out/

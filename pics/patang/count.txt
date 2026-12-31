@@ -1,0 +1,7 @@
+   1 of 1  patang: stood still for 2920 ms while loading
+
+world   over  words  picture   loading  scroll  taps  script  programs  late   dots  sent  copied  canvas  rest
+------  ----  -----  -------  --------  ------  ----  ------  --------  ----  -----  ----  ------  ------  ----
+patang     1  0.4 s   12.1 s  2920 ms*    0 ms  0 ms  5.9 ms        16     0  0.6 M     0     0 M  0.45 M     2
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.

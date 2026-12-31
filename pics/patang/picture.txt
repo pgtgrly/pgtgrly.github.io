@@ -1,0 +1,4 @@
+Fetching Jekyll. This happens once.
+Building patang ...
+patang: _redesign/patang/assets/site/og.jpg, 186 kB
+Look at it. If the old one was better, git brings it back: git checkout -- <the file>

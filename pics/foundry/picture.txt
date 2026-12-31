@@ -1,0 +1,4 @@
+Fetching Jekyll. This happens once.
+Building foundry ...
+foundry: _redesign/foundry/assets/site/og.jpg, 138 kB
+Look at it. If the old one was better, git brings it back: git checkout -- <the file>

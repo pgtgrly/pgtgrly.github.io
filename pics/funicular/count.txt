@@ -1,0 +1,7 @@
+   1 of 1  funicular: stood still for 2825 ms while loading
+
+world      over  words  picture   loading  scroll  taps  script  programs  late   dots  sent  copied  canvas  rest
+---------  ----  -----  -------  --------  ------  ----  ------  --------  ----  -----  ----  ------  ------  ----
+funicular     1  0.3 s   23.1 s  2825 ms*    0 ms  0 ms  6.9 ms         7     0  0.3 M     0     0 M   0.3 M    16
+
+0 of 1 pass: none. A * is over its limit: see light in _tools/budgets.json.
