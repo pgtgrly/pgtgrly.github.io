@@ -1,5 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 @import url('/assets/site/folio.css');
+/* The words are painted on the wall of the terrace, light on dark, and printed on the cotton that hangs out to dry, dark on light. */
 :root {
   --body: 'Hind Vadodara', Verdana, sans-serif;
   --head: 'Kumar One', Georgia, serif;
@@ -14,23 +15,7 @@
   --code-ink: #fff3d9;
   --wine: #8a102e;
   --plum: #321834;
-  --pine: #07534b;
-  --paper: #fff7dc;
-  --gold: #ffbe32;
-  --exits-gap: 1.55rem;
-  --exits-size: 1.1rem;
-  --exits-side: 3.68vw;
-  --exits-ink: #ffeebd;
-  --exits-weight: 700;
-  --menu-ink: #fff9d8;
-  --menu-paper: #321834;
-  --menu-top: 0.61rem;
-  --menu-foot: 0.45rem;
-  --aside-ink: #621533;
-  --aside-mark: #b72428;
-  --aside-size: 1.06rem;
-  --aside-gap: 0;
-  --aside-weight: 700;
+  --indigo: #1b1b4d;
   --edge: repeating-linear-gradient(
     126deg,
     #fabe36 0 0.68rem,
@@ -43,578 +28,271 @@ html:has(> .front) {
   scroll-padding-top: 0;
 }
 .front {
-  overflow-x: clip;
-  background: linear-gradient(#75dcf5 0, #ffdfa3 35%, #ff9571 58%, #48204d);
-  line-height: 1.39;
+  --ink: #fff3d8;
+  --link: #ffdf9c;
+  --focus: #ffe08a;
+  --exits-face: var(--body);
+  --exits-ink: #fff6df;
+  --exits-size: 1.08rem;
+  --exits-weight: 700;
+  --exits-gap: clamp(1.1rem, 2.6vw, 3.2rem);
+  --aside-w: 34ch;
+  --way: 118svh;
+  background: #241540 linear-gradient(#1257a6, #58b3d8 40%, #f6c98a 60%, #2c1b47 74%);
+  color: var(--ink);
+  font: 400 clamp(1.08rem, 1rem + 0.3vw, 1.24rem) / 1.46 var(--body);
+  isolation: isolate;
 }
-.world {
-  display: none;
+.front .world {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100lvh;
-  max-width: none;
-  pointer-events: none;
-}
-:is(.lit, .developing) .world {
-  display: block;
-}
-html:not(.lit, .developing) :is(.view, .live),
-:is(.lit, .developing) :is(.wing, .print) {
-  display: none;
-}
-.front .menu {
-  color: var(--menu-ink);
-  background: var(--menu-paper);
-  border-bottom: 0.28rem solid;
-  border-image: var(--edge) 1;
-}
-.front .menu a {
-  text-decoration-color: #ffbd76;
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 0.075em;
-}
-.front .menu a:hover {
-  text-decoration-color: currentColor;
-}
-.front .stop {
-  position: relative;
-}
-.sky {
-  text-align: center;
-}
-.js .sky {
-  min-height: 100svh;
-}
-.sky h1 {
-  padding: 0.8em 0.31em 0.3em;
-  font: 400 clamp(2.44rem, 11vw, 8rem)/1.16 var(--head);
-  max-width: 100%;
-}
-:is(.developing, .lit) .sky {
-  display: grid;
-  grid-template-rows: auto minmax(13.6rem, 1fr) auto;
-}
-:is(.developing, .lit) .sky h1 {
-  width: min(96vw, 112rem);
+  z-index: -1;
+  width: 100%;
   height: 100%;
-  margin: auto;
-  padding: 0;
-  font-size: 0;
-  overflow: hidden;
-  color: transparent;
-}
-.parapet {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.02rem 1.55rem;
-  align-items: center;
-  padding: 0.88rem var(--exits-side) 0.96rem;
-  border-top: 0.32rem solid;
-  border-image: var(--edge) 1;
-  background: var(--plum);
-  color: #fff8dc;
-  font-size: clamp(1.24rem, 1.89vw, 1.67rem);
-  font-weight: 700;
-  line-height: 1.22;
-  --aside-ink: #ffe8ae;
-  --aside-mark: #ffbf4c;
-  --aside-side: auto;
-  --aside-size: 1.09rem;
-}
-.parapet p:first-child {
-  text-wrap: balance;
-}
-.print {
-  max-width: 94rem;
-  margin: auto;
-}
-.roof {
-  width: min(100%, 111rem);
-  margin: auto;
-  padding: clamp(3.56rem, 7.23svh, 6rem) max(3.8vw, 1rem) 4rem;
-}
-:is(.developing, .lit) .roof {
-  min-height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(0, 1.108fr) minmax(0, 1fr);
-  gap: 3.74vw;
-  align-items: center;
-}
-:is(.developing, .lit) .roof.left {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.108fr);
-}
-.left .sail {
-  grid-area: 1/1;
-}
-.view {
-  height: min(83svh, 51vw);
-}
-.sail {
-  --side: clamp(1.21rem, 2.94vw, 3.41rem);
-  --accent: var(--wine);
-  position: relative;
-  width: min(100%, 37.8rem);
-  margin: auto;
-  padding: 2.1rem var(--side) 2.41rem;
-  background:
-    linear-gradient(146deg, #ffdf8a 1.94rem, #fff0 1.99rem) top left,
-    linear-gradient(-37deg, #ffd272 2.22rem, #ffffd0 2.27rem, transparent 2.4rem) bottom right,
-    linear-gradient(109deg, #fffbde, #fff8e2 59%, #ffe6ad);
-  color: var(--ink);
-  border: 0.22rem solid var(--plum);
-  box-shadow:
-    0.41rem 0.5rem 0 -0.1rem var(--accent),
-    0.41rem 0.5rem 0 0.075rem var(--plum),
-    0 1.28rem 1.11rem -0.73rem #32183454;
-  font-size: clamp(1.1rem, 1.36vw, 1.24rem);
-}
-.sail::before,
-.sail::after {
-  content: '';
-  position: absolute;
+  visibility: hidden;
   pointer-events: none;
 }
-.sail::before {
-  top: -0.35rem;
-  left: 2rem;
-  right: 2rem;
-  height: 0.4rem;
-  background: var(--edge);
+.lit .front .world {
+  visibility: visible;
 }
-.sail::after {
-  width: 1.43rem;
-  height: 1.43rem;
-  right: 1.22rem;
-  top: 1.22rem;
-  background: radial-gradient(circle, #fff9cb 15%, #ffc027 16% 38%, var(--accent) 41%);
-  border: 0.12rem solid var(--plum);
-  box-shadow: inset 0 0 0 0.14rem var(--gold);
-  transform: rotate(45deg);
-}
-[data-stop='music'] .sail {
-  --accent: #08685d;
-  border-radius: 4rem 4rem 0.22rem 0.22rem;
-  background: linear-gradient(114deg, #ffe6aa, #fff8d4 60%, #ffdfa9);
-}
-[data-stop='music'] .sail::before {
-  inset-inline: 4rem;
-}
-[data-stop='music'] .sail::after {
-  right: 2.18rem;
-  top: 1.36rem;
-}
-[data-stop='letters'] .sail {
-  --accent: #185b79;
-  background: linear-gradient(110deg, #f6ffed, #fffcec 80%, #ffefc8);
-}
-[data-stop='lamps'] .sail {
-  --accent: #d2333e;
-  --ink: #fff5d6;
-  --link: #fff5d6;
-  --line: #ce7543;
-  --focus: #ffca5c;
-  --aside-ink: #ffe4a3;
-  --aside-mark: var(--gold);
-  padding-top: 2.82rem;
-  background:
-    linear-gradient(-38deg, #b62937 1.98rem, transparent 2.06rem) bottom right,
-    linear-gradient(117deg, #571231, #381436 65%, #301d44);
-  box-shadow:
-    inset 0 0 0 0.1rem #ffcc61,
-    0.4rem 0.44rem 0 -0.08rem var(--accent),
-    0.41rem 0.5rem 0 0.07rem var(--plum);
-}
-.sail h2,
-.sail h3 {
-  font: 400 clamp(1.7rem, 3.18vw, 2.85rem)/1.21 var(--head);
-  color: var(--wine);
-  padding-top: 0.25em;
-  margin: 0 0 0.14em;
-}
-.sail h3 {
-  color: var(--pine);
-  font-size: clamp(1.28rem, 1.81vw, 1.74rem);
-}
-.sail h2#flight-title {
-  font-size: clamp(1.37rem, 2.49vw, 2.22rem);
-  text-wrap: balance;
-}
-.sail p + p {
-  margin-top: 0.34em;
-}
-.more,
-.stars a {
+.front :where(a, button) {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   min-width: 44px;
-  min-height: 44px;
+  color: var(--link);
   font-weight: 700;
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 0.072em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
 }
-.more::after {
-  content: '';
-  width: 0.49em;
-  height: 0.49em;
-  flex: 0 0 auto;
-  border: solid currentColor;
-  border-width: 0.132em 0.132em 0 0;
-  transform: rotate(45deg);
-  margin-left: 0.37em;
-}
-.more:hover,
-.stars a:hover {
-  text-decoration-thickness: 2px;
-}
-.roof .apps {
-  --app-size: 2.75rem;
-  --app-dot: 0.74rem;
-  padding: 0.67rem 0 0.4rem;
-  margin: 0.66rem 0 0.59rem;
-  border-block: 0.09rem solid var(--line);
-}
-.roof .app {
-  padding-block: 0.22rem;
-}
-.roof .wing {
-  float: right;
-  width: min(27%, 5.9rem);
-  height: auto;
-  margin: 0.22rem 0 0.6rem 0.71rem;
-}
-.roof .apps.one-by-one > .apps-nav {
-  margin: 0 0 0.32rem 0;
-  grid-row: 1;
-  flex-wrap: wrap;
-  gap: 0.22rem;
-}
-.roof .apps-nav button[data-step] {
-  color: #fff6d9;
-  background: var(--wine);
-  box-shadow:
-    inset 0 0 0 0.11rem var(--plum),
-    inset 0 0 0 0.21rem #ffd364;
-  border-radius: 44% 44% 0.62rem;
-}
-.roof .apps-nav button[data-step]:active {
-  background: var(--pine);
-}
-.roof .apps-nav .dot::before {
-  transform: rotate(45deg);
-  border-radius: 0;
-}
-.roof .apps-nav .dot[aria-current]::before {
-  background: var(--wine);
-}
-@container (width < 17.8rem) {
-  .front .roof .apps.one-by-one > .apps-nav {
-    gap: 0.69rem;
-    margin-inline: 0;
-    justify-content: flex-start;
-  }
-  .roof .apps-nav .dot {
-    display: none;
-  }
-}
-.roof .apps-nav button:focus-visible {
-  outline: 3px solid var(--pine);
-  outline-offset: 2px;
-}
-.row,
-.stars {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.1em 1.13em;
-}
-.row h2 {
-  margin: 0;
-}
-.wire {
-  margin-top: 0.83rem;
-  padding-left: 0.11rem;
+.front :is(ul, ol) {
   list-style: none;
+  margin: 0;
+  padding: 0;
 }
-.wire li {
-  position: relative;
-  border-top: 1px solid var(--line);
+.front p {
+  margin: 0 0 0.6em;
 }
-.wire li a {
+.front .live,
+.front .view {
+  display: none;
+}
+:is(.lit, .developing) .front :is(.live, .view) {
   display: block;
-  min-height: 44px;
-  padding: 0.61rem 0 0.65rem 1.42rem;
-  text-decoration: none;
-  line-height: 1.25;
 }
-.wire li a::before {
+.front [data-tap] {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.26em;
+  text-align: inherit;
+  line-height: 1.3;
+}
+.front :is(h2, h3) {
+  font: 400 min(1.8rem, 7.3vw) / 1.16 var(--head);
+  margin: 0 0 0.45em;
+}
+
+/* ---- the terrace: the name is up in the sky, the words are on the wall ---- */
+.home .menu {
+  position: relative;
+}
+.home .menu::before {
   content: '';
   position: absolute;
-  left: 0.12rem;
-  top: 0.94rem;
-  width: 0.6rem;
-  height: 0.6rem;
-  transform: rotate(45deg);
-  border: 0.09rem solid var(--plum);
-  background: linear-gradient(45deg, var(--wine) 50%, var(--gold) 51%);
+  inset: 0 0 -2.2rem;
+  z-index: -1;
+  background: linear-gradient(#0d3f86d9, #0d3f86cc 52%, #0d3f8666 78%, transparent);
 }
-.wire li:nth-child(even) a::before {
-  background: linear-gradient(45deg, var(--pine) 50%, #da3352 51%);
+.front :is(.home, .night) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100svh;
 }
-.wire strong {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.15em;
+.front .home {
+  grid-template-rows: auto minmax(7rem, 1fr) auto;
 }
-.wire small {
-  display: block;
-  margin-top: 0.27em;
-  font-size: max(0.912rem, 0.89em);
-  color: #6b3136;
+.home h1 {
+  align-self: start;
+  margin: 0;
+  padding: 11svh 3vw 0;
+  text-align: center;
+  font: 400 clamp(3rem, min(17vw, 15svh), 12rem) / 1.02 var(--head);
+  color: #fff3d8;
 }
-.wire a:hover strong {
-  text-decoration-thickness: 2px;
+/* the kite carries the name from here on */
+.lit .home h1 {
+  color: transparent;
 }
-footer .sail h2 {
-  color: #ffe685;
+.wall {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100vw - 1.5rem, 46rem);
+  margin: 0 auto calc(1.6svh + env(safe-area-inset-bottom));
+  padding: 2.75rem 2.1rem 2.7rem;
+  text-align: center;
+  text-wrap: balance;
 }
-.stars {
-  justify-content: flex-start;
-  gap: 0.05em 1.24em;
-  border-top: 0.08rem solid var(--line);
-  padding-block: 0.45em;
+.wall .aside {
+  --aside-side: auto;
+  width: fit-content;
 }
-.stars + .stars {
-  margin-top: 0;
+.wall .lead {
+  margin: 0 auto 0.3em;
+  font-weight: 700;
 }
-.stars a,
-.stars a:visited {
+@media (max-height: 30rem) {
+  .home .wall {
+    padding-block: 2.2rem 1.9rem;
+  }
+}
+/* before the scene is there */
+html:not(.lit) .front .wall {
+  background: #2c1b47;
+}
+
+/* ---- cotton on the line ---- */
+:is(.lit, .developing) .stop:not(.night) {
+  margin-bottom: var(--way);
+}
+.stop > .words {
+  position: relative;
+}
+:is(.lit, .developing) .front .stop:not(.home, .night) .view {
+  height: 47svh;
+}
+:where(.front) .sheet {
+  --ink: #3b0d20;
+  --link: #5b0f2b;
+  --line: #7a2a3a66;
+  --focus: #5b0f2b;
   color: var(--ink);
+  box-sizing: border-box;
+  width: min(100vw - 1.5rem, 27rem);
+  margin: 0 auto;
+  padding: 3.3rem 2.15rem 3.5rem;
+  background: #f8e8c4;
 }
-@media (max-width: 66rem) {
-  .parapet {
-    justify-content: center;
-    padding: 0.72rem 1.27rem 0.41rem;
-  }
-  .parapet p:first-child {
-    width: 100%;
-  }
+:is(.lit, .developing) .sheet {
+  background: none;
 }
-@media (max-width: 47.5rem), (max-aspect-ratio: 82/100) {
-  .parapet {
-    font-size: clamp(1.12rem, 4.94vw, 1.28rem);
-  }
-  .parapet :is(p, .aside) {
-    text-wrap: balance;
-  }
-  .roof {
-    max-width: 43rem;
-    padding: 3.67rem 1.05rem 3.5rem 0.79rem;
-  }
-  :is(.lit, .developing) .roof,
-  :is(.lit, .developing) .roof.left {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.47rem;
-    align-content: center;
-  }
-  .left .sail {
-    grid-area: auto;
-  }
-  .view {
-    height: min(32.3svh, 75vw);
-  }
-  .sail {
-    --side: 1.26rem;
-    padding-block: 1.19rem 1.76rem;
-    font-size: 1.0625rem;
-    line-height: 1.34;
-  }
-  [data-stop='music'] .sail {
-    border-radius: 2.28rem 2.28rem 0.25rem 0.25rem;
-  }
-  [data-stop='lamps'] .sail {
-    padding-top: 1.79rem;
-  }
-  .sail::after,
-  [data-stop='music'] .sail::after {
-    width: 1.12rem;
-    height: 1.12rem;
-    right: 1.22rem;
-    top: 1.41rem;
-  }
-  .sail h2#flight-title {
-    font-size: clamp(1.23rem, 5.51vw, 1.73rem);
-  }
-  .sail h3 {
-    font-size: 1.21rem;
-  }
-  .wire li a {
-    padding-block: 0.46rem;
-  }
-  .roof .apps {
-    padding-top: 0.54rem;
-    margin-top: 0.39rem;
-  }
+:where(.front) .sheet + .sheet {
+  margin-top: 24svh;
 }
-@media (max-width: 22rem) {
-  .sail {
-    --side: 1rem;
-    --aside-size: 1rem;
-  }
-  .roof .apps.one-by-one > .apps-nav {
-    margin-inline: -0.6rem;
-    justify-content: center;
-    gap: 0.02rem;
-  }
-  .stars {
-    column-gap: 1em;
-  }
-  .sail h2 {
-    font-size: 1.46rem;
-  }
+.toys {
+  padding-top: 2.6rem;
 }
-@media screen and (max-width: 47.5rem) and (min-height: 45rem) and (orientation: portrait) {
-  :is(.lit, .developing) [data-stop='studio'] .view {
-    height: min(75vw, 31svh);
-  }
-  :is(.lit, .developing) [data-stop='letters'] .view {
-    height: min(75vw, 29.2svh);
-  }
-  :is(.lit, .developing) [data-stop='studio'] .sail,
-  :is(.lit, .developing) [data-stop='letters'] .sail {
-    padding-block: 1rem 1.25rem;
-  }
+.show {
+  height: 16.5rem;
+  margin: 0 -0.7rem 1rem;
 }
-@media screen and (max-width: 23rem) and (max-height: 41rem) and (orientation: portrait) {
-  :is(.lit, .developing) footer.roof {
-    padding-bottom: 1.33rem;
-  }
-  footer.roof .view {
-    height: min(27.4svh, 75vw);
-  }
-  [data-stop='lamps'] .sail {
-    padding-bottom: 1.14rem;
-  }
+.toys .apps {
+  text-align: center;
 }
-@media screen and (max-width: 47.5rem) and (orientation: portrait) {
-  :is(.lit, .developing) ol.wire {
-    margin-top: 0.51rem;
-  }
-  :is(.lit, .developing) ol.wire li a {
-    padding-block: 0.31rem;
-  }
-  :is(.lit, .developing) ol.wire li a::before {
-    top: 0.77rem;
-  }
-  :is(.lit, .developing) ol.wire small {
-    margin-top: 0.18em;
-  }
+.toys .apps-nav {
+  justify-content: center;
 }
-@media (max-height: 32rem) and (min-aspect-ratio: 6/5) {
-  .parapet {
-    justify-content: space-between;
-    padding: 0.45rem 2.42vw 0.39rem;
-    font-size: 1rem;
-    --aside-size: 0.99rem;
-    --aside-side: 0;
-  }
-  .parapet p:first-child {
-    width: auto;
-    flex: 1;
-    min-width: min(50vw, 16rem);
-    text-align: left;
-  }
-  .parapet .aside {
-    flex: none;
-  }
-  :is(.lit, .developing) .sky {
-    grid-template-rows: auto minmax(11.2rem, 1fr) auto;
-  }
-  :is(.lit, .developing) .roof,
-  :is(.lit, .developing) .roof.left {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1.67vw;
-    align-content: center;
-  }
-  .roof {
-    padding: 3.66rem 2.42vw 1.76rem 2vw;
-    max-width: none;
-  }
-  .left .sail {
-    grid-area: 1/1;
-  }
-  .sail {
-    --side: 1rem;
-    padding-block: 1rem 1.48rem;
-    font-size: 1rem;
-    --aside-size: 1rem;
-  }
-  .sail::after {
-    display: none;
-  }
-  [data-stop='music'] .sail {
-    border-radius: 1.72rem 1.72rem 0.32rem 0.32rem;
-  }
-  [data-stop='lamps'] .sail {
-    padding-top: 1.18rem;
-  }
-  .sail h2 {
-    font-size: 1.51rem;
-  }
-  .sail h2#flight-title {
-    font-size: clamp(1.03rem, 2.94vw, 1.33rem);
-  }
-  .sail h3 {
-    font-size: 1.13rem;
-  }
-  .view {
-    height: 72svh;
-  }
-  .stars {
-    gap: 0 0.87rem;
-    padding-block: 0.15rem;
-  }
-  .roof .apps.one-by-one > .apps-nav {
-    gap: 0;
-    margin-inline: -0.56rem;
-    justify-content: center;
-  }
-  .roof .wing {
-    width: 3.82rem;
-  }
-  .roof a,
-  :is(.sail, .roof) button {
-    scroll-margin-block: 3.46rem;
-  }
+.lines li + li {
+  border-top: 1px solid var(--line);
 }
-@media (forced-colors: active) {
-  .sail::after,
-  .sail::before {
-    display: none;
-  }
-  .sail {
-    background: Canvas;
-    border: 2px solid currentColor;
-  }
-  .roof .apps-nav button[data-step] {
-    border: 2px solid ButtonText;
-  }
-}
-/* Shelf of old paper in the inner rooms. */
-.ridge {
+.lines a {
   display: block;
-  width: 100%;
-  height: auto;
+  padding: 0.45em 0 0.5em;
+  line-height: 1.28;
+  color: var(--ink);
+  text-decoration-color: var(--line);
 }
+.lines b {
+  font-weight: 700;
+}
+.lines span {
+  display: block;
+  font-weight: 400;
+  font-size: 0.95em;
+  color: #5a1a2a;
+}
+:where(.front) .sheet .aside {
+  margin-top: 0.9em;
+  color: #5a1a2a;
+}
+:where(.front) .sheet .more {
+  margin: 0.2em 0 0;
+}
+@media (min-width: 60rem) {
+  :is(.lit, .developing) .front .stop:not(.home, .night) .view {
+    height: 15svh;
+  }
+  .stop > .words:not(.wall) {
+    width: 27rem;
+  }
+  .studio .words {
+    margin-left: 8vw;
+  }
+  .talks .words {
+    margin-left: auto;
+    margin-right: 8vw;
+  }
+  .writing .words {
+    margin-left: 9vw;
+  }
+}
+
+/* ---- the same terrace at night ---- */
+.night {
+  grid-template-rows: minmax(15rem, 1fr) auto;
+}
+.again {
+  display: none;
+  margin: 0;
+  padding-top: 12svh;
+  text-align: center;
+  text-transform: uppercase;
+  font: 700 min(25vw, 19svh) / 1.18 var(--body);
+  color: transparent;
+}
+:is(.lit, .developing) .again {
+  display: block;
+}
+.night h2 {
+  margin-bottom: 0.2em;
+}
+.places,
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.1rem;
+}
+.night .wall {
+  padding: 2.9rem 2rem 2.2rem;
+  font-size: 0.98em;
+}
+.night .aside {
+  --aside-w: 46ch;
+}
+.night p {
+  margin-bottom: 0;
+}
+.night a {
+  justify-content: center;
+}
+
+/* ---- the pages inside ---- */
 .inner {
   background: linear-gradient(90deg, #fff5ce, #fffaed 48%, #fff3c8);
 }
 .inner .mast > .nav {
-  background: var(--plum);
+  background: var(--indigo);
   align-items: center;
   padding-block: 0.63rem;
+  box-shadow:
+    inset 0 0.32rem #94171f,
+    inset 0 0.42rem #eddbb3;
+  padding-top: 1rem;
   border-bottom: 0.27rem solid;
   border-image: var(--edge) 1;
 }
@@ -626,8 +304,9 @@ footer .sail h2 {
   font: 400 1.33rem/1.39 var(--head);
 }
 .inner .ridge {
-  max-height: clamp(8.5rem, 23vw, 21rem);
-  object-fit: cover;
+  display: block;
+  width: 100%;
+  height: clamp(10rem, 23vw, 21rem);
 }
 .inner :is(h1, h2, h3) {
   color: var(--wine);
@@ -659,17 +338,17 @@ footer .sail h2 {
 }
 .inner .prose blockquote {
   border-color: var(--wine);
-  color: var(--pine);
+  color: #07534b;
 }
 .inner .prose pre {
-  border-inline-start: 0.34rem solid var(--gold);
+  border-inline-start: 0.34rem solid #ffbe32;
 }
 .inner .year::before {
   content: '';
   display: inline-block;
   width: 0.58em;
   height: 0.58em;
-  background: linear-gradient(45deg, var(--wine) 50%, var(--gold) 51%);
+  background: linear-gradient(45deg, var(--wine) 50%, #ffbe32 51%);
   border: 0.065em solid var(--plum);
   transform: rotate(45deg);
   margin-right: 0.44em;

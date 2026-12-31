@@ -1,6 +1,6 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
-// Wind above a pol. In each group of eight, the heavy side of the
-// dhol and the touch on the rim trade places beneath a five-note tune.
+// Wind over the roofs. A flute has the tune, a drum keeps the town together, and at night a plucked string and small bells
+// take over. Whatever the hand does is heard in the string: a tug hums, and further up the paper answers.
 import { song } from './sound/score.js';
 const cloud = [
   '0 1 2 - 4 - 5 4 | 2 1 0 - . -3 0 1 | 2 4 2 1 0 - 1 2 | 4 - - 5 4 2 1 -',
@@ -81,40 +81,51 @@ export const plan = {
     ],
   }),
   effects: {
-    gust: (b, t) => {
-      b.whoosh(t, { from: 257, to: 1261, len: 0.58, q: 2.1, gain: 0.063 });
-      b.tap(t + 0.16, { what: 'paper', size: 1.36, hard: 0.75, gain: 0.24 });
-      spool(b, t + 0.185);
-      b.string(t + 0.248, { hz: 440, from: 293.66, len: 1.18, slide: 0.184, gain: 0.088, buzz: 0.62 });
+    // the kite is caught: the string hums, the paper fills with a bang
+    caught(b, t) {
+      b.whoosh(t, { from: 1900, to: 260, len: 0.3, q: 1.6, gain: 0.12 });
+      b.string(t, { hz: 293.66, from: 146.83, len: 1.7, slide: 0.09, gain: 0.13, buzz: 0.7 });
+      b.tap(t + 0.07, { what: 'paper', size: 2.2, hard: 0.95, gain: 0.34 });
+      b.drum(t + 0.07, { hz: 98, kind: 'deep', gain: 0.24 });
+      b.whoosh(t + 0.16, { from: 240, to: 1300, len: 0.9, q: 0.9, gain: 0.08 });
     },
-    wind: (b, t) => {
+    tug(b, t) {
+      const hz = [293.66, 329.63, 369.99, 440, 493.88][Math.floor(t * 5) % 5];
+      b.string(t, { hz, from: hz * 0.72, len: 0.8, slide: 0.05, gain: 0.1, buzz: 0.55 });
+      b.tap(t, { what: 'wood', size: 1.1, hard: 0.3, gain: 0.08 });
+    },
+    // the tug has got there
+    kite: (b, t) => (
+      b.tap(t, { what: 'paper', size: 1.5, hard: 0.8, gain: 0.17 }),
+      b.brush(t + 0.05, { hz: 1500, len: 0.24, gain: 0.05 })
+    ),
+    drum: (b, t) => (stroke(b, t, 0.3, true), stroke(b, t + 0.14, 0.13, false)),
+    // fourteen strings spring tight, from the lowest to the highest, and the lamps ring on them
+    pull(b, t) {
       spool(b, t);
-      [293.66, 329.63, 369.99, 440, 493.88, 587.33].forEach((hz, j) => {
-        b.pluck(t + j * 0.052, { hz, len: 0.53, bright: 0.69, gain: 0.114 });
-      });
-    },
-    call: (b, t) => {
-      for (const j of [0, 1, 3, 4, 5, 7]) stroke(b, t + j * 0.163, j % 3 ? 0.19 : 0.31, j % 3 === 0);
-      b.tap(t + 0.52, { what: 'metal', size: 0.86, gain: 0.178, hard: 0.47 });
-      b.tap(t + 1.14, { what: 'metal', size: 0.76, gain: 0.158, hard: 0.51 });
-    },
-    string: (b, t) => {
-      b.tap(t, { what: 'wood', size: 1.31, hard: 0.26, gain: 0.21 });
-      b.whoosh(t + 0.046, { from: 1740, to: 760, len: 0.24, q: 3.1, gain: 0.046 });
-      b.brush(t + 0.151, { hz: 740, len: 0.35, gain: 0.126 });
-      b.struck(t + 0.28, { kind: 'glass', hz: 880, gain: 0.091, len: 0.94 });
-    },
-    lamp: (b, t) => {
-      b.tap(t, { what: 'paper', size: 0.74, gain: 0.132 });
-      [440, 587.33, 739.99, 987.77].forEach((hz, j) =>
-        b.struck(t + j * 0.21, { kind: 'bell', hz, len: 1.96, gain: 0.078 }),
+      [146.83, 220, 293.66, 369.99, 440, 587.33, 739.99].forEach((hz, i) => b.string(t + 0.028 * i, { hz, from: hz * 0.5, len: 1.9, slide: 0.16, gain: 0.06, buzz: 0.4 })); // prettier-ignore
+      b.drum(t + 0.24, { hz: 73.4, kind: 'deep', gain: 0.32 });
+      [880, 1174.66, 1479.98, 1760, 2349.3].forEach((hz, i) =>
+        b.struck(t + 0.3 + 0.07 * i, { kind: 'bell', hz, len: 2.4, gain: 0.05 }),
       );
     },
-    turn: (b, t) => {
-      b.pluck(t, { hz: 587.33, bright: 0.58, gain: 0.09, len: 0.42 });
-      b.tap(t + 0.052, { what: 'paper', size: 1.03, gain: 0.114 });
-    },
-    breeze: (b, t) => b.whoosh(t, { from: 511, to: 1337, len: 0.63, q: 0.82, gain: 0.032 }),
+    app: (b, t) => (
+      b.tap(t, { what: 'paper', size: 1, gain: 0.12 }),
+      b.pluck(t + 0.05, { hz: 587.33, bright: 0.6, gain: 0.08, len: 0.4 })
+    ),
+    air: (b, t) => b.whoosh(t, { from: 420, to: 1200, len: 0.6, q: 0.8, gain: 0.035 }),
+    'fall-land': (b, t) => b.tap(t, { what: 'paper', size: 1.3, hard: 0.6, gain: 0.12 }),
+    'fall-pop': (b, t) => [440, 493.88, 587.33, 739.99, 880].forEach((hz, i) => b.pluck(t + 0.05 * i, { hz, len: 0.5, bright: 0.8, gain: 0.1 })), // prettier-ignore
+    'crowd-gate': (b, t) => (b.brush(t, { hz: 900, len: 0.2, gain: 0.08 }), b.pluck(t + 0.05, { hz: 739.99, len: 0.3, bright: 0.7, gain: 0.08 })), // prettier-ignore
+    'crowd-pull': (b, t) => b.whoosh(t, { from: 180, to: 760, len: 0.7, gain: 0.13, q: 2 }),
+    'crowd-fling': (b, t) => (
+      b.whoosh(t, { from: 1200, to: 240, len: 0.5, gain: 0.14 }),
+      stroke(b, t, 0.18, true)
+    ),
+    'rim-bounce': (b, t) => b.struck(t, { kind: 'glass', hz: 1318.5, len: 0.6, gain: 0.045 }),
+    'rim-shatter': (b, t) => (b.tap(t, { what: 'glass', size: 0.8, hard: 0.8, gain: 0.12 }), b.struck(t, { kind: 'glass', hz: 1760, len: 0.9, gain: 0.05 })), // prettier-ignore
+    'rim-pop': (b, t) => [1174.66, 1479.98, 1760].forEach((hz, i) => b.struck(t + 0.05 * i, { kind: 'glass', hz, len: 0.8, gain: 0.06 })), // prettier-ignore
+    'grains-slide': (b, t) => b.brush(t, { hz: 3000, len: 0.5, gain: 0.08 }),
   },
-  on: { app: 'turn', stop: 'breeze' },
+  on: { stop: 'air' },
 };
