@@ -56,7 +56,11 @@ export function card(gl) {
     linked(gl, p, () => {
       if (!gl.getProgramParameter(p, gl.LINK_STATUS))
         throw new Error(gl.getProgramInfoLog(p) || 'no program');
-      for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) {
+      const list = Array.from({ length: gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) }, (_, i) => i),
+        // what lies in a block has no place of its own, and every question to the card takes a while
+        inside = list.length ? gl.getActiveUniforms(p, list, gl.UNIFORM_BLOCK_INDEX) : list;
+      for (const i of list.reverse()) {
+        if (inside[i] >= 0) continue;
         const { name, type } = gl.getActiveUniform(p, i);
         where[name.replace('[0]', '')] = { at: gl.getUniformLocation(p, name), type };
       }

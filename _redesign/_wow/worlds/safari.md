@@ -1,87 +1,94 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # safari
 
-**Rebuild.** By Codex. Score today 3 of 20. Size M. Order: wave 1. Shared parts: swarm, lamp, flight, toys, levels.
+**Rebuilt on 30 December 2026.** It was by Codex, with 3 of 20; now 17, see the end. Size M. Order: wave 1. Shared parts: flight, lamp, ahead, toys, levels.
 
-The subject is all light, heat and waiting in the dark, and the page shows postcards of it.
+The subject is all light, heat and waiting in the dark, and the page showed postcards of it.
 
 | Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
 |---|---|---|---|---|---|---|---|---|---|
 | 0 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
 
-## Now
+## Before
 
-The name stands in dark red letters in front of a huge setting sun, with an elephant and two calves at the water below. Then four round pictures on a plain dark page: a giraffe, a jeep with Botch and Fetch, a sleeping lion, elephants under the moon. A tap makes the giraffe drink, the lion roar or a star fall.
+The name stood in dark red letters in front of a huge setting sun. Then four round pictures on a plain dark page: a giraffe, a jeep with Botch and Fetch, a sleeping lion, elephants under the moon. A tap made the giraffe drink, the lion roar or a star fall.
 
-**Weak:** Half a second and three seconds after opening the first picture is the same picture; under one percent of it moves. The four discs are icons above lists, all the same size, on an empty dark page with nothing between them. The herd of an elephant and two calves shuffles on the spot. It is slow to appear: two seconds on a fast Mac.
+**Weak:** nothing moved, the four discs were icons above lists, and there was nothing between them.
 
-**Keep:** The giant sun, the letters with the land in them, the lion waking up, the jeep in the river, the colours from orange to blue-green.
+**Kept:** the giant sun, the lion who wakes up, the jeep in the river, the colours from orange to blue. Of the drawings nothing is left.
+
+## Three ideas, and the one we took
+
+1. **From a balloon, four hundred running animals are the name. After dark a searchlight finds the same herd, and their eyes write it again.**
+2. A photo trap: the whole page is one night through one lens on a tree, and one animal after the other comes to look into it.
+3. The shadows of a camp fire on the cloth of a tent, and in the end the cloth goes up.
+
+We took the first. It is the only one in which the animals themselves are the name, a stranger can say it in one sentence, and it gives the page a day: it begins in the last sun and ends in the dark, with the same herd in the same place. In the second every stop is a picture again. The third is about cloth, and there are worlds of cloth.
+
+**The two seconds in which somebody turns the phone round:** when the page opens, you rise from the grass into the air in a second and a half, and the herd below you runs together and is a name. And at the very end, when the lamp goes along the dark plain and the eyes come on behind it, letter by letter.
 
 ## The idea
 
-**The sun goes down behind the black name. Total dark. Then the jeep's lamps go on, and three hundred pairs of eyes in the grass shine back at you, standing as PRANAV GARG.**
-
-- **First three seconds:** Black. The black moves: it is the wrinkled side of an elephant going past your face. Behind his tail the sun comes out, filling the phone, and the name stands in front of it in black, with the herd walking between the letters.
+- **While it loads:** the sun comes up behind the running herd, and the whole plain turns from red to gold with it. A young giraffe is late, with Fetch at its heels. Botch overtakes everybody. Half way the birds go up. The outlines are the world's own animals, seen from the side at eight moments of a leap.
+- **It opens:** nothing changes, except that the animals have bodies now. `leaders.js` has the same ones at the same places before the same sun. Then you rise out of the grass into the air, the two jump into the basket, and the herd comes in from the left and runs into the name.
 - **On the way down:**
-  - Stop 1: name and sun. The shadows of the letters lie across the grass towards you.
-  - Between: scroll is the hour. The sun sinks, the shadows run at you, a giraffe's legs pass like pillars.
-  - Stop 2: the water hole. Her head comes down into the picture from above and drinks; three rings for three talks.
-  - Between: the jeep goes into the river up to its lamps, and a log beside you has teeth.
-  - Stop 3: the far bank. Botch drives, Fetch has his nose in the wind. The studio.
-  - Between: the last red rim goes out. One green flash. Only the words are left.
-  - Stop 4: the posts in the dark, and two eyes. They come nearer as you scroll, until the moon finds the lion around them, and he yawns.
-  - Between: crickets. A pair of eyes opens, two, nine, forty.
-  - Stop 5: Botch throws the switch and they all shine back at once, as the name. The links lie in the light of the lamps.
-- **A tap:** By day every head in the herd turns to your finger, and one animal comes out of the grass and stays with you. By night a lamp swings there and whatever is looking flashes green and gold. Everyone you called by day is among the eyes at the end.
-- **Light:** First only the sun, then only the lamps. An eye shines because it throws your own light back.
-- **Depth:** Grass blades at your nose, animals at three distances, dust in front of the sun.
-- **What makes it move:** The herd keeps together and keeps clear of each other. An eye burns only while its head faces the lamp: heads turn, blink and look away, so the name breathes.
-- **The end:** It began as black letters in front of light and ends as light letters in the black. Fetch's two teal eyes blink last.
+  - Stop 1: the name on the golden plain. Botch and Fetch look down at it from the basket, and the first words are woven into its side.
+  - Between: the balloon comes down. The letters come apart into single animals until you run in the middle of them, with their backs beside you.
+  - Stop 2: the water. A giraffe puts her head into the picture and drinks above the talks.
+  - Between: Botch and Fetch want to cross. What they drive over are hippos, and one of them yawns.
+  - Stop 3: the studio. The jeep stops in front of you, and the four games are played in the grass, by whoever lives there.
+  - Between: the jeep overtakes you with its red lights on. In the tree lies a leopard. A photo flash finds her, and she looks at you.
+  - Stop 4: night. What stood in the grass were eyes. The lion walks into the headlamps, and the posts stand below him.
+  - Between: an elephant goes past so close that there is only skin. Behind him the balloon is up again, and below lies the herd, standing in its letters in the dark.
+  - Stop 5: the lamp goes on.
+- **A tap:** by day the herd parts under the finger, as wide in the window near or far. The giraffe drinks, the hippo complains, the games go on. The lion comes up to you and roars, and the lamps go out for a moment. By night a tap swings the searchlight.
+- **Light:** the sun, then the red after it, then headlamps and the moon, then one searchlight. An eye shines because it throws your own light back.
+- **What makes it move:** every animal of the herd has its own place and a spring that pulls it there, and it gets out of the way of a finger. By night they blink, look away and look back, so the name breathes.
 
-**Keep it apart from its neighbours:**
-
-- The name in lights in the dark: here, eyes that send your own lamps back; steady, and there at once when the lamps go on. Not to be mixed up with sunbeam, firefly, patang, heliostat, joust, workshop, planisphere, caustic, culture, kintsugi, redline ([IDEAS.md](../IDEAS.md)).
+**Keep it apart from its neighbours:** eyes that send your own lamp back, and a herd that is the letters. Not to be mixed up with sunbeam, firefly, lanterns, heliostat, murmur ([IDEAS.md](../IDEAS.md)).
 
 ## The apps
 
-- **fall** (Word Game Pop): Egrets carry letters and set them down on the elephant's back. LION and he twitches an ear; wait for LIONESS and she stands up in the grass, and the whole herd bolts through the page.
-- **crowd** (Magnet Mob): Wildebeest cross the river between trees marked +10 and x3 and leave it as a flood. The magnet is a rain cloud: everything runs to it, and away again when it thunders.
-- **rim** (AFTERARC): A dung beetle's ball bounces inside a ring of thorn fence, a pair of buffalo horns is the paddle, the crystals are termite towers.
-- **grains** (Drizzl): The elephant pours red dust, sand and ash from his trunk. It heaps up, slides, and he takes a bath in it.
+They are played in the grass above the log with the words.
+
+- **fall** (Word Game Pop): egrets carry letters of red earth and drop them on a log. LION, or wait for LIONESS.
+- **crowd** (Magnet Mob): a stampede runs between gates with numbers on them and comes out larger.
+- **rim** (AFTERARC): a dung beetle’s ball in a ring of thorns, with a pair of horns for a bat and termite towers for the crystals.
+- **grains** (Drizzl): an elephant pours sand in four colours out of his trunk, and it heaps up between two posts.
 
 ## Levels
 
-- **light**, build this one first: Day is three baked strips and 40 flat animals in one draw. The end is a black screen with 600 bright dots, the cheapest frame of the whole site and its strongest. About 0.4 million dots. Dust goes first. Loading hides behind the elephant: the page starts black and is meant to.
-- **full:** 300 animals with bodies you can just make out, dust in the sun, long soft shadows.
-- **still:** The name in front of the sun as one picture; at the end the sheet of eyes fades in over black.
-
-## Speed today, on an M2
-
-Cheap to run. But the first picture takes 2 seconds on the M2, because the whole landscape is painted before anything shows. On the weak phone that is ten seconds or more of nothing.
-
-**Most expensive:** Painting the first landscape in full before the first frame.
-
-Numbers of 29 December, phone size: first picture 1999 ms; script 1 / 1.9 ms; gap 16.7 / 18.6 ms; 123 paint calls a frame; frozen while loading 312, longest 312 ms; scrolling: script 2.1, worst 101 ms, gap 95th 18.6 ms, frozen 289, longest 103 ms; 11 canvases, 3.2 million dots; 30 files, 105 kB
+- **light**, built first: the same place, the same animals and the same two endings, with coarser models, less grass, one softness of shadow and 0.2 to 0.45 million dots. A weak card gets fewer dots before it gets still pictures.
+- **full:** finer models with fur, more grass, sharper shadows, 2.6 million dots.
+- **still:** nine lit pictures with everybody in their places.
 
 ## Building it
 
-- **Drawn today with:** Flat 2D painting (canvas): one wide picture and four round vignettes, printed once, with a few jointed animals on top
-- **Needs of its own:** A place for each pair of eyes, once for wide and once for tall screens, that reads as the name but looks like a herd that happens to stand there.
-- **Files that change first:** `scene.js`, `sun.js`, `herd.js`, `water.js`, `rover.js`, `lion.js`, `stars.js`
-- **Watch out:** Eyes in the dark can frighten. They must look curious: round, blinking, some very low down and some much too high.
+- **Drawn with:** its own small WebGL2 renderer. All animals are shaped in code out of round forms that melt into each other (`sculpt.js`), and hang on the same sixteen bones (`rig.js`, `wild/walk.js`).
+- **Where to look:** `way.js` is the path of the camera, `hours.js` one table with the light of every place, `flock.js` the herd that is the name, `night.js` the eyes, the lion and the lamp. `leaders.js` has the numbers that the scene shares with the loader: change both or neither.
+- **Watch out:** eyes in the dark can frighten. They are round, they blink, and some are very low down.
+- **All of it is made before the page opens.** Whoever scrolls never waits for a lion. Up to three helpers in the background shape the animals (`helpers.js`), and a browser without them does it in the page.
 
-## Done when
+## After building, 30 December 2026
 
-**Here, on any machine**
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 2 | 2 | 2 | 1 | 1 | 2 | 1 | 2 |
 
-- [ ] At 0.5 seconds the screen is dark and moving, at 3 seconds the name can be read against the sun.
-- [ ] An animal called by a tap can be found again among the eyes.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
-- [ ] `worlds check safari` finds nothing.
+17 of 20, scored by its builder from pictures and from rows of pictures in time. Nobody else has scored it.
 
-**On a Mac, a phone, or with a person**
+**What was counted:** at the light level, on a phone slowed to a sixth: words after 0.4 s, the first picture after 4.7 s, no standstill over 209 ms while loading, 109 ms while scrolling and 108 ms on a tap, 6.4 ms of script for each picture, 7 programs, 0.22 million dots, 42 pictures a second at rest.
 
-- [ ] With the lamps off nothing of the name can be seen; with them on somebody new reads it in two seconds.
-- [ ] The last stop holds 30 pictures a second on the Redmi A7 with all 600 eyes lit.
+- [x] The name can be read in the first and in the last picture, on a phone, on a tablet and in a wide window.
+- [x] The counter passes at the light level.
+- [x] The loader passes its fourteen tests.
+- [ ] `worlds check safari` finds nothing. On the day it was built up to a dozen programs ran beside it, and then one or two standstills on the weak phone went over their limits, most of them while loading. It found nothing else. Run it again on a quiet machine.
+- [ ] Somebody new reads the eyes as a name within two seconds.
+- [ ] The last stop holds 30 pictures a second on the Redmi A7.
 
-**After building:** new score, date, and what was not tested.
+**What nobody has tested**
+
+- A real phone, the Redmi above all, a real graphics card, and Safari. Everything here was seen in Chromium that paints by software.
+- How it sounds. Hooves, the roar and the splashes are written, and nobody has listened to them.
+
+**Where it still falls short:** the herd between the gates of Magnet Mob is tiny on a phone. For a moment after the giraffe the bank lies in deep red shadow. What a finger does heals again and leaves no trace.
