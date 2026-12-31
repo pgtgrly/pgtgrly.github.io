@@ -2,9 +2,9 @@
 // A long piece of film that runs past the eye, as wide as the window. In each frame of it is what is played just now. While it
 // covers everything, one place becomes the next.
 import { shapes } from './mesh.js';
-import { luck } from './sums.js';
+import { luck, step } from './sums.js';
 
-const FRAMES = 7;
+const FRAMES = 4;
 export function strip(w, sheet) {
   const { S, s } = w;
   let film = null,
@@ -69,7 +69,9 @@ export function strip(w, sheet) {
         film: w.film,
         lens: [0, 0, 1e6],
         cloth: [0, 0, 1, 1],
-        look: [1.25, 1.25, 0, 1],
+        // a quick finger pulls it past faster than an eye can follow. Then each frame is one colour, as it would be, and
+        // nothing blinks
+        look: [1.25, 1.25, 7 * step(0.3, 0.85, Math.abs(s.speed)), 1],
         above: [0, 0, 0],
       });
     },

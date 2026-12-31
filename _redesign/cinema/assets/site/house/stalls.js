@@ -449,7 +449,12 @@ export function stalls(w) {
         look: [1.3, 0.8, 0.85, 0],
         above: frame.above,
       });
-    if (nose > -0.4 && nose < r.eye + LONG + 3) trainOn();
+    if (nose > -0.4 && nose < r.eye + LONG + 3) {
+      // over your head it goes in its own steam. The faster it goes, the thicker, so that fire and axles do not blink
+      const over1 = step(r.eye - 4, r.eye + 1, nose);
+      if (over1) S.light({ ...frame, haze: [frame.haze[0] + over1 * (0.05 + 0.5 * step(0.25, 1.2, Math.abs(s.speed))), mix(0.9, 0.4, over1), 0.35, 0] }); // prettier-ignore
+      trainOn();
+    }
   };
   own.after = (cam) => {
     const frame = own.values(cam);

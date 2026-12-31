@@ -23,7 +23,7 @@ precision highp float;
 uniform sampler2D film;
 uniform vec3 eye, lens;
 uniform vec4 cloth; // middle and half its size
-uniform vec4 look; // how bright, how much comes through, how loose it hangs, and 1 for a frame that is not thrown but looked through
+uniform vec4 look; // how bright, how much comes through, how loose it hangs (or how blurred it is), and 1 for a frame that is not thrown but looked through
 uniform vec3 above;
 in vec3 P, N;
 in vec2 home;
@@ -36,11 +36,11 @@ void main() {
   vec3 hit = lens + (P - lens) * (lens.z / (lens.z - P.z));
   vec2 q = look.w > 0.5 ? home : (hit.xy - cloth.xy) / cloth.zw;
   float in1 = step(max(abs(q.x), abs(q.y)), 1.0);
-  vec3 c = texture(film, q * 0.5 + 0.5).rgb;
+    vec3 c = texture(film, q * 0.5 + 0.5, look.w > 0.5 ? look.z : 0.0).rgb;
   c *= c * in1;
   float turned = abs(dot(n, normalize(lens - P)));
   // folds: what hangs slanting gets less, and shades what is under it
-  float shade = mix(1.0, turned * turned, look.z);
+    float shade = look.w > 0.5 ? 1.0 : mix(1.0, turned * turned, look.z);
   // threads, only seen from near
   float far1 = length(eye - P), near = smoothstep(7.0, 1.5, far1);
   float weave = 1.0 + near * 0.1 * (sin(home.x * 260.0) * sin(home.y * 260.0));
