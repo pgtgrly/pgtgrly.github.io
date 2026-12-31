@@ -1,0 +1,14 @@
+Fetching Jekyll. This happens once.
+Building slalom ...
+Building slalom with other words and long lists ...
+Building slalom with one of everything ...
+Building slalom without any app ...
+✗ slalom: 4 faults (128 s)
+    icon: icon.png is missing, or was not made from this icon.svg and theme_color. Run: worlds icon slalom
+    console: ReferenceError: Cannot access 'breath' before initialization
+    at start (http://localhost:44027/remix/worlds/slalom/scene.js:51:1)
+    at http://localhost:44027/remix/worlds/slalom/scene.js:33:1  [stops, desktop]
+    start: the world did not start within two minutes  [stops, desktop]
+    scene: the scene is there but cannot be seen  [desktop]
+
+1 world in 2.5 minutes: faults in 1 (slalom).

@@ -1,0 +1,297 @@
+diff --git a/_redesign/slalom/assets/site/cloud.js b/_redesign/slalom/assets/site/cloud.js
+index a5f14fa..66281c3 100644
+--- a/_redesign/slalom/assets/site/cloud.js
++++ b/_redesign/slalom/assets/site/cloud.js
+@@ -78,16 +78,28 @@ export function cloud({ many, wide }) {
+           [ahead, tall] = lobe(x),
+           a = up * PI * 0.56,
+           high = HIGH * tall * grow * (back ? 1.22 : 1),
+-          y = low + high * (sin(a) ** 1.15) * (up < 0.9 ? 1 : 1 - (up - 0.9) * 0.6) + 1.2,
++          y = low + high * sin(a) ** 1.15 * (up < 0.9 ? 1 : 1 - (up - 0.9) * 0.6) + 1.2,
+           // a bulging front: the foot is a little behind the nose
+-          at = z + ahead + (back ? -16 : 0) + 6 * sin(min(1, up * 3.4) * PI * 0.5) - 6 - 30 * (1 - cos(a)) ** 1.25,
+-          size = mix(2.5, 9.5, ease(up * 1.05) ** 0.8) * p[k + 3] * (0.35 + 0.65 * grow) * (back ? 1.3 : 1) * more,
++          at =
++            z +
++            ahead +
++            (back ? -16 : 0) +
++            6 * sin(min(1, up * 3.4) * PI * 0.5) -
++            6 -
++            30 * (1 - cos(a)) ** 1.25,
++          size =
++            mix(2.5, 9.5, ease(up * 1.05) ** 0.8) * p[k + 3] * (0.35 + 0.65 * grow) * (back ? 1.3 : 1) * more,
+           solid = ease(up / 0.07) * (1 - ease((up - 0.93) / 0.07)) * much;
+         if (solid < 0.01 || !sees(x, y, at, size)) continue;
+         // the sun is behind it: the top is on fire, the front lies in its own shade
+         const day = sun * mix(0.1, 1, ease((up * tall - 0.34) / 0.6)) * (0.75 + 0.5 * p[k + 2]),
+           w = mix(0.8, 1.1, ease(up * 1.3)) * (0.92 + 0.16 * p[k + 2]);
+-        puffs.put(x, y, at, size, p[k + 5], { turn: p[k + 4], solid, sun: day, ink: [w * 0.97, w, w * 1.02] });
++        puffs.put(x, y, at, size, p[k + 5], {
++          turn: p[k + 4],
++          solid,
++          sun: day,
++          ink: [w * 0.97, w, w * 1.02],
++        });
+       }
+       return [from, puffs.used - from];
+     },
+diff --git a/_redesign/slalom/assets/site/drive.js b/_redesign/slalom/assets/site/drive.js
+index 53d4738..a5f6113 100644
+--- a/_redesign/slalom/assets/site/drive.js
++++ b/_redesign/slalom/assets/site/drive.js
+@@ -39,7 +39,12 @@ export async function drive(gl, canvas, plan) {
+     H: 0,
+     // where the words of a stop are in the window now, in px
+     said(f) {
+-      return { top: f.words.y - scrollY, bottom: f.words.y + f.words.h - scrollY, x: f.words.x, w: f.words.w };
++      return {
++        top: f.words.y - scrollY,
++        bottom: f.words.y + f.words.h - scrollY,
++        x: f.words.x,
++        w: f.words.w,
++      };
+     },
+     get calm() {
+       return level.now === 'still' || motion.matches;
+diff --git a/_redesign/slalom/assets/site/hours.js b/_redesign/slalom/assets/site/hours.js
+index 158fabc..86c8f8b 100644
+--- a/_redesign/slalom/assets/site/hours.js
++++ b/_redesign/slalom/assets/site/hours.js
+@@ -114,7 +114,8 @@ export function hour(u) {
+     t = ease((u - a) / (b - a)),
+     now = {};
+   for (const k in from)
+-    now[k] = typeof from[k] === 'number' ? mix(from[k], to[k], t) : from[k].map((v, j) => mix(v, to[k][j], t));
++    now[k] =
++      typeof from[k] === 'number' ? mix(from[k], to[k], t) : from[k].map((v, j) => mix(v, to[k][j], t));
+   const [high, side] = now.sun;
+   now.way = [sin(side) * cos(high), sin(high), -cos(side) * cos(high)];
+   return now;
+diff --git a/_redesign/slalom/assets/site/land.js b/_redesign/slalom/assets/site/land.js
+index 6fd6d1c..316694c 100644
+--- a/_redesign/slalom/assets/site/land.js
++++ b/_redesign/slalom/assets/site/land.js
+@@ -232,7 +232,11 @@ export function land(glass, { level, fine }) {
+         const at = (s, j) => {
+           const x = (j - 0.5) * wide,
+             // beside the name the ridge goes down
+-            edge = y + 0.4 * wave(x, 0.07) + 0.2 * wave(x, 0.31, 2) - fall * max(0, abs(x) / half - 0.62) ** 1.6 * 3,
++            edge =
++              y +
++              0.4 * wave(x, 0.07) +
++              0.2 * wave(x, 0.31, 2) -
++              fall * max(0, abs(x) / half - 0.62) ** 1.6 * 3,
+             lip = z + 1.6 * wave(x, 0.05, 1);
+           if (s < 0.2) {
+             const t = 1 - s / 0.2;
+diff --git a/_redesign/slalom/assets/site/letters.js b/_redesign/slalom/assets/site/letters.js
+index b6cc52b..647af7b 100644
+--- a/_redesign/slalom/assets/site/letters.js
++++ b/_redesign/slalom/assets/site/letters.js
+@@ -66,7 +66,9 @@ function* outline(char, bold) {
+       q = v - j,
+       g = (r) => a[r] - b[r],
+       r = i + j * W;
+-    return ((g(r) * (1 - p) + g(r + 1) * p) * (1 - q) + (g(r + W) * (1 - p) + g(r + W + 1) * p) * q) / h + bold;
++    return (
++      ((g(r) * (1 - p) + g(r + 1) * p) * (1 - q) + (g(r + W) * (1 - p) + g(r + W + 1) * p) * q) / h + bold
++    );
+   };
+   return { at, wide: w / h + 2 * bold };
+ }
+diff --git a/_redesign/slalom/assets/site/puffs.js b/_redesign/slalom/assets/site/puffs.js
+index 1963291..f68f95d 100644
+--- a/_redesign/slalom/assets/site/puffs.js
++++ b/_redesign/slalom/assets/site/puffs.js
+@@ -203,7 +203,9 @@ export function puffs(glass, { most, fine, size }) {
+           u = a * a * (3 - 2 * a),
+           v = b * b * (3 - 2 * b),
+           g = (p, r) => net[((p % 24) + 24) % 24 + ((r + 24) % 24) * 24]; // prettier-ignore
+-        return (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - v) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * v;
++        return (
++          (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - v) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * v
++        );
+       };
+       for (let j = 0; j < T; j++)
+         for (let i = 0; i < T; i++) {
+@@ -216,7 +218,15 @@ export function puffs(glass, { most, fine, size }) {
+           dot(WISP, i, j, 128 + x * 90, 128 + y * 90, 200 * w + 60, min(1, thin) * 178);
+           const g = max(0, 1 - r);
+           dot(SHINE, i, j, 128, 128, 255, 255 * min(1, g ** 3 + 0.6 * max(0, 1 - r * 7) ** 2));
+-          dot(FLAKE, i, j, 128, 128, 255, 255 * min(1, max(0, (0.62 - r) * 9)) * (0.72 + 0.28 * min(1, r * 2)));
++          dot(
++            FLAKE,
++            i,
++            j,
++            128,
++            128,
++            255,
++            255 * min(1, max(0, (0.62 - r) * 9)) * (0.72 + 0.28 * min(1, r * 2)),
++          );
+           dot(STREAK, i, j, 128, 128, 255, 255 * max(0, 1 - Math.abs(y) ** 1.2) ** 2 * cos(x * PI * 0.5));
+         }
+       yield;
+@@ -231,7 +241,15 @@ export function puffs(glass, { most, fine, size }) {
+     get room() {
+       return most - used;
+     },
+-    put(x, y, z, big, picture, { turn = 0, solid = 1, sun = 1, ink = [1, 1, 1], kind = CLOUD, long = 1 } = {}) { // prettier-ignore
++    put(
++      x,
++      y,
++      z,
++      big,
++      picture,
++      { turn = 0, solid = 1, sun = 1, ink = [1, 1, 1], kind = CLOUD, long = 1 } = {},
++    ) {
++      // prettier-ignore
+       if (used >= most) return;
+       const k = used++ * NUMBERS;
+       numbers[k] = x;
+diff --git a/_redesign/slalom/assets/site/scene.js b/_redesign/slalom/assets/site/scene.js
+index 4db4f0a..7cd9d80 100644
+--- a/_redesign/slalom/assets/site/scene.js
++++ b/_redesign/slalom/assets/site/scene.js
+@@ -79,7 +79,12 @@ async function start() {
+       { tall } = stand,
+       a = ease(u / 0.34), // from the foot of the mountain into the race
+       long = along(u, [[0, 1.62], [0.4, 1.34], [2.3, 1.34], [2.7, 1.4], [3.5, 1.4], [4, 1.3]]), // prettier-ignore
+-      high = along(u, [[0, 2.6], [0.4, 2.4], [3.3, 2.3], [4, 8]]);
++      high = along(u, [
++        [0, 2.6],
++        [0.4, 2.4],
++        [3.3, 2.3],
++        [4, 8],
++      ]);
+     // the words always lie on snow, and he always skis above them
+     let row = along(u, [[0, tall ? 0.7 : 0.72], [0.4, 0.44], [0.8, 0.42], [2.5, 0.42], [4, 0.3]]); // prettier-ignore
+     s.frames.forEach((f, i) => {
+@@ -118,7 +123,13 @@ async function start() {
+         h1 = min(all * 0.42, W * 0.5);
+       return [
+         { text: first[0], x: W * 0.05, y: top, w: W * 0.9, h: h1 },
+-        { text: first[1] ?? '', x: W * 0.07, y: top + h1 * 1.17, w: W * 0.86, h: min(all - h1 * 1.17, W * 0.72) },
++        {
++          text: first[1] ?? '',
++          x: W * 0.07,
++          y: top + h1 * 1.17,
++          w: W * 0.86,
++          h: min(all - h1 * 1.17, W * 0.72),
++        },
+       ].filter((r) => r.text);
+     }
+     const h = min(H * 0.4, W * 0.24);
+@@ -164,7 +175,7 @@ async function start() {
+     step(s, dt) {
+       const { u } = s;
+       // the way down: a little behind the finger
+-      const to = metres(u) ,
++      const to = metres(u),
+         k = 1 - Math.exp(-dt / 0.24),
+         d = (to - stand.D) * k;
+       stand.v = mix(stand.v, d / max(dt, 1e-3), 0.3);
+@@ -178,7 +189,8 @@ async function start() {
+       stand.sunk = max(sink < 1 ? sink ** 2 * 1.12 : 1, ease(u / 0.03));
+       // they break when somebody goes
+       const least = max(0, (u - 0.03) / 0.24) * 4.6;
+-      if (u > 0.03 || (stand.gone > 0 && u > 0.012)) stand.gone = max(least, stand.gone + (held ? 0 : dt * (0.8 + fast)));
++      if (u > 0.03 || (stand.gone > 0 && u > 0.012))
++        stand.gone = max(least, stand.gone + (held ? 0 : dt * (0.8 + fast)));
+       else stand.gone = max(0, stand.gone - dt * 6);
+       if (held) stand.gone = least;
+       const base = along(u, [[0, 300], [0.06, 286], [0.3, 150], [0.52, 74], [0.78, 74], [1, 98], [1.3, 60], [1.56, 52], [2, 92], [2.24, 46], [2.44, 14], [2.6, -30], [3.5, -30]]); // prettier-ignore
+diff --git a/_redesign/slalom/assets/site/sculpt.js b/_redesign/slalom/assets/site/sculpt.js
+index 9c8ea0d..e70e04e 100644
+--- a/_redesign/slalom/assets/site/sculpt.js
++++ b/_redesign/slalom/assets/site/sculpt.js
+@@ -84,7 +84,11 @@ export function sculpt() {
+         const v = (i - 0.5) * PI,
+           u = j * TAU,
+           p = [bend(cos(v), square) * bend(sin(u), square), bend(sin(v), square), bend(cos(v), square) * bend(cos(u), square)], // prettier-ignore
+-          n = [(bend(cos(v), k) * bend(sin(u), k)) / a, bend(sin(v), k) / b, (bend(cos(v), k) * bend(cos(u), k)) / c];
++          n = [
++            (bend(cos(v), k) * bend(sin(u), k)) / a,
++            bend(sin(v), k) / b,
++            (bend(cos(v), k) * bend(cos(u), k)) / c,
++          ];
+         s.put([x + p[0] * a, y + p[1] * b, z + p[2] * c], n, paint?.(p) ?? of, thin);
+       });
+     },
+@@ -200,7 +204,8 @@ export function on(a, b) {
+   const o = new Array(12);
+   for (let i = 0; i < 3; i++)
+     for (let j = 0; j < 4; j++)
+-      o[i * 4 + j] = a[i * 4] * b[j] + a[i * 4 + 1] * b[4 + j] + a[i * 4 + 2] * b[8 + j] + (j === 3 ? a[i * 4 + 3] : 0);
++      o[i * 4 + j] =
++        a[i * 4] * b[j] + a[i * 4 + 1] * b[4 + j] + a[i * 4 + 2] * b[8 + j] + (j === 3 ? a[i * 4 + 3] : 0);
+   return o;
+ }
+ export const spot = (a, [x, y, z]) => [0, 1, 2].map((i) => a[i * 4] * x + a[i * 4 + 1] * y + a[i * 4 + 2] * z + a[i * 4 + 3]); // prettier-ignore
+diff --git a/_redesign/slalom/assets/site/solids.js b/_redesign/slalom/assets/site/solids.js
+index 9c6bbfa..9481a01 100644
+--- a/_redesign/slalom/assets/site/solids.js
++++ b/_redesign/slalom/assets/site/solids.js
+@@ -159,7 +159,12 @@ export function solids(glass, { most, fine }) {
+     model(name, mesh) {
+       let m = models[name];
+       if (!m) {
+-        m = models[name] = { vao: gl.createVertexArray(), vb: gl.createBuffer(), ib: gl.createBuffer(), list: [] };
++        m = models[name] = {
++          vao: gl.createVertexArray(),
++          vb: gl.createBuffer(),
++          ib: gl.createBuffer(),
++          list: [],
++        };
+         gl.bindVertexArray(m.vao);
+         gl.bindBuffer(gl.ARRAY_BUFFER, m.vb);
+         [
+@@ -190,7 +195,20 @@ export function solids(glass, { most, fine }) {
+       for (const name in models) models[name].list.length = 0;
+     },
+     // one copy. rows: from place(). glow: how bright what glows is. more: loose, gone, a number of its own
+-    put(name, rows, { tint = [1, 1, 1], glow = 1, loose = 0, gone = 0, seed = 0, metre = 1, shade = true, seen = true } = {}) {
++    put(
++      name,
++      rows,
++      {
++        tint = [1, 1, 1],
++        glow = 1,
++        loose = 0,
++        gone = 0,
++        seed = 0,
++        metre = 1,
++        shade = true,
++        seen = true,
++      } = {},
++    ) {
+       const m = models[name];
+       if (m) m.list.push({ rows, tint, glow, loose, gone, seed, metre, shade, seen, at: 0 });
+     },
+diff --git a/_redesign/slalom/assets/site/summit.js b/_redesign/slalom/assets/site/summit.js
+index 03b3975..e8d575f 100644
+--- a/_redesign/slalom/assets/site/summit.js
++++ b/_redesign/slalom/assets/site/summit.js
+@@ -127,7 +127,8 @@ export function summit({ glass, land, solids, next, fine, first }) {
+       for (const s of spots) {
+         const r = rows[s.r],
+           drop = 2.1 * sunk * (0.75 + 0.5 * s.late),
+-          shake = !calm && sunk > 0.02 && gone <= 0 ? 0.05 * sin(t * 31 + s.seed * 5) * (1 - 0.6 * ease(t)) : 0,
++          shake =
++            !calm && sunk > 0.02 && gone <= 0 ? 0.05 * sin(t * 31 + s.seed * 5) * (1 - 0.6 * ease(t)) : 0,
+           tip = 0.03 * sunk * (s.late - 0.5);
+         if (gone > 4.4) continue;
+         solids.put('letter ' + s.char, place(s.p[0] + shake, s.p[1] - drop - 0.6, r.z, { size: s.size, roll: tip, nod: 0.012 * sunk }), { loose: max(0.001, loose), gone: max(0, gone - s.late * 0.35), seed: s.seed, metre: s.size, shade: false }); // prettier-ignore
+@@ -143,7 +144,12 @@ export function summit({ glass, land, solids, next, fine, first }) {
+     tips(crack) {
+       return rows.map((r, i) => {
+         const k = clip(crack * (rows.length > 1 ? 1.5 : 1) - i * 0.42);
+-        return { x: mix(-r.half * 0.95, r.half * 1.1, k), y: r.foot - 2.5, z: shelves[i].z + 2, on: k > 0 && k < 1 };
++        return {
++          x: mix(-r.half * 0.95, r.half * 1.1, k),
++          y: r.foot - 2.5,
++          z: shelves[i].z + 2,
++          on: k > 0 && k < 1,
++        };
+       });
+     },
+     face() {

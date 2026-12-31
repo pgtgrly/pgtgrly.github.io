@@ -1,0 +1,12 @@
+Checking formatting...
+[[33mwarn[39m] slalom/assets/site/cloud.js
+[[33mwarn[39m] slalom/assets/site/drive.js
+[[33mwarn[39m] slalom/assets/site/hours.js
+[[33mwarn[39m] slalom/assets/site/land.js
+[[33mwarn[39m] slalom/assets/site/letters.js
+[[33mwarn[39m] slalom/assets/site/puffs.js
+[[33mwarn[39m] slalom/assets/site/scene.js
+[[33mwarn[39m] slalom/assets/site/sculpt.js
+[[33mwarn[39m] slalom/assets/site/solids.js
+[[33mwarn[39m] slalom/assets/site/summit.js
+[[33mwarn[39m] Code style issues found in 10 files. Run Prettier with --write to fix.
