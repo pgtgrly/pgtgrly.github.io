@@ -3,6 +3,8 @@
 
 147 complete worlds for this site, made so that each visit gets a different one. Each one is the whole site: the same words in its own place, with its own picture, lettering, sound and music. They are live at [pranavgarg.in/remix](https://pranavgarg.in/remix/), and the front page links there from the bio. They aren't published from here: Jekyll skips folders that start with an underscore, so a change in here is only published once you put it in place.
 
+Some of them are being built again. [HANDOFF.md](HANDOFF.md) says which are done, which are half built and on which branch, what is broken, and how to go on.
+
 ## Do things with the worlds
 
 Everything is one command, and none of it needs an assistant. From the top of the repo:
