@@ -1,11 +1,15 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <path d="M16 1L31 14L16 29L1 14Z" fill="#bf113b" stroke="#2f1839" stroke-width="1.6" stroke-linejoin="round"/>
-  <path d="M1.8 14H30.2L16 28Z" fill="#202762"/>
-  <path d="M3.8 12.5Q16 2.7 28.2 12.5" fill="none" stroke="#ffba27" stroke-width="1.55"/>
-  <path d="M16 24L22 31H10Z" fill="#ffb916" stroke="#401636" stroke-width="1.5" stroke-linejoin="round"/>
-  <g id="pg" fill="#fff6b1" fill-rule="evenodd">
-    <path d="M5 11H12Q16 11 16 15Q16 18.4 10.8 18.4V20H7V14ZM10.7 13.3V16H11.9Q13 16 13 14.7Q13 13.3 11.9 13.3Z"/>
-    <path d="M25.4 10.8V13.6H21Q19.5 13.6 19.5 15.8Q19.5 18 22 18V16.7H21.3V15H26L24.6 20.3Q16.3 21.5 16.3 15.3Q16.3 10.8 22 10.8Z"/>
+  <path d="M16 23.5L21.8 31.5H10.2Z" fill="#f39a1f"/>
+  <path d="M13.2 31.5L15 26M16 31.5V26M18.8 31.5L17 26" stroke="#d8143c" stroke-width="1"/>
+  <path d="M16 .3L.3 14.8H31.7Z" fill="#f3a01f"/>
+  <path d="M16 29.3L.3 14.8H31.7Z" fill="#1f8f5a"/>
+  <path d="M16 1.9L2 14.8 16 27.7 30 14.8Z" fill="#fff3d9"/>
+  <path d="M16 2.8L3 14.8H29Z" fill="#e0174a"/>
+  <path d="M16 26.8L3 14.8H29Z" fill="#1c2596"/>
+  <path d="M16 2.8V26.8M3 14.8Q16 2 29 14.8" fill="none" stroke="#3a1224" stroke-opacity=".35" stroke-width=".8"/>
+  <g id="pg" fill="#fff6d2" fill-rule="evenodd">
+    <path d="M6.6 10.3H11.4Q15.6 10.3 15.6 14 15.6 17.6 10.9 17.6V19.3H7.7V12.7H6.6ZM10.9 12.7V15.3H11.3Q12.5 15.3 12.5 14 12.5 12.7 11.3 12.7Z"/>
+    <path d="M25.3 10.3V13.2H22Q19.8 13.2 19.8 14.9 19.8 16.7 22 16.7H22.3V15.9H21.4V14.1H25.5V19.3H21.6Q16.5 19.3 16.5 14.8 16.5 10.3 21.6 10.3Z"/>
   </g>
 </svg>
