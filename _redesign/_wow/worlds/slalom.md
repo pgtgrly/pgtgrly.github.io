@@ -81,3 +81,16 @@ Numbers of 29 December, phone size: first picture 949 ms; script 0.9 / 2 ms; gap
 - [ ] On the Redmi A7 the chase holds 30 frames a second.
 
 **After building:** new score, date, and what was not tested.
+
+## Half built: where it stands, 31 December 2026
+
+Rebuilt from the log of the session that made it, and checked on GitHub's machines. How that was done and how far it can be trusted is in `_redesign/HANDOFF.md` on `master`.
+
+**What is there:** The plan in code, never run. New: `scene.js`, the path, the snow, the ground, the slopes, the crew, the words and the page. All that Codex made is gone from its folder.
+
+**What is left**
+
+- **It stops before the first picture:** `Cannot access 'breath' before initialization`. `scene.js` calls `start()` above the lines that define `breath` and `along`. Move the call down, and see what comes next: nobody has seen this world yet.
+- Everything after that: looking, the loader, the icon, the share picture, the score.
+
+**What `worlds check` said:** nothing to check yet, because it doesn't start.
