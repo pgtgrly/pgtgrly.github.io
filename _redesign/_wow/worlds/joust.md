@@ -81,4 +81,15 @@ On a shield in the tent, two hands wide.
 
 17 of 20, scored by its builder from pictures. Nobody else has scored it.
 
-**Checked again, 31 December 2026,** on GitHub's machines, after the files were rebuilt from the log of the session that made them. `worlds check`: no fault but one, a standstill of 11 s while loading with a weak phone's speed, the longest of all rebuilt worlds. Scrolling and tapping pass. Its whole-screen passes paint 0.71 million dots, a hair over the 0.7 allowed for weak phones. The loader test says `ok` fourteen times. It opens after 25 s when its scripts are held back for 4. Like Midway it isn't offered to weak phones: when `worlds count joust` passes on a quiet machine, put `light: true` back into its `look.yml`.
+## Half built: where it stands, 31 December 2026
+
+Rebuilt from the log of the session that made it, and checked on GitHub's machines. How that was done and how far it can be trusted is in `_redesign/HANDOFF.md` on `master`.
+
+**What is there:** Complete from the first stop to the last, with a loader, an icon, a share picture and its builder's score of 17.
+
+**What is left**
+
+- **It is too heavy while it loads.** With a weak phone's speed the page stands still for 11 seconds, the longest of all rebuilt worlds (its builder counted 0.24 at best). Split what is made behind the loader into smaller steps, so that the page answers in between.
+- Its whole-screen passes paint 0.71 million dots, a hair over the 0.7 allowed for weak phones. `light: true` is out of `look.yml` until `worlds count joust` passes on a quiet machine.
+
+**What `worlds check` said, twice:** first no fault but that standstill, and the loader test `ok` fourteen times. Then, without `light: true`, a timeout on the phone, and 12 of 14 in the loader test: the button to skip and the case of a card that gives no 3D came too late. Scrolling and tapping passed.
