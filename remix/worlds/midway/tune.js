@@ -3,122 +3,89 @@
 
 import{song}from'/remix/parts/sound/score.js';
 
-const pipes=`
-  2 4 7 - 6 4 | 3 - 5 7 10 - | 9 7 5 - 4 3 | 4 - - . 1 2 |
-  3 5 8 - 7 5 | 6 - 4 3 2 1 | 2 - 7 - 4 2 | 1 - - . 4 6 |
-  7 - 9 7 4 - | 3 2 3 - 5 7 | 9 - 7 5 6 7 | 9 - - . 7 6 |
-  5 6 7 5 3 - | 1 2 3 4 5 6 | 7 - 9 - 4 6 | 7 - - . 5 4 |
-  5 - 2 - 0 - | 1 2 3 1 - 3 | 4 5 6 - 4# 2 | 5 - - . 4 5 |
-  3 - 0 - - 1 | 2 - 4 7 6 - | 5 4 3 2 1 - | 6 - 4 - 1 - |
-  2 4 7 - 6 4 | 8 - 10 - 5 8 | 9 7 5 4 3 - | 4 - - . 1 2 |
-  3 5 8 - 7 5 | 6 - 4 1 5 6 | 7 9 11 9 7 4 | 7 - - - . .`;
-const harmony=`
-  0 3 5 4 | 1 4 0 4 | 0 3 5 2 | 3 4 0 0 |
-  5 1 2+ 5 | 3 0 1 4 | 0 3 5 4 | 1 4 0 0`;
-
-function lead(band,at,n){
-const soft=n.mood===3||n.mood===4;
-const open=n.len*0.81;
-band.blown(at,{
-hz:n.hz,
-len:open,
-gain:(soft?0.104:0.139)*n.loud,
-attack:0.034,
-release:0.081,
-breath:0.12,
-vibrato:7,
-});
-if(!soft)
-band.blown(at+0.012,{
-hz:n.hz*1.995,
-len:open*0.96,
-gain:0.029,
-attack:0.019,
-release:0.068,
-breath:0.06,
-vibrato:4,
-});
-}
-function shutters(band,at,n){
-n.notes.forEach((hz,i)=>
-band.horn(at+i*0.004,{
-hz,
-len:0.136,
-attack:0.029,
-release:0.115,
-bright:3.7,
-gain:n.loud*(n.mood===1?0.049:0.036),
-}),
-);
-}
-function answer(band,at,n){
-band.struck(at,{kind:'musicbox',hz:n.hz,len:0.79,gain:0.128*n.loud});
-}
+const melody=`
+  4 - 3 4 7 - | 6 - 4 - . . | 3 - 2 3 6 - | 5 - - - . . |
+  4 - 3 4 8 - | 9 8 7 6 5 4 | 3 5 4 2 1 - | 0 - - - . 3 |
+  9 - . 9 8 9 | 7 - . 5 - . | 8 - . 8 7 8 | 6 - . 4 - . |
+  7 6 5 4 3 2 | 5 4 3 2 1 0 | 1 - 3 - 4 - | 4 - - . . 4`;
+const reply=`
+  . . . . . . | . . . . 9 11 | . . . . . . | . . 9 8 9 7 |
+  . . . . . . | . . . . . . | . . . . . . | . . 7 9 11 14 |
+  . 7 . . . . | . . . . 9 7 | . 6 . . . . | . . . . 8 6 |
+  . . . . . . | . . . . . . | . . . . . . | . . 11 9 8 .`;
+const pipe=(b,t,hz,len,gain)=>b.blown(t,{hz,len,gain,attack:0.02,release:0.06,breath:0.22,vibrato:5.5});
+const bell=(b,t,hz,gain,len=1.1)=>b.struck(t,{kind:'bell',hz,gain,len});
 
 export const plan={
-room:{size:1.5,wet:0.177},
+room:{size:1.2,wet:0.16},
+opens:{play:'open',wait:0.3},
 music:song({
-root:'Bb4',
+root:'F4',
 mode:'major',
-bpm:104,
+bpm:116,
 steps:8,
 bar:6,
-chords:harmony,
-swing:0.033,
+chords:'0 3 1 4 | 0 5 4 0 | 3 0 4 0 | 3 1 4 4',
 parts:[
-{tune:pipes,play:lead},
-{hold:'. . x . o .',near:'Bb3',pan:-0.23,play:shutters},
+
+{tune:melody,pan:-0.1,play:(b,t,n)=>(pipe(b,t,n.hz,n.len*0.8,0.12*n.loud),pipe(b,t+0.008,n.hz*2.006,n.len*0.7,0.036*n.loud))},
 {
-bass:'x - . . 4 . | x - . . . .',
-root:'Bb1',
-play:(band,at,n)=>band.bass(at,{hz:n.hz,len:n.len*0.96,gain:0.216*n.loud,cut:410}),
+tune:reply,
+pan:0.34,
+round:(r)=>r%2>0,
+play:(b,t,n)=>bell(b,t,n.hz*2,0.06*n.loud),
 },
+{bass:'x - . . . . | 4 - . . . .',root:'F2',play:(b,t,n)=>b.horn(t,{hz:n.hz,len:0.26,attack:0.02,release:0.1,bright:2.4,gain:0.1*n.loud})},
+{hold:'. . x . x .',near:'C4',pan:-0.26,play:(b,t,n)=>n.notes.forEach((hz,i)=>pipe(b,t+i*0.003,hz,0.12,0.034*n.loud))},
 {
-hand:'0 - . . 1 2 | 3 - . . . . | . . 3 2 . 1 | 2 . 3 . 0 .',
-near:'Bb5',
-pan:0.31,
-play:answer,
-in:[1,2,4],
+hits:'x . . . . .',
+pan:0.1,
+play:(b,t,n)=>b.kick(t,{hz:74,gain:0.2*n.loud,len:0.2}),
 },
-{
-hits:'o . . . x . | . . o x . o',
-pan:-0.28,
-in:[0,2,3],
-play:(band,at,n)=>band.tap(at,{what:'wood',size:1.2,gain:0.08*n.loud}),
-},
-{
-hits:'x . . . . . | o . . . o .',
-play:(band,at,n)=>band.kick(at,{hz:91,gain:0.16*n.loud,len:0.16}),
-},
+{hits:'. . o . o . | . . o . o o',pan:0.22,in:[1,2,3],play:(b,t,n)=>b.brush(t,{hz:3100,len:0.09,gain:0.07*n.loud})},
 ],
 }),
 effects:{
-canter:(b,t)=>
-[0,0.073,0.192,0.306].forEach((dt,i)=>
-b.tap(t+dt,{what:'wood',gain:0.24-i*0.024,size:i%2?0.89:1.32}),
+
+open:(b,t)=>(
+b.tap(t,{what:'wood',size:1.6,hard:0.6,gain:0.2}),
+b.whoosh(t+0.1,{from:160,to:1500,len:1.5,gain:0.16}),
+[0,2,4,7].forEach((k,i)=>
+pipe(b,t+0.5+i*0.12,349.2*2**(k/12)*(i===3?1.335:1),0.5,0.08),
+)
 ),
-cuckoo:(b,t)=>{
-b.blown(t,{hz:698.46,len:0.118,attack:0.016,gain:0.21,breath:0.32});
-b.blown(t+0.162,{hz:587.33,len:0.24,attack:0.019,gain:0.18,breath:0.21});
+brake(b,t){
+b.tap(t,{what:'metal',size:1.7,hard:0.8,gain:0.16});
+b.whoosh(t,{from:1300,to:150,len:0.9,gain:0.16});
+for(let i=0;i<9;i++)b.tap(t+0.45+i*0.05+(i%3)*0.02,{what:'wood',size:1+0.12*(i%4),hard:0.5,gain:0.09});
+b.whoosh(t+1.1,{from:170,to:1200,len:1,gain:0.12});
 },
-fanfare:(b,t)=>
-[349.23,466.16,587.33,698.46].forEach((hz,i)=>
-b.struck(t+i*0.071,{kind:'marimba',hz,len:0.65,gain:0.22}),
-),
-punch:(b,t)=>{
-b.tap(t,{what:'metal',gain:0.152,size:1.43});
-b.brush(t+0.12,{len:0.35,hz:2180,gain:0.224});
-b.tap(t+0.47,{what:'paper',gain:0.32});
-b.tap(t+0.54,{what:'wood',gain:0.195,size:0.74});
+loud:(b,t)=>[349.2,440,523.3,698.5].forEach((hz,i)=>(pipe(b,t+i*0.02,hz,0.7,0.1),pipe(b,t+i*0.02,hz*2.004,0.6,0.03))),
+lever:(b,t)=>(b.tap(t,{what:'metal',size:1.4,hard:0.7,gain:0.18}),b.whoosh(t+0.05,{from:900,to:90,len:0.9,gain:0.16}),b.whoosh(t+1,{from:90,to:900,len:0.9,gain:0.12})),
+tickets(b,t){
+bell(b,t,1396.9,0.14,1.4);
+for(let i=0;i<6;i++)
+b.tap(t+0.08+i*0.05,{what:'paper',size:1,hard:0.6,gain:0.12});
 },
-ride:(b,t)=>
-[0,0.22].forEach((dt,i)=>
-b.struck(t+dt,{hz:i?932.33:698.46,len:1.32,gain:0.186,kind:'bell'}),
+out:(b,t)=>(
+b.tap(t,{what:'metal',size:0.8,hard:0.4,gain:0.08}),
+bell(b,t,698.5,0.04,0.8)
 ),
-bulbs:(b,t)=>
-[466.16,698.46,932.33].forEach((hz,i)=>
-b.struck(t+i*0.035,{kind:'glass',hz,len:0.44,gain:0.108}),
+app:(b,t)=>(
+b.tap(t,{what:'wood',size:1.3,hard:0.4,gain:0.12}),
+bell(b,t+0.05,1046.5,0.05)
 ),
+'fall-land':(b,t)=>b.tap(t,{what:'wood',size:0.9,hard:0.7,gain:0.14}),
+'fall-pop':(b,t)=>[1,1.26,1.5,2].forEach((k,i)=>bell(b,t+0.06*i,698.5*k,0.09)),
+'crowd-gate':(b,t)=>(bell(b,t,880,0.07),bell(b,t+0.07,1318.5,0.06)),
+'crowd-pull':(b,t)=>b.whoosh(t,{from:180,to:700,len:0.6,gain:0.12}),
+'crowd-fling':(b,t)=>(b.whoosh(t,{from:1200,to:220,len:0.5,gain:0.14}),b.kick(t,{hz:90,gain:0.18,len:0.2})),
+'rim-bounce':(b,t)=>b.tap(t,{what:'wood',size:0.7,hard:0.9,gain:0.1}),
+'rim-shatter':(b,t)=>(
+b.tap(t,{what:'glass',size:0.9,hard:0.8,gain:0.12}),
+bell(b,t,1568,0.05,0.7)
+),
+'rim-pop':(b,t)=>[1,1.335,1.5].forEach((k,i)=>bell(b,t+0.05*i,1046.5*k,0.07)),
+'grains-slide':(b,t)=>b.brush(t,{hz:4200,len:0.4,gain:0.08}),
 },
-on:{app:'bulbs'},
 };

@@ -1,94 +1,322 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-import{journey}from'/remix/parts/journey.js';
+
+import{card}from'/remix/parts/stage/card.js';
+import{ahead}from'/remix/parts/stage/ahead.js';
+import{level}from'/remix/parts/stage/levels.js';
+import{surface}from'/remix/parts/surface.js';
 import{loaded}from'/remix/parts/faces.js';
-import{painted}from'/remix/parts/surface.js';
-import{place,min,max,ease}from'/remix/parts/paintbox.js';
-import{terraces}from'./terraces.js';
-import{swarm}from'./pulse.js';
-import{frog}from'./frog.js';
-import{jar}from'./jar.js';
-import{flower}from'./bloom.js';
-import{moth}from'./moon.js';
+import{clip,ease,max}from'/remix/parts/paintbox.js';
+import{drive}from'./drive.js';
+import{cuts}from'./cut.js';
+import{light}from'./light.js';
+import{sky,dust}from'./sky.js';
+import{beat}from'./beat.js';
+import{set}from'./set.js';
+import{way}from'./path.js';
+import{guests}from'./guests.js';
+import{mood,GREEN,SPILL,WARM}from'./moods.js';
+import{grid}from'/remix/parts/stage/grid.js';
+import{hills}from'./places/hills.js';
+import{under}from'./places/under.js';
+import{jar}from'./places/jar.js';
+import{water}from'./places/water.js';
+import{valley}from'./places/valley.js';
+import{tree}from'./places/tree.js';
+import{river}from'./places/river.js';
+import{pair}from'./pair.js';
+import{flora}from'./flora.js';
 
-const narrow=matchMedia('(max-width:47.5rem), (max-aspect-ratio:82/100)');
-const notices=['scatter','pluck','cork','bloom','flutter'];
-const taps=notices.map(()=>({count:0,when:-20}));
-const moments=[0.43,0.43,0.88,1.16,0.94];
-const score=(s,i)=>{
-const hit=taps[i];
-return s.calm||s.held?(hit.count%2?moments[i]:20):s.t-hit.when;
+const SHEETS=101,
+FIRST=1.62,
+CELLS={full:15000,light:6400,still:6400};
+
+let made=()=>{};
+const noise=(name)=>document.dispatchEvent(new CustomEvent('noise',{detail:name}));
+
+const canvas=document.querySelector('canvas.world');
+const held=new URLSearchParams(location.search).has('u');
+if(await surface(canvas,{colour:false,depth:true,preserveDrawingBuffer:held}))
+start().catch((error)=>{
+document.documentElement.classList.remove('lit','developing');
+made();
+window.loading?.done();
+console.error(error);
+});
+else window.loading?.done();
+
+async function start(){
+await loaded;
+const gl=canvas.getContext('webgl2'),
+kit=card(gl),
+full=level.now==='full',
+S=cuts(kit,{
+side:full?2048:1024,
+pages:full?3:6,
+most:full?2600:1100,
+fine:full?1.52:1.15,
+deep:full,
+}),
+L=light({cells:CELLS[level.now]}),
+behind=sky(kit),
+T=set(S,L),
+clock=beat(),
+mine=guests(),
+next=ahead();
+await kit.ready();
+const clouds=dust(kit);
+
+const small=kit.target(4,4),
+any={
+...mood(0),
+noise:clouds,
+light:clouds,
+mist:clouds,
+ripple:clouds,
+spill:SPILL,
+warm:WARM,
 };
-function tap(s,i){
-const hit=taps[i];
-hit.count++;
-hit.when=s.t;
+const depth=gl.createRenderbuffer();
+kit.onto(small);
+gl.bindRenderbuffer(gl.RENDERBUFFER,depth);
+gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH24_STENCIL8,4,4);
+gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.RENDERBUFFER,depth);
+for(const lit of[1,-1])
+S.put({id:0,w:4,h:4,ax:0.5,ay:0.5,i:0,u:0,v:0,uw:0.01,vh:0.01},2,2,1,{lit});
+S.draw(4,4,any,()=>behind({...any,band:[0.3,0.12,0,1],drift:[0,0],size:[4,4],milk:1}));
+kit.drop(small);
+gl.deleteRenderbuffer(depth);
+const h1=document.querySelector('.opening h1');
+
+let sheets=0,
+making=true,
+open=false;
+const waits=()=>!!window.loading?.on;
+window.loading?.wait(new Promise((go)=>(made=go)));
+const paint=S.paint;
+S.paint=(...how)=>{
+window.loading?.to(++sheets/(full?SHEETS:SHEETS-2));
+return paint(...how);
+};
+let s=null,
+tools=null,
+path,
+places=[],
+stops=[],
+todo=[],
+leaves=null,
+ripple=null,
+first=FIRST,
+drawn=false,
+woke=0,
+rang=-9,
+e;
+
+function build(state){
+s=state;
+tools={S,T,L,s,clock,noise,mine,level:()=>level.now};
+leaves=flora(S);
+tools.flora=leaves;
+tools.robots=pair(tools);
+tools.tap=(x,y)=>plan.tap(s,x,y);
+tools.drop=(x,y,r,deep)=>ripple.drop(0,x/s.W,y/s.H,r,deep);
+stops=[hills(tools),under(tools),jar(tools),water(tools),valley(tools)];
+places=[...stops,tree(tools),river(tools)];
+for(const p of places)p.change?.(s.app);
 }
-function size(s){
-s.field?.release();
-s.cache?.forEach((view)=>view?.release());
-s.field=terraces(s);
-s.cache=[];
+
+const horizon=(u,m)=>
+u<1
+?stops[0].horizon*(1-u)+m.line*u
+:u>3
+?stops[4].horizon*(u-3)+m.line*(4-u)
+:m.line;
+const seen=(p)=>s.u>=p.from&&s.u<=p.to;
+
+function look(dt){
+e=path.now(s.u,dt);
+
+const deep=stops[s.i]?.deep;
+if(s.inside&&deep)e.y+=(s.inside*(e.z-deep))/e.F;
+T.e=e;
 }
-function scale(s,i){
-const f=s.frame(i);
-return min(f.w/760,max(98,min(f.h,s.H))/555);
-}
-function prepare(s,i){
-if(s.cache[i])return;
-if(!i)s.cache[0]=swarm(s,s.frame(0));
-if(i===3)s.cache[3]=flower(s,scale(s,3));
-if(i===4)s.cache[4]=moth(s,scale(s,4));
-}
-function draw(s){
-const{c,t,H}=s,
-y=s.scroll;
-const moving=narrow.matches;
-s.field(c,ease(s.u));
-for(let i=0;i<5;i++){
-const f=s.frame(i);
-const mid=f.y+(moving||!i?f.top-y:0);
-const k=i?scale(s,i):1;
-const r=i?314*k:f.h*0.61;
-if(mid+r<0||mid-r>H)continue;
-const alpha=moving?1:i?s.at(i):1-ease(s.u);
-if(alpha<=0.0001)continue;
-c.globalAlpha=alpha;
-prepare(s,i);
-const dt=score(s,i);
-const rise=moving||!i?0:(s.u-i)*H*0.16;
-place(c,f.x,mid-rise,0,k,()=>{
-if(i===1)frog(c,t,dt);
-else if(i===2)jar(c,t,s.app,dt);
-else s.cache[i](c,t,dt);
-});
+function lay(){
+path=way(s.W,s.H);
+L.size(s.W,s.H);
+ripple?.putAway();
+ripple=grid({cols:72,room:[s.W,s.H],parts:2});
+const r=h1.querySelector('span').getBoundingClientRect(),
+title={x:r.left,y:r.top+scrollY,w:r.width,h:r.height};
+
+todo=places.map((p,i)=>({
+p,
+lay(){
+if(i>=stops.length)return p.lay({path,surface:stops[3].surface});
+const f=s.frames[i];
+p.lay({path,title,frame:f,words:{...f.words,y:f.words.y-f.top}});
+},
+}));
+settled(s.held||s.calm?99:0.3);
 }
 
 
-for(const i of[0,3,4]){
-if(s.cache[i]&&Math.abs(s.u-i)>1.6){
-s.cache[i].release();
-s.cache[i]=null;
+function settled(near,many=9){
+const now=todo.filter(({p})=>p.from-near<s.u&&p.to+near>s.u).slice(0,many);
+todo=todo.filter((t)=>!now.includes(t));
+for(const t of now)t.lay();
+return!!now.length;
 }
+
+const plan={
+
+get busy(){
+return making&&waits();
+},
+size(state){
+if(!s)return;
+lay();
+look(0);
+},
+level(){},
+
+jump(state,warm=0,x=0.05){
+woke=max(woke,20);
+clock.from=s.t+warm-x*clock.every;
+settled(99);
+look(0);
+for(const p of places)p.settle(clock,s.t);
+},
+step(state,dt){
+if(!open&&!waits()){
+open=true;
+clock.from=s.t+first;
 }
+if(open)woke+=dt;
+T.t=s.t;
+if(woke<first&&s.u>0.012&&stops[0].hasten()){
+clock.from=s.t+0.24;
+first=woke+0.24;
 }
-await Promise.all([painted(),loaded]);
-journey({
-topInset:59,
-size,
-draw,
-prepare,
-density:1.92,
-pixels:2100000,
-settle:0,
-still(s){
-s.t=5.42;
+if(todo.length&&!settled(0.12))settled(99,1);
+look(dt);
+for(const g of T.gusts)g.t+=dt;
+T.gusts=T.gusts.filter((g)=>g.t<5);
+ripple.step(dt,()=>ripple.wave(0,1,{fast:0.42,drag:0.035}));
+const pull=clip((woke-first)/0.9);
+for(const p of places)if(seen(p))p.step(open||p!==stops[0]?dt:0,s.t,clock,pull,s.u,s);
+plan.dt=dt;
 },
-tap(s,x,y,i){
-tap(s,i);
-document.dispatchEvent(new CustomEvent('noise',{detail:notices[i]}));
-},
-change(s){
-tap(s,2);
-},
+draw(state){
+const{u,t}=s,
+m=mood(u);
+T.words=s.frames
+.map((f)=>[f.words.x,f.words.y-scrollY,f.words.x+f.words.w,f.words.y-scrollY+f.words.h])
+.filter((r)=>r[3]>-60&&r[1]<s.H+60);
+L.begin();
+for(const p of places){
+if(!seen(p))continue;
+T.fade=
+clip((u-p.from)/(p.quick??0.12)+(p.from?0:1))*clip((p.to-u)/(p.quick??0.1));
+p.draw(t,u);
+}
+T.fade=1;
+mine.draw(T,t,clock);
+L.end(gl,plan.dt??0);
+ripple.send(gl);
+const shared={...L.values,noise:clouds,spill:SPILL,warm:WARM};
+if(held||drawn)S.tend(held);
+drawn=true;
+kit.onto(null);
+const heaven=()=>
+behind({
+...shared,
+...m,
+band:[horizon(u,m),0.12,t,s.W/s.H],
+drift:[e.x*0.004,e.z*0.0006],
+size:[s.W,s.H],
+milk:clip(1.6-Math.abs(u-(u<1.3?0:3.4))*1.5),
 });
+
+const dawn=woke<4&&u<0.3?0.55+0.45*ease((woke-first+0.2)/0.5):1;
+const none=[-1e5,-1e5,-1e5,-1e5];
+const values={
+...shared,
+ripple:ripple.map,
+words:[...(T.words[0]??none),...(T.words[1]??none)],
+night:m.night.map((v)=>v*dawn),
+air:m.air,
+green:GREEN,
+high:m.mid,
+low:m.low,
+time:t,
+hush:0.86,
+};
+S.draw(s.W,s.H,values,heaven);
+},
+tap(state,x,y){
+const away=(p)=>Math.abs((stops.includes(p)?stops.indexOf(p):(p.from+p.to)/2)-s.u),
+p=places.reduce((a,b)=>(away(b)<away(a)?b:a)),
+z=Math.min(e.z-4,p.at(y,s.u)),
+[a,b]=e.under(x,y,z),
+wide=(15*(e.z-z))/e.F,
+fast=(e.z-z)*0.42;
+noise('spark');
+if(clock.tap(s.t))noise('learnt');
+if(!p.tap?.(a,b,z,x,y))mine.add(a,b,z,s.t,wide);
+ripple.drop(0,x/s.W,y/s.H,2.2,-0.5);
+
+if(s.t-rang<1.05)return;
+rang=s.t;
+for(const q of places)if(seen(q))q.host?.stir(a,b,fast);
+T.gusts.push({x:a,y:b,z,t:0,fast});
+},
+press(state,k){
+const f=s.frames[k];
+stops[k]?.press?.(k)??plan.tap(s,f.x+f.w*0.5,f.top-scrollY+f.y+f.h*0.45);
+},
+change(){
+for(const p of places)p.change?.(s.app);
+},
+};
+plan.first=async(state)=>{
+build(state);
+next.go(state.u);
+const done=()=>{
+S.finish();
+if(!drawn)S.tend();
+};
+
+const all=[
+[leaves.first,0],
+[stops[0].paint,0],
+[leaves.others,0.4],
+[places[5].paint,0.45],
+[tools.robots.paint,1.3],
+...stops.slice(1).map((p,i)=>[p.paint,i+1]),
+[places[6].paint,3.2],
+],
+jobs=all.map(([work,at])=>next.add(work,{at}).then(done));
+
+const near=waits()?0.35:0.7;
+await next.hurry((job)=>held||job.at<=Math.max(0,s.u+near));
+await Promise.all(held?jobs:jobs.slice(0,2));
+S.tend(true);
+
+const busy=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+gl.flush();
+for(let i=0;i<120&&gl.clientWaitSync(busy,0,0)===gl.TIMEOUT_EXPIRED;i++)
+await new Promise((go)=>setTimeout(go,16));
+gl.deleteSync(busy);
+};
+
+async function rest(){
+await next.hurry(waits);
+while(waits()&&(S.tend()||(todo.length&&settled(99,1))))
+await new Promise((go)=>setTimeout(go));
+making=false;
+made();
+}
+await drive(gl,canvas,plan);
+if(!held&&!s.calm&&s.u<0.3)stops[0].begin(first);
+rest().catch(made);
+}

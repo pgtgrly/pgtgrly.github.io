@@ -1,10 +1,14 @@
 ---
-weight: 50636
+weight: 93501
 layout: null
 sitemap: false
-look: {"name": "luthier", "first_ink": "#331d14", "title": "The luthier", "says": "Pluck six strings, plane a curl of maple and set a little brass metronome going.", "theme_color": "#f7e8bd", "name_first": true, "og_alt": "An inlaid guitar catches window light across its ebony bridge and rippled maple soundboard.", "pair": 134, "type": ["oranienbaum-400.woff2", "martel-400.woff2", "martel-700.woff2"], "apps": "unroll", "music": "alone"}
+look: {"name": "luthier", "first_ink": "#f6dfb4", "loader": "remix/worlds/luthier/loader.html", "title": "The luthier", "says": "A robot draws a bow along a thin sheet of spruce, the wood sings, and the sand on it leaps up and writes the name.", "theme_color": "#15131f", "gl": true, "name_first": true, "og_alt": "Pranav Garg written in blue sand on a thin sheet of spruce in lamplight, while a small orange robot draws a bow along its edge.", "pair": 134, "type": ["radley-400.woff2"], "apps": "unroll", "music": "alone", "light": true}
 ---
-{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+{%- include remix/content.html -%}{%- comment -%}
+  One sheet of spruce, from the first tone to the finished violin. At each stop the words lie on something that is made here:
+  the back of a violin, a plank, the label inside, the front of the bench. `data-board` says how large that has to be.
+{%- endcomment -%}
+{%- assign t = site.data.site -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
@@ -12,116 +16,125 @@ look: {"name": "luthier", "first_ink": "#331d14", "title": "The luthier", "says"
 {% include remix/site-head.html %}{% include remix/person.html %}
 <script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/luthier/scene.js">
-<link rel="modulepreload" href="/remix/parts/journey.js">
+<link rel="modulepreload" href="/remix/parts/stage/card.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/stage/levels.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/faces.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/drive.js">
 <link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/parts/reader.js">
-<link rel="modulepreload" href="/remix/parts/visible.js">
 <link rel="modulepreload" href="/remix/parts/paintbox.js">
-<link rel="modulepreload" href="/remix/worlds/luthier/tonewood.js">
-<link rel="modulepreload" href="/remix/worlds/luthier/room.js">
-<link rel="modulepreload" href="/remix/worlds/luthier/guitar.js">
-<link rel="modulepreload" href="/remix/worlds/luthier/marquetry.js">
-<link rel="modulepreload" href="/remix/worlds/luthier/head.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
-<link rel="modulepreload" href="/remix/worlds/luthier/marionettes.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/world.js">
+<link rel="modulepreload" href="/remix/parts/stage/swarm.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/shop.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/glsl.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/solids.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/timber.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/plate.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/sand.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/letters.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/view.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/bench.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/fiddle.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/boards.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/games.js">
+<link rel="modulepreload" href="/remix/parts/toys/toy.js">
+<link rel="modulepreload" href="/remix/parts/toys/fall.js">
+<link rel="modulepreload" href="/remix/parts/toys/play.js">
+<link rel="modulepreload" href="/remix/parts/toys/crowd.js">
+<link rel="modulepreload" href="/remix/parts/toys/rim.js">
+<link rel="modulepreload" href="/remix/parts/toys/grains.js">
 <link rel="modulepreload" href="/remix/worlds/luthier/plane.js">
-<link rel="modulepreload" href="/remix/worlds/luthier/ribs.js">
-<link rel="modulepreload" href="/remix/worlds/luthier/velvet.js">
+<link rel="modulepreload" href="/remix/worlds/luthier/crew.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
 <a class="skip" href="#more">Skip to the words</a>
 <canvas class="world" aria-hidden="true"></canvas>
-<header class="stop soundboard" data-stop="name">
+<header class="stop sheet" data-stop="name">
   <div class="menu">
-    <nav aria-label="Site">
-      {% include remix/site-links.html %}
-    </nav>
+    <nav aria-label="Site">{% include remix/site-links.html %}</nav>
     {% include remix/exits.html %}
   </div>
-  <h1 data-view><span>{{ t.name }}</span></h1>
-  <div class="inlay">
+  <div class="words">
     <p class="lead">{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-tap>Tap to play the strings.</button></p>
+    <p class="aside live"><button type="button" data-tap>Knock on the wood. The sand will not forget.</button></p>
   </div>
+  <h1 data-view><span>{{ t.name }}</span></h1>
+  <p class="aside look live tag">Sand stays where the wood keeps still. It knows nothing else.</p>
 </header>
 <main id="more">
-  <section class="stop pegs" data-stop="studio" aria-labelledby="shop">
-    <div class="tuning">
-      <div class="window" data-view></div>
-      <p class="aside live"><button type="button" data-tap>Tap to turn a tuning peg.</button></p>
-    </div>
-    <div class="slip">
-      <h2 id="shop">{{ t.studio.name }}</h2>
-      <p class="about">{{ t.studio.line | join: " " }} {{ t.studio.about }} <span class="crew">{{ cast_line }}</span></p>
-      <a class="visit" href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-      {% if game %}{% include remix/apps-start.html %}
-      {% for game in apps %}{% include remix/app.html %}
-      <div class="app">
-        <h3>{{ game.name }}</h3>
-        <p>{{ game_line }}</p>
-        <a href="{{ game.link }}">{{ game.when }}</a>
+  <section class="stop back" data-stop="studio" aria-labelledby="shop">
+    <div class="view" data-view></div>
+    <div class="board" data-board>
+      <div class="words">
+        <h2 id="shop">{{ t.studio.name }}</h2>
+        {% if game %}{% include remix/apps-start.html %}
+        {% for game in apps %}{% include remix/app.html %}
+        <div class="app">
+          <h3>{{ game.name }}</h3>
+          <p>{{ game_line }}</p>
+          <a class="go" href="{{ game.link }}">{{ game.when }}</a>
+        </div>
+        {% endfor %}
+        {% include remix/apps-end.html %}{% endif %}
+        <p>{{ t.studio.line | join: " " }} {{ t.studio.about }}</p>
+        <p>{{ cast_line }}</p>
+        <p class="line"><a class="go" href="{{ t.studio.url }}">{{ t.say.studio }}</a><button class="live" type="button" data-tap>Play along</button></p>
       </div>
-      {% endfor %}
-      {% include remix/apps-end.html %}{% endif %}
     </div>
+    <p class="aside look live tag">The thinner the wood, the deeper the tone. So Botch planes, listens, and planes.</p>
   </section>
-  <section class="stop plane" data-stop="talks" aria-labelledby="meet">
-    <div class="window" data-view></div>
-    <div class="gauge">
-      <div class="pencil">
+  <section class="stop plank" data-stop="talks" aria-labelledby="meet">
+    <div class="view" data-view></div>
+    <div class="board" data-board>
+      <div class="words">
         <h2 id="meet">Talks</h2>
-        <p class="work">{{ t.job }} {{ t.talking }}</p>
-        <p class="aside live"><button type="button" data-tap>Tap to plane the maple.</button></p>
+        <p>{{ t.job }} {{ t.talking }}</p>
+        <ul class="listings">
+          {% for k in talks %}
+          <li><a href="{{ k.link }}"><span>{{ k.short }}</span><small>{{ k.event }}, <bdi>{{ k.place }}</bdi></small></a></li>
+          {% endfor %}
+        </ul>
+        <p class="aside live"><button type="button" data-tap>Tap for the next note.</button></p>
       </div>
-      <ul class="events">
-        {% for k in talks %}
-        <li><a href="{{ k.link }}">
-          <strong>{{ k.short }}</strong>
-          <span>{{ k.event }}, <bdi>{{ k.place }}</bdi></span>
-        </a></li>
-        {% endfor %}
-      </ul>
     </div>
+    <p class="aside look live tag">The holes are cut last. Nobody has ever put one back.</p>
   </section>
-  <section class="stop diary" data-stop="writing" aria-labelledby="writing">
-    <div class="clamp">
-      <div class="window" data-view></div>
-      <p class="aside live"><button type="button" data-tap>Tap to open the sound box.</button></p>
-    </div>
-    <div class="stave">
-      <div class="ledger">
-        <h2 id="writing">Writing</h2>
-        <a class="more" href="/remix/blog/">{{ t.say.posts }}</a>
+  <section class="stop label" data-stop="writing" aria-labelledby="writing">
+    <div class="view" data-view></div>
+    <div class="board" data-board>
+      <div class="words">
+        <div class="line"><h2 id="writing">Writing</h2><a class="go" href="/remix/blog/">{{ t.say.posts }}</a></div>
+        <ol class="listings">
+          {% for q in remix_posts limit: 5 %}
+          <li><a href="{{ q.url }}"><span>{{ q.title }}</span><small>{{ q.date | date: "%B %Y" }}</small></a></li>
+          {% endfor %}
+        </ol>
+        <p class="aside live"><button type="button" data-tap>Tap, and Fetch tries the echo.</button></p>
       </div>
-      <ol class="stories">
-        {% for q in remix_posts limit: 5 %}
-        <li><a href="{{ q.url }}">
-          <strong>{{ q.title }}</strong>
-          <span>{{ q.date | date: "%B %Y" }}</span>
-        </a></li>
-        {% endfor %}
-      </ol>
     </div>
+    <p class="aside look live tag">Four strings press on the top like nine kilos. It is three millimetres thick.</p>
   </section>
 </main>
-<footer class="stop velvet" data-stop="end" aria-labelledby="find">
-  <div class="window" data-view></div>
-  <div class="latch">
-    <h2 id="find">Find me</h2>
-    <p class="aside live"><button type="button" data-tap>Tap to start the metronome.</button></p>
-    <ul class="contact-rows">
-      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
-      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
-      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
-    </ul>
-    <p class="return-rows">
-      {% for way in ways_out %}<a href="{{ way.url }}">{{ way.name }}</a>{% endfor %}
-      <a href="#top">Back to the strings</a>
-    </p>
+<footer class="stop bench" data-stop="end" aria-labelledby="find">
+  <div class="view" data-view></div>
+  <div class="board" data-board>
+    <div class="words">
+      <h2 id="find">Find me</h2>
+      <ul class="find">
+        {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+        <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+        <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+      </ul>
+      <p class="aside live"><button type="button" data-tap>Tap to pluck a string.</button></p>
+      <p class="find">{% for way in ways_out %}<a href="{{ way.url }}">{{ way.name }}</a>{% endfor %}<a href="#top">Back to the bare sheet</a></p>
+    </div>
   </div>
 </footer>
 <script type="module" src="/remix/worlds/luthier/scene.js"></script>

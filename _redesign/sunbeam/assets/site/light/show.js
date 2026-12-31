@@ -3,7 +3,7 @@
 // then on a picture is a few hundred numbers and one pass. The light and its shadows are worked out where each dot is painted
 // (stage/lantern.js), so they stay. In between, the flights are pictures that were painted beforehand (flights.js).
 //
-// It keeps to what stage.js asks of full.js: size, show, ready, putAway.
+// It keeps to what stage.js asks of full.js: size, show, ready, warm, putAway.
 import { sceneRatio } from '../surface.js';
 import { card } from '../stage/card.js';
 import { lantern } from '../stage/lantern.js';
@@ -77,6 +77,8 @@ export async function show(canvas, s, { places }) {
       if (all) next.now();
       else await next.hurry((job) => job.at <= u && job.at > u - 1);
     },
+    // the places further down as well, while the loader is up and has time for them
+    warm: () => next.hurry(() => window.loading?.spare()),
     show(i, k) {
       next.go(i + k);
       if (!tidy && !next.left) {
