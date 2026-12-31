@@ -1,194 +1,212 @@
 /* © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt */
 
-
+import{carry}from'./rig.js';
+import{gallop,standing,blend,skeleton,PARTS}from'./gait.js';
+import{FOX,REST,atRest,lumps}from'./fox.js';
+import{tail}from'./tail.js';
 import{whileVisible}from'/remix/parts/visible.js';
-import{sin,cos,random,TAU,oval,paper,wash,bloom,brush}from'/remix/parts/paintbox.js';
-import{cottage}from'./village.js';
+import{sin,cos,TAU,max,min,clip,ease,mix,random,paper}from'/remix/parts/paintbox.js';
 
-const inlet=document.querySelector('.inlet');
-const c=inlet?.getContext('2d',{alpha:false});
-if(c)winter(c);
+const BIG=68,
+FROM=330,
+TO=1010,
+RUN=2.7,
+STRIP=4;
 
-function mountain(c,x,y,w,h,r,ink,edge){
-c.save();
-c.translate(x,y);
-c.scale(w,h);
-
-brush(
-c,
-'M-1 0L-.875 -.36L-.72 -.47L-.69 -.63L-.53 -.57L-.29 -.88L-.2 -.81L-.08 -1L0 -.92L.072 -.963L.16 -.73L.33 -.52L.37 -.58L.62 -.34L.68 -.42L.88 -.17L1 0Z',
-ink,
-);
-brush(c,'M-.08 -1L.038 -.62L-.096 -.756L-.241 -.59L-.182 -.785L-.2 -.81Z',edge);
-brush(c,'M0 -.92L.072 -.963L.16 -.73L.33 -.52L.12 -.642L.247 -.375Z',edge);
-brush(c,'M-.69 -.63L-.53 -.57L-.29 -.88L-.47 -.43L-.586 -.51L-.598 -.38Z',edge);
-brush(c,'M.33 -.52L.37 -.58L.62 -.34L.68 -.42L.78 -.26L.66 -.31L.51 -.194Z',edge);
-c.fillStyle=edge;
-for(let i=0;i<80;i++){
-const z=r()*1.66-0.8;
-c.globalAlpha=r()*0.6;
-c.fillRect(z,-(0.26+0.48*r())*(1-Math.abs(z)),0.005,r()*0.193);
+function wash(c,y,Y,...inks){
+const g=c.createLinearGradient(0,y,0,Y);
+for(const[at,ink]of inks)g.addColorStop(at,ink);
+return g;
 }
-c.restore();
+const canvas=document.querySelector('.inlet');
+const c=canvas?.getContext('2d',{alpha:false});
+const snow=(x)=>196+9*sin(x/151+0.7)+5*sin(x/61);
+if(c)run(c,canvas.width,canvas.height);
+
+function night(c,W,H){
+c.fillStyle=wash(c,0,H,[0,'#040714'],[0.72,'#0a1734'],[1,'#0a1430']);
+c.fillRect(0,0,W,H);
+const r=random(77);
+for(let i=0;i<260;i++){
+c.globalAlpha=0.25+0.7*r()**3;
+c.fillStyle=i%5?'#dcebff':'#bff7e6';
+c.fillRect(r()*W,r()**1.5*170,1.6,1.6);
 }
-function island(c,W,h){
-const r=random(6241);
-for(let i=0;i<13;i++)mountain(c,i*143-65,h,131,42+98*r(),r,'#1a345a','#617c9c');
-for(const[x,size]of[
-[58,171],
-[221,113],
-[453,151],
-[674,66],
-[931,83],
-[1170,137],
-[1406,114],
-[1557,169],
-])
-mountain(c,x,h,178,size,r,'#071d37','#96c6d5');
-c.fillStyle='#04172d';
-for(let x=0;x<W;x+=2){
-const y=h-17-7*sin(x/57)-12*sin(x/107)-r()*4;
-c.fillRect(x,y,3,h-y);
-if(r()>0.43){
+c.globalAlpha=1;
+for(const[ink,high,seed]of[
+['#0b1a3b',74,5],
+['#081230',46,31],
+]){
+c.fillStyle=ink;
 c.beginPath();
-c.moveTo(x-6,y+4);
-c.lineTo(x,y-9-r()*29);
-c.lineTo(x+6,y+4);
+c.moveTo(0,H);
+for(let x=0;x<=W;x+=9){
+const peak=
+Math.abs(sin(x/97+seed))+0.45*Math.abs(sin(x/41+seed*2))+0.14*sin(x/13);
+c.lineTo(x,196-high*(0.35+0.6*peak));
+}
+c.lineTo(W,H);
 c.fill();
 }
 }
-for(const row of[
-[131,6,1.03],
-[532,2,0.84],
-[685,6,1.62],
-[866,4,1.46],
-[1040,3,0.86],
-[1279,7,0.94],
-]){
-const[x,n,k]=row;
-for(let j=0;j<n;j++){
-const a=x+j*29*k*0.82;
-cottage(c,a,h-14-r()*11,k*(0.7+r()*0.51),'#091932',r);
-}
-}
-c.fillStyle='#07142c';
-c.fillRect(0,h-12,W,13);
-c.fillStyle='#a8c9e586';
-for(let j=0;j<440;j++)c.fillRect(W*r(),h-10+r()*9,2+r()*15,r());
-}
 
-function firmament(c,w,h){
-const r=random(833);
-c.fillStyle=wash(c,0,0,0,h,'#06132e','#07183d','#14275d','#2d538a','#ecaf9e');
-c.fillRect(0,0,w,h);
-for(let i=0;i<468;i++){
-const x=w*r(),
-y=h*r();
-const z=r()*1.72;
-if(i%38===0)oval(c,x,y,14,14,bloom(c,x,y,14,'#b3d5ffa6','#5678dd55','#197ff900'));
-oval(c,x,y,z,z,'#dbecff');
-}
-const x=923,
-y=65;
-oval(c,x,y,86,86,bloom(c,x,y,86,'#d3faff9a','#82baee6c','#2572e600'));
-oval(c,x,y,19,19,'#f6fff8');
-for(let i=0;i<57;i++){
-const a=TAU*r(),
-d=r()*16;
-oval(c,x+d*cos(a),y+d*sin(a),r()*3,r()*3,'#26729a36');
-}
-}
-
-function drape(c,w,h,gold){
-const r=random(gold?901:344);
-c.fillStyle=gold
-?wash(
-c,
-0,
--h*0.84,
-0,
-h*0.1,
-'#671dab00',
-'#764ac248',
-'#6a65eb7c',
-'#424cff9c',
-'#77d8ffb1',
-'#3797ff00',
-)
-:wash(
-c,
-0,
--h*0.84,
-0,
-h*0.1,
-'#441fa100',
-'#1734b029',
-'#096ea975',
-'#08ebbcbb',
-'#9effd7e2',
-'#11e2e500',
-);
-for(let x=0;x<w;x++){
-const y=gold
-?105+41*sin(x/251)+33*cos(x/81)
-:82+36*cos(x/117)+21*sin(x/48.6)+11*cos(x/29);
-c.globalAlpha=0.31+r()*0.52+0.122*cos(x*0.32);
-c.translate(x,y);
-c.fillRect(0,-h*0.84,1,h*0.94);
-c.translate(-x,-y);
-}
-}
-
-function winter(c){
-const{width:w,height:h}=inlet;
-const line=h-38;
-const sky=paper(w,line,(g)=>firmament(g,w,line));
-const shore=paper(w,line,(g)=>island(g,w,line));
-const sheets=[0,1].map((i)=>paper(w+250,line,(g)=>drape(g,w+250,line,i)));
-const glass=wash(c,0,line,0,h,'#122e571b','#06132ed8','#06132e');
-let t=3,
-then,
-stop;
-function paint(){
-c.fillStyle='#071a38';
-c.fillRect(0,line,w,38);
-c.drawImage(sky,0,0);
+function lights(c,W,H){
+const r=random(912);
+let glow=0.6,
+tall=0.7;
 c.globalCompositeOperation='lighter';
-c.globalAlpha=0.83;
-c.drawImage(sheets[0],-125+116*sin(0.176*t),6*sin(0.41*t));
-c.globalAlpha=0.62;
-c.drawImage(sheets[1],-131+100*cos(0.244*t),11*sin(0.263*t));
+for(let x=0;x<W;x+=2){
+glow=clip(glow+(r()-0.5)*0.3);
+tall=clip(tall+(r()-0.5)*0.2);
+const fold=0.55+0.45*cos(x/83+2.1*sin(x/190)),
+hem=118+17*sin(x/171)+11*sin(x/67+1),
+top=max(-50,hem-62-125*tall);
+c.globalAlpha=0.14+0.86*glow*fold;
+c.fillStyle=wash(
+c,
+hem+7,
+top,
+[0,'#ff5cc800'],
+[0.05,'#ff6fcb'],
+[0.13,'#8dffd9'],
+[0.36,'#22d487aa'],
+[0.72,'#a0447c55'],
+[1,'#a0447c00'],
+);
+c.fillRect(x,top,2,hem+7-top);
+}
 c.globalAlpha=1;
 c.globalCompositeOperation='source-over';
-c.drawImage(shore,0,0);
-c.save();
-c.translate(0,line);
-c.scale(1,-1);
-c.drawImage(shore,0,line-107,w,107,0,-38,w,38);
-c.restore();
-c.fillStyle=glass;
-c.fillRect(0,line,w,38);
 }
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-function watch(){
-stop?.();
-paint();
-if(reduced.matches)return;
-stop=whileVisible(
-(now)=>{
-t+=Math.min(110,now-then)*0.001;
-then=now;
-paint();
-},
-{
-resume(now){
-then=now;
-},
-interval:50,
-target:inlet,
-},
+function ridge(c,W,H,lit){
+c.beginPath();
+c.moveTo(0,H);
+for(let x=0;x<=W;x+=8)c.lineTo(x,snow(x));
+c.lineTo(W,H);
+c.fillStyle=wash(
+c,
+186,
+H,
+[0,lit?'#8fe9dc':'#2a3f78'],
+[0.35,lit?'#2f8f97':'#1b2a58'],
+[1,'#070d22'],
 );
+c.fill();
 }
-reduced.addEventListener('change',watch);
-watch();
+
+
+function paint(c,him,bones,was,parts){
+bones.forEach((bone,i)=>carry(parts,i,was[i],bone));
+const to=(i,p)=>{
+const o=i*12,
+row=(r)=>parts[o+r]*p[0]+parts[o+r+1]*p[1]+parts[o+r+2]*p[2]+parts[o+r+3];
+return[row(0)*BIG,-row(4)*BIG];
+};
+const coat=wash(c,-0.95*BIG,0,[0,'#ffffff'],[0.5,'#dcfaf6'],[1,'#7fc3cf']);
+const far=(l)=>(l.side===-1?0:l.bone>15?2:1);
+for(const layer of[0,1,2])
+for(const l of him){
+if(far(l)!==layer)continue;
+const a=to(l.bone,l.a),
+b=to(l.bone,l.b),
+more=(l.fur??0)*0.5,
+[ra,rb]=[(l.r[0]+more)*BIG,(l.r[1]+more)*BIG];
+const way=Math.atan2(b[1]-a[1],b[0]-a[0]);
+c.fillStyle=layer?coat:'#4a8a99';
+c.beginPath();
+c.arc(a[0],a[1],ra,way+TAU/4,way-TAU/4);
+c.arc(b[0],b[1],rb,way-TAU/4,way+TAU/4);
+c.fill();
+}
+
+const[from,nose]=was[5];
+for(const[part,up,r]of[
+[0.56,0.035,0.021],
+[0.97,-0.01,0.022],
+]){
+const[x,y]=to(5,[0,1,2].map((q)=>from[q]+(nose[q]-from[q])*part+(q===1?up:0)));
+c.fillStyle='#0b1330';
+c.beginPath();
+c.arc(x,y,r*BIG,0,TAU);
+c.fill();
+}
+}
+
+function run(c,W,H){
+const back=paper(W,H,(c)=>night(c,W,H)),
+cloth=paper(W,H,(c)=>lights(c,W,H)),
+dark=paper(W,H,(c)=>ridge(c,W,H,false)),
+lit=paper(W,H,(c)=>ridge(c,W,H,true));
+const him=lumps(),
+was=atRest(),
+parts=new Float32Array(PARTS*12),
+wire=tail(),
+puffs=[];
+let t=0,
+last=null;
+function draw(dt){
+t+=dt;
+const p=clip(t/RUN),
+x=mix(FROM,TO,1-(1-p)**1.5),
+speed=1-ease((t-RUN+0.55)/0.5),
+ground=(s)=>(snow(x)-snow(x+s*BIG))/BIG;
+const pose=gallop(FOX,((x-FROM)/BIG/2.6)%1,{ground});
+if(speed<1)blend(standing(FOX,t,{ground}),pose,speed,pose);
+if(dt)wire.step(dt,pose,{drag:5*speed});
+c.drawImage(back,0,0);
+const end=x-58;
+for(let s=0;s<W;s+=STRIP){
+const since=(end-s)/170+max(0,t-RUN)*1.6;
+const up=ease(since);
+if(up<=0)continue;
+const wave=1+0.05*sin(s/37+t*1.3),
+h=H*up*wave;
+c.globalAlpha=up;
+c.drawImage(cloth,s,0,STRIP,H,s,122-(122/H)*h,STRIP,h);
+}
+c.globalAlpha=1;
+c.drawImage(dark,0,0);
+c.globalAlpha=0.72*ease((t-0.3)/RUN);
+c.drawImage(lit,0,0);
+c.globalAlpha=1;
+if(speed>0.4&&dt&&puffs.length<90)
+puffs.push([
+x-20-30*Math.random(),
+snow(x)+3,
+-30-60*Math.random(),
+-20-50*Math.random(),
+0,
+]);
+c.fillStyle='#e9fffa';
+for(const q of puffs){
+q[4]+=dt;
+if(q[4]>0.7)continue;
+q[0]+=q[2]*dt;
+q[1]+=q[3]*dt;
+q[3]+=130*dt;
+c.globalAlpha=0.5*(1-q[4]/0.7);
+c.fillRect(q[0],q[1],3,3);
+}
+c.globalAlpha=1;
+c.save();
+c.translate(x,snow(x)+2);
+paint(c,him,skeleton(FOX,pose,dt||t>RUN?wire.now:REST),was,parts);
+c.restore();
+}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+t=RUN+2;
+wire.step(2,standing(FOX,0));
+draw(0);
+return;
+}
+draw(0);
+whileVisible(
+(now)=>{
+const dt=min(0.05,(now-(last??now))/1000);
+last=now;
+draw(dt);
+return t<RUN+3;
+},
+{target:canvas,resume:()=>(last=null)},
+);
 }

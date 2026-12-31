@@ -1,129 +1,145 @@
 ---
-weight: 53495
+weight: 113887
 layout: null
 sitemap: false
-look: {"name": "aurora", "first_ink": "#edfcff", "title": "Aurora", "says": "A night on the fjord beneath the northern lights. Call a whale, chart the stars and turn the lighthouse beam.", "theme_color": "#07132d", "name_first": true, "pair": 114, "type": ["tenor-sans-400.woff2", "manrope.woff2"], "apps": "melt", "music": "alone", "og_alt": "The name Pranav Garg in ice above a moonlit fjord. The northern lights shine over a village and ripple in the water."}
+look: {"name": "aurora", "first_ink": "#eef6ff", "loader": "remix/worlds/aurora/loader.html", "title": "Aurora", "says": "A white fox runs along a snowy ridge, and his tail strikes the northern lights out of the snow. A robot dog with a tail of wire wants to do that too.", "theme_color": "#060a1c", "name_first": true, "pair": 114, "type": ["tenor-sans-400.woff2", "manrope.woff2"], "apps": "melt", "music": "alone", "og_alt": "The name Pranav Garg written by the folds of the northern lights. On the ridge below stands the white fox who pulled them up."}
 ---
-{%- include remix/content.html -%}{%- assign t = site.data.site -%}
+{%- include remix/content.html -%}{%- comment -%}
+  Five places along one night, and four ways between them (class="way"): the picture needs those to get from one to the next.
+  Every word of Pranav's comes from content/. What the scene says itself is in <p class="aside">, and never says "I".
+  data-view is the part of a place that is left to the picture, data-name is where the curtain writes.
+{%- endcomment -%}
+{%- assign t = site.data.site -%}
 <!doctype html>
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 <html lang="en">
 <head>
 {% include remix/site-head.html %}{% include remix/person.html %}
+<script>document.documentElement.classList.add('js')</script>
 <link rel="modulepreload" href="/remix/worlds/aurora/scene.js">
-<link rel="modulepreload" href="/remix/parts/journey.js">
-<link rel="modulepreload" href="/remix/parts/apps.js">
+<link rel="modulepreload" href="/remix/parts/stage/card.js">
+<link rel="modulepreload" href="/remix/parts/linking.js">
+<link rel="modulepreload" href="/remix/parts/visible.js">
+<link rel="modulepreload" href="/remix/parts/stage/ahead.js">
+<link rel="modulepreload" href="/remix/parts/stage/flight.js">
+<link rel="modulepreload" href="/remix/parts/stage/levels.js">
+<link rel="modulepreload" href="/remix/parts/surface.js">
+<link rel="modulepreload" href="/remix/parts/paintbox.js">
 <link rel="modulepreload" href="/remix/parts/words.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/drive.js">
+<link rel="modulepreload" href="/remix/parts/apps.js">
 <link rel="modulepreload" href="/remix/parts/changes.js">
 <link rel="modulepreload" href="/remix/parts/reader.js">
-<link rel="modulepreload" href="/remix/parts/paintbox.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/compass.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/fjord.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/night.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/lights.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/range.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/granite.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/rehearsal.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/grain.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/mesh.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/fur.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/lamps.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/solid.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/forms.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/rig.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/sprites.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/sky.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/swarm.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/film.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/tries.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/snow.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/land.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/slices.js">
 <link rel="modulepreload" href="/remix/worlds/aurora/water.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/village.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/frost.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/pod.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/breach.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/stellar.js">
-<link rel="modulepreload" href="/remix/parts/marks.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/hide.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/curtain.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/letters.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/fox.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/gait.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/dog.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/botch.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/flying.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/path.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/pack.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/runner.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/tail.js">
 <link rel="modulepreload" href="/remix/worlds/aurora/ice.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/wintergear.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/journal.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/ermine.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/beacon.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/basalt.js">
-<link rel="modulepreload" href="/remix/worlds/aurora/lightkeeper.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/night.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/fjord.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/whale.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/workshop.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/toys.js">
+<link rel="modulepreload" href="/remix/parts/toys/toy.js">
+<link rel="modulepreload" href="/remix/parts/toys/fall.js">
+<link rel="modulepreload" href="/remix/parts/toys/play.js">
+<link rel="modulepreload" href="/remix/parts/toys/crowd.js">
+<link rel="modulepreload" href="/remix/parts/toys/rim.js">
+<link rel="modulepreload" href="/remix/parts/toys/grains.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/den.js">
+<link rel="modulepreload" href="/remix/worlds/aurora/sleeper.js">
 <link rel="modulepreload" href="/remix/parts/exits.js">
 <link rel="modulepreload" href="/remix/parts/site-menu.js">
 </head>
 <body class="front" id="top">
-<a class="skip" href="#land">Skip to the words</a>
-{% include remix/exits.html %}
+<a class="skip" href="#more">Skip to the words</a>
 <canvas class="world" aria-hidden="true"></canvas>
-<header class="stop dusk" data-stop="name">
-  <nav aria-label="Site">
-    {% include remix/site-links.html %}
-  </nav>
-  <h1 data-view>{{ t.name }}</h1>
-  <div class="water">
-    <p>{{ t.bio }}</p>
-    <p class="aside live"><button type="button" data-light="name">Chase the lights</button></p>
+<header class="stop ridge" data-stop="ridge">
+  <div class="menu">{% include remix/exits.html %}<nav aria-label="Site">{% include remix/site-links.html %}</nav></div>
+  <h1 data-name>{{ t.name }}</h1>
+  <div class="view" data-view></div>
+  <div class="words">
+    <p class="lead">{{ t.bio }}</p>
+    <p class="aside live"><button type="button" data-tap>Tap the sky. The ray stays.</button></p>
   </div>
 </header>
-<main id="land">
-  <section class="stop shore" data-stop="talks" aria-labelledby="talks">
-    <div class="lookout" data-view></div>
-    <div class="print">
-      <div class="headline">
-        <h2 id="talks">Talks</h2>
-        <p class="aside live"><button type="button" data-light="talks">Call the whales</button></p>
-      </div>
+<main id="more" tabindex="-1">
+  <div class="way live"><p class="aside look">In Finnish the northern lights are revontulet, fox fires. It is the tail.</p></div>
+  <section class="stop deep" data-stop="deep" aria-labelledby="talks">
+    <div class="view" data-view></div>
+    <div class="words">
+      <h2 id="talks">Talks</h2>
       <p>{{ t.job }} {{ t.talking }}</p>
-      <ul class="log">
-        {% for k in talks %}<li><a href="{{ k.link }}"><b>{{ k.short }}</b> <span>{{ k.event }}, {{ k.place }}</span></a></li>{% endfor %}
+      <ul class="list">
+        {% for k in talks %}<li><a href="{{ k.link }}">{{ k.short }}</a> <span>{{ k.event }}, {{ k.place }}</span></li>{% endfor %}
       </ul>
+      <p class="aside live"><button type="button" data-tap>A whale sings with its mouth shut. Tap, and it does.</button></p>
     </div>
   </section>
-  <section class="stop shore" data-stop="studio" aria-labelledby="studio">
-    <div class="lookout" data-view></div>
-    <div class="print">
-      <h2 id="studio">{{ t.studio.name }}</h2>
-      <p>{{ t.studio.line | join: " " }}</p>
-      <div class="course">
-        <a href="{{ t.studio.url }}">{{ t.say.studio }}</a>
-        <p class="aside live"><button type="button" data-light="studio">Spark a star</button></p>
-      </div>
+  <div class="way live"><p class="aside look">Thirty tonnes. It jumps all the same.</p></div>
+  <section class="stop ice" data-stop="ice" aria-labelledby="studio">
+    <div class="view" data-view></div>
+    <div class="words">
       {% if game %}{% include remix/apps-start.html %}
-      {% for game in apps %}{% include remix/app.html %}
-      <div class="app">
-        <h3>{% if game.mark and game.mark != empty %}<svg class="polar" aria-hidden="true" viewBox="-14 -14 128 128" fill-rule="evenodd" stroke-linejoin="round"><path d="{{ game.mark | escape }}" fill="#7fedd8" stroke="#d6fdff" stroke-width="3"/><path d="M4 62L7 76L21 79L7 82L4 96L1 82L-13 79L1 76ZM94 -11L97 4L112 7L97 10L94 25L91 10L76 7L91 4Z" fill="#ffdc90"/></svg>{% endif %}{{ game.name }}</h3>
-        <p>{{ game_line }}</p>
-        <a href="{{ game.link }}">{{ game.when }}</a>
-      </div>
-      {% endfor %}{% include remix/apps-end.html %}{% endif %}
-      <p>{{ t.studio.about }} {{ cast_line }}</p>
+      {% for game in apps %}{% include remix/app.html %}<div class="app"><h3>{% if game.mark and game.mark != empty %}<svg class="stamp" aria-hidden="true" viewBox="0 0 100 100"><path fill-rule="evenodd" d="{{ game.mark | escape }}"/></svg>{% endif %}{{ game.name }}</h3>
+        <p>{{ game_line }} <a href="{{ game.link }}">{{ game.when }}</a></p></div>{% endfor %}
+      {% include remix/apps-end.html %}{% endif %}
+      <h2 id="studio">{{ t.studio.name }}</h2>
+      <p>{{ t.studio.line | join: " " }} {{ t.studio.about }} {{ cast_line }}</p>
+      <p class="row"><a href="{{ t.studio.url }}">{{ t.say.studio }}</a></p>
+      <p class="aside live"><button type="button" data-tap>His tail is wire. So far: one spark. Tap for another.</button></p>
     </div>
   </section>
-  <section class="stop shore" data-stop="writing" aria-labelledby="writing">
-    <div class="lookout" data-view></div>
-    <div class="print">
-      <div class="headline">
-        <h2 id="writing">Writing</h2>
-        <p class="aside live"><button type="button" data-light="writing">Turn a page</button></p>
-      </div>
-      <ol class="log">
-        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}"><b>{{ q.title }}</b> <span>{{ q.date | date: "%B %Y" }}</span></a></li>{% endfor %}
+  <div class="way longer live"><p class="aside look">The rays start a hundred kilometres up. The pink is nitrogen, the green and the red are oxygen.</p></div>
+  <section class="stop den" data-stop="den" aria-labelledby="writing">
+    <div class="view" data-view></div>
+    <div class="words">
+      <div class="heading"><h2 id="writing">Writing</h2><a href="/remix/blog/">{{ t.say.posts }}</a></div>
+      <ol class="list prints">
+        {% for q in remix_posts limit: 5 %}<li><a href="{{ q.url }}">{{ q.title }}</a> <span>{{ q.date | date: "%B %Y" }}</span></li>{% endfor %}
       </ol>
-      <div class="course">
-        <a href="/remix/blog/">{{ t.say.posts }}</a>
-      </div>
+      <p class="aside live"><button type="button" data-tap>He is asleep. Tap, and one eye opens.</button></p>
     </div>
   </section>
+  <div class="way longer live"><p class="aside look">Somebody has been practising.</p></div>
 </main>
-<footer class="stop shore" data-stop="end">
-  <div class="lookout" data-view></div>
-  <div class="print">
-    <div class="headline">
-      <h2>Find me</h2>
-      <p class="aside live"><button type="button" data-light="end">Signal the shore</button></p>
-    </div>
-    <div class="course links">
-      <ul class="routes">
-        {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
-      </ul>
-      <ul class="routes">
-        <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
-        <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
-      </ul>
-    </div>
-    <p class="course onward">
-      <span class="routes">{% for e in ways_out limit: 2 %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}</span>
-      <span class="routes">{% for e in ways_out offset: 2 %}<a href="{{ e.url }}">{{ e.name }}</a>{% endfor %}<a href="#top">Back to the lights</a></span>
-    </p>
+<footer class="stop last" data-stop="last">
+  <div class="again" data-name></div>
+  <div class="view" data-view></div>
+  <div class="words">
+    <h2>Find me</h2>
+    <ul class="row">
+      {% for l in t.links %}<li><a href="{{ l.url }}">{{ l.name }}</a></li>{% endfor %}
+      <li><a href="{{ t.resume }}">{{ t.say.resume }}</a></li>
+      <li><a href="/remix/blog/">{{ t.say.blog }}</a></li>
+    </ul>
+    <p class="row more">{% for w in ways_out %}<a href="{{ w.url }}">{{ w.name }}</a>{% endfor %}<a href="#top">Back to the first spark</a></p>
+    <p class="aside live"><button type="button" data-tap>It caught. Tap, and he goes round again.</button></p>
   </div>
 </footer>
 <script type="module" src="/remix/worlds/aurora/scene.js"></script>
