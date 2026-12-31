@@ -91,3 +91,19 @@ Numbers of 29 December, phone size: first picture 3331 ms cold, about 700 warm; 
 - [ ] On the Redmi A7 the running iron holds 30 frames a second.
 
 **After building:** new score, date, and what was not tested.
+
+## Half built: where it stands, 31 December 2026
+
+Rebuilt from the log of the session that made it, and checked on GitHub's machines. How that was done and how far it can be trusted is in `_redesign/HANDOFF.md` on `master`.
+
+**What is there:** Complete from the first stop to the last, with a loader, an icon and a share picture.
+
+**What is left**
+
+- In a very big window the first line lies on the lower half of the name, at the first stop.
+- `og_alt` in `look.yml` still says TODO: describe the share picture there.
+- At the studio stop on a phone the big plate stays dark and empty until the letters come. See whether that is meant.
+- The name of the studio breaks inside the word on a computer (damagedCronJo / b).
+- Its score. Its builder hadn't written one.
+
+**What `worlds check` said:** two faults, the first two above, and two warnings about stretches on a phone without a whole line of text. Loader test: `ok` fourteen times.
