@@ -495,11 +495,11 @@ async function start() {
       if (f1) {
         const top = f1.y - scrollY;
         w.hush = [f1.x * k1, (H - top - f1.h) * k1, (f1.x + f1.w) * k1, (H - top) * k1];
-        w.quiet = [u < 1.6 ? mix(0.66, 0.78, clip(u)) : 0, 0.07 * canvas.height];
+        w.quiet = [u < 1.6 ? mix(0.66, 0.78, clip(u)) : 0, 0.07 * canvas.height, 0.5 * (1 - clip(u * 3))];
       } else
         [w.hush, w.quiet] = [
           [0, 0, 0, 0],
-          [0, 1],
+          [0, 1, 0],
         ];
       w.spark = [now.spark[0], now.spark[1], 0, now.spark[3] + (o.blow > 0.01 ? 0 : 0)];
       if (o.blow > 0.01) w.spark = [0.16, SLIT.y + 0.27, 0, o.blow];
@@ -530,7 +530,7 @@ async function start() {
         far1: NIGHT.size,
         calm: 0,
         hush: [0, 0, 0, 0],
-        quiet: [0, 1],
+        quiet: [0, 1, 0],
       };
       if (steelOn) helm.draw({ ...hv, warm: [2.2 * burn, 1.2 * burn, 0.4 * burn] }, 'inside');
       else helm.draw(hv, 'outside');

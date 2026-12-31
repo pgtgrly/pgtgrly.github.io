@@ -35,7 +35,7 @@ float throughSlit(vec2 q, float soft) {
 // where words stand on the steel the light is lower
 const HUSH = `
 uniform vec4 hush; // the window they stand in, in dots
-uniform vec2 quiet; // how much lower, and how softly it begins
+uniform vec3 quiet; // how much lower, how softly it begins, and how much lower over the brow, where the menu is
 float shade1() {
   vec2 a = smoothstep(hush.xy - quiet.y, hush.xy, gl_FragCoord.xy) * smoothstep(hush.zw + quiet.y, hush.zw, gl_FragCoord.xy);
   return 1.0 - quiet.x * a.x * a.y;
@@ -210,6 +210,7 @@ void main() {
     float edge = 1.0 - max(0.0, dot(N, -d));
     c += body * vec3(1.0, 0.55, 0.18) * burn * (2.2 * edge * edge * edge * smoothstep(-0.4, 0.6, -r.z + 0.35) + 0.5 * max(0.0, -N.z));
   }
+  if (how != 4.0) c *= 1.0 - quiet.z * smoothstep(0.8, 0.94, q.y);
   o = give(c + own, length(p - eye) * ${fine ? 'far1' : '1.0'});
 }`.replace('uniform float struck', 'uniform float far1, struck');
 
