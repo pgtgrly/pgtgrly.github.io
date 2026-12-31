@@ -80,9 +80,55 @@ b.horn(t+0.173,{hz:293.66,len:0.53,gain:0.125,bright:3.43,attack:0.093});
 b.horn(t+0.704,{hz:195.99,len:0.79,gain:0.083,bright:3.31,attack:0.1});
 },
 sip(b,t){
-roll(b,t+1.01,0.79);
+roll(b,t,0.6);
 },
 splash,
+
+horn(b,t){
+for(const[at,len]of[
+[0,0.16],
+[0.24,0.5],
+])
+for(const hz of[349.23,440])b.horn(t+at,{hz,len,gain:0.085,bright:4.6,attack:0.02});
+},
+bark(b,t){
+for(const at of[0,0.36]){
+b.whoosh(t+at,{from:900,to:260,len:0.11,gain:0.16});
+b.horn(t+at,{hz:233,len:0.09,gain:0.1,bright:5,attack:0.008});
+}
+for(let j=0;j<10;j++)
+b.tap(t+0.7+0.13*j,{what:'skin',hard:0.5,size:1.9,gain:0.2-j*0.014});
+},
+
+drop(b,t){
+b.tap(t,{what:'wood',size:0.9,hard:0.5,gain:0.13});
+},
+
+hippo(b,t){
+for(const[at,hz]of[[0,92],[0.3,78],[0.52,70]])b.horn(t+at,{hz,len:0.24,gain:0.12,bright:3.2,attack:0.03});
+},
+
+burner(b,t){
+b.whoosh(t,{from:160,to:420,len:1.7,gain:0.16});
+b.brush(t+0.05,{hz:900,len:1.5,gain:0.07});
+},
+
+lamps(b,t){
+b.tap(t,{what:'wood',size:0.5,hard:1,gain:0.3});
+b.tap(t+0.15,{what:'wood',size:0.8,hard:0.9,gain:0.22});
+for(const[i,hz]of[196,293.66,392,587.33,783.99].entries())
+b.struck(t+0.24+i*0.05,{hz,len:2.4,kind:'marimba',gain:0.1});
+b.whoosh(t+0.1,{from:180,to:520,len:0.9,gain:0.07});
+},
+crickets(b,t){
+for(let k=0;k<7;k++)
+for(let j=0;j<4;j++)
+b.brush(t+k*0.62+(k%3)*0.07+j*0.042,{
+hz:4300+500*(k%2),
+len:0.03,
+gain:0.05,
+});
+},
 roar(b,t){
 b.whoosh(t+0.33,{from:460,to:91,len:1.19,gain:0.28});
 b.horn(t+0.466,{hz:98,len:0.97,gain:0.09,bright:4.7,attack:0.203});

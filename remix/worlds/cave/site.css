@@ -184,7 +184,8 @@ color: var(--ink);
 user-select: text;
 }
 
-.js:not(.lit) .front > :not(.wall, .skip) {
+
+.js:not(.lit, [data-loading]) .front > :not(.wall, .skip) {
 animation: soon 0s 1.6s both;
 }
 @keyframes soon {

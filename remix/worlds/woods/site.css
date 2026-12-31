@@ -385,6 +385,15 @@ font-size: 1.62em;
 left: 1.3rem;
 bottom: 4.3rem;
 }
+
+.deep :is(.job, .end) .copy::before {
+content: '';
+position: absolute;
+z-index: -1;
+inset: -4.5rem -1.3rem -9rem;
+background: linear-gradient(#0c0a0500, #0c0a05a8 5.5rem, #0c0a05c0);
+pointer-events: none;
+}
 .deep .tools {
 justify-content: space-between;
 left: 0;
