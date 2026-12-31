@@ -32,6 +32,16 @@ float throughSlit(vec2 q, float soft) {
 }
 `;
 
+// where words stand on the steel the light is lower
+const HUSH = `
+uniform vec4 hush; // the window they stand in, in dots
+uniform vec2 quiet; // how much lower, and how softly it begins
+float shade1() {
+  vec2 a = smoothstep(hush.xy - quiet.y, hush.xy, gl_FragCoord.xy) * smoothstep(hush.zw + quiet.y, hush.zw, gl_FragCoord.xy);
+  return 1.0 - quiet.x * a.x * a.y;
+}
+`;
+
 const VERTEX = `${VERT}
 in vec3 at, way;
 in vec4 more; // s, y, what it is, how much further out
@@ -69,6 +79,7 @@ out vec4 o;
 uniform vec3 eye, warm, cold;
 uniform vec3 sunIn; // the way to the sun, for whoever is in here
 uniform sampler2D punch, steel, air;
+${HUSH}
 uniform float struck, day, shock, time, calm; // how many holes there are, how much light comes by the slit, how it rings
 uniform float burn;
 uniform vec4 spark; // where the hammer hit last, and how bright that still is
@@ -142,7 +153,7 @@ void main() {
       float gl1 = max(0.0, dot(m, sunIn)); gl1 *= gl1; gl1 *= gl1;
       c += body * sunCol * beam * (face * 1.3 + gl1 * gl1 * 1.6);
     }
-    c *= 1.0 - calm * 0.62 * smoothstep(0.5, 0.2, q.y);
+    c *= shade1();
     // the hammer: the steel glows where it was hit
     float hit = length(q - spark.xy);
     c += sunCol * spark.w * (exp(-hit * 22.0) * 1.6 + 0.12 * exp(-hit * 4.0)) * (0.5 + 0.5 * graze);
@@ -258,6 +269,7 @@ in vec3 p;
 out vec4 o;
 uniform sampler2D air;
 uniform float time, shafts, breath;
+${HUSH}
 uniform vec3 sunCol;
 ${out(fine)}
 void main() {
@@ -269,7 +281,7 @@ void main() {
   float b = texture(air, vec2(p.x * 0.4 + 0.2, p.y * 0.3 - breath * 0.55)).r, up = p.y + 1.35 - breath * 1.5;
   mist += 2.2 * smoothstep(0.42, 0.75, b) * exp(-up * up * 5.0) * smoothstep(1.0, 0.55, breath);
   float fall = exp(-v.y * 2.6) * smoothstep(1.0, 0.6, v.y);
-  o = shine(sunCol * vec3(1.0, 0.76, 0.42) * lit * shafts * a * max(0.05, mist) * fall);
+  o = shine(shade1() * sunCol * vec3(1.0, 0.76, 0.42) * lit * shafts * a * max(0.05, mist) * fall);
 }`;
 const MOTE = `${VERT}
 in vec4 at;

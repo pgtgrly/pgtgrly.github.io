@@ -1,82 +1,67 @@
 <!-- © Pranav Garg. All rights reserved. No copying, reproduction or reuse without my explicit written permission. Licence: https://pranavgarg.in/LICENCE.txt -->
 # joust
 
-**Rebuild.** By Codex. Score today 4 of 20. Size L. Order: wave 3. Shared parts: sheets, flight, swarm, toys, levels.
+**Built anew from an empty folder on 30 December 2026.** Before that it was a red banner over two small knights, 4 of 20, and the name was read as "Pranau". Of the old world only its name and PG's words are left.
 
 A joust is one enormous blow, and here nobody gets hit.
 
-| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 0 | 0 |
-
-## Now
-
-A red banner with the name hangs over a tournament field where two small knights trot. A tap makes them ride past each other. After that a knight, a shield, a scroll and a helmet float over a darkened copy of the same field, each above a framed card.
-
-**Weak:** Four of five stops are one clip-art object on the same dim background. The sun, dimmed, becomes a grey disc behind every figure. On the phone the knights are thumb-sized and never touch: there is no blow. The old letters make the name read as Pranau.
-
-**Keep:** The horse and its gait, the knights, the striped tents, and the starling who lives in the helmet.
-
 ## The idea
 
-**You are inside the helmet. The name is sunlight coming in through its breathing holes, and through the slit a rider is coming straight at you.**
+**You are inside the helmet. The name is sunlight that comes in through its breathing holes, and through the slit a rider comes straight at you.**
 
-- **First three seconds:** Dark. Clang. A hole opens in black steel and a ray of sun comes in. Botch hammers on from outside, clang by clang, until the holes read PRANAV GARG.
+- **While it loads:** the helmet has no slit yet. Somebody outside cuts one with a chisel, from the left to the right, and the day comes in behind it: a stand full of people, Fetch, a road between two fences, tents, and Botch with his arms up. When the last piece is gone, the same slit is in the same place in the first picture.
+- **First seconds:** Botch looks in, lifts his hammer, and clang: a hole, and a ray of sun that you can see in the dust. Another. Each one comes sooner than the last, until a hundred and more holes read PRANAV GARG. Then he goes out of the way, and at the far end of the field somebody small is waiting on a horse.
 - **On the way down:**
-  - Stop 1: Black steel, the name in points of sun, a bright slit above it with tents, crowd and one tiny rider at the far end.
-  - Between: The drum starts. The slit bobs with the gallop and the rays swing across the steel.
-  - Stop 2: He passes with a bang, splinters fly past the slit, and you turn at the end of the field. The talks are cut in the lit steel below.
-  - Between: The slit is dented and the picture tilts.
-  - Stop 3: The studio. Botch fills the slit, knocking the dent out. Fetch jumps up with a new lance in his mouth.
-  - Between: Trumpets, flags swing close past the slit.
-  - Stop 4: A herald holds up the roll of honour, five lines for five posts.
-  - Between: The last charge. The rider grows until his shield is all you see.
-  - Stop 5: The blow lifts the helmet off and daylight fills the whole screen for the first time.
-- **A tap:** Botch strikes where you tapped. A new hole opens and its ray stays with you for the rest of the visit.
-- **Light:** One sun outside. It enters only by the slit and the holes, and its bright bar slides over the words as the horse turns.
-- **Depth:** Steel at your nose, dust in the rays, the field and rider outside.
-- **What makes it move:** The head bobs on a spring behind the horse. Splinters fly and drop. The light spots land where the sun really would put them.
-- **The end:** The helmet lies in the sand and the low sun shines through it, so the name lands on the tent wall in spots of light, with every hole you made. The starling moves in.
+  - Between 1 and 2: you lean into the slit until the steel is only a frame. Your horse runs, he grows, his lance comes down, bang. Splinters fly past, the steel over the slit is bent in, and he is still in the saddle. So are you.
+  - Stop 2, talks: you look aside at the people who shout. The words are on the cheek of the helmet, and the name lies beside them in points of sun.
+  - Between: a rag goes over the slit. Botch is there, very near, and knocks the dent out. The helmet comes off, and for the first time there is no steel round the picture.
+  - Stop 3, the studio: a striped tent with a forge. Botch works at the anvil, Fetch cannot get through the door with a lance across his mouth. The words are on painted shields, the apps on the second one.
+  - Between: Botch blows a trumpet.
+  - Stop 4, writing: evening on the field, and a cloth on a pole with the list of what was written.
+  - Between: the last ride, against the low sun. This time it takes the helmet off you.
+  - Stop 5: night. The helmet stands in the grass with a lantern in it. What came in through the holes in the morning goes out through them now: the name stands on the wall of a tent, large and gold.
+- **A tap** on the steel makes one more hole, with its own ray. It is still there at the end, on the tent wall beside the name. A tap on the people makes them jump. A tap on the lantern makes it blaze, and the dog looks up.
+- **The end:** "Put it on again" goes back to the morning.
 
-**Keep it apart from its neighbours:**
+## Three ideas that had nothing in common
 
-- The name in lights in the dark: here, sun through the holes of a helmet, on the inside, close to your eyes. Not to be mixed up with sunbeam, firefly, safari, patang, heliostat, workshop, planisphere, caustic, culture, kintsugi, redline ([IDEAS.md](../IDEAS.md)).
+1. **Inside the helmet.** Chosen: it is the only one where you are in it and do not look at it. The dark near your nose makes the field outside brighter than any field could be alone, and the holes are both the name and the lamp.
+2. **A tapestry that is still being sewn, and the riders in it run into each other through the threads.** A fine picture, but flat until somebody comes close, and other worlds here are made of thread.
+3. **The lance is ten metres long, and the page is a ride along it, from the hand to the tip.** Funny, and good between the stops. At the first glance it is a striped pole.
 
 ## The apps
 
-- **fall** (Word Game Pop): Letters are tin plates that drop on the edge of the slit. LANCE is a poke; wait for LANCER and the lance goes to splinters.
-- **crowd** (Magnet Mob): Squires run between tent poles marked +10 and x3. The magnet pulls swords, pots and the rivets of your own helmet.
-- **rim** (AFTERARC): The ball bounces inside a round shield, the paddle is the hand guard of a lance, the crystals are its jewels.
-- **grains** (Drizzl): Coloured sand pours in through the breathing holes, piles up inside the helmet and slides as you gallop.
+On a shield in the tent, two hands wide.
 
-## Levels
+- **fall** (Word Game Pop): letters on plates of tin.
+- **crowd** (Magnet Mob): squires who run between two painted gates.
+- **rim** (AFTERARC): a ball in a round shield, with jewels for crystals.
+- **grains** (Drizzl): coloured sand that is poured and heaps up.
 
-- **light**, build this one first: Only the slit moves, about a quarter of the screen, so 0.12 million dots a frame. The steel is one still picture with a bright bar slid over it, the rays are one soft sheet. Rider and horse are six cut-outs that grow. Dust goes first. A bright slit in the dark is as strong as on a big phone.
-- **full:** Rays with dust, a crowd that rises, splinters, a full field of tents and flags in the slit.
-- **still:** Steel with lit holes, a long picture behind the slit that slides sideways, a glow that comes and goes.
+## How it is made
 
-## Speed today, on an M2
+| File | What it does |
+|---|---|
+| `helmet.js` | Two shells of steel with the slit cut through, padding, rivets, and one sheet that knows where every hole is. The steel, the rays, the dust and the tent at night all ask that sheet |
+| `letters.js` | The name as single holes, evenly apart. Any name works |
+| `path.js`, `eye.js`, `hours.js` | Where the head is, where the eye is, and what the sun does, for every place on the page |
+| `field.js`, `land.js`, `folk.js`, `flags.js` | Stands, fences, tents and a castle; grass, sand, hills and sky; the people; everything of cloth |
+| `riders.js`, `crew.js` | A horse in armour with its knight, and Botch, Fetch and what they carry |
+| `armoury.js`, `evening.js` | The tent with the forge, and the wall that catches the name |
+| `boards.js`, `playing.js` | Shields and a cloth, as big as the words on them, and the toys |
+| `film.js` | Glow, a lens that is sharp in one place, and the picture as film would keep it |
 
-Light for a 2D world. Each figure is a few hundred curves drawn again every frame.
-
-**Most expensive:** The two knights and horses, redrawn line by line.
-
-Numbers of 29 December, phone size: first picture 1046 ms; script 1.6 / 2.7 ms; gap 16.7 ms; frozen while loading 193 ms; scrolling: 95th 5.7, worst 9 ms, never frozen; 3 canvases, 2.3 million dots; 30 files, 90 kB
-
-## Building it
-
-- **Drawn today with:** One flat 2D canvas over a stage picture painted once, with the figures drawn anew each frame
-- **Needs of its own:** A slit that shows the outside scene, and light spots thrown through the holes.
-- **Files that change first:** `scene.js`, `court.js`, `knight.js`, `court-games.js`, `visor.js`
-- **Watch out:** Bobbing can make people sick, so it stays small and stops when the page rests. The dark must not feel empty. The daylight at the end comes up over half a second and is a picture, never plain white. Heliostat also writes the name in spots of sun: here they stay few and soft, on cloth, with the helmet that throws them in view.
+- **light:** one pass at 0.35 million dots. 627 people, a horse of 13,000 triangles, shadows that are drawn for every third picture, and nothing that lies behind the eye. The steel hides most of the field, so most of it is never painted.
+- **full:** 1,141 people with shadows, 1,500 grains of dust, a real lens, glow.
+- **still:** one picture for each place, the name is there from the start, and nothing moves by itself.
 
 ## Done when
 
 **Here, on any machine**
 
-- [ ] The words on steel keep 4.5 to 1 while the bright bar passes.
-- [ ] A hole made by a tap at the top is still there at the end.
-- [ ] At the light level less than a third of the screen is drawn again while the horse runs.
+- [x] The words on steel keep 4.5 to 1.
+- [x] A hole made by a tap at the top is still there at the end.
+- [x] The dent is there after the blow and gone after Botch.
 - [ ] The counter (SPEED.md, S0) passes at the light level.
 - [ ] `worlds check joust` finds nothing.
 
@@ -84,5 +69,12 @@ Numbers of 29 December, phone size: first picture 1046 ms; script 1.6 / 2.7 ms; 
 
 - [ ] Somebody new says within five seconds that they are inside a helmet.
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
+- [ ] The bobbing makes nobody sick.
+- [ ] The clang and the bang, by ear.
+- [ ] Safari and Firefox.
 
-**After building:** new score, date, and what was not tested.
+## After building, 30 December 2026
+
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 2 | 2 | 2 | 1 | 2 | 1 | 2 | 2 |
