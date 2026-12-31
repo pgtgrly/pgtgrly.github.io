@@ -251,7 +251,7 @@ async function start() {
     },
     step(s, dt) {
       if (window.loading?.on) return true;
-      const { W, H, y } = s;
+      const { H, y } = s;
       iron.step(dt, y, H);
       if (near(s, k.hammer.y, 1)) k.hammer.step(dt);
       if (near(s, k.tank.y, 1)) k.tank.step(dt);
@@ -359,17 +359,13 @@ async function start() {
         );
       // the smoke is only painted where no box hides it
       const free = !end.whole && open1(seen, y, H, W);
-      if (free) {
-        const [w, h] = look.view;
-        gl.enable(gl.SCISSOR_TEST);
-        gl.scissor(0, Math.floor((1 - free[1]) * h), w, Math.ceil((free[1] - free[0]) * h) + 1);
-        behind.draw({ ...look, pane: [0, -y - H, W, H] });
-        gl.disable(gl.SCISSOR_TEST);
-      }
+      if (free) only(free, look.view, () => behind.draw({ ...look, pane: [0, -y - H, W, H] }));
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
-      if (near(s, k.tank.y, 1)) water.draw(look, k.tank);
+      const { tank } = k,
+        pool = [-tank.top - y - 40 * e, tank.h - tank.top - y + 40 * e].map((v, i) => clip(v / H + (i ? 0.05 : -0.05))); // prettier-ignore
+      if (pool[0] < pool[1]) only(pool, look.view, () => water.draw(look, tank));
       if (buried) beds.draw(end.bed, look);
       bands.draw(falling, look);
       small.draw(look);
@@ -428,6 +424,13 @@ async function start() {
       fly.burst(x, -y, 6, { n: 26, flakes: 8, speed: 420, to: [0, 0.8, 0.5], wild: 0.9, e: k.e });
     },
   };
+  // paints in a strip of the window: from here to there, in shares of its height
+  function only([a, b], [w, h], paint) {
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, Math.floor((1 - b) * h), w, Math.ceil((b - a) * h) + 1);
+    paint();
+    gl.disable(gl.SCISSOR_TEST);
+  }
   // from where to where the hall can be seen in the window, in shares of its height. The sand of a box hides it from edge to edge
   function open1(seen, y, H, W) {
     let [a, b] = [0, 1];

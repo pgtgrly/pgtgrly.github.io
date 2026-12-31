@@ -6,7 +6,7 @@ const blinks = (t, by = 0) => ((((t + by) % 3.7) + 3.7) % 3.7 < 0.13 ? 1 : 0);
 const between = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 
 export function acting(k, crew) {
-  const { e, W, beds } = k,
+  const { e, beds } = k,
     [name, , , writing] = beds,
     beam = -name.y + 4 * e;
   let tapped = 9,

@@ -65,8 +65,7 @@ export function playing(kit, { level }) {
     field = kit.texture(false, gl.NEAREST);
   let toy = null,
     room = null,
-    held = '',
-    shown = 0;
+    held = '';
 
   function* sheet(letters, signs) {
     const mid = (i, work) => (c) => {
@@ -193,7 +192,6 @@ export function playing(kit, { level }) {
       toy?.fit([r.w, r.h]);
     },
     change(app) {
-      shown = 0;
       toy = app ? toyFor(app, { room: [room.w, room.h], level: level === 'full' ? 'full' : 'light', seed: 11, after: toy ?? undefined }) : null; // prettier-ignore
     },
     settle: () => toy?.settle(),
@@ -206,7 +204,6 @@ export function playing(kit, { level }) {
     },
     step(dt, progress, speed, fly, e) {
       if (!toy) return;
-      shown += dt;
       toy.go(progress, speed);
       toy.step(dt);
       for (const q of toy.events) {

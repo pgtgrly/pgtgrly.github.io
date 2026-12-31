@@ -17,6 +17,14 @@ A ladle swings over a mould and tips a thin glowing stream onto the name, which 
 
 **Keep:** The ladle, the glowing letters, the hammer, the cooled plate that loses its colour, the engine, the hazard stripes, the black and orange.
 
+## Three ideas that have nothing in common
+
+1. **One pour.** Black screen. One thin white line of iron falls from the top, fills the name, runs down beside your scroll through everything on the page, and in the end the whole page hangs there as one glowing casting.
+2. **The magnet.** A crane magnet over a scrapyard. Every scroll lifts more scrap, gears and rails and spoons fly up and jam together, and from the right side the heap reads PRANAV GARG.
+3. **The bell.** One bell as big as a house is cast in the first picture. The rest of the page stands inside it, and each tap makes it ring until the words shake.
+
+The first one. "A white line of iron falls and fills his name, and then it runs down the page and fills everything else" is a sentence that somebody says to a friend. Its light is its story, and the end explains the whole way. In the second one the name is a trick of the eye, and the third is one picture.
+
 ## The idea
 
 **One stream of white iron runs down beside your scroll and fills everything on the page. Then the sand breaks away, and the whole page hangs there glowing as one single casting.**
@@ -46,6 +54,8 @@ A ladle swings over a mould and tips a thin glowing stream onto the name, which 
 - **grains** (Drizzl): Black sand and bronze dust pour into the box and slide, and they bury a letter that glows through.
 
 ## Levels
+
+How it was built is below, under "After building". This was the plan:
 
 - **light**, build this one first: One picture of the mould that knows for every dot when the iron gets there. Each frame compares it with the clock and picks a colour: one pass, about 0.45 million dots, no blur, the glow baked in. 60 sparks. At the end the same picture shrinks until all of it is on the screen. Nothing is drawn once the iron is dark. Dropped first: sparks, then haze. White on black is the strongest picture a cheap screen can show.
 - **full:** Sparks that bounce, light on every machine, skin that breaks into flakes, the long way back at the end.
