@@ -287,13 +287,16 @@ void main() {
   float on = lit(shady), letter = e.b * name.x, been = was.b;
   float hue = is.z + mine.z + name.z + was.r * .92 + (colour.r - .5) * .5;
   // the lamp leaves copper on the ridge and violet at the foot, and green where the name is
-  hue += been * (.33 * smoothstep(.33, .06, q.y) - .27 * smoothstep(.60, .92, q.y)) * (1. - letter);
+  float low = been * (1. - letter), foot = low * smoothstep(.48, .74, q.y);
+  low *= max(smoothstep(.36, .08, q.y), smoothstep(.56, .96, abs(q.x)) * (1. - foot));
+  hue += .31 * low - .38 * foot;
   // the letters lie a few layers deeper: once the lamp has been there, they are always warmer than the ground
   hue += letter * mix(.03, .28, been * name.y);
   float shade = colour.a * mix(e.a, 1., letter * .6);
   // smooth where the ground is rough: a letter is one clear plane of colour
   M = normalize(mix(M, N, letter * .35));
-  vec3 s = shell(p, M, v, hue, shade, mix(.55, 1., letter), on, 1.) * mix(mix(.8, .62, been), mix(1., 1.35, been * name.y), letter);
+  vec3 s = shell(p, M, v, hue, shade, mix(.55, 1., letter), on, 1.) * mix(mix(.8, .62, been) + .3 * (low + foot), mix(1., 1.35, been * name.y), letter);
+  s += (low + .8 * foot) * row(hue) * around(M, 5.2) * .8 * e.a;
   s += letter * row(hue) * (around(M, 5.2) * 1.5 + lampHot * .10 * been + vec3(.05, .07, .08)) * name.w;
   // the ring that a knock sends out
   vec3 ring = row(hue + .16) * was.g * was.g;
@@ -401,8 +404,8 @@ void main() {
   vec3 v = normalize(-p), N = normalize(n);
   float a = abs(q.x * 2. - 1.), kind = is.w, blur = mine.y;
   // the middle rib, and the ones that leave it
-  float rib = smoothstep(.055, .0, a), lines = kind > .5 ? .5 + .5 * sin(q.x * 75.) : abs(fract(q.y * 9. - a * 1.9 + mine.w) * 2. - 1.);
-  float side = kind > .5 ? lines * .25 : smoothstep(.13, .0, lines) * (1. - a * .6);
+  float rib = smoothstep(.055, .0, a), lines = kind > .5 ? .5 + .5 * sin(q.x * 75.) : abs(fract(q.y * 8. - a * 2.1 + mine.w) * 2. - 1.);
+  float side = kind > .5 ? lines * .25 : smoothstep(.17, .02, lines) * (1. - a * .45);
   vec4 g = texture(grain, q * vec2(3., 5.) + mine.w);
   float vein = max(rib, side) * (1. - blur);
   N = bumped(N, vec2(q.x > .5 ? 1. : -1., .4) * (vein - .3) * .22 * (1. - blur) + (g.ba - .5) * .3 * (1. - blur), q);
@@ -421,7 +424,9 @@ void main() {
   // the finest net, and drops of light that come through the leaves above
   float net = smoothstep(.52, .6, g.a) * (1. - blur);
   s *= 1. + .10 * net;
-  s = mix(s, s * 1.22 + vec3(.05, .06, .01), vein * .8);
+  // between the ribs it is darker, and darkest at the edge
+  s *= mix(1., .62 + .3 * smoothstep(.0, .5, lines) + .38 * vein, (1. - blur) * step(kind, .5)) * (1. - .28 * a * a);
+  s = mix(s, s * 1.3 + vec3(.05, .06, .01), vein * .85);
   vec3 r = reflect(-v, N);
   float wet = is.y;
   s += around(r, 3.) * (.04 + .6 * edge * edge * edge * edge) * wet * colour.a;

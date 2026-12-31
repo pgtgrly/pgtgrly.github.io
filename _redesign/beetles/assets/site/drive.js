@@ -229,6 +229,7 @@ export async function drive(gl, canvas, plan) {
   if (held) {
     window.photograph = photo;
     window.later = (n) => (run(n), paint());
+    window.begin = () => plan.begin(s);
     document.title += ' ready';
   } else go();
 

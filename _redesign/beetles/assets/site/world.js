@@ -140,7 +140,7 @@ export function world(kit, held) {
       start = hills(f[0].view),
       end = hills(f[4].view),
       v1 = f[1].view,
-      sit = [(v1.x + v1.w * 0.5) / W, (v1.y + v1.h * mix(0.54, 0.5, tall)) / H],
+      sit = [(v1.x + v1.w * 0.5) / W, (v1.y + v1.h * mix(0.54, 0.45, tall)) / H],
       room = mix(1.55, 1, tall); // the broad window shows more round it
     first = way([
       [0, start, true],
@@ -151,9 +151,9 @@ export function world(kit, held) {
       [0.54, p(0.46, 0.33, 34 * room, -0.3, 0.45, 0.2)],
       [0.68, p(0.6, 0.36, 30 * room, 0.05, 1.9, -0.45)],
       [0.8, p(0.42, 0.3, 21 * room, 0.4, 3.7, 0.35)],
-      [0.9, p(sit[0], sit[1] - 0.03, 25 * room, 0.85, 5.6, 0.05)],
-      [0.94, p(...sit, 23 * room, 0.95, 5.78, 0), true],
-      [1.05, p(...sit, 23 * room, 0.95, 5.78, 0), true],
+      [0.9, p(sit[0], sit[1] - 0.03, 27 * room, 0.85, 5.6, 0.05)],
+      [0.94, p(...sit, 25 * room, 0.95, 5.78, 0), true],
+      [1.05, p(...sit, 25 * room, 0.95, 5.78, 0), true],
       [1.17, p(0.42, 0.36, 24 * room, 0.4, 6.7, 0.25)],
       [1.3, p(0.62, 0.44, 25 * room, 0.12, 8.0, -0.35)],
       [1.46, p(0.55, 0.52, 15 * room, 0.2, 8.94, -0.1, 2, -6.5)],
@@ -179,7 +179,7 @@ export function world(kit, held) {
   /* ---- what is going on ---- */
   const along = (z) => ((z - FRONT) / LONG) * LENGTH;
   function shineAll() {
-    for (let k = 0; k <= 12; k++) ground.shine(walkAt((k / 12) * WALK.secs), along(1.4), 4.6, 0.6);
+    for (let k = 0; k <= 12; k++) ground.shine(walkAt((k / 12) * WALK.secs), along(2.4), 6.6, 0.6);
   }
   function step(s, dt) {
     if (now.show >= 0) now.show += dt;
@@ -198,8 +198,15 @@ export function world(kit, held) {
               : 0.75 + (s.u - 2) * 0.5;
       play.step(dt, clip(q), s.speed, said);
     }
-    if (s.u < 0.3 && now.show >= 0 && now.show < WALK.secs + 1)
-      ground.shine(walkAt(now.show) + 0.3, along(1.4), 4.6, dt * 2.6);
+    // somebody who doesn't wait finds all of it lit
+    if (now.show >= 0 && now.show < WALK.secs + 1) {
+      if (s.u > 0.08) for (let k = 0; k <= 6; k++) ground.shine(walkAt((k / 6) * WALK.secs), along(2.4), 6.6, dt * 1.6);
+      else {
+        // the light runs down the slope behind him
+        ground.shine(walkAt(now.show) + 0.3, along(1.4), 4.6, dt * 2.6);
+        ground.shine(walkAt(now.show) - 1.2, along(4.4), 6, dt * 2);
+      }
+    }
     ground.step(dt);
     now.swung += (-now.swing * 26 - now.swung * 1.6) * dt;
     now.swing += now.swung * dt;
@@ -264,11 +271,11 @@ export function world(kit, held) {
       }); // prettier-ignore
       if (u < 2) lampAt = people.ride(s, m, { show, fly, now });
     }
-    if (u < 0.75 || u > 3.5) {
+    if (u < 0.52 || u > 3.5) {
       // the ground that stays when the ground has flown away
-      const down = u < 1 ? part(u, 0.3, 0.62) : 1 - part(u, 3.5, 3.84),
+      const down = u < 1 ? part(u, 0.29, 0.52) : 1 - part(u, 3.5, 3.84),
         q = u < 1 ? first.at(min(u, 0.32)) : second.at(4);
-      garden.hills(on(at(0, -down * 46, -down * 14), placeOf(q)), t);
+      garden.hills(on(at(0, -down * 52, -down * 10), placeOf(q)), t);
     }
 
     garden.float(view, t, { pollen: part(u, 0.5, 0.7) * (1 - part(u, 1.15, 1.3)), flies: part(u, 1.25, 1.45) * (1 - part(u, 1.75, 1.9)) + part(u, 3.2, 3.4) * (1 - part(u, 3.7, 3.85)), wind: part(u, 0.3, 0.35) * (1 - part(u, 0.44, 0.54)) }); // prettier-ignore
@@ -302,7 +309,7 @@ export function world(kit, held) {
     now.lamp = lampAt;
     const near = m ? -m[11] : 20,
       front = part(u, 0.6, 0.86) * (1 - part(u, 1.2, 1.4)), // the sun goes round to our side, and the big one has a shadow
-      thick = part(u, 0.2, 0.34) * (1 - part(u, 0.58, 0.7)),
+      thick = part(u, 0.2, 0.36) * (1 - part(u, 0.58, 0.7)),
       misty = max(1 - part(u, 0.02, 0.2), part(u, 3.8, 3.97));
     // it goes up against the sun, and then the sun comes round to our side
     const sunWay = unit(
@@ -316,8 +323,8 @@ export function world(kit, held) {
       low = part(u, 0.3, 0.46) * (1 - part(u, 0.62, 0.74)) + 0.8 * part(u, 3.74, 3.86);
     if (low > 0) {
       const p = sunWay.map((v) => v * 60);
-      shop.mote(...p, 44, [1, 0.6, 0.22], 0.17 * low);
-      shop.mote(...p, 13, [1, 0.8, 0.5], 0.42 * low);
+      shop.mote(...p, 40, [1, 0.6, 0.22], 0.12 * low);
+      shop.mote(...p, 11, [1, 0.8, 0.5], 0.34 * low);
     }
     ground.send();
     shop.send();
@@ -438,15 +445,17 @@ export function world(kit, held) {
       // A card builds the last part of its programs when it draws with them for the first time.
       // So there are some very small pictures from all along the page, while nobody sees them
       small = true;
-      for (const u of [0.4, 1, 2, 3.4, s.u]) {
+      for (const u of [0.25, 0.45, 1, 1.5, 1.8, 2.2, 3, 3.4, 3.7, 3.95, s.u]) {
         await caughtUp(gl);
         draw({ ...s, u, y: placeAt(s, u) });
       }
       small = false;
     },
     idle: () => caughtUp(gl),
-    begin() {
-      now.show = 0;
+    begin({ u }) {
+      if (u > 0.05) shineAll();
+      else ground.all(0);
+      now.show = u > 0.05 ? 60 : 0;
     },
     step,
     jump() {},

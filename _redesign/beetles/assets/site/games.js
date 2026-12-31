@@ -25,6 +25,7 @@ export function games(kit, shop, full) {
   let toy = null,
     kind = '',
     clock = 0,
+    pull = [0, 1e9, 0],
     gone = [];
   // letters and signs: eight cells beside each other, and four signs below them
   const paper = Object.assign(document.createElement('canvas'), { width: CELL * 8, height: CELL * 2 }),
@@ -196,25 +197,35 @@ export function games(kit, shop, full) {
             ]);
         }
       } else if (kind === 'crowd') {
+        // the tray is broader than their road, and we look at it more from above: what is far away doesn't get so small
+        const seen = (x, y) => {
+          const k = max(0.04, min(1.1, (y - 0.07) / 0.93)),
+            f = k ** -0.42;
+          return [X(0.5 + (x - 0.5) * f * 1.42), Y(0.07 + 0.93 * k ** 0.82), f];
+        };
         toy.gates.forEach((q, i) => {
-          if (i > 3) return;
-          const [x, y, k] = toy.at(q.side, q.far),
-            S = k * r.h * 0.42 * (q.wide ? 1 : 1);
-          if (q.far <= 0.02) return;
-          const m = on(at(X(x), Y(y), r.z + 0.1 + (1 - q.far) * 0.8), scaled(S * 0.98, S * 0.9, S));
-          shop.put(sign[i], m, [1, 0.1 + q.lit * 0.5 || 0.1, 0, 0]);
-          shop.put(text[i], m, [1, 0.1, 0, 0]);
+          if (i > 3 || q.far <= 0.02) return;
+          const [x, y, k] = toy.at(q.side * 0.5, q.far),
+            [px, py, f] = seen(x, y),
+            m = on(at(px, py, r.z + 0.1 + (1 - q.far) * 0.8), tilt(-0.12), scaled(k * f * H * 0.56));
+          shop.put(sign[i], m, [1, 0.08 + (q.lit || 0) * 0.5, 0, 0]);
+          shop.put(text[i], m, [1, 0.08, 0, 0]);
         });
         for (let i = 0; i < b.length; i += 8) {
-          const [x, y, a, size, what] = [b[i], b[i + 1], b[i + 2], b[i + 3], b[i + 4]],
-            S = size * H * 1.3;
+          const [x, y, f] = seen(b[i], b[i + 1]),
+            [a, size, what] = [b[i + 2], b[i + 3], b[i + 4]],
+            S = size * f * H * 1.75;
           if (what === 0) {
-            const m = on(at(X(x), Y(y) + S * 0.3, r.z + 0.15 + size * 6), roll(a), tilt(-0.35), scaled(S));
+            const m = on(at(x, y + S * 0.3, r.z + 0.15 + size * 6), roll(a), tilt(-0.35), scaled(S));
             shop.put(ant, m);
             shop.put(legs[Math.floor(clock * 14 + i) & 1], m);
-          } else if (what === 1) shop.put(coin, on(at(X(x), Y(y) + S * 0.4, r.z + 0.3), turn(a), scaled(S)));
+          } else if (what === 1) shop.put(coin, on(at(x, y + S * 0.4, r.z + 0.3), turn(a), scaled(S * 0.8)));
         }
-        if (toy.force) shop.put(magnet, on(at(X(toy.force.x), Y(toy.force.y) + H * 0.2, r.z + 1), scaled(H * 0.17)), [1, 0.05, 0, 0]); // prettier-ignore
+        // the magnet waits in its corner until it is wanted
+        const to = toy.force ? [...seen(toy.force.x, toy.force.y).slice(0, 2), 0.2] : [X(0.1), Y(0.3), 0.115];
+        pull = pull.map((v, i) => v + (to[i] - v) * 0.2);
+        if (abs(pull[1] - Y(0.5)) > H) pull = to;
+        shop.put(magnet, on(at(pull[0], pull[1] + H * 0.12, r.z + 1), roll(0.12 * sin(t * 1.7)), scaled(H * pull[2])), [1, 0.05, 0, 0]); // prettier-ignore
       } else if (kind === 'rim') {
         const { ring: q, paddle } = toy,
           R = q.r * H,
