@@ -93,3 +93,17 @@ Numbers of 29 December, phone size: first picture 1039 ms; script 1.2 / 1.9 ms; 
 - [ ] On the Redmi A7 the duck runs at 30 frames a second and nothing is painted during a scroll.
 
 **After building:** new score, date, and what was not tested.
+
+## Half built: where it stands, 31 December 2026
+
+Rebuilt from the log of the session that made it, and checked on GitHub's machines. How that was done and how far it can be trusted is in `_redesign/HANDOFF.md` on `master`.
+
+**What is there:** Complete from the first stop to the last, with a loader, an icon and a share picture.
+
+**What is left**
+
+- **Flashes.** The rule is three in a second at most, for people whom flashes make ill. Its builder counted up to 6 in the worst patch (3.6% of the patches over three) when somebody rides from stop 3 to stop 4 in three seconds, 5 on the way back, and 5 (29% of the patches) from stop 0 to 1 in 1.5 seconds. It was looking for what blinks there when it stopped. This comes before anything else.
+- Then its score. Its builder hadn't written one.
+- `light: true` stays only if `worlds count cinema` passes on a quiet machine. Otherwise take it out of `look.yml`, as with Midway.
+
+**What `worlds check` said:** one fault, a standstill of 0.7 s while loading with a weak phone's speed (most live rebuilds show one there), and one warning, no whole line of text on a phone just after the start. Scrolling and tapping pass. Loader test: `ok` fourteen times.
