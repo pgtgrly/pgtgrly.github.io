@@ -93,4 +93,36 @@ Numbers of 29 December, phone size: first picture 912 ms; script 1 / 3.7 ms; gap
 - [ ] While the strings are slack nobody new sees letters.
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
 
-**After building:** new score, date, and what was not tested.
+## After building, 30 December 2026
+
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 |
+
+19 of 20, scored by its builder from pictures and from rows of pictures in time. Nobody else has scored it. The two that are least certain: **Alive**, because nobody has seen it run on a real graphics card, and **Tap**, because the small kites on the string are easy to miss in the evening.
+
+- **Opening:** the loader lets the kite climb to the sun. Then it loses the wind, falls towards you, spinning, until it is larger than the window, and one tug catches it. After two seconds it stands there with the name.
+- **Name:** tissue paper on two canes that the sun shines through. At night lamps on strings.
+- **Journey:** one camera over one town, and the string is in every picture. Up from the terrace, down on all roofs, to Botch's roof, after a kite that was cut while children run below, through a street of washing, into the last sun, over the lit windows, home.
+- **Light:** four in the afternoon, gold, the last sun behind the cloth, violet, night. After that only lamps and windows.
+- **Depth:** washing hangs right before the eye, the town goes on for some kilometres, and kites fly at every distance between.
+- **Alive:** each kite is flown by somebody: tight it shoots where its nose points, loose it turns. The string in the hand is a chain with weight. The strings of lamps are springs.
+- **Tap:** a wave runs up the string, a small red kite climbs after it and stays there all the way down the page. At night each of them is a red lamp. The drum shakes every string in the town.
+- **Payoff:** the lamps hang in loops, Botch pulls, and a third of a second later it is the name. Tap, and he lets go.
+- **Cast:** Botch lets out the string, drums, writes on a kite and pulls the lamps up. Fetch is always there and looks, but the page would go on without him.
+- **Retell:** the one where you hold the string of a kite, and at night somebody pulls all the lamps of the town straight and they are the name.
+
+**What came out differently from the plan**
+
+- It begins at four in the afternoon and not at noon: the paper is only beautiful with the sun behind it.
+- The words hang on the line, printed on cotton, with the shadows of kites going over them.
+- A tap sends up a small kite and not a slip of paper. That can be seen from the third stop as well.
+- The monkey reads what Botch writes. The parrot sits on his turban.
+
+**What it is made of:** `town.js` lays out some thousand houses, `walls.js` draws them as boxes with windows, ledges and paint made in the shader, `flight.js` is the way of the kite, `thread.js` the string, `lamps.js` the end. The light level draws straight onto the page, with everything behind the words left out, and full makes a picture with real brightness first and then glow and depth of focus from it. `loader.html` is drawn by hand-written curves and has no script.
+
+**What nobody has tested**
+
+- A real phone, a real graphics card, and Safari. Everything here was seen in Chromium without a card, so the full level has never been seen to run at its speed.
+- How it sounds.
+- Whether somebody who has never seen it reads letters in the slack strings.
