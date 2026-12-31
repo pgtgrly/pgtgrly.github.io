@@ -1,0 +1,18 @@
+amarante-400.woff2, 13 kB
+Now name it: --body: 'Amarante', … in beetles/assets/site/site.css, and type: [amarante-400.woff2] in beetles/_data/look.yml.
+laila-500.woff2, 10 kB
+laila-700.woff2, 10 kB
+Now name it: --body: 'Laila', … in beetles/assets/site/site.css, and type: [laila-500.woff2] in beetles/_data/look.yml.
+teko.woff2, 13 kB
+Now name it: --body: 'Teko', … in slalom/assets/site/site.css, and type: [teko.woff2] in slalom/_data/look.yml.
+limelight-400.woff2, 12 kB
+Now name it: --body: 'Limelight', … in cinema/assets/site/site.css, and type: [limelight-400.woff2] in cinema/_data/look.yml.
+radley-400.woff2, 17 kB
+Now name it: --body: 'Radley', … in cinema/assets/site/site.css, and type: [radley-400.woff2] in cinema/_data/look.yml.
+passion-one-900.woff2, 6 kB
+Now name it: --body: 'Passion One', … in foundry/assets/site/site.css, and type: [passion-one-900.woff2] in foundry/_data/look.yml.
+zilla-slab-500.woff2, 15 kB
+zilla-slab-700.woff2, 15 kB
+Now name it: --body: 'Zilla Slab', … in foundry/assets/site/site.css, and type: [zilla-slab-500.woff2] in foundry/_data/look.yml.
+grenze.woff2, 33 kB
+Now name it: --body: 'Grenze', … in joust/assets/site/site.css, and type: [grenze.woff2] in joust/_data/look.yml.
