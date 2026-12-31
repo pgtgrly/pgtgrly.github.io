@@ -85,7 +85,7 @@ export function* extras(shop, fish, full) {
   const sprigs = [];
   for (const [from, to, kind] of [
     [0.45, 0.6, 6],
-    [1.46, 1.6, 2],
+    [1.53, 1.67, 2],
     [2.46, 2.6, 1],
     [3.36, 3.45, 1],
   ])

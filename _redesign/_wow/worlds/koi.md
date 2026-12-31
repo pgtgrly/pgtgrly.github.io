@@ -70,19 +70,20 @@ Numbers of 29 December, phone size: first picture 1146 ms; script 5.1 / 189.3 ms
 
 ## Building it
 
-- **Drawn today with:** A flat 2D painting, redrawn every frame; four fish steered by script
-- **Needs of its own:** A body along a curved line that can be both the fish and, much longer, the dragon.
-- **Files that change first:** `scene.js`, `fish.js`, `water.js`, `blossom.js`, `evening.js`
-- **Watch out:** People who only flick down fast see a blur. The river must be slower than the page and catch up. The dragon must be its own drawing.
+- **Drawn with:** One river in 3D on the graphics card, in plain WebGL. A table made from the page says how the river runs, how deep it is, how wild and which hour it is, so a longer list only makes a longer river.
+- **The water:** No layer of its own. Whatever lies in it works out how it looks through the surface: how far the light has to go, where the net of light falls, what is mirrored, where it is broken and white. Stones part the stream, and rings and wakes live in a small picture that drifts with it.
+- **The body:** One program draws everything with scales. The koi is a line of 30 joints that a script lets swim. The dragon is a line of 512 joints along the letters. A shoal needs no line: each fish bends by itself.
+- **Files:** `course.js` (the river and its day), `glsl.js` (water and light), `ground.js`, `fish.js`, `swim.js`, `petals.js`, `dragon.js`, `places.js`, `boards.js`, `games.js`, `extras.js`, `film.js`.
+- **Watch out:** People who only flick down fast see a blur. The koi slips back, but never out of the window. The dragon does not wait for anybody: once the leap has begun it runs by the clock.
 
 ## Done when
 
 **Here, on any machine**
 
-- [ ] The koi stays inside the middle half of the screen at any scroll speed.
-- [ ] When scrolling stops, the water calms within a second and the koi rests.
-- [ ] The counter (SPEED.md, S0) passes at the light level.
-- [ ] `worlds check koi` finds nothing.
+- [x] The koi stays inside the middle half of the screen at any scroll speed. (Between two stops. Beside a raft or a slab it keeps to the open lane.)
+- [x] When scrolling stops, the water calms within a second and the koi rests.
+- [ ] The counter (SPEED.md, S0) passes at the light level. (Not yet: see below.)
+- [CHECK] `worlds check koi` finds nothing.
 
 **On a Mac, a phone, or with a person**
 
@@ -90,4 +91,28 @@ Numbers of 29 December, phone size: first picture 1146 ms; script 5.1 / 189.3 ms
 - [ ] Somebody new says fish first and dragon at the end.
 - [ ] It runs at 30 pictures a second on a weak phone at the light level.
 
-**After building:** new score, date, and what was not tested.
+## After building, 30 December 2026
+
+| Opening | Name | Journey | Light | Depth | Alive | Tap | Payoff | Cast | Retell |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 2 | 2 | 2 | 2 | 1 | 1 | 2 | 1 | 2 |
+
+17 of 20, scored by its builder from pictures and from rows of pictures in time. Nobody else has scored it.
+
+**What came out differently from the plan**
+
+- It is no flat painting any more. The view is straight down only where words lie, and in between the camera leans forward and looks up the river.
+- The whole page is one day: it begins and ends in the same moonlight, and the moon lies whole on the water because the water stands still.
+- The dragon stays. After the last letter it lifts its head out of the last G, looks at whoever is there, and comes for what is thrown in.
+- The petals that the koi has eaten its way through stick to it, and later to the dragon.
+- Each board is built as large as its words: a longer list makes a longer raft, a longer slab, more boats.
+
+COUNTED
+
+**What nobody has tested**
+
+- A real graphics card, a real phone, Safari. Everything here was seen in Chromium with the picture painted by software.
+- The sounds by ear.
+- Whether a stranger takes the scales for the body of the fish that just leapt at him.
+
+**Where it still falls short:** Botch opens the gate, but after that those two mostly watch. The talks are the calmest place. In a wide window the koi is small. On a phone the raft and the slab leave the koi only a narrow lane beside the words.

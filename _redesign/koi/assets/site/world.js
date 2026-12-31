@@ -56,7 +56,7 @@ export function world(kit, held) {
     toys,
     more,
     eyes = null; // the last camera
-  const now = { run: 0, gate: 0, turned: 0, mid: 0, wet: 0, open: 6, fed: 0, room: null },
+  const now = { run: 0, gate: 0, turned: 0, mid: 0, wet: 0, open: 6, fed: 0, gap: 0, room: null },
     parts = new Float32Array(ROCKS * 4),
     rings = [],
     food = []; // petals that were thrown to it: [x, z, seconds]
@@ -158,6 +158,8 @@ export function world(kit, held) {
     };
     const start = fit(river.box(s.frames[0], s.frames[0].view)),
       end = fit(river.box(s.frames.at(-1), s.frames.at(-1).view), 0.6, 1.5);
+    // where the koi comes up: between the two words
+    now.gap = rows.length === 1 ? start[0].w * 0.088 : 0;
     flock.size(rows, start, start[0].h * 0.17);
     // words that lie on the water itself have no petals among them
     flock.quiet = [s.frames[0], s.frames.at(-1)].flatMap((f) =>
@@ -256,7 +258,8 @@ export function world(kit, held) {
       rows: eye.rows,
       eye: eye.at,
       river: [now.wet * 0.5, 0.12 * now.wet, l.net, l.leaves],
-      flow: [now.run, s.t, 1, 1 - 0.96 * night],
+      // between night and day the light would lie on every ripple at once
+      flow: [now.run, s.t, 1, (1 - 0.96 * night) * (1 - 0.8 * clip(1 - abs(u - 0.2) * 5)) * (1 - 0.7 * clip(1 - abs(u - 3.54) * 9))], // prettier-ignore
       rocks: parts,
       bank: [river.first, 1 / river.long, 0, 0],
       moon: 6 * night,
@@ -342,10 +345,18 @@ export function world(kit, held) {
       for (const steps = laying(s); !steps.next().done; await pause());
       toys.change(s.app);
       toys.settle();
-      this.jump(s);
-      for (const steps = drawing(s); !steps.next().done;) {
-        const done = sent();
-        while (!done()) await pause();
+      // where each kind of thing is drawn for the first time, so that the card has seen it before anybody scrolls
+      const { u, y } = s;
+      for (const at of [0.42, 2.5, 3.6, u]) {
+        const i = min(s.frames.length - 1, Math.floor(at)),
+          f = s.frames[i],
+          next = s.frames[i + 1];
+        [s.u, s.y] = at === u ? [u, y] : [at, f.end + (at - i) * (next.top - f.end)];
+        this.jump(s);
+        for (const steps = drawing(s); !steps.next().done;) {
+          const done = sent();
+          while (!done()) await pause();
+        }
       }
     },
     idle: async () => {},
@@ -353,6 +364,7 @@ export function world(kit, held) {
     begin(s) {
       if (s.u > 0.1) return;
       now.open = 0;
+      koi.x = now.gap;
       koi.y = -3.4;
       koi.z = -0.8;
     },
@@ -367,7 +379,7 @@ export function world(kit, held) {
       big.set(s.u);
       mem.clear();
       flock.jump(mid, now.name);
-      koi.x = river.mood(mid)[2];
+      koi.x = s.u < 0.1 ? now.gap : river.mood(mid)[2];
       koi.z = 0;
       now.mid = mid;
       now.wet = 0;
@@ -390,7 +402,7 @@ export function world(kit, held) {
         const p = now.open < 6 ? now.open : (now.open - 6) % 7.5;
         if (now.open > 6 && p < dt)
           [now.nx, now.nz] = [(dice() - 0.5) * river.half * 1.1, (dice() - 0.5) * 3];
-        const [x, z] = now.open < 6 ? [0, 0] : [now.nx ?? 0, now.nz ?? 0];
+        const [x, z] = now.open < 6 ? [now.gap, 0] : [now.nx ?? 0, now.nz ?? 0];
         Object.assign(want, {
           x: x + 0.12 * sin(s.t * 0.8),
           z: z + 0.2 * sin(s.t * 0.43),
