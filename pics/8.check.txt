@@ -1,0 +1,21 @@
+Fetching Jekyll. This happens once.
+Building bonbon, peloton ...
+Building bonbon, peloton with other words and long lists ...
+Building bonbon, peloton with one of everything ...
+Building bonbon, peloton without any app ...
+    bonbon: opened after 4.8 s on a phone, with its scripts held back for 4
+    peloton: opened after 4.9 s on a phone, with its scripts held back for 4
+    peloton: phone  took 13 s
+    bonbon: phone  took 22 s
+    peloton: plain without a script took 12 s
+    peloton: plain without a script on a phone took 5 s
+    bonbon: plain without a script took 16 s
+    bonbon: plain without a script on a phone took 5 s
+    peloton: plain without 3D took 185 s
+    peloton: keyboard  took 27 s
+✓ peloton (242 s)
+    bonbon: plain without 3D took 365 s
+    bonbon: keyboard  took 38 s
+✓ bonbon (446 s)
+
+2 worlds in 8.0 minutes: no faults.

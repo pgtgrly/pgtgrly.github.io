@@ -1,0 +1,22 @@
+Fetching Jekyll. This happens once.
+Building aurora, orangery ...
+Building aurora, orangery with other words and long lists ...
+Building aurora, orangery with one of everything ...
+Building aurora, orangery without any app ...
+    aurora: opened after 5.1 s on a phone, with its scripts held back for 4
+    orangery: opened after 13.1 s on a phone, with its scripts held back for 4
+    aurora: phone  took 19 s
+    orangery: phone  took 31 s
+    aurora: plain without a script took 33 s
+    aurora: plain without a script on a phone took 6 s
+    orangery: plain without a script took 28 s
+    orangery: plain without a script on a phone took 7 s
+    orangery: plain without 3D took 92 s
+    orangery: keyboard  took 77 s
+✗ orangery: 1 fault (234 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    aurora: plain without 3D took 407 s
+    aurora: keyboard  took 40 s
+✓ aurora (505 s)
+
+2 worlds in 8.9 minutes: faults in 1 (orangery).

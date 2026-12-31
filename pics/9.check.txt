@@ -1,0 +1,23 @@
+Fetching Jekyll. This happens once.
+Building caldera, reef ...
+Building caldera, reef with other words and long lists ...
+Building caldera, reef with one of everything ...
+Building caldera, reef without any app ...
+    caldera: opened after 4.8 s on a phone, with its scripts held back for 4
+    reef: opened after 4.9 s on a phone, with its scripts held back for 4
+    caldera: phone  took 27 s
+    caldera: plain without a script took 22 s
+    caldera: plain without a script on a phone took 4 s
+    reef: phone  took 96 s
+    reef: plain without a script took 64 s
+    reef: plain without a script on a phone took 7 s
+    caldera: plain without 3D took 182 s
+    reef: plain without 3D took 95 s
+    caldera: keyboard  took 42 s
+✗ caldera: 1 fault (276 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    reef: keyboard  took 104 s
+✗ reef: 1 fault (366 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+
+2 worlds in 6.8 minutes: faults in 2 (caldera, reef).

@@ -1,0 +1,22 @@
+Fetching Jekyll. This happens once.
+Building koi, mosaic ...
+Building koi, mosaic with other words and long lists ...
+Building koi, mosaic with one of everything ...
+Building koi, mosaic without any app ...
+    koi: opened after 4.9 s on a phone, with its scripts held back for 4
+    mosaic: opened after 8.6 s on a phone, with its scripts held back for 4
+    mosaic: phone  took 26 s
+    koi: phone  took 33 s
+    mosaic: plain without a script took 23 s
+    mosaic: plain without a script on a phone took 6 s
+    koi: plain without a script took 26 s
+    koi: plain without a script on a phone took 5 s
+    koi: plain without 3D took 93 s
+    koi: keyboard  took 74 s
+✗ koi: 1 fault (231 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    mosaic: plain without 3D took 436 s
+    mosaic: keyboard  took 50 s
+✓ mosaic (541 s)
+
+2 worlds in 9.6 minutes: faults in 1 (koi).

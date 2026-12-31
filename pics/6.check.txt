@@ -1,0 +1,22 @@
+Fetching Jekyll. This happens once.
+Building badlands, orrery ...
+Building badlands, orrery with other words and long lists ...
+Building badlands, orrery with one of everything ...
+Building badlands, orrery without any app ...
+    badlands: opened after 4.7 s on a phone, with its scripts held back for 4
+    orrery: opened after 4.9 s on a phone, with its scripts held back for 4
+    badlands: phone  took 21 s
+    orrery: phone  took 29 s
+    badlands: plain without a script took 14 s
+    badlands: plain without a script on a phone took 4 s
+    orrery: plain without a script took 45 s
+    orrery: plain without a script on a phone took 9 s
+    orrery: plain without 3D took 177 s
+    orrery: keyboard  took 78 s
+✗ orrery: 1 fault (338 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    badlands: plain without 3D took 384 s
+    badlands: keyboard  took 25 s
+✓ badlands (449 s)
+
+2 worlds in 8.1 minutes: faults in 1 (orrery).

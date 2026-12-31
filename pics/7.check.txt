@@ -1,0 +1,24 @@
+Fetching Jekyll. This happens once.
+Building beetles, patang ...
+Building beetles, patang with other words and long lists ...
+Building beetles, patang with one of everything ...
+Building beetles, patang without any app ...
+    patang: opened after 4.7 s on a phone, with its scripts held back for 4
+    beetles: opened after 5.1 s on a phone, with its scripts held back for 4
+    beetles: phone  took 19 s
+    patang: phone  took 22 s
+    beetles: plain without a script took 15 s
+    beetles: plain without a script on a phone took 5 s
+    patang: plain without a script took 21 s
+    patang: plain without a script on a phone took 6 s
+    beetles: plain without 3D took 283 s
+    beetles: keyboard  took 42 s
+✗ beetles: 1 fault (365 s)
+    contrast: “Studio” is too faint: 1.6, should be 4.5  [without 3D, screen 5]
+    patang: plain without 3D took 442 s
+    patang: keyboard  took 40 s
+✗ patang: 2 faults (530 s)
+    contrast: “Visit the studio” is too faint: 1.3, should be 3  [without a script, screen 3]
+    contrast: “Visit the studio” is too faint: 1.3, should be 4.5  [without a script on a phone, screen 2]
+
+2 worlds in 9.3 minutes: faults in 2 (beetles, patang).

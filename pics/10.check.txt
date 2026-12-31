@@ -1,0 +1,23 @@
+Fetching Jekyll. This happens once.
+Building cinema, regatta ...
+Building cinema, regatta with other words and long lists ...
+Building cinema, regatta with one of everything ...
+Building cinema, regatta without any app ...
+    regatta: opened after 4.9 s on a phone, with its scripts held back for 4
+    cinema: opened after 11.5 s on a phone, with its scripts held back for 4
+    cinema: phone  took 28 s
+    regatta: phone  took 31 s
+    regatta: plain without a script took 27 s
+    cinema: plain without a script took 33 s
+    regatta: plain without a script on a phone took 4 s
+    cinema: plain without a script on a phone took 5 s
+    regatta: plain without 3D took 83 s
+    cinema: plain without 3D took 83 s
+    cinema: keyboard  took 59 s
+✗ cinema: 1 fault (208 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+    regatta: keyboard  took 80 s
+✗ regatta: 1 fault (226 s)
+    error: page.screenshot: Timeout 60000ms exceeded.  [plain, without 3D]
+
+2 worlds in 4.3 minutes: faults in 2 (cinema, regatta).

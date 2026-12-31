@@ -1,0 +1,22 @@
+Fetching Jekyll. This happens once.
+Building cyanotype, transit ...
+Building cyanotype, transit with other words and long lists ...
+Building cyanotype, transit with one of everything ...
+Building cyanotype, transit without any app ...
+    transit: opened after 4.8 s on a phone, with its scripts held back for 4
+    cyanotype: opened after 5.0 s on a phone, with its scripts held back for 4
+    transit: phone  took 18 s
+    cyanotype: phone  took 22 s
+    transit: plain without a script took 14 s
+    transit: plain without a script on a phone took 4 s
+    cyanotype: plain without a script took 15 s
+    cyanotype: plain without a script on a phone took 5 s
+    transit: plain without 3D took 411 s
+    transit: keyboard  took 49 s
+✓ transit (497 s)
+    cyanotype: plain without 3D took 482 s
+    cyanotype: keyboard  took 38 s
+✗ cyanotype: 1 fault (561 s)
+    contrast: “Blog” is too faint: 1.3, should be 4.5  [without 3D, screen 5]
+
+2 worlds in 9.9 minutes: faults in 1 (cyanotype).

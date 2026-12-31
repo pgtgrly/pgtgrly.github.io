@@ -1,0 +1,30 @@
+Fetching Jekyll. This happens once.
+Building typesetter, foundry, truck ...
+Building typesetter, foundry, truck with other words and long lists ...
+Building typesetter, foundry, truck with one of everything ...
+Building typesetter, foundry, truck without any app ...
+    foundry: opened after 5.1 s on a phone, with its scripts held back for 4
+    foundry: phone  took 17 s
+    typesetter: opened after 20.2 s on a phone, with its scripts held back for 4
+    typesetter: phone  took 36 s
+    foundry: plain without a script took 20 s
+    typesetter: plain without a script took 5 s
+    foundry: plain without a script on a phone took 4 s
+    typesetter: plain without a script on a phone took 5 s
+    typesetter: plain without 3D took 6 s
+    typesetter: keyboard  took 53 s
+✓ typesetter (104 s)
+    warning, words: no whole line at samples 1 and 2 of 12  [phone]
+    warning, words: no whole line at samples 5 and 6 of 12  [phone]
+    truck: opened after 53.6 s on a phone, with its scripts held back for 4
+    truck: phone  took 117 s
+    truck: plain without a script took 15 s
+    truck: plain without a script on a phone took 6 s
+    truck: plain without 3D took 7 s
+    foundry: plain without 3D took 289 s
+    truck: keyboard  took 104 s
+✓ truck (248 s)
+    foundry: keyboard  took 39 s
+✓ foundry (368 s)
+
+3 worlds in 6.7 minutes: no faults.

@@ -1,0 +1,26 @@
+Fetching Jekyll. This happens once.
+Building ruins, midway ...
+Building ruins, midway with other words and long lists ...
+Building ruins, midway with one of everything ...
+Building ruins, midway without any app ...
+    midway: opened after 10.5 s on a phone, with its scripts held back for 4
+    ruins: opened after 18.8 s on a phone, with its scripts held back for 4
+    midway: phone  took 21 s
+    ruins: phone  took 43 s
+    midway: plain without a script took 24 s
+    midway: plain without a script on a phone took 8 s
+    ruins: plain without a script took 351 s
+    ruins: plain without a script on a phone took 129 s
+    midway: plain without 3D took 522 s
+    midway: keyboard  took 64 s
+✗ midway: 1 fault (639 s)
+    contrast: “Blog” is too faint: 1.1, should be 4.5  [without 3D, screen 5]
+    ruins: plain without 3D took 276 s
+    ruins: keyboard  took 42 s
+✗ ruins: 4 faults (841 s)
+    files: assets/site/baked/street.bin is not code
+    files: assets/site/baked/gate.bin is not code
+    files: assets/site/prints/wide.bin is not code
+    files: assets/site/prints/up.bin is not code
+
+2 worlds in 14.6 minutes: faults in 2 (ruins, midway).
